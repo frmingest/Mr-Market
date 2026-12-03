@@ -75,11 +75,11 @@ Aladdin was not reachable from this session. "From" means a file the kit already
 | `frontend/e2e/setup/stack.setup.ts`, `e2e/journeys/hello.spec.ts` | rewritten and new: the frontend answers; pre-merge copies of AC8 and AC16 (T1) and AC9 (T2), tagged `@phone`, at least one test per shard | idea from the parked file |
 | `frontend/e2e/smoke/smoke.spec.ts` | rewritten for hello; keeps the guard that stops any request that is not a GET | `frontend/e2e/smoke/smoke.spec.ts` |
 | `scripts/smoke_live.py` | new, standard library: pure `classify` and `name_cause`, plus a GET-only poll loop | rewrite |
-| `scripts/check_ac_coverage.py` and `scripts/tests/test_check_ac_coverage.py` | T1: the default test roots gain `scripts/tests`. The scan skips `scripts/tests/test_check_ac_coverage.py`, whose S003 and S004 IDs are made-up test data, not claims (no spec 003 or 004 exists, so they would be errors). A new unit test proves both. `ci.yml` needs no change: line 50 uses the defaults | in repo |
+| `scripts/check_ac_coverage.py` and `scripts/tests/test_check_ac_coverage.py` | T1: the default test roots gain `scripts/tests`, with no exemption for any file. `test_check_ac_coverage.py` builds its made-up IDs at run time (for example `f"S{n}-AC1"` from a variable), so no literal S003 or S004 ID appears. Without that, the scan would fail, because no spec 003 or 004 exists. A new unit test proves that `scripts/tests` is scanned. `ci.yml` needs no change: line 50 uses the defaults | in repo |
 | `scripts/pr_links.py` | new, required in T4: reads `Spec:`, `rev N` and `Task:` from a PR body, the newest Revisions row and the ticked box. Its tests carry the AC7, AC13 and AC14 test names that `check_ac_coverage.py` needs; spec-checker applies it | rewrite |
 | `backend/alembic/versions/0000_baseline.py` | new | rewrite |
 | `.github/workflows/ci.yml`, `smoke.yml`, `.pre-commit-config.yaml`, `reuse-parts/README.md`, `docs/architecture.md` (sections 4, 10, 11) | edits below | in repo |
-| `specs/001-bootstrap/evidence.md` | AC2, AC4, AC5 lines in T4; AC11 and AC12 lines added at `/verify` | new |
+| `specs/001-bootstrap/evidence.md` | T4 creates the file. The AC2, AC4 and AC5 lines are added when Faiz has acted; AC11 and AC12 at `/verify` | new |
 
 ## CI: every FILL marker
 
@@ -130,7 +130,7 @@ T1, `scripts/tests`.
 | AC | Level | Test name (file) | Task |
 |---|---|---|---|
 | S001-AC1 | unit | `test_s001_ac1_every_guard_hook_is_present_and_wired` (`scripts/tests/test_s001_gate.py`) | T4 |
-| S001-AC2, AC4, AC5 | manual | `evidence.md` lines | T4 |
+| S001-AC2, AC4, AC5 | manual | `evidence.md` lines, by Faiz | when Faiz has acted |
 | S001-AC11 | manual | `evidence.md` line, Faiz on his phone | `/verify` |
 | S001-AC3 | unit | in `scripts/tests/test_ci_config.py`: `test_s001_ac3_no_fill_marker_in_ci_or_precommit`; `test_s001_ac3_no_job_switched_off` (no `if: false`; `continue-on-error` only in nightly visual; `ci-passed` needs all eight; exactly two file guards, keyed on `backend/app/main.py` and `scripts/check_fixtures.py`, each printing `::warning::`); `test_s001_ac3_pinned_versions_agree` | T1 |
 | S001-AC6 | unit | `test_s001_ac6_missing_template_spec_or_task_is_named` (loads `.claude/hooks/check_pr.py` unchanged) | T4 |
@@ -150,7 +150,7 @@ T1, `scripts/tests`.
 | S001-T1 | Make CI green and the page say hello: park the code; add the frontend (Vite 5, React 18, page, configs); rewrite `stack.setup.ts` and add `hello.spec.ts`; add the e2e guard and the baseline migration; widen the coverage roots; fill every FILL marker. This is the hello PR of AC3 and AC7 | about 7 (exception, below) |
 | S001-T2 | Add the version address (the Vite plugin and its test), fix the Dockerfile (remove `VITE_API_KEY`, AC17's Dockerfile half), add the Railway config | 2.5 |
 | S001-T3 | Smoke workflow, smoke spec, `smoke_live.py` and their tests | 3 |
-| S001-T4 | Gate tests, `pr_links.py` (required) and its tests; evidence lines for AC2, AC4, AC5 land when Faiz has acted | 2 |
+| S001-T4 | Gate tests, `pr_links.py` (required) and its tests; creates `evidence.md` | 2 |
 
 The order matters. `main` is red today, and nothing merges while "CI passed" is red (D-035). So T1 must turn every job
 green on its own. That cannot be split further: without the frontend, frontend, dependencies and e2e stay red.
@@ -162,7 +162,8 @@ AC3 to name another PR. T2 to T4 each stay green on their own.
 The `VITE_API_KEY` lines (`frontend/Dockerfile:21,23`) stay on `main` between T1 and T2. They are already there, not
 new, and nothing deploys before T2: Faiz creates the Railway service only after T2 merges.
 
-T1 is a deliberate exception to the 1-to-4-hour rule, put to Faiz as a question in `tasks.md`. Mechanical parts: the
+T1 is estimated at about 7 h, above the 1-4 h rule (constitution section 4), because main is red and no smaller PR can
+be green; Faiz's answer is in the spec PR. Mechanical parts: the
 parking moves and the FILL values (about 1 hour). Parts with debugging risk: the new frontend and its lockfile, the
 Playwright rework and the CI loop. That loop runs only in CI, because this machine has no Postgres or Docker. If T1
 passes 8 hours, stop and ask Faiz; do not stack a second PR on an unmerged branch.
