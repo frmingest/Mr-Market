@@ -28,6 +28,9 @@ paths = [
   '''(^|/)package-lock\.json$''',
 ]
 regexes = [
+  # False positives: names of settings rows in backend/app/records/tripwires/nightly.py (LAST_RUN_KEY, LAST_SUMMARY_KEY), not secrets.
+  '''"tripwire_check_last_run"''',
+  '''"tripwire_check_last_summary"''',
   '''postgres(?:ql)?://postgres:postgres@(?:localhost|127\.0\.0\.1)''',  # the throw-away CI database
   '''postgres(?:ql)?://[^\s:@]+:(?:changeme|example|password)@''',
 ]
