@@ -1,0 +1,36 @@
+# Secrets and local config: real credentials live only in backend/.env or the host's env vars
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+backend/storage/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/perf/out/
+
+# Throw-away files (constitution: never commit these)
+*.tmp.*
+*.timestamp-*.mjs
+playtest-out/
+postcards/
+test-results/
+
+# Real documents and holdings never go in the repo
+*.pdf
+*.xlsx
+*.csv
+!docs/**/*.csv
+.DS_Store
