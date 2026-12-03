@@ -147,23 +147,23 @@ deploy, and a read-only live test. Later features then reuse a proven road.
 
 | State | Covered by |
 |---|---|
-| Empty | not applicable: one word |
+| Empty | n/a: one word |
 | Unknown data | AC9, AC15 |
 | Stale | AC15 |
 | Error or offline | AC15, AC12 |
 | First run | AC12 |
-| First and return visit | not applicable: no state |
+| First and return visit | n/a: no state |
 | Phone, portrait | AC8, AC11 |
-| Reduced motion | not applicable: no motion |
+| Reduced motion | n/a: no motion |
 | Screen reader | AC16 |
 
 ## Constraints
 
 - Rules 9 to 12. Railway hosts (D-044); the plan deploys `main` from GitHub.
-- Minimum: one frontend service, version fixed at build. Includes skeleton and Railway config.
-- Until S901, page and /version are public, showing only "hello" and the commit: section 5 deferred, not broken. S901 keeps /version open.
-- Keys live only in Railway or repo settings. D-044's Railway checks run beside S001 (row 13).
-- S003 owns the merge gate; S001 keeps evidence. The page goes when S301 and S401 land.
+- One frontend service, version fixed at build, with skeleton and Railway config.
+- Public until S901 (only "hello" and the commit): section 5 deferred, not broken. /version stays open.
+- Keys only in Railway or repo settings. D-044 checks run beside S001.
+- S003 owns the merge gate. The page goes when S301 and S401 land.
 
 ## Checks every spec answers
 
@@ -186,8 +186,8 @@ deploy, and a read-only live test. Later features then reuse a proven road.
 |---|---|---|---|---|---|
 | 1 | 2026-12-03 | Host? | Railway | D-044 | AC8 |
 | 2 | 2026-12-03 | Commit where? | /version | US4 | AC9 |
-| 3 | 2026-12-03 | Merge commit? | `main` after merge | rule 12 | AC9 |
-| 4 | 2026-12-03 | Kit ran as PR #2? | Yes; AC2 evidence | Faiz, chat | AC1, AC2 |
+| 3 | 2026-12-03 | Merge commit? | Post-merge `main` | rule 12 | AC9 |
+| 4 | 2026-12-03 | Kit ran as PR #2? | Yes | Faiz, chat | AC1, AC2 |
 | 5 | 2026-12-03 | Green CI? | No FILL | D-035 | AC3 |
 | 6 | 2026-12-03 | Failed deploy? | Named red | rule 10 | AC15 |
 | 7 | 2026-12-03 | Red blocks? | Only reports | Faiz, chat | AC15 |
@@ -196,9 +196,10 @@ deploy, and a read-only live test. Later features then reuse a proven road.
 | 10 | 2026-12-03 | Page untestable | Fixed | rule 9 | AC8 |
 | 11 | 2026-12-03 | States | Added | skill | AC16 |
 | 12 | 2026-12-03 | Secrets? | Added | rule 9 | AC17 |
-| 13 | 2026-12-03 | D-044 checks before AC8? | No, beside S001 | Faiz, chat | Constraints |
-| 14 | 2026-12-03 | Spec status line? | Decision issue #4 | Faiz, chat | none |
-| 15 | 2026-12-03 | Why 5 minutes? | Smoke's existing wait, unmeasured; plan flags it | smoke.yml | AC15 |
+| 13 | 2026-12-03 | D-044 checks before AC8? | No | Faiz, chat | Constraints |
+| 14 | 2026-12-03 | Spec status line? | #4 | Faiz, chat | none |
+| 15 | 2026-12-03 | Why 5 minutes? | Existing wait, unmeasured | smoke.yml | AC15 |
+| 16 | 2026-12-03 | PR questions | Yes: D-049 to D-053 | Faiz, chat | none |
 
 ## Revisions
 
