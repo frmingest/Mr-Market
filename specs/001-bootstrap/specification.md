@@ -83,7 +83,7 @@ deploy, and a read-only live test. Later features then use a road known to work.
 
 - **Given** the live address
 - **When** the smoke test sends GET /version, with no login or cookie
-- **Then** it gets 200 and `{"commit":"<7 chars>"}` equal to `git rev-parse --short=7 origin/main`
+- **Then** it gets 200 and `{"commit":"<7 chars>"}` equal to the merge commit's first 7 sha characters
 - The value comes from the build, never typed; without one, `"unknown"`
 - Checked by: e2e smoke
 
@@ -101,12 +101,12 @@ deploy, and a read-only live test. Later features then use a road known to work.
 - **Then** he sees "hello" and judges the load time
 - Who looks: Faiz
 
-### S001-AC12 (US4): status words follow checks
+### S001-AC12 [manual] (US4): status words follow checks
 
 - **Given** the hello task merged
 - **When** the main session writes status on the Spec issue
 - **Then** "merged" until a deploy passes AC8 and AC9, then "deployed"; "verified live" once every criterion is tested or evidenced
-- Checked by: `truth-checker` in `/verify`
+- Who looks: `truth-checker` in `/verify`; result: an evidence line
 
 ### S001-AC13 (US3): the PR names the current rev
 
@@ -125,7 +125,7 @@ deploy, and a read-only live test. Later features then use a road known to work.
 ### S001-AC15 (US3): a red smoke names its cause
 
 - **Given** the merge commit pushed to `main`
-- **When** 5 minutes after the push the address is silent, /version lacks that commit (a failed deploy), or "hello" is missing
+- **When** 5 minutes after the push the address is silent, /version lacks that commit (deploy failed or not finished), "hello" is missing, or another page check (AC8, AC16) failed
 - **Then** the smoke is red, names that one cause, and only reports
 - Checked by: unit and e2e smoke
 
@@ -187,7 +187,7 @@ deploy, and a read-only live test. Later features then use a road known to work.
 | 1 | 2026-12-03 | Host? | Railway | D-044 | AC8 |
 | 2 | 2026-12-03 | Commit where? | /version | US4 | AC9 |
 | 3 | 2026-12-03 | Merge commit? | `main` after merge | rule 12 | AC9 |
-| 4 | 2026-12-03 | Did the kit run as PR #2? | Yes; evidence is its test result (AC2) | Faiz, chat | AC1, AC2 |
+| 4 | 2026-12-03 | Kit ran as PR #2? | Yes; evidence: its test result | Faiz, chat | AC1, AC2 |
 | 5 | 2026-12-03 | Green CI? | No FILL | D-035 | AC3 |
 | 6 | 2026-12-03 | Failed deploy? | Named red | rule 10 | AC15 |
 | 7 | 2026-12-03 | Red blocks? | Only reports | Faiz, chat | AC15 |
@@ -196,8 +196,8 @@ deploy, and a read-only live test. Later features then use a road known to work.
 | 10 | 2026-12-03 | Page untestable | Fixed | rule 9 | AC8 |
 | 11 | 2026-12-03 | States | Added | skill | AC16 |
 | 12 | 2026-12-03 | Secrets? | Added | rule 9 | AC17 |
-| 13 | 2026-12-03 | Must Railway region and backup checks (D-044) finish before AC8? | No, they run beside S001 | Faiz, chat | Constraints |
-| 14 | 2026-12-03 | Status line in spec files? | Decision issue #4 | Faiz, chat | none |
+| 13 | 2026-12-03 | D-044 checks before AC8? | No, beside S001 | Faiz, chat | Constraints |
+| 14 | 2026-12-03 | Spec status line? | Decision issue #4 | Faiz, chat | none |
 
 ## Revisions
 
