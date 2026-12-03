@@ -7,10 +7,10 @@ Spec: `specs/001-bootstrap/specification.md`, rev 1. Plan: `specs/001-bootstrap/
 One task is one branch and one PR against `main`, in this order. Each starts with its failing test. A box is ticked in
 the task's own PR, and the line lists only criteria whose tests land in that PR, so the coverage check stays green.
 
-- [ ] S001-T1 Make CI green and the page say hello (S001-AC3; pre-merge copies of S001-AC8, S001-AC16) · after: none · 4 h · world-builder
+- [ ] S001-T1 Make CI green and the page say hello (S001-AC3; pre-merge copies of S001-AC8, S001-AC16) · after: none · about 7 h, a deliberate exception (below) · world-builder
 - [ ] S001-T2 Version address, Dockerfile without a key, Railway config (S001-AC9 unit, S001-AC17) · after: S001-T1 · 2.5 h · world-builder
 - [ ] S001-T3 Read-only smoke after every merge (S001-AC8, S001-AC9, S001-AC10, S001-AC15, S001-AC16) · after: S001-T2 · 3 h · world-builder
-- [ ] S001-T4 Gate tests and evidence (S001-AC1, S001-AC2, S001-AC4, S001-AC5, S001-AC6, S001-AC7, S001-AC13, S001-AC14) · after: S001-T3 · 2 h · engine-builder
+- [ ] S001-T4 Gate tests and evidence (S001-AC1, S001-AC2, S001-AC4, S001-AC5, S001-AC6, S001-AC7, S001-AC13, S001-AC14) · after: S001-T3; the AC4 and AC5 lines also wait for Faiz to switch protection on (S003) · 2 h · engine-builder
 
 What each task holds:
 
@@ -21,11 +21,24 @@ What each task holds:
   - Rewrite `stack.setup.ts` and add `hello.spec.ts`.
   - Add the e2e backend guard on `backend/app/main.py` and `backend/alembic/versions/0000_baseline.py`.
   - Fill every FILL marker in `ci.yml` and `.pre-commit-config.yaml`.
+  - Add `scripts/tests` to the default roots of `scripts/check_ac_coverage.py`, and skip
+    `scripts/tests/test_check_ac_coverage.py`, whose S003 and S004 IDs are made-up test data. Add a unit test for both.
+    Without this, no test in `scripts/tests` counts, and every ticked task that relies on one fails.
 
   world-builder leads because most of the work is frontend and Playwright. The migration has no tables, and the CI
-  edits are values. If T1 goes past 4 hours, stop and ask Faiz; do not stack a second PR on an unmerged branch.
+  edits are values.
+
+  **Question for Faiz: T1 breaks the 1-to-4-hour rule on purpose. Do you accept that?** The estimate is about 7 hours.
+  No smaller PR can merge, because `main` is red today and nothing merges while "CI passed" is red (D-035). Any part
+  left out keeps a job red.
+  - Mechanical, about 1 hour: the parking moves and the FILL values.
+  - Debugging risk, the other 6 hours: the new frontend and its lockfile, the Playwright rework, and the CI loop for
+    e2e, dependencies and migrations. That loop can only run in CI, because this machine has no Postgres or Docker.
+
+  The other way is a spec revision so AC3 and AC7 name a later PR. If T1 passes 8 hours, stop and ask Faiz; do not
+  stack a second PR on an unmerged branch.
 - **S001-T2.**
-  - Add the Vite version plugin and `build/commitVersion.ts` with its test.
+  - Add the Vite version plugin and `src/version/commitVersion.ts` with its test.
   - Remove `VITE_API_BASE_URL` and `VITE_API_KEY` from `frontend/Dockerfile`, then add `ARG RAILWAY_GIT_COMMIT_SHA`
     and the nginx `location = /version`.
   - Add `frontend/railway.json`.
@@ -34,11 +47,17 @@ What each task holds:
 - **S001-T3.** Rewrite `smoke.yml` (push to `main`, manual and daily runs, read-only) and `e2e/smoke/smoke.spec.ts`.
   Add `scripts/smoke_live.py` and its tests. world-builder leads because the smoke project lives in `frontend/`; the
   Python script uses the standard library only.
-- **S001-T4.** Add `scripts/tests/test_s001_gate.py`, `scripts/pr_links.py` and its tests. Start `evidence.md` with
-  the AC2, AC4 and AC5 lines. The AC11 and AC12 lines are added at `/verify`, once the page is live, so this task does
-  not wait on Faiz's look.
+- **S001-T4.** Add `scripts/tests/test_s001_gate.py`, `scripts/pr_links.py` and its tests. Start `evidence.md`.
+  - The AC2 line lands when Faiz has named the kit run's test result.
+  - The AC4 and AC5 lines land when Faiz has switched protection on (S003) and pasted the `gh api` output.
+  - The AC11 and AC12 lines are added at `/verify`. AC12 needs a deploy that passes AC8 and AC9.
+
+  T4 can merge with any of these lines still missing. While the spec is not Done, the coverage script only warns.
 
 ## AC coverage
+
+Tests in `scripts/tests` are methods of a `unittest.TestCase` class named `test_s001_acN_...`, because CI runs
+`python3 -m unittest discover`. Vitest collects only `frontend/src/**`.
 
 Each criterion is proved in exactly one place: one task, or `/verify` for AC11 and AC12. "Also" names earlier parts that help.
 
@@ -52,7 +71,7 @@ Each criterion is proved in exactly one place: one task, or `/verify` for AC11 a
 | S001-AC6 | S001-T4 | unit and CI "PR check" | `scripts/tests/test_s001_gate.py` | |
 | S001-AC7 | S001-T4 | unit, plus the CI PR check on T1's PR | `scripts/tests/test_pr_links.py` | T1 is that PR |
 | S001-AC8 | S001-T3 | e2e smoke | `frontend/e2e/smoke/smoke.spec.ts` | T1: `frontend/e2e/journeys/hello.spec.ts`, `frontend/src/App.test.tsx` |
-| S001-AC9 | S001-T3 | e2e smoke | `frontend/e2e/smoke/smoke.spec.ts` | T2: `frontend/build/commitVersion.test.ts` |
+| S001-AC9 | S001-T3 | e2e smoke | `frontend/e2e/smoke/smoke.spec.ts` | T2: `frontend/src/version/commitVersion.test.ts` |
 | S001-AC10 | S001-T3 | unit contract | `scripts/tests/test_smoke_read_only.py` | |
 | S001-AC11 [manual] | `/verify`, after S001-T3 | manual, evidence added at /verify | Faiz. `evidence.md`: "S001-AC11, date, Faiz, phone model: saw hello, load time judged" | |
 | S001-AC12 [manual] | `/verify`, after S001-T3 | manual, evidence added at /verify | truth-checker in `/verify`. `evidence.md`: "S001-AC12, date, truth-checker: status words on the Spec issue match git and the smoke run" | |
@@ -60,9 +79,9 @@ Each criterion is proved in exactly one place: one task, or `/verify` for AC11 a
 | S001-AC14 | S001-T4 | unit, applied by spec-checker | `scripts/tests/test_pr_links.py` | T1's PR is checked |
 | S001-AC15 | S001-T3 | unit and e2e smoke | `scripts/tests/test_smoke_live.py` | |
 | S001-AC16 | S001-T3 | e2e smoke | `frontend/e2e/smoke/smoke.spec.ts` | T1: `frontend/e2e/journeys/hello.spec.ts` |
-| S001-AC17 | S001-T2 | CI (gitleaks, bundle scan) and unit | `scripts/tests/test_ci_config.py` (Dockerfile takes no key argument) | T1: gitleaks job and `scan_bundle.py` green |
+| S001-AC17 | S001-T2 | CI (gitleaks, bundle scan) and unit | `scripts/tests/test_ci_config.py` (Dockerfile takes no key argument) | T1: gitleaks job and `scan_bundle.py` green. The scan passes although the Dockerfile still has `VITE_API_KEY`: CI builds without the Dockerfile, and the hello code reads no `VITE_*` value |
 
-The [manual] criteria (AC2, AC4, AC5, AC11) go on Sprint 0's look-and-judge list. `check_ac_coverage.py` counts a
+The [manual] criteria (AC2, AC4, AC5, AC11, AC12) go on Sprint 0's look-and-judge list. `check_ac_coverage.py` counts a
 [manual] criterion as covered when any line of `evidence.md` names its ID. A missing line is an error only once the
 spec's Status is Done, and a warning while it is Implementing. A ticked task never fails on a manual criterion. So
 `evidence.md` must hold the AC11 and AC12 lines before the spec is marked Done, not before.

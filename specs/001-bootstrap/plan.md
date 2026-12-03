@@ -67,14 +67,15 @@ Aladdin was not reachable from this session. "From" means a file the kit already
 | File | Change | Source |
 |---|---|---|
 | `frontend/package.json`, lockfile, `tsconfig*.json`, `eslint.config.js`, `index.html`, `src/main.tsx`, `src/App.tsx`, `src/App.test.tsx` | new | rewrite |
-| `frontend/vite.config.ts` | new in T1: `publicDir: false`, Vitest includes only `src/**` and `build/**`. T2 adds the version plugin (build, dev, preview) | rewrite |
-| `frontend/build/commitVersion.ts` and its test | new, pure | rewrite |
+| `frontend/vite.config.ts` | new in T1: `publicDir: false`, Vitest includes only `src/**` (the default would also collect Playwright specs). T2 adds the version plugin (build, dev, preview) | rewrite |
+| `frontend/src/version/commitVersion.ts` and its test | new in T2, pure; under `src/` so Vitest runs it and `check_ac_coverage.py` sees it. `vite.config.ts` imports it | rewrite |
 | `frontend/Dockerfile` | add `ARG RAILWAY_GIT_COMMIT_SHA`; remove `VITE_API_BASE_URL` and `VITE_API_KEY` (a key in the bundle breaks rule 9); add the /version `location` | `frontend/Dockerfile` |
 | `frontend/railway.json` | new: Dockerfile builder, health check `/version` (key names checked against Railway's docs by the builder) | rewrite |
 | `frontend/playwright.config.ts` | fill the port; smoke uses `SMOKE_BASE_URL` at 390 x 844 with touch | in repo |
 | `frontend/e2e/setup/stack.setup.ts`, `e2e/journeys/hello.spec.ts` | rewritten and new: the frontend answers; pre-merge copies of AC8 and AC16 (T1) and AC9 (T2), tagged `@phone`, at least one test per shard | idea from the parked file |
 | `frontend/e2e/smoke/smoke.spec.ts` | rewritten for hello; keeps the guard that stops any request that is not a GET | `frontend/e2e/smoke/smoke.spec.ts` |
 | `scripts/smoke_live.py` | new, standard library: pure `classify` and `name_cause`, plus a GET-only poll loop | rewrite |
+| `scripts/check_ac_coverage.py` and `scripts/tests/test_check_ac_coverage.py` | T1: the default test roots gain `scripts/tests`. The scan skips `scripts/tests/test_check_ac_coverage.py`, whose S003 and S004 IDs are made-up test data, not claims (no spec 003 or 004 exists, so they would be errors). A new unit test proves both. `ci.yml` needs no change: line 50 uses the defaults | in repo |
 | `scripts/pr_links.py` | new, required in T4: reads `Spec:`, `rev N` and `Task:` from a PR body, the newest Revisions row and the ticked box. Its tests carry the AC7, AC13 and AC14 test names that `check_ac_coverage.py` needs; spec-checker applies it | rewrite |
 | `backend/alembic/versions/0000_baseline.py` | new | rewrite |
 | `.github/workflows/ci.yml`, `smoke.yml`, `.pre-commit-config.yaml`, `reuse-parts/README.md`, `docs/architecture.md` (sections 4, 10, 11) | edits below | in repo |
@@ -120,6 +121,12 @@ It only reports and is never a required check.
 
 ## Test plan
 
+How each runner collects the tests: `scripts/tests` runs under `python3 -m unittest discover` (ci.yml:59), so every
+test there is a method of a `unittest.TestCase` class named `test_s001_acN_...`, never a bare function. Backend pytest
+holds no S001 test. Vitest collects only `frontend/src/**/*.test.ts(x)`. Playwright collects `e2e/journeys/` (pre-merge)
+and `e2e/smoke/` (smoke project). The coverage script scans `backend/tests`, `frontend/src`, `frontend/e2e` and, from
+T1, `scripts/tests`.
+
 | AC | Level | Test name (file) | Task |
 |---|---|---|---|
 | S001-AC1 | unit | `test_s001_ac1_every_guard_hook_is_present_and_wired` (`scripts/tests/test_s001_gate.py`) | T4 |
@@ -134,16 +141,16 @@ It only reports and is never a required check.
 | S001-AC12 | manual | `truth-checker`'s evidence line | `/verify` |
 | S001-AC15 | unit, smoke | `test_s001_ac15_each_of_four_causes`, `test_s001_ac15_one_cause_only` (`scripts/tests/test_smoke_live.py`) | T3 |
 | S001-AC16 | pre-merge, smoke | "S001-AC16 title is Mr Market and lang is en" | T1, T3 |
-| S001-AC17 | CI and unit | T1: the gitleaks job and `scan_bundle.py`. T2: `test_s001_ac17_dockerfile_takes_no_key_argument` | T1, T2 |
+| S001-AC17 | CI and unit | T1: the gitleaks job and `scan_bundle.py`, which passes with the Dockerfile's `VITE_API_KEY` lines still there: CI builds with `npm run build`, not the Dockerfile; the argument is unset, and Vite only inlines a `VITE_*` value that code reads, and the hello code reads none. T2: `test_s001_ac17_dockerfile_takes_no_key_argument` | T1, T2 |
 
 ## Task outline (for `tasks.md`; IDs written `S001-Tn`, which `check_pr.py` looks for)
 
 | Task | What | Hours |
 |---|---|---|
-| S001-T1 | Make CI green and the page say hello: park the code; add the frontend (Vite 5, React 18, page, configs); rewrite `stack.setup.ts` and add `hello.spec.ts`; add the e2e guard and the baseline migration; fill every FILL marker. This is the hello PR of AC3 and AC7 | 4 |
+| S001-T1 | Make CI green and the page say hello: park the code; add the frontend (Vite 5, React 18, page, configs); rewrite `stack.setup.ts` and add `hello.spec.ts`; add the e2e guard and the baseline migration; widen the coverage roots; fill every FILL marker. This is the hello PR of AC3 and AC7 | about 7 (exception, below) |
 | S001-T2 | Add the version address (the Vite plugin and its test), fix the Dockerfile (remove `VITE_API_KEY`, AC17's Dockerfile half), add the Railway config | 2.5 |
 | S001-T3 | Smoke workflow, smoke spec, `smoke_live.py` and their tests | 3 |
-| S001-T4 | Gate tests, `pr_links.py` and its tests, evidence lines for AC2, AC4, AC5 | 2 |
+| S001-T4 | Gate tests, `pr_links.py` (required) and its tests; evidence lines for AC2, AC4, AC5 land when Faiz has acted | 2 |
 
 The order matters. `main` is red today, and nothing merges while "CI passed" is red (D-035). So T1 must turn every job
 green on its own. That cannot be split further: without the frontend, frontend, dependencies and e2e stay red.
@@ -155,7 +162,10 @@ AC3 to name another PR. T2 to T4 each stay green on their own.
 The `VITE_API_KEY` lines (`frontend/Dockerfile:21,23`) stay on `main` between T1 and T2. They are already there, not
 new, and nothing deploys before T2: Faiz creates the Railway service only after T2 merges.
 
-If T1 passes 4 hours, stop and ask Faiz; do not stack a second PR on an unmerged branch.
+T1 is a deliberate exception to the 1-to-4-hour rule, put to Faiz as a question in `tasks.md`. Mechanical parts: the
+parking moves and the FILL values (about 1 hour). Parts with debugging risk: the new frontend and its lockfile, the
+Playwright rework and the CI loop. That loop runs only in CI, because this machine has no Postgres or Docker. If T1
+passes 8 hours, stop and ask Faiz; do not stack a second PR on an unmerged branch.
 
 ## Reviewers this plan needs
 
