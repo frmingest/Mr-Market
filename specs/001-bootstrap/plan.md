@@ -75,10 +75,10 @@ Aladdin was not reachable from this session. "From" means a file the kit already
 | `frontend/e2e/setup/stack.setup.ts`, `e2e/journeys/hello.spec.ts` | rewritten and new: the frontend answers; pre-merge copies of AC8 and AC16 (T1) and AC9 (T2), tagged `@phone`, at least one test per shard | idea from the parked file |
 | `frontend/e2e/smoke/smoke.spec.ts` | rewritten for hello; keeps the guard that stops any request that is not a GET | `frontend/e2e/smoke/smoke.spec.ts` |
 | `scripts/smoke_live.py` | new, standard library: pure `classify` and `name_cause`, plus a GET-only poll loop | rewrite |
-| `scripts/pr_links.py` | new, optional: reads `Spec:`, `rev N` and `Task:` from a PR body, the newest Revisions row and the ticked box. Extra checking beyond the spec's "Checked by: spec-checker" for AC13 and AC14 | rewrite |
+| `scripts/pr_links.py` | new, required in T4: reads `Spec:`, `rev N` and `Task:` from a PR body, the newest Revisions row and the ticked box. Its tests carry the AC7, AC13 and AC14 test names that `check_ac_coverage.py` needs; spec-checker applies it | rewrite |
 | `backend/alembic/versions/0000_baseline.py` | new | rewrite |
 | `.github/workflows/ci.yml`, `smoke.yml`, `.pre-commit-config.yaml`, `reuse-parts/README.md`, `docs/architecture.md` (sections 4, 10, 11) | edits below | in repo |
-| `specs/001-bootstrap/evidence.md` | AC2, AC4, AC5, AC11, AC12 lines | new |
+| `specs/001-bootstrap/evidence.md` | AC2, AC4, AC5 lines in T4; AC11 and AC12 lines added at `/verify` | new |
 
 ## CI: every FILL marker
 
@@ -123,14 +123,15 @@ It only reports and is never a required check.
 | AC | Level | Test name (file) | Task |
 |---|---|---|---|
 | S001-AC1 | unit | `test_s001_ac1_every_guard_hook_is_present_and_wired` (`scripts/tests/test_s001_gate.py`) | T4 |
-| S001-AC2, AC4, AC5, AC11 | manual | `evidence.md` lines | T4, after T3 for AC11 |
+| S001-AC2, AC4, AC5 | manual | `evidence.md` lines | T4 |
+| S001-AC11 | manual | `evidence.md` line, Faiz on his phone | `/verify` |
 | S001-AC3 | unit | in `scripts/tests/test_ci_config.py`: `test_s001_ac3_no_fill_marker_in_ci_or_precommit`; `test_s001_ac3_no_job_switched_off` (no `if: false`; `continue-on-error` only in nightly visual; `ci-passed` needs all eight; exactly two file guards, keyed on `backend/app/main.py` and `scripts/check_fixtures.py`, each printing `::warning::`); `test_s001_ac3_pinned_versions_agree` | T1 |
 | S001-AC6 | unit | `test_s001_ac6_missing_template_spec_or_task_is_named` (loads `.claude/hooks/check_pr.py` unchanged) | T4 |
-| S001-AC7, AC13, AC14 | CI PR check and `spec-checker`; optional unit | `test_s001_ac7_...`, `test_s001_ac13_...`, `test_s001_ac14_...` (`scripts/tests/test_pr_links.py`) | T4 |
+| S001-AC7, AC13, AC14 | CI PR check and `spec-checker`; unit | `test_s001_ac7_...`, `test_s001_ac13_...`, `test_s001_ac14_...` (`scripts/tests/test_pr_links.py`) | T4 |
 | S001-AC8 | Vitest, pre-merge, smoke | "S001-AC8 App renders hello"; "S001-AC8 hello over https at 390x844, no redirect, no outside fetch" | T1, T3 |
 | S001-AC9 | Vitest, pre-merge, smoke | "S001-AC9 a full sha gives its first 7 characters", "... no or malformed sha gives unknown"; "S001-AC9 /version names the merge commit" | T2, T3 |
 | S001-AC10 | unit contract | `test_s001_ac10_smoke_specs_abort_non_get`, `..._poller_sends_only_get`, `..._workflow_cannot_write` (`scripts/tests/test_smoke_read_only.py`) | T3 |
-| S001-AC12 | manual | `truth-checker`'s evidence line | after T3 |
+| S001-AC12 | manual | `truth-checker`'s evidence line | `/verify` |
 | S001-AC15 | unit, smoke | `test_s001_ac15_each_of_four_causes`, `test_s001_ac15_one_cause_only` (`scripts/tests/test_smoke_live.py`) | T3 |
 | S001-AC16 | pre-merge, smoke | "S001-AC16 title is Mr Market and lang is en" | T1, T3 |
 | S001-AC17 | CI and unit | T1: the gitleaks job and `scan_bundle.py`. T2: `test_s001_ac17_dockerfile_takes_no_key_argument` | T1, T2 |
@@ -142,7 +143,7 @@ It only reports and is never a required check.
 | S001-T1 | Make CI green and the page say hello: park the code; add the frontend (Vite 5, React 18, page, configs); rewrite `stack.setup.ts` and add `hello.spec.ts`; add the e2e guard and the baseline migration; fill every FILL marker. This is the hello PR of AC3 and AC7 | 4 |
 | S001-T2 | Add the version address (the Vite plugin and its test), fix the Dockerfile (remove `VITE_API_KEY`, AC17's Dockerfile half), add the Railway config | 2.5 |
 | S001-T3 | Smoke workflow, smoke spec, `smoke_live.py` and their tests | 3 |
-| S001-T4 | Gate tests, optional `pr_links.py`, evidence lines | 2 |
+| S001-T4 | Gate tests, `pr_links.py` and its tests, evidence lines for AC2, AC4, AC5 | 2 |
 
 The order matters. `main` is red today, and nothing merges while "CI passed" is red (D-035). So T1 must turn every job
 green on its own. That cannot be split further: without the frontend, frontend, dependencies and e2e stay red.
