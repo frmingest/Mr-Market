@@ -11,8 +11,8 @@ Status: Draft
 
 ## In plain words
 
-The kit made this repo. A "hello" page now goes live through the full gate: task, PR, green checks, Faiz's merge,
-deploy, and a read-only live test. Later features then use a road known to work.
+The kit made this repo. A "hello" page will go live through the full gate: task, PR, green checks, Faiz's merge,
+deploy, and a read-only live test. Later features then reuse a proven road.
 
 ## User stories
 
@@ -27,7 +27,7 @@ deploy, and a read-only live test. Later features then use a road known to work.
 
 - **Given** `main`, made by the kit's one run (PR #2)
 - **When** CI runs
-- **Then** every guard hook is present, the hook tests pass, and the coverage script runs to the end
+- **Then** every CLAUDE.md guard hook is present, the hook tests pass, and the coverage script runs to the end
 - Checked by: CI job "Specs and hygiene"
 
 ### S001-AC2 [manual] (US1): the kit's script stays in the kit
@@ -74,8 +74,8 @@ deploy, and a read-only live test. Later features then use a road known to work.
 
 ### S001-AC8 (US3): the page is live
 
-- **Given** the merge commit pushed to `main`; the smoke polls /version, never Railway's status
-- **When** /version names it; the smoke opens the page at 390 x 844
+- **Given** AC9 passes for the merge commit; the smoke never reads Railway's status
+- **When** the smoke opens the page at 390 x 844
 - **Then** https, status 200, no login redirect; the visible text is "hello" (any case); it fetches only its files and /version
 - Checked by: e2e smoke
 
@@ -91,7 +91,7 @@ deploy, and a read-only live test. Later features then use a road known to work.
 
 - **Given** the smoke test project
 - **When** it runs live
-- **Then** it sends only GET requests; a contract test fails otherwise
+- **Then** only GET requests; a contract test fails otherwise
 - Checked by: unit
 
 ### S001-AC11 [manual] (US3): Faiz sees it
@@ -125,7 +125,7 @@ deploy, and a read-only live test. Later features then use a road known to work.
 ### S001-AC15 (US3): a red smoke names its cause
 
 - **Given** the merge commit pushed to `main`
-- **When** 5 minutes after the push the address is silent, /version lacks that commit (deploy failed or not finished), "hello" is missing, or another page check (AC8, AC16) failed
+- **When** 5 minutes after the push the address is silent, /version lacks that commit (deploy failed or not finished), "hello" is missing, or another page check than hello failed
 - **Then** the smoke is red, names that one cause, and only reports
 - Checked by: unit and e2e smoke
 
@@ -159,9 +159,9 @@ deploy, and a read-only live test. Later features then use a road known to work.
 
 ## Constraints
 
-- Constitution rules 9 to 12. Railway deploys `main` from GitHub (D-044).
+- Rules 9 to 12. Railway hosts (D-044); the plan deploys `main` from GitHub.
 - Minimum: one frontend service, version fixed at build. Includes skeleton and Railway config.
-- Until S901, the page and /version are public and show only "hello" and the commit: section 5 is deferred, not broken. S901 keeps /version open.
+- Until S901, page and /version are public, showing only "hello" and the commit: section 5 deferred, not broken. S901 keeps /version open.
 - Keys live only in Railway or repo settings. D-044's Railway checks run beside S001 (row 13).
 - S003 owns the merge gate; S001 keeps evidence. The page goes when S301 and S401 land.
 
@@ -169,9 +169,9 @@ deploy, and a read-only live test. Later features then use a road known to work.
 
 | Check | Answer |
 |---|---|
-| **Nudge check** | No. A static word moves nobody to trade |
-| **Data check** | Nothing shown or stored. No vendor beyond GitHub and Railway |
-| **Truth check** | No numbers. The commit comes from the build; missing stays "unknown" |
+| **Nudge check** | No: one static word |
+| **Data check** | None. Vendors: GitHub, Railway only |
+| **Truth check** | No numbers; build commit, missing stays "unknown" |
 | **Name check** | None |
 
 ## Out of scope
@@ -187,7 +187,7 @@ deploy, and a read-only live test. Later features then use a road known to work.
 | 1 | 2026-12-03 | Host? | Railway | D-044 | AC8 |
 | 2 | 2026-12-03 | Commit where? | /version | US4 | AC9 |
 | 3 | 2026-12-03 | Merge commit? | `main` after merge | rule 12 | AC9 |
-| 4 | 2026-12-03 | Kit ran as PR #2? | Yes; evidence: its test result | Faiz, chat | AC1, AC2 |
+| 4 | 2026-12-03 | Kit ran as PR #2? | Yes; AC2 evidence | Faiz, chat | AC1, AC2 |
 | 5 | 2026-12-03 | Green CI? | No FILL | D-035 | AC3 |
 | 6 | 2026-12-03 | Failed deploy? | Named red | rule 10 | AC15 |
 | 7 | 2026-12-03 | Red blocks? | Only reports | Faiz, chat | AC15 |
@@ -198,6 +198,7 @@ deploy, and a read-only live test. Later features then use a road known to work.
 | 12 | 2026-12-03 | Secrets? | Added | rule 9 | AC17 |
 | 13 | 2026-12-03 | D-044 checks before AC8? | No, beside S001 | Faiz, chat | Constraints |
 | 14 | 2026-12-03 | Spec status line? | Decision issue #4 | Faiz, chat | none |
+| 15 | 2026-12-03 | Why 5 minutes? | Smoke's existing wait, unmeasured; plan flags it | smoke.yml | AC15 |
 
 ## Revisions
 
