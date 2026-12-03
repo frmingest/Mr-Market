@@ -4,149 +4,202 @@ Status: Draft
 
 | | |
 |---|---|
-| Spec issue | #N (opened by the main session after this spec merges) |
-| Area | process (bootstrap, S0xx range) |
+| Spec issue | #3 |
+| Area | process (S0xx) |
 | Roadmap sprint | Sprint 0 |
-| Written by | Scrum Master / Product Owner agent (seed spec, R3b) |
+| Written by | Scrum Master agent (seed spec) |
 
 ## In plain words
 
-Faiz runs one script and gets a new repo. A page that says "hello" then goes live through the full gate: a task, a PR,
-green checks, his merge, a deploy, and a read-only test on the live address. After this, every later feature uses the
-same road, and the road is known to work.
+The kit made this repo. A "hello" page will go live through the full gate: task, PR, green checks, Faiz's merge,
+deploy, and a read-only live test. Later features then reuse a proven road.
 
 ## User stories
 
-- **S001-US1.** As the owner, I want one command to make a clean repo from the kit, so that I never copy files by hand.
-- **S001-US2.** As the owner, I want nothing to reach `main` without my merge and a green "CI passed", so that I stay in control.
-- **S001-US3.** As the owner, I want to see a page live at the real address, so that I know deploys work before real features depend on them.
-- **S001-US4.** As the owner, I want the live check to say which commit is running, so that "deployed" is proven, not assumed.
+- **S001-US1.** As the owner, I want the repo to match the kit, so that every guardrail works.
+- **S001-US2.** As the owner, I want nothing on `main` without my merge and green CI, so that I stay in control.
+- **S001-US3.** As the owner, I want a page live at the real address, so that I know deploys work.
+- **S001-US4.** As the owner, I want the live check to name the running commit, so that "deployed" is proven.
 
 ## Acceptance criteria
 
-### S001-AC1 (US1): clean repo from the kit
+### S001-AC1 (US1): the repo is what the kit makes
 
-- **Given** an empty folder and the kit
-- **When** the owner runs `bootstrap.sh` on that folder
-- **Then** it holds the rule file, the specs folder with the seed specs, the board forms, the PR template, the hooks and the CI workflow, and it is a git repo on `main` with no remote and no commit
-- Test level: unit (shell test over a temp folder)
+- **Given** `main`, made by the kit's one run (PR #2)
+- **When** CI runs
+- **Then** every CLAUDE.md guard hook is present, the hook tests pass, and the coverage script runs to the end
+- Checked by: CI job "Specs and hygiene"
 
-### S001-AC2 (US1): refuses a used folder
+### S001-AC2 [manual] (US1): the kit's script stays in the kit
 
-- **Given** a folder that already has files in it
-- **When** the owner runs `bootstrap.sh` on it
-- **Then** it stops with a plain message and changes nothing
-- Test level: unit
+- **Given** the bootstrap script, kept in the kit only
+- **When** Faiz closes Sprint 0
+- **Then** this folder's evidence names the kit run and its test result
+- Who looks: Faiz
 
-### S001-AC3 (US1): missing reuse source is listed
+### S001-AC3 (US2): "CI passed" is honestly green
 
-- **Given** `--reuse` and a source path in the copy list that does not exist
-- **When** the script runs
-- **Then** the missing path is listed by name, nothing is invented in its place, and the other rows are still copied
-- Test level: unit
+- **Given** the hello PR
+- **When** CI finishes
+- **Then** "CI passed" is green, CI and pre-commit config hold no FILL marker, and no job was switched off (except D-038's nightly visual report)
+- Checked by: unit (FILL search) and CI
 
 ### S001-AC4 [manual] (US2): `main` is protected
 
-- **Given** the repo on GitHub
-- **When** anyone, including the owner, pushes straight to `main`
-- **Then** GitHub refuses it
-- Who looks: Faiz, in the repo settings (he turns protection on; no agent can)
+- **Given** protection switched on by Faiz
+- **When** anyone pushes straight to `main`
+- **Then** GitHub refuses: a PR is required and "include administrators" is on
+- Who looks: Faiz. Evidence: `gh api repos/frmingest/Mr-Market/branches/main/protection` output
 
 ### S001-AC5 [manual] (US2): "CI passed" is required
 
-- **Given** a PR whose CI is red or still running
+- **Given** a PR whose CI is red or running
 - **When** the owner looks at the merge button
-- **Then** it cannot be pressed until the one required check "CI passed" is green (R8, D-Q1)
-- Who looks: Faiz at look-and-judge, on the hello PR
+- **Then** it stays disabled until "CI passed" is green (D-035)
+- Who looks: Faiz. Evidence: the same output
 
 ### S001-AC6 (US2): the PR template is enforced
 
-- **Given** a PR body that is not the filled-in template, or that lacks `Spec:` and `Task:` lines
+- **Given** a PR body missing the template, `Spec:` or `Task:`
 - **When** the PR is opened or edited
 - **Then** the PR check fails and names the missing part
-- Test level: unit (checker script) and CI
+- Checked by: unit and CI job "PR check (template, spec link)"
 
-### S001-AC7 (US3): the hello page, behind the gate
+### S001-AC7 (US3): the hello PR names spec and task
 
-- **Given** a Task issue for the hello page, opened by the main session after the spec merged
-- **When** one task PR carries the page, its test and the ticked task box
-- **Then** the PR names `Spec: S001, rev 1` and `Task: S001-T1`, "CI passed" is green, and Faiz's merge puts it on `main`
-- Test level: CI
+- **Given** the hello Task issue, opened after the spec PR merged
+- **When** its one PR is opened
+- **Then** it names `Spec: S001, rev N` and `Task: S001-T1`, and the PR check is green
+- Checked by: CI
 
 ### S001-AC8 (US3): the page is live
 
-- **Given** the merge to `main`
-- **When** the deploy finishes
-- **Then** the live address shows the word "hello" in the first screen, over HTTPS, with no login prompt for this one page and no real data on it
-- Test level: e2e smoke, read-only
+- **Given** AC9 passes for the merge commit; the smoke never reads Railway's status
+- **When** the smoke opens the page at 390 x 844
+- **Then** https, status 200, no login redirect; the visible text is "hello" (any case); it fetches only its files and /version
+- Checked by: e2e smoke
 
 ### S001-AC9 (US4): the live app names its commit
 
 - **Given** the live address
-- **When** the smoke test asks what is running
-- **Then** the answer holds the short commit id, and it equals the merge commit on `main`
-- Test level: e2e smoke
+- **When** the smoke test sends GET /version, with no login or cookie
+- **Then** it gets 200 and `{"commit":"<7 chars>"}` equal to the merge commit's first 7 sha characters
+- The value comes from the build, never typed; without one, `"unknown"`
+- Checked by: e2e smoke
 
 ### S001-AC10 (US3): the smoke test cannot write
 
 - **Given** the smoke test project
-- **When** it runs against the live address
-- **Then** it sends no request other than GET, and a contract test fails if that changes
-- Test level: unit (contract test over the smoke files)
+- **When** it runs live
+- **Then** only GET requests; a contract test fails otherwise
+- Checked by: unit
 
 ### S001-AC11 [manual] (US3): Faiz sees it
 
 - **Given** the verified live page
-- **When** Faiz opens the address on his phone
-- **Then** he sees "hello" and the page loads in a few seconds
-- Who looks: Faiz at look-and-judge
+- **When** Faiz opens it on his phone
+- **Then** he sees "hello" and judges the load time
+- Who looks: Faiz
 
-### S001-AC12 (US4): status words follow checks
+### S001-AC12 [manual] (US4): status words follow checks
 
-- **Given** the hello task has been merged
+- **Given** the hello task merged
 - **When** the main session writes status on the Spec issue
-- **Then** it says "merged" until AC8 and AC9 pass, then "deployed", then "verified live" only when every AC here is tested or has an evidence line
-- Who looks: `truth-checker` in `/verify` (see workflow.md, status words)
+- **Then** "merged" until a deploy passes AC8 and AC9, then "deployed"; "verified live" once every criterion is tested or evidenced
+- Who looks: `truth-checker` in `/verify`; result: an evidence line
+
+### S001-AC13 (US3): the PR names the current rev
+
+- **Given** the hello PR
+- **When** reviewed
+- **Then** its `rev N` equals the newest Revisions row on `main`
+- Checked by: `spec-checker`
+
+### S001-AC14 (US3): the task box is ticked in the same PR
+
+- **Given** the hello PR
+- **When** reviewed
+- **Then** it ticks the hello task's box
+- Checked by: `spec-checker`
+
+### S001-AC15 (US3): a red smoke names its cause
+
+- **Given** the merge commit pushed to `main`
+- **When** 5 minutes after the push the address is silent, /version lacks that commit (deploy failed or not finished), "hello" is missing, or another page check than hello failed
+- **Then** the smoke is red, names that one cause, and only reports
+- Checked by: unit and e2e smoke
+
+### S001-AC16 (US3): a screen reader can name the page
+
+- **Given** the live page
+- **When** the smoke test reads it
+- **Then** its title is "Mr Market" and its language "en"
+- Checked by: e2e smoke
+
+### S001-AC17 (US2): no secret in the repo
+
+- **Given** the hello PR and full history
+- **When** CI runs
+- **Then** the gitleaks job and the bundle secret check are green
+- Checked by: CI
 
 ## States that are easy to forget
 
 | State | Covered by |
 |---|---|
-| Empty (nothing to show yet) | not applicable: the page is one word |
-| Unknown data (shows as fog) | not applicable: no data |
-| Error or offline | S001-AC8 fails the smoke test when the address does not answer; a failed deploy keeps the old page |
-| First visit and return visit | not applicable: no state |
-| Phone, portrait | S001-AC11 |
-| Reduced motion | not applicable: no motion |
-| Screen reader | not applicable here; S201 owns Plain view and screen-reader lines |
+| Empty | n/a: one word |
+| Unknown data | AC9, AC15 |
+| Stale | AC15 |
+| Error or offline | AC15, AC12 |
+| First run | AC12 |
+| First and return visit | n/a: no state |
+| Phone, portrait | AC8, AC11 |
+| Reduced motion | n/a: no motion |
+| Screen reader | AC16 |
 
 ## Constraints
 
-- Constitution rules on status honesty, one PR per task and the ticked box in the same PR.
-- No secret in the repo. The deploy token and any key live in the host's settings only (S901 owns login).
-- The hello page is the only page. It is removed or replaced when S301 and S401 land.
+- Rules 9 to 12. Railway hosts (D-044); the plan deploys `main` from GitHub.
+- One frontend service, version fixed at build, with skeleton and Railway config.
+- Public until S901 (only "hello" and the commit): section 5 deferred, not broken. /version stays open.
+- Keys only in Railway or repo settings. D-044 checks run beside S001.
+- S003 owns the merge gate. The page goes when S301 and S401 land.
 
 ## Checks every spec answers
 
 | Check | Answer |
 |---|---|
-| **Nudge check** | No. A static word moves nobody to trade or return |
-| **Data check** | Shows and stores nothing. The commit id is not personal data. No new vendor beyond the repo host and the deploy host, which the Compliance Officer's vendor list must already name |
-| **Truth check** | No numbers shown. The commit id comes from the build, not from a person or an LLM |
-| **Name check** | No new name or art |
+| **Nudge check** | No: one static word |
+| **Data check** | None. Vendors: GitHub, Railway only |
+| **Truth check** | No numbers; build commit, missing stays "unknown" |
+| **Name check** | None |
 
 ## Out of scope
 
-- Login (S901), the API and database (S401), the 3D scene (S301), the full test harness (S601).
-- Creating the GitHub repo and the Project board: Faiz does this once; S002 lists the steps.
+- Login (S901), API and database (S401), 3D (S301), test harness (S601).
+- The kit's bootstrap script; the gate rules (S003); the board (S002).
 - Any real holding, price or LLM call.
 
 ## Clarifications log
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | | Which host serves the hello page: the Railway service from the start, or a static page first? Recommended: the Railway service, so the road is the real one | | Faiz | none |
-| 2 | | Is the commit id shown in the page footer or only at a read-only address? Recommended: a read-only address, so the page stays one word | | Faiz | AC9 |
+| 1 | 2026-12-03 | Host? | Railway | D-044 | AC8 |
+| 2 | 2026-12-03 | Commit where? | /version | US4 | AC9 |
+| 3 | 2026-12-03 | Merge commit? | Post-merge `main` | rule 12 | AC9 |
+| 4 | 2026-12-03 | Kit ran as PR #2? | Yes | Faiz, chat | AC1, AC2 |
+| 5 | 2026-12-03 | Green CI? | No FILL | D-035 | AC3 |
+| 6 | 2026-12-03 | Failed deploy? | Named red | rule 10 | AC15 |
+| 7 | 2026-12-03 | Red blocks? | Only reports | Faiz, chat | AC15 |
+| 8 | 2026-12-03 | AC7 mixed | Split | rule 11 | AC13, AC14 |
+| 9 | 2026-12-03 | Protection owner? | S003 | roadmap | AC4, AC5 |
+| 10 | 2026-12-03 | Page untestable | Fixed | rule 9 | AC8 |
+| 11 | 2026-12-03 | States | Added | skill | AC16 |
+| 12 | 2026-12-03 | Secrets? | Added | rule 9 | AC17 |
+| 13 | 2026-12-03 | D-044 checks before AC8? | No | Faiz, chat | Constraints |
+| 14 | 2026-12-03 | Spec status line? | #4 | Faiz, chat | none |
+| 15 | 2026-12-03 | Why 5 minutes? | Existing wait, unmeasured | smoke.yml | AC15 |
+| 16 | 2026-12-03 | PR questions | Yes: D-049 to D-053 | Faiz, chat | none |
 
 ## Revisions
 
