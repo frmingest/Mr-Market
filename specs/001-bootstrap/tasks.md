@@ -30,7 +30,7 @@ What each task holds:
   edits are values.
 
   T1 is estimated at about 7 h, above the 1-4 h rule (constitution section 4), because main is red and no smaller PR
-  can be green; Faiz is asked in the spec PR body; his merge accepts the exception.
+  can be green; Faiz accepted the exception on 2026-12-03 (D-049).
   - Mechanical, about 1 hour: the parking moves and the FILL values.
   - Debugging risk, the other 6 hours: the new frontend and its lockfile, the Playwright rework, and the CI loop for
     e2e, dependencies and migrations. That loop can only run in CI, because this machine has no Postgres or Docker.

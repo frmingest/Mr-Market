@@ -33,8 +33,7 @@ Undo: revert the PRs and redeploy the old build in Railway. No data exists.
 | 9 | Smoke runs on a push to `main`, a manual run and the daily schedule, not on `deployment_status` | Keep `deployment_status` | A failed deploy sends no success status and produced no run. A push always gives a run | 10 |
 | 10 | Every push to `main` redeploys: no watch paths, "Wait for CI" off | Watch `frontend/**` | Otherwise a docs merge leaves /version on an older commit and the smoke turns red | 10 |
 
-Proposed for the main session to add to `specs/decisions.md`: decision 8 (a CI step may wait for a missing file),
-decision 10 (every merge redeploys) and decision 4 (parking the frontend in `reuse-parts`).
+Recorded in `specs/decisions.md` as D-050 (a CI step may wait for a missing file), D-051 (every merge redeploys) and D-052 (parking the frontend in `reuse-parts`).
 
 ## Data
 
@@ -165,7 +164,7 @@ The `VITE_API_KEY` lines (`frontend/Dockerfile:21,23`) stay on `main` between T1
 new, and nothing deploys before T2: Faiz creates the Railway service only after T2 merges.
 
 T1 is estimated at about 7 h, above the 1-4 h rule (constitution section 4), because main is red and no smaller PR can
-be green; Faiz is asked in the spec PR body; his merge accepts the exception. Mechanical parts: the
+be green; Faiz accepted the exception on 2026-12-03 (D-049). Mechanical parts: the
 parking moves and the FILL values (about 1 hour). Parts with debugging risk: the new frontend and its lockfile, the
 Playwright rework and the CI loop. That loop runs only in CI, because this machine has no Postgres or Docker. If T1
 passes 8 hours, stop and ask Faiz; do not stack a second PR on an unmerged branch.
