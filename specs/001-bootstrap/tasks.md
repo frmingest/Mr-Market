@@ -7,7 +7,7 @@ Spec: `specs/001-bootstrap/specification.md`, rev 1. Plan: `specs/001-bootstrap/
 One task is one branch and one PR against `main`, in this order. Each starts with its failing test. A box is ticked in
 the task's own PR, and the line lists only criteria whose tests land in that PR, so the coverage check stays green.
 
-- [ ] S001-T1 Make CI green and the page say hello (S001-AC3; pre-merge copies of S001-AC8, S001-AC16) · after: none · about 7 h, a deliberate exception (below) · world-builder
+- [ ] S001-T1 Make CI green and the page say hello (S001-AC3; pre-merge copies of S001-AC8, S001-AC16; touches the CI part of AC17, gitleaks and bundle scan, proved in S001-T2) · after: none · about 7 h, a deliberate exception (below) · world-builder
 - [ ] S001-T2 Version address, Dockerfile without a key, Railway config (S001-AC9 unit, S001-AC17) · after: S001-T1 · 2.5 h · world-builder
 - [ ] S001-T3 Read-only smoke after every merge (S001-AC8, S001-AC9, S001-AC10, S001-AC15, S001-AC16) · after: S001-T2 · 3 h · world-builder
 - [ ] S001-T4 Gate tests and evidence (S001-AC1, S001-AC6, S001-AC7, S001-AC13, S001-AC14) · after: S001-T3 · 2 h · engine-builder
@@ -30,7 +30,7 @@ What each task holds:
   edits are values.
 
   T1 is estimated at about 7 h, above the 1-4 h rule (constitution section 4), because main is red and no smaller PR
-  can be green; Faiz's answer is in the spec PR.
+  can be green; Faiz is asked in the spec PR body; his merge accepts the exception.
   - Mechanical, about 1 hour: the parking moves and the FILL values.
   - Debugging risk, the other 6 hours: the new frontend and its lockfile, the Playwright rework, and the CI loop for
     e2e, dependencies and migrations. That loop can only run in CI, because this machine has no Postgres or Docker.

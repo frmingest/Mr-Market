@@ -54,14 +54,16 @@ No formulas exist. The commit function is the only logic, and it is tested.
 No 3D: no draw-call change, no phone tier. New packages: runtime `react@18`, `react-dom@18`. Dev: `vite@5`,
 `@vitejs/plugin-react`, `typescript`, `vitest`, `@playwright/test` (exact version), `eslint`, `@eslint/js`,
 `typescript-eslint`, `globals`, `@types/react`, `@types/react-dom`, `@types/node`. All are in the stack or its
-linters. None sends data, so the PR body says `Third-party register: no change, build and UI tools send nothing`.
+linters. None sends data, so the PR body says `Third-party register: no change, build and UI tools send nothing`. Licences
+are reported by `scripts/licence_report.py` in T1; the builder records the result.
 Bundle: about 45 kB gzip (an estimate). The CI budget is 80 kB gzip for `dist/assets/*.js`; S301 raises it with a
 measurement.
 
 ## Build: files and reuse
 
 Aladdin was not reachable from this session. "From" means a file the kit already copied into this repo, checked with
-`ls`. Reused files keep a provenance comment; in the Dockerfile it is line 2, after `# syntax=`. Every file stays under
+`ls`. Reused files keep a provenance comment. `frontend/Dockerfile` line 2 is a description, not a provenance line: if the
+file is reused from Aladdin, T2 adds the provenance line after `# syntax=`. Every file stays under
 150 lines, except the generated lockfile. `ci.yml` (462 lines, made by the kit) gains about 10 lines.
 
 | File | Change | Source |
@@ -97,7 +99,7 @@ Aladdin was not reachable from this session. "From" means a file the kit already
 
 Today hygiene, backend and secrets are green. Frontend, dependencies and e2e-report fail only because
 `package-lock.json` is missing; migrations goes green through decision 7 and e2e through decision 8. `ci-passed` keeps
-all eight jobs. Nightly is outside "CI passed" and stays red ("no tests found") until S601. Letting it pass with no
+all eight jobs. Nightly is outside "CI passed". It may stay red ("no tests found") until S601; not checked here. Letting it pass with no
 tests would hide lost tests later.
 
 ## Smoke (`smoke.yml`)
@@ -163,7 +165,7 @@ The `VITE_API_KEY` lines (`frontend/Dockerfile:21,23`) stay on `main` between T1
 new, and nothing deploys before T2: Faiz creates the Railway service only after T2 merges.
 
 T1 is estimated at about 7 h, above the 1-4 h rule (constitution section 4), because main is red and no smaller PR can
-be green; Faiz's answer is in the spec PR. Mechanical parts: the
+be green; Faiz is asked in the spec PR body; his merge accepts the exception. Mechanical parts: the
 parking moves and the FILL values (about 1 hour). Parts with debugging risk: the new frontend and its lockfile, the
 Playwright rework and the CI loop. That loop runs only in CI, because this machine has no Postgres or Docker. If T1
 passes 8 hours, stop and ask Faiz; do not stack a second PR on an unmerged branch.
