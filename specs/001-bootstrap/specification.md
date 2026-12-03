@@ -7,7 +7,7 @@ Status: Draft
 | Spec issue | #3 |
 | Area | process (S0xx) |
 | Roadmap sprint | Sprint 0 |
-| Written by | Scrum Master / Product Owner agent (seed spec, R3b) |
+| Written by | Scrum Master agent (seed spec) |
 
 ## In plain words
 
@@ -32,7 +32,7 @@ deploy, and a read-only live test. Later features then use a road known to work.
 
 ### S001-AC2 [manual] (US1): the kit's script stays in the kit
 
-- **Given** the bootstrap script and its tests, kept in the kit repo only
+- **Given** the bootstrap script, kept in the kit only
 - **When** Faiz closes Sprint 0
 - **Then** this folder's evidence names the kit run and its test result
 - Who looks: Faiz
@@ -47,7 +47,7 @@ deploy, and a read-only live test. Later features then use a road known to work.
 ### S001-AC4 [manual] (US2): `main` is protected
 
 - **Given** protection switched on by Faiz
-- **When** anyone, the owner included, pushes straight to `main`
+- **When** anyone pushes straight to `main`
 - **Then** GitHub refuses: a PR is required and "include administrators" is on
 - Who looks: Faiz. Evidence: `gh api repos/frmingest/Mr-Market/branches/main/protection` output
 
@@ -55,12 +55,12 @@ deploy, and a read-only live test. Later features then use a road known to work.
 
 - **Given** a PR whose CI is red or running
 - **When** the owner looks at the merge button
-- **Then** it stays disabled until "CI passed", the one required check, is green (D-035)
+- **Then** it stays disabled until "CI passed" is green (D-035)
 - Who looks: Faiz. Evidence: the same output
 
 ### S001-AC6 (US2): the PR template is enforced
 
-- **Given** a PR body that is not the filled template, or lacks `Spec:` and `Task:`
+- **Given** a PR body missing the template, `Spec:` or `Task:`
 - **When** the PR is opened or edited
 - **Then** the PR check fails and names the missing part
 - Checked by: unit and CI job "PR check (template, spec link)"
@@ -74,9 +74,9 @@ deploy, and a read-only live test. Later features then use a road known to work.
 
 ### S001-AC8 (US3): the page is live
 
-- **Given** Faiz's merge and Railway reporting a successful deploy
-- **When** the smoke test opens the live address at 390 x 844
-- **Then** https, status 200, no login redirect; "hello" (any case) is the only word; it fetches only its files and /version
+- **Given** the merge commit pushed to `main`; the smoke polls /version, never Railway's status
+- **When** /version names it; the smoke opens the page at 390 x 844
+- **Then** https, status 200, no login redirect; the visible text is "hello" (any case); it fetches only its files and /version
 - Checked by: e2e smoke
 
 ### S001-AC9 (US4): the live app names its commit
@@ -113,7 +113,7 @@ deploy, and a read-only live test. Later features then use a road known to work.
 - **Given** the hello PR
 - **When** reviewed
 - **Then** its `rev N` equals the newest Revisions row on `main`
-- Checked by: `spec-checker` (the PR check ignores the rev)
+- Checked by: `spec-checker`
 
 ### S001-AC14 (US3): the task box is ticked in the same PR
 
@@ -124,8 +124,8 @@ deploy, and a read-only live test. Later features then use a road known to work.
 
 ### S001-AC15 (US3): a red smoke names its cause
 
-- **Given** a deploy of `main`
-- **When** it fails, gives no answer within 5 minutes, serves another commit, or lacks "hello"
+- **Given** the merge commit pushed to `main`
+- **When** 5 minutes after the push the address is silent, /version lacks that commit (a failed deploy), or "hello" is missing
 - **Then** the smoke is red, names that one cause, and only reports
 - Checked by: unit and e2e smoke
 
@@ -160,9 +160,9 @@ deploy, and a read-only live test. Later features then use a road known to work.
 ## Constraints
 
 - Constitution rules 9 to 12. Railway deploys `main` from GitHub (D-044).
-- The smoke skips failed deploys today; AC15 needs that fixed.
 - Minimum: one frontend service, version fixed at build. Includes skeleton and Railway config.
-- S901 keeps /version open. Keys live only in Railway or repo settings.
+- Until S901, the page and /version are public and show only "hello" and the commit: section 5 is deferred, not broken. S901 keeps /version open.
+- Keys live only in Railway or repo settings. D-044's Railway checks run beside S001 (row 13).
 - S003 owns the merge gate; S001 keeps evidence. The page goes when S301 and S401 land.
 
 ## Checks every spec answers
@@ -187,7 +187,7 @@ deploy, and a read-only live test. Later features then use a road known to work.
 | 1 | 2026-12-03 | Host? | Railway | D-044 | AC8 |
 | 2 | 2026-12-03 | Commit where? | /version | US4 | AC9 |
 | 3 | 2026-12-03 | Merge commit? | `main` after merge | rule 12 | AC9 |
-| 4 | 2026-12-03 | Kit already ran? | Open: waiting for Faiz. Recommended: check kit output | Faiz | AC1, AC2 |
+| 4 | 2026-12-03 | Did the kit run as PR #2? | Open: waiting for Faiz. Recommended: yes; evidence is its test result (AC2) | Faiz | AC1, AC2 |
 | 5 | 2026-12-03 | Green CI? | No FILL | D-035 | AC3 |
 | 6 | 2026-12-03 | Failed deploy? | Named red | rule 10 | AC15 |
 | 7 | 2026-12-03 | Red blocks? | Open: waiting for Faiz. Recommended: only reports | Faiz | AC15 |
@@ -196,7 +196,7 @@ deploy, and a read-only live test. Later features then use a road known to work.
 | 10 | 2026-12-03 | Page untestable | Fixed | rule 9 | AC8 |
 | 11 | 2026-12-03 | States | Added | skill | AC16 |
 | 12 | 2026-12-03 | Secrets? | Added | rule 9 | AC17 |
-| 13 | 2026-12-03 | Wait for D-044 checks? | Open: waiting for Faiz. Recommended: no | Faiz | Constraints |
+| 13 | 2026-12-03 | Must Railway region and backup checks (D-044) finish before AC8? | Open: waiting for Faiz. Recommended: no, they run beside S001 | Faiz | Constraints |
 
 ## Revisions
 
