@@ -67,7 +67,7 @@ Aladdin was not reachable from this session. "From" means a file the kit already
 | File | Change | Source |
 |---|---|---|
 | `frontend/package.json`, lockfile, `tsconfig*.json`, `eslint.config.js`, `index.html`, `src/main.tsx`, `src/App.tsx`, `src/App.test.tsx` | new | rewrite |
-| `frontend/vite.config.ts` | new: version plugin (build, dev, preview), `publicDir: false`, Vitest includes only `src/**` and `build/**` | rewrite |
+| `frontend/vite.config.ts` | new in T1: `publicDir: false`, Vitest includes only `src/**` and `build/**`. T2 adds the version plugin (build, dev, preview) | rewrite |
 | `frontend/build/commitVersion.ts` and its test | new, pure | rewrite |
 | `frontend/Dockerfile` | add `ARG RAILWAY_GIT_COMMIT_SHA`; remove `VITE_API_BASE_URL` and `VITE_API_KEY` (a key in the bundle breaks rule 9); add the /version `location` | `frontend/Dockerfile` |
 | `frontend/railway.json` | new: Dockerfile builder, health check `/version` (key names checked against Railway's docs by the builder) | rewrite |
@@ -133,14 +133,14 @@ It only reports and is never a required check.
 | S001-AC12 | manual | `truth-checker`'s evidence line | after T3 |
 | S001-AC15 | unit, smoke | `test_s001_ac15_each_of_four_causes`, `test_s001_ac15_one_cause_only` (`scripts/tests/test_smoke_live.py`) | T3 |
 | S001-AC16 | pre-merge, smoke | "S001-AC16 title is Mr Market and lang is en" | T1, T3 |
-| S001-AC17 | CI and unit | the gitleaks job; `scan_bundle.py`; `test_s001_ac17_dockerfile_takes_no_key_argument` | T1, T2 |
+| S001-AC17 | CI and unit | T1: the gitleaks job and `scan_bundle.py`. T2: `test_s001_ac17_dockerfile_takes_no_key_argument` | T1, T2 |
 
 ## Task outline (for `tasks.md`; IDs written `S001-Tn`, which `check_pr.py` looks for)
 
 | Task | What | Hours |
 |---|---|---|
 | S001-T1 | Make CI green and the page say hello: park the code; add the frontend (Vite 5, React 18, page, configs); rewrite `stack.setup.ts` and add `hello.spec.ts`; add the e2e guard and the baseline migration; fill every FILL marker. This is the hello PR of AC3 and AC7 | 4 |
-| S001-T2 | Add the version address, fix the Dockerfile, add the Railway config | 2.5 |
+| S001-T2 | Add the version address (the Vite plugin and its test), fix the Dockerfile (remove `VITE_API_KEY`, AC17's Dockerfile half), add the Railway config | 2.5 |
 | S001-T3 | Smoke workflow, smoke spec, `smoke_live.py` and their tests | 3 |
 | S001-T4 | Gate tests, optional `pr_links.py`, evidence lines | 2 |
 
@@ -149,7 +149,12 @@ green on its own. That cannot be split further: without the frontend, frontend, 
 Without the baseline migration, migrations stays red. Without the moves, tsc and Vitest fail on the 3D code.
 
 The FILL clean-up is small but rides in T1, because AC3 binds it to the hello PR. A separate clean-up task would need
-AC3 to name another PR. T2 to T4 each stay green on their own. Faiz creates the Railway service after T2 merges.
+AC3 to name another PR. T2 to T4 each stay green on their own.
+
+The `VITE_API_KEY` lines (`frontend/Dockerfile:21,23`) stay on `main` between T1 and T2. They are already there, not
+new, and nothing deploys before T2: Faiz creates the Railway service only after T2 merges.
+
+If T1 passes 4 hours, stop and ask Faiz; do not stack a second PR on an unmerged branch.
 
 ## Reviewers this plan needs
 
@@ -173,4 +178,4 @@ Revert the task PRs in reverse order. Redeploy the previous Railway build, or de
   `SMOKE_BASE_URL`. Check the region and backups (D-044). Switch on protection (S003) and paste its output. Look on his
   phone (AC11). No secret goes in the repo.
 
-This plan is over 1,500 words because it lists every FILL marker and the order that keeps each PR green, both asked for.
+This plan is over 1,500 words because it lists every FILL marker and the order that keeps each PR green: AC3 binds the FILL clean-up to one PR, and main is red.
