@@ -15,6 +15,7 @@ a margin of safety or a price target, and nothing ranks on it (CLAUDE.md Rule 1:
 deterministic arithmetic; nothing here invents an assumption, the discount rate
 and terminal growth rate are supplied by the caller).
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass

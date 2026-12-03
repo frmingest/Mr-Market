@@ -18,6 +18,7 @@ Conventions used throughout this module:
   what's "normal") — flagging what a number *means* is the persona's job,
   computing it correctly is this module's job.
 """
+
 from __future__ import annotations
 
 import itertools
@@ -90,9 +91,7 @@ def owner_earnings(
     period (a use of cash, so it's subtracted) — pass 0 when unknown rather
     than omitting it, so every call site is explicit about the assumption.
     """
-    return (
-        net_income + depreciation_and_amortization - capex - working_capital_change
-    )
+    return net_income + depreciation_and_amortization - capex - working_capital_change
 
 
 # --- Balance-sheet health / financial fortress (Brain Step 2) --------------
@@ -222,7 +221,9 @@ def pearson_correlation(x: Sequence[Decimal], y: Sequence[Decimal]) -> Decimal:
     decide how to report "cannot be computed" for that pair.
     """
     if len(x) != len(y):
-        raise ValueError(f"Cannot compute correlation: series lengths differ ({len(x)} vs {len(y)})")
+        raise ValueError(
+            f"Cannot compute correlation: series lengths differ ({len(x)} vs {len(y)})"
+        )
     if len(x) < 2:
         raise ValueError("Cannot compute correlation: need at least 2 points")
     mx, my = mean(x), mean(y)

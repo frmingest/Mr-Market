@@ -10,6 +10,7 @@ SQLAlchemy engine event bumps it for every statement. Sync route handlers
 run in a worker thread whose context is a copy, but the dict object is
 shared, so the counts still land on the right request.
 """
+
 from __future__ import annotations
 
 import time
@@ -35,7 +36,9 @@ def _after(conn, cursor, statement, parameters, context, executemany):
     if stats is None:
         return
     stats["queries"] += 1
-    stats["db_seconds"] += time.perf_counter() - getattr(context, "_aladdin_t0", time.perf_counter())
+    stats["db_seconds"] += time.perf_counter() - getattr(
+        context, "_aladdin_t0", time.perf_counter()
+    )
 
 
 class TimingMiddleware(BaseHTTPMiddleware):

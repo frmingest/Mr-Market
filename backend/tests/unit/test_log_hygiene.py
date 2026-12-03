@@ -1,4 +1,5 @@
 """app/config/log_hygiene.py: no API key in logs or tracebacks, yfinance's pandas warning hidden, others kept."""
+
 from __future__ import annotations
 
 import io
@@ -84,17 +85,35 @@ def _emit(message: str, module_name: str) -> list[warnings.WarningMessage]:
         warnings.simplefilter("always")
         quiet_noisy_libraries()  # adds the ignore rule on top of "always"
         warnings.warn_explicit(
-            message, DeprecationWarning, filename=f"/x/{module_name}.py", lineno=1, module=module_name
+            message,
+            DeprecationWarning,
+            filename=f"/x/{module_name}.py",
+            lineno=1,
+            module=module_name,
         )
     return caught
 
 
 def test_yfinance_inplace_warning_is_hidden() -> None:
-    assert _emit("The inplace keyword in DataFrame.sort_index is deprecated", "yfinance.utils") == []
+    assert (
+        _emit(
+            "The inplace keyword in DataFrame.sort_index is deprecated",
+            "yfinance.utils",
+        )
+        == []
+    )
 
 
 def test_same_warning_from_our_code_is_still_shown() -> None:
-    assert len(_emit("The inplace keyword in DataFrame.sort_index is deprecated", "app.services.x")) == 1
+    assert (
+        len(
+            _emit(
+                "The inplace keyword in DataFrame.sort_index is deprecated",
+                "app.services.x",
+            )
+        )
+        == 1
+    )
 
 
 def test_other_yfinance_warnings_are_still_shown() -> None:

@@ -10,6 +10,7 @@ claude/llm-usage-ledger-and-rate-limit-estimation.md. Sprint 3 adds the
 valuation engine's market-data/risk-free-rate provider config (see
 app/providers/yfinance_provider.py, app/providers/fred_risk_free_rate_provider.py).
 """
+
 from functools import lru_cache
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -81,7 +82,9 @@ class Settings(BaseSettings):
     # (see claude/llm-provider-alternatives-2026-09-17.md and
     # claude/mistral-fallback-provider-2026-09-17.md). "none" is fully inert
     # — the default, so nothing changes until this is explicitly set.
-    llm_fallback_provider: str = "none"  # "none" | "mistral" | "google_ai_studio" | "ollama"
+    llm_fallback_provider: str = (
+        "none"  # "none" | "mistral" | "google_ai_studio" | "ollama"
+    )
     mistral_api_key: str | None = None
     mistral_model_name: str = "mistral-small-latest"
     mistral_rate_limit_rpm: int = 30  # conservative default, not vendor-confirmed
@@ -308,7 +311,9 @@ class Settings(BaseSettings):
     # Reuses PriceHistoryObservation (Sprint 12) for tickers, FX pairs and the
     # benchmark index alike — no dedicated staleness setting needed here.
     performance_lookback_days_default: int = 365
-    performance_max_lookback_days: int = 730  # yfinance daily history tops out around 2y in practice
+    performance_max_lookback_days: int = (
+        730  # yfinance daily history tops out around 2y in practice
+    )
     # Oslo Børs Benchmark Index (yfinance ticker) — a reasonable default for a
     # NOK-denominated, largely Oslo-listed portfolio. Override per-request via
     # GET /performance/portfolio?benchmark=... (e.g. "^GSPC" for the S&P 500).
@@ -374,7 +379,9 @@ class Settings(BaseSettings):
     # only reading announcement metadata. Keyless, same host as above.
     newsweb_filing_provider: str = "newsweb"  # "newsweb" | "none"
     newsweb_filing_timeout_seconds: float = 30.0
-    newsweb_filing_max_download_mb: int = 300  # the raw .zip/.xhtml attachment as downloaded
+    newsweb_filing_max_download_mb: int = (
+        300  # the raw .zip/.xhtml attachment as downloaded
+    )
     # "Fetch every available year" (2026-09-26, Faiz's ask): an absolute
     # calendar year, not a rolling day-count, so the window always reaches
     # this far back no matter how much later "today" is. 2022 is Faiz's own backstop for "around when ESEF/
@@ -388,7 +395,9 @@ class Settings(BaseSettings):
     # user notes — CLAUDE.md Rule 4) followed by a reconciliation pass
     # (blind output + the holding's own notes, if any).
     active_analysis_schema_version: str = "v1"  # app/domain/analysis_schema/
-    active_analysis_prompt_version: str = "v2"  # prompts/analysis/{blind,reconciliation}_vN.md (v2: document excerpts)
+    active_analysis_prompt_version: str = (
+        "v2"  # prompts/analysis/{blind,reconciliation}_vN.md (v2: document excerpts)
+    )
     active_analysis_assumptions_version: str = "v1"  # app/domain/analysis_assumptions/
     # Sprint 6: uploaded-document passages in the evidence packet
     # (app/services/analysis/document_excerpts.py). ~4,000 tokens fits the
@@ -413,14 +422,26 @@ class Settings(BaseSettings):
     # Sprint 8 (F9): the fund / ETF analysis path (app/services/funds/).
     # Separate versions so a fund run never picks up the single-company
     # schema/prompts or vice versa.
-    active_fund_analysis_schema_version: str = "fund_v1"  # app/domain/analysis_schema/fund_v1.py
-    active_fund_analysis_prompt_version: str = "fund_v1"  # prompts/analysis/{blind,reconciliation}_fund_v1.md
+    active_fund_analysis_schema_version: str = (
+        "fund_v1"  # app/domain/analysis_schema/fund_v1.py
+    )
+    active_fund_analysis_prompt_version: str = (
+        "fund_v1"  # prompts/analysis/{blind,reconciliation}_fund_v1.md
+    )
     # 2026-10-07: bond / money-market funds ("income") and physical-metal
     # ETCs ("commodity") take their own paths (app/services/instruments/).
-    active_income_analysis_schema_version: str = "income_v1"  # app/domain/analysis_schema/income_v1.py
-    active_income_analysis_prompt_version: str = "income_v1"  # prompts/analysis/{blind,reconciliation}_income_v1.md
-    active_commodity_analysis_schema_version: str = "commodity_v1"  # app/domain/analysis_schema/commodity_v1.py
-    active_commodity_analysis_prompt_version: str = "commodity_v1"  # prompts/analysis/{blind,reconciliation}_commodity_v1.md
+    active_income_analysis_schema_version: str = (
+        "income_v1"  # app/domain/analysis_schema/income_v1.py
+    )
+    active_income_analysis_prompt_version: str = (
+        "income_v1"  # prompts/analysis/{blind,reconciliation}_income_v1.md
+    )
+    active_commodity_analysis_schema_version: str = (
+        "commodity_v1"  # app/domain/analysis_schema/commodity_v1.py
+    )
+    active_commodity_analysis_prompt_version: str = (
+        "commodity_v1"  # prompts/analysis/{blind,reconciliation}_commodity_v1.md
+    )
 
 
 @lru_cache

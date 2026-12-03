@@ -18,6 +18,7 @@ Voice rules every line obeys (CLAUDE.md "truth over flattery"):
 CLAUDE.md Rule 3: once these have been shown for real, do not edit a template
 in place. Add `advisor_lines_v2.py` and bump `ADVISOR_LINES_ACTIVE`.
 """
+
 from __future__ import annotations
 
 from typing import Literal, NamedTuple

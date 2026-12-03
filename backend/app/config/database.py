@@ -7,6 +7,7 @@ Models live under app/models/ and share app.models.base.Base — this module
 does not define its own Base, so Alembic (alembic/env.py) and every ORM model
 agree on one metadata object.
 """
+
 from __future__ import annotations
 
 from collections.abc import Generator
@@ -24,7 +25,12 @@ settings = get_settings()
 # dropped on the way ("server closed the connection unexpectedly").
 # pool_pre_ping only checks a connection when it is taken from the pool.
 # These are libpq connection options, so only for a postgres URL.
-_PG_KEEPALIVES = {"keepalives": 1, "keepalives_idle": 60, "keepalives_interval": 10, "keepalives_count": 5}
+_PG_KEEPALIVES = {
+    "keepalives": 1,
+    "keepalives_idle": 60,
+    "keepalives_interval": 10,
+    "keepalives_count": 5,
+}
 
 
 def _connect_args(url: str) -> dict[str, int]:
@@ -32,12 +38,18 @@ def _connect_args(url: str) -> dict[str, int]:
 
 
 engine = (
-    create_engine(settings.database_url, pool_pre_ping=True, connect_args=_connect_args(settings.database_url))
+    create_engine(
+        settings.database_url,
+        pool_pre_ping=True,
+        connect_args=_connect_args(settings.database_url),
+    )
     if settings.database_url
     else None
 )
 SessionLocal = (
-    sessionmaker(bind=engine, autoflush=False, autocommit=False) if engine is not None else None
+    sessionmaker(bind=engine, autoflush=False, autocommit=False)
+    if engine is not None
+    else None
 )
 
 
@@ -49,9 +61,7 @@ def get_db() -> Generator[Session, None, None]:
     endpoint that depends on this needs a real database connection.
     """
     if SessionLocal is None:
-        raise RuntimeError(
-            "DATABASE_URL is not configured — see backend/.env.example"
-        )
+        raise RuntimeError("DATABASE_URL is not configured — see backend/.env.example")
     db = SessionLocal()
     try:
         yield db

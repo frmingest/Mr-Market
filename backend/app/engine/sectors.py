@@ -17,6 +17,7 @@ in URL paths (`/research/sectors/{sector}`). `sector` stays nullable — "not ye
 is still a valid, honest state; it's a free-text drift into ten spellings
 of "Energy" that this closes off.
 """
+
 from __future__ import annotations
 
 SECTORS: tuple[str, ...] = (
@@ -57,4 +58,6 @@ FINANCIAL_SECTOR_KEYWORDS: tuple[str, ...] = ("financ", "bank", "insur")
 
 def is_financial_sector(sector: str | None) -> bool:
     lowered = (sector or "").lower()
-    return bool(lowered) and any(keyword in lowered for keyword in FINANCIAL_SECTOR_KEYWORDS)
+    return bool(lowered) and any(
+        keyword in lowered for keyword in FINANCIAL_SECTOR_KEYWORDS
+    )

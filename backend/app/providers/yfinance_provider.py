@@ -18,6 +18,7 @@ FX pairs use yfinance's own ticker convention: "{from}{to}=X" (e.g.
 "USDNOK=X" for how many NOK one USD buys) — a real, documented Yahoo
 Finance symbol format, not invented here.
 """
+
 from __future__ import annotations
 
 import threading
@@ -108,7 +109,9 @@ class YFinanceMarketDataProvider(MarketDataProvider):
             fast_info = yf_ticker.fast_info
         except Exception:  # noqa: BLE001 - vendor SDK can raise anything; falls through to the next path
             fast_info = None
-        price = _to_decimal(_get(fast_info, "last_price") or _get(fast_info, "lastPrice"))
+        price = _to_decimal(
+            _get(fast_info, "last_price") or _get(fast_info, "lastPrice")
+        )
         currency = _get(fast_info, "currency")
         if price is not None and currency:
             return price, str(currency).upper()
@@ -118,7 +121,9 @@ class YFinanceMarketDataProvider(MarketDataProvider):
         except Exception:  # noqa: BLE001 - vendor SDK can raise anything; falls through to the next path
             info = None
         if info:
-            price = _to_decimal(info.get("currentPrice") or info.get("regularMarketPrice"))
+            price = _to_decimal(
+                info.get("currentPrice") or info.get("regularMarketPrice")
+            )
             currency = info.get("currency")
             if price is not None and currency:
                 return price, str(currency).upper()
@@ -136,16 +141,23 @@ class YFinanceMarketDataProvider(MarketDataProvider):
 
         return None, None
 
-    def get_current_price(self, ticker: str, *, currency_hint: str | None = None) -> PricePoint:
+    def get_current_price(
+        self, ticker: str, *, currency_hint: str | None = None
+    ) -> PricePoint:
         yf_ticker = self._ticker(ticker)
-        price, currency = self._price_and_currency(yf_ticker, currency_hint=currency_hint)
+        price, currency = self._price_and_currency(
+            yf_ticker, currency_hint=currency_hint
+        )
         if price is None or currency is None:
             raise MarketDataUnavailableError(
                 f"yfinance has no current price/currency for {ticker!r} "
                 "(tried fast_info, info, and history — all empty or unusable)"
             )
         return PricePoint(
-            price=price, currency=currency, observed_at=datetime.now(timezone.utc), provider=self.name
+            price=price,
+            currency=currency,
+            observed_at=datetime.now(timezone.utc),
+            provider=self.name,
         )
 
     def get_daily_price_history(
@@ -158,7 +170,11 @@ class YFinanceMarketDataProvider(MarketDataProvider):
         the smallest covering one rather than passed through as an exact
         window; the caller trims to the exact lookback it wants."""
         yf_ticker = self._ticker(ticker)
-        period = "2y" if days > 400 else ("1y" if days > 95 else ("3mo" if days > 25 else "1mo"))
+        period = (
+            "2y"
+            if days > 400
+            else ("1y" if days > 95 else ("3mo" if days > 25 else "1mo"))
+        )
         try:
             history = yf_ticker.history(period=period, interval="1d", auto_adjust=True)
         except Exception as exc:  # pragma: no cover
@@ -166,7 +182,9 @@ class YFinanceMarketDataProvider(MarketDataProvider):
                 f"yfinance daily history lookup failed for {ticker!r}: {exc}"
             ) from exc
         if history is None or history.empty:
-            raise MarketDataUnavailableError(f"yfinance returned no daily price history for {ticker!r}")
+            raise MarketDataUnavailableError(
+                f"yfinance returned no daily price history for {ticker!r}"
+            )
 
         try:
             fast_info = yf_ticker.fast_info
@@ -183,10 +201,16 @@ class YFinanceMarketDataProvider(MarketDataProvider):
             ts = observed_at.to_pydatetime()
             if ts.tzinfo is None:
                 ts = ts.replace(tzinfo=timezone.utc)
-            points.append(PricePoint(price=close, currency=currency, observed_at=ts, provider=self.name))
+            points.append(
+                PricePoint(
+                    price=close, currency=currency, observed_at=ts, provider=self.name
+                )
+            )
 
         if not points:
-            raise MarketDataUnavailableError(f"yfinance daily history for {ticker!r} had no usable close prices")
+            raise MarketDataUnavailableError(
+                f"yfinance daily history for {ticker!r} had no usable close prices"
+            )
         return points
 
     def get_fx_rate(self, from_currency: str, to_currency: str) -> FxRate:
@@ -195,8 +219,11 @@ class YFinanceMarketDataProvider(MarketDataProvider):
         now = datetime.now(timezone.utc)
         if from_currency == to_currency:
             return FxRate(
-                from_currency=from_currency, to_currency=to_currency, rate=Decimal(1),
-                observed_at=now, provider=self.name,
+                from_currency=from_currency,
+                to_currency=to_currency,
+                rate=Decimal(1),
+                observed_at=now,
+                provider=self.name,
             )
 
         symbol = f"{from_currency}{to_currency}=X"
@@ -206,8 +233,11 @@ class YFinanceMarketDataProvider(MarketDataProvider):
             raise MarketDataUnavailableError(f"yfinance has no FX rate for {symbol!r}")
 
         return FxRate(
-            from_currency=from_currency, to_currency=to_currency, rate=rate,
-            observed_at=now, provider=self.name,
+            from_currency=from_currency,
+            to_currency=to_currency,
+            rate=rate,
+            observed_at=now,
+            provider=self.name,
         )
 
     def get_split_history(self, ticker: str) -> list[SplitEvent]:

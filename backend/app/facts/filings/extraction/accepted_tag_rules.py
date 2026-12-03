@@ -15,6 +15,7 @@ The block between the markers is rewritten by the export (see
 `app/services/tag_export.py`); keep the markers and the one-row-per-line shape.
 This module imports nothing from the extractor so `ixbrl.py` can read it.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass

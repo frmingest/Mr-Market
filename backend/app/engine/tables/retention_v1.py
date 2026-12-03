@@ -14,6 +14,7 @@ judged. CLAUDE.md Rule 3: once used for real, a change is a new
 The functions are pure and idempotent: pruning twice keeps what pruning once
 kept, because a surviving frame is always the latest of its week or month.
 """
+
 from __future__ import annotations
 
 from collections.abc import Iterable
@@ -40,7 +41,9 @@ def get_retention(version: str) -> RetentionRules:
         raise ValueError(f"unknown retention version {version!r}") from exc
 
 
-def frames_to_keep(days: Iterable[date], *, today: date, rules: RetentionRules = RETENTION_V1) -> set[date]:
+def frames_to_keep(
+    days: Iterable[date], *, today: date, rules: RetentionRules = RETENTION_V1
+) -> set[date]:
     """The subset of stored frame `days` that survives pruning today."""
     ordered = sorted(set(days))
     keep: set[date] = set()

@@ -1,4 +1,5 @@
 """Pydantic schemas for the game-mode API (app/api/game.py, 2026-10-01)."""
+
 from __future__ import annotations
 
 from datetime import date, datetime
@@ -11,7 +12,9 @@ from pydantic import BaseModel, Field
 Structure = Literal["keep", "outpost", "bullion", "granary"]
 SizeClass = Literal["great", "medium", "small", "tiny", "unknown"]
 MoatTier = Literal["wide", "narrow", "none", "unsurveyed", "not_applicable"]
-WallMaterial = Literal["basalt", "granite", "brick", "timber", "rotted", "unsurveyed", "not_applicable"]
+WallMaterial = Literal[
+    "basalt", "granite", "brick", "timber", "rotted", "unsurveyed", "not_applicable"
+]
 Freshness = Literal["fresh", "weathered", "overgrown", "unsurveyed", "not_applicable"]
 Shantytown = Literal["none", "light", "heavy"]
 VaultLevel = Literal["deep", "stocked", "thin", "empty", "unsurveyed"]
@@ -322,7 +325,9 @@ class SiegeBacktestHoldingOut(BaseModel):
     beta_basis: Literal["without_episode", "all_days"] | None = None
     predicted: Decimal | None = None
     actual: Decimal | None = None
-    error: Decimal | None = None  # actual - predicted; negative = fell more than the page said
+    error: Decimal | None = (
+        None  # actual - predicted; negative = fell more than the page said
+    )
     reason: str | None = None
     caution: str | None = None
 
@@ -371,8 +376,13 @@ class SiegeBacktestOut(BaseModel):
 # --- Sprint 24 (2026-10-04): stored-frame changes, Ravens (G15), Night Watch (G16) ---
 
 ChangeKind = Literal[
-    "tower_added", "tower_removed", "tower_resized", "wall_changed", "moat_changed",
-    "thesis_changed", "weather_changed",
+    "tower_added",
+    "tower_removed",
+    "tower_resized",
+    "wall_changed",
+    "moat_changed",
+    "thesis_changed",
+    "weather_changed",
 ]
 
 
@@ -632,18 +642,24 @@ class StandingWireOut(BaseModel):
     ticker: str
     name: str
     label: str | None
-    holding_id: UUID | None = None  # the tower the wire stands on (exact id, never matched by ticker)
+    holding_id: UUID | None = (
+        None  # the tower the wire stands on (exact id, never matched by ticker)
+    )
 
 
 class StandingOut(BaseModel):
     """The courtyard Standing: derived fresh from stored facts, never saved, can go down."""
 
     version: str
-    demo: bool  # True: this is the sample fortress, so nothing counts and the level is 0
+    demo: (
+        bool  # True: this is the sample fortress, so nothing counts and the level is 0
+    )
     level: int
     max_level: int
     title: str | None
     next_step: str | None  # None once every built level is held
     gates: list[StandingGateOut]
     gaps: list[StandingGapOut]  # named gaps in force for towers that stand today
-    wires: list[StandingWireOut] = []  # fired, unseen wires on towers that stand (empty for the sample)
+    wires: list[
+        StandingWireOut
+    ] = []  # fired, unseen wires on towers that stand (empty for the sample)

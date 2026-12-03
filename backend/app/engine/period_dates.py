@@ -7,6 +7,7 @@ nearest historical price) and app/services/valuation/holding_valuation.py
 the same year-extraction/approximation logic, so it lives here once
 rather than being duplicated.
 """
+
 from __future__ import annotations
 
 import re

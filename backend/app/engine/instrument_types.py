@@ -19,6 +19,7 @@ Sprint 8 added the fund path and 2026-10-07 the income and commodity paths
 (see ANALYZABLE_TYPES below); the equity-only roll-ups still use
 EQUITY_ANALYZABLE_TYPES.
 """
+
 from __future__ import annotations
 
 import re
@@ -64,7 +65,9 @@ EQUITY_ANALYZABLE_TYPES = STOCK_ANALYSIS_TYPES | FUND_ANALYSIS_TYPES
 # (readiness, queue, pipeline) use ANALYZABLE_TYPES.
 INCOME_ANALYSIS_TYPES = frozenset({BOND_FUND, MONEY_MARKET_FUND})
 COMMODITY_ANALYSIS_TYPES = frozenset({COMMODITY_ETC})
-ANALYZABLE_TYPES = EQUITY_ANALYZABLE_TYPES | INCOME_ANALYSIS_TYPES | COMMODITY_ANALYSIS_TYPES
+ANALYZABLE_TYPES = (
+    EQUITY_ANALYZABLE_TYPES | INCOME_ANALYSIS_TYPES | COMMODITY_ANALYSIS_TYPES
+)
 # Everything that is a wrapper (has Fund facts: profile, returns, holdings
 # lists) rather than a single company.
 WRAPPER_TYPES = ANALYZABLE_TYPES - STOCK_ANALYSIS_TYPES
@@ -103,6 +106,7 @@ def analysis_path(instrument_type: str) -> str | None:
         return PATH_COMMODITY
     return None
 
+
 _LABELS: dict[str, str] = {
     STOCK: "Stock",
     EQUITY_ETF: "Equity ETF",
@@ -130,7 +134,9 @@ _ETF_PATTERN = re.compile(r"\betf\b", re.IGNORECASE)
 # Mutual funds (UCITS verdipapirfond). Many Norwegian fund names carry no
 # marker at all ("Heimdal Utbytte A") — those fall through to STOCK and are
 # re-tagged by hand on the Holdings page.
-_FUND_PATTERN = re.compile(r"\b(fund|fond|aksjefond|indeksfond|indeks|index)\b", re.IGNORECASE)
+_FUND_PATTERN = re.compile(
+    r"\b(fund|fond|aksjefond|indeksfond|indeks|index)\b", re.IGNORECASE
+)
 
 
 # Norwegian/Nordic fund managers whose product names often carry no marker
@@ -139,7 +145,9 @@ _FUND_PATTERN = re.compile(r"\b(fund|fond|aksjefond|indeksfond|indeks|index)\b",
 # money-market fund and "Alfred Berg Nordic High Yield" a bond fund; a bare
 # manager-name product is an equity fund. Deliberately a short list: a name
 # like "DNB" or "Storebrand" is also a listed company.
-_FUND_MANAGER_PATTERN = re.compile(r"^(heimdal|alfred berg|skagen|holberg|delphi)\b", re.IGNORECASE)
+_FUND_MANAGER_PATTERN = re.compile(
+    r"^(heimdal|alfred berg|skagen|holberg|delphi)\b", re.IGNORECASE
+)
 
 
 def classify_instrument(name: str) -> str:

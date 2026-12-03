@@ -5,6 +5,7 @@ CLAUDE.md Rule 1: every value that becomes a FinancialLineItem is parsed
 here, in code — never by the LLM. Anything ambiguous parses to None and is
 simply not promoted to a fact (it stays in the page text).
 """
+
 from __future__ import annotations
 
 import re
@@ -59,7 +60,9 @@ def parse_statement_number(raw: object) -> Decimal | None:
     elif "," in text or "." in text:
         sep = "," if "," in text else "."
         parts = text.split(sep)
-        if len(parts) > 2 or (len(parts) == 2 and len(parts[1]) == 3 and parts[0] != "0"):
+        if len(parts) > 2 or (
+            len(parts) == 2 and len(parts[1]) == 3 and parts[0] != "0"
+        ):
             text = text.replace(sep, "")
         else:
             text = text.replace(sep, ".")
@@ -106,15 +109,30 @@ _PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(rf"^(?:fy|full[- ]?year|year)\s*{_Y}$"), PERIOD_ANNUAL),
     (re.compile(rf"^{_Y}\s*fy$"), PERIOD_ANNUAL),
     (re.compile(r"^(\d{4})\s*a?$"), PERIOD_ANNUAL),  # "2025", "2025A" (actual)
-    (re.compile(rf"^(?:ytd\s*q4|q4\s*ytd|12\s*m|fy\s*ytd|ytd\s*fy)\s*{_Y}$"), PERIOD_ANNUAL),
-    (re.compile(r"^(?:31[./ -]12[./ -]|31\s*dec(?:ember)?\.?\s*|dec(?:ember)?\.?\s*31,?\s*)(\d{4})$"),
-     PERIOD_ANNUAL),
+    (
+        re.compile(rf"^(?:ytd\s*q4|q4\s*ytd|12\s*m|fy\s*ytd|ytd\s*fy)\s*{_Y}$"),
+        PERIOD_ANNUAL,
+    ),
+    (
+        re.compile(
+            r"^(?:31[./ -]12[./ -]|31\s*dec(?:ember)?\.?\s*|dec(?:ember)?\.?\s*31,?\s*)(\d{4})$"
+        ),
+        PERIOD_ANNUAL,
+    ),
     (re.compile(rf"^q[1-4]\s*[-/']?\s*{_Y}$"), PERIOD_QUARTER),
     (re.compile(rf"^[1-4]q\s*[-/']?\s*{_Y}$"), PERIOD_QUARTER),
     (re.compile(rf"^{_Y}\s*q[1-4]$"), PERIOD_QUARTER),
-    (re.compile(rf"^(?:ytd\s*q[1-3]|q[1-3]\s*ytd|ytd|h[12]|[369]\s*m|[1-3]h)\s*{_Y}$"), PERIOD_PARTIAL),
+    (
+        re.compile(
+            rf"^(?:ytd\s*q[1-3]|q[1-3]\s*ytd|ytd|h[12]|[369]\s*m|[1-3]h)\s*{_Y}$"
+        ),
+        PERIOD_PARTIAL,
+    ),
     (re.compile(r"^\d{1,2}[./ -]\d{1,2}[./ -](\d{4})$"), PERIOD_PARTIAL),
-    (re.compile(r"^(\d{4})\s*(?:e|f|est\.?|estimate|budget|guidance)$"), PERIOD_EXCLUDED),
+    (
+        re.compile(r"^(\d{4})\s*(?:e|f|est\.?|estimate|budget|guidance)$"),
+        PERIOD_EXCLUDED,
+    ),
     (re.compile(rf"^(?:ltm|ttm)\s*{_Y}?$"), PERIOD_EXCLUDED),
 )
 
@@ -148,15 +166,30 @@ def classify_period(raw: object) -> PeriodLabel | None:
 # --- scale and currency -----------------------------------------------------
 
 _SCALE_PATTERNS: tuple[tuple[re.Pattern[str], Decimal], ...] = (
-    (re.compile(r"\b(?:billions?|bn|mrd|milliarder)\b|\b(?:nok|usd|eur|sek|dkk)\s?bn\b"), Decimal(1_000_000_000)),
-    (re.compile(r"\b(?:millions?|mill?\.?|mln|mn)\b|\bm(?:nok|usd|eur|sek|dkk)\b|\b(?:nok|usd|eur|sek|dkk)\s?m\b"),
-     Decimal(1_000_000)),
-    (re.compile(r"\b(?:thousands?|tusen)\b|\bt(?:nok|usd|eur|sek|dkk)\b|\bk(?:nok|usd|eur)\b|\b1[ .,]?000\b|'000"),
-     Decimal(1_000)),
+    (
+        re.compile(
+            r"\b(?:billions?|bn|mrd|milliarder)\b|\b(?:nok|usd|eur|sek|dkk)\s?bn\b"
+        ),
+        Decimal(1_000_000_000),
+    ),
+    (
+        re.compile(
+            r"\b(?:millions?|mill?\.?|mln|mn)\b|\bm(?:nok|usd|eur|sek|dkk)\b|\b(?:nok|usd|eur|sek|dkk)\s?m\b"
+        ),
+        Decimal(1_000_000),
+    ),
+    (
+        re.compile(
+            r"\b(?:thousands?|tusen)\b|\bt(?:nok|usd|eur|sek|dkk)\b|\bk(?:nok|usd|eur)\b|\b1[ .,]?000\b|'000"
+        ),
+        Decimal(1_000),
+    ),
 )
 _CURRENCIES = ("NOK", "USD", "EUR", "SEK", "DKK", "GBP", "CHF", "JPY", "CAD", "AUD")
 # "NOK", "MNOK", "TNOK", "USDm", "NOK bn" — but not the "NOK" inside "NOKIA".
-_CURRENCY_PATTERN = re.compile(r"(?<![A-Z])[MTK]?(" + "|".join(_CURRENCIES) + r")(?:M|BN)?(?![A-Z])")
+_CURRENCY_PATTERN = re.compile(
+    r"(?<![A-Z])[MTK]?(" + "|".join(_CURRENCIES) + r")(?:M|BN)?(?![A-Z])"
+)
 
 
 def detect_scale(text: str) -> Decimal | None:

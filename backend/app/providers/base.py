@@ -7,6 +7,7 @@ from config. CLAUDE.md Rule 1 still applies here: a provider hands back the
 raw structured record the model produced; nothing in this layer computes
 financial arithmetic.
 """
+
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
@@ -204,7 +205,9 @@ class MarketDataProvider(ABC):
     name: str
 
     @abstractmethod
-    def get_current_price(self, ticker: str, *, currency_hint: str | None = None) -> PricePoint:
+    def get_current_price(
+        self, ticker: str, *, currency_hint: str | None = None
+    ) -> PricePoint:
         """The latest traded price for `ticker`.
 
         `currency_hint` is the holding's own `trading_currency` (already
@@ -262,7 +265,9 @@ class MarketDataProvider(ABC):
         raises, and the caller (app/services/risk/price_history.py) falls
         back to a cached observation or excludes the holding with a stated
         reason — it never invents a price."""
-        raise MarketDataUnavailableError(f"{self.name} does not provide daily price history")
+        raise MarketDataUnavailableError(
+            f"{self.name} does not provide daily price history"
+        )
 
 
 # --- Risk-free-rate provider interface (Sprint 3 — DCF discount rate) ---
@@ -379,7 +384,9 @@ class CatalogueRecord:
     exchange: str  # Yahoo exchange code, e.g. "OSL"
     currency: str  # trading currency, 3 letters
     yahoo_sector: str | None = None  # the provider's own sector name, as received
-    market_cap: Decimal | None = None  # in `currency`; the provider's figure, never computed here
+    market_cap: Decimal | None = (
+        None  # in `currency`; the provider's figure, never computed here
+    )
 
 
 @dataclass

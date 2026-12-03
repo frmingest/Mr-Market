@@ -20,6 +20,7 @@ Only announcement *metadata* is captured (title, category, date, link) —
 not the body text. CLAUDE.md Rule 5: titles are issuer-written text and
 reach the LLM only inside the evidence packet, framed as data to cite.
 """
+
 from __future__ import annotations
 
 from datetime import date, datetime, timedelta, timezone
@@ -50,7 +51,9 @@ def _parse_time(value: Any) -> datetime | None:
     return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
 
 
-def parse_messages(payload: Any, *, issuer_sign: str, retrieved_at: datetime) -> list[ResearchItem]:
+def parse_messages(
+    payload: Any, *, issuer_sign: str, retrieved_at: datetime
+) -> list[ResearchItem]:
     """Pure parse of a list payload — unit-tested against a fixture."""
     if not isinstance(payload, dict) or not isinstance(payload.get("data"), dict):
         raise ResearchUnavailableError("Newsweb response had no 'data' object")
@@ -97,7 +100,10 @@ def parse_messages(payload: Any, *, issuer_sign: str, retrieved_at: datetime) ->
                 published_at=published_at,
             )
         )
-    items.sort(key=lambda i: i.published_at or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
+    items.sort(
+        key=lambda i: i.published_at or datetime.min.replace(tzinfo=timezone.utc),
+        reverse=True,
+    )
     return items
 
 
@@ -115,21 +121,33 @@ class NewswebAnnouncementsProvider:
         self._timeout = timeout_seconds
         self._client = client
 
-    def get_announcements(self, ticker: str, *, today: date | None = None) -> list[ResearchItem]:
+    def get_announcements(
+        self, ticker: str, *, today: date | None = None
+    ) -> list[ResearchItem]:
         issuer_sign = issuer_sign_for_ticker(ticker)
         if not issuer_sign:
             raise ResearchUnavailableError("no issuer sign derivable from ticker")
         end = today or datetime.now(timezone.utc).date()
         start = end - timedelta(days=self._lookback_days)
-        params = {"issuer": issuer_sign, "fromDate": start.isoformat(), "toDate": end.isoformat()}
+        params = {
+            "issuer": issuer_sign,
+            "fromDate": start.isoformat(),
+            "toDate": end.isoformat(),
+        }
         client = self._client or httpx.Client(timeout=self._timeout)
         try:
             try:
-                response = client.get(LIST_URL, params=params, headers={"Accept": "application/json"})
+                response = client.get(
+                    LIST_URL, params=params, headers={"Accept": "application/json"}
+                )
             except httpx.HTTPError as exc:
-                raise ResearchUnavailableError(f"Newsweb request failed: {exc}") from exc
+                raise ResearchUnavailableError(
+                    f"Newsweb request failed: {exc}"
+                ) from exc
             if response.status_code != 200:
-                raise ResearchUnavailableError(f"Newsweb returned HTTP {response.status_code}")
+                raise ResearchUnavailableError(
+                    f"Newsweb returned HTTP {response.status_code}"
+                )
             try:
                 payload = response.json()
             except ValueError as exc:
@@ -137,4 +155,6 @@ class NewswebAnnouncementsProvider:
         finally:
             if self._client is None:
                 client.close()
-        return parse_messages(payload, issuer_sign=issuer_sign, retrieved_at=datetime.now(timezone.utc))
+        return parse_messages(
+            payload, issuer_sign=issuer_sign, retrieved_at=datetime.now(timezone.utc)
+        )

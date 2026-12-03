@@ -1,4 +1,5 @@
 """Schemas for Storm Drill notes (3D courtyard quest 3)."""
+
 from __future__ import annotations
 
 from datetime import datetime
@@ -9,7 +10,9 @@ from pydantic import BaseModel, Field
 
 
 class StormDrillCreate(BaseModel):
-    market_drop: Decimal = Field(gt=0, lt=1, description="Market fall as a fraction (0.30 = 30%).")
+    market_drop: Decimal = Field(
+        gt=0, lt=1, description="Market fall as a fraction (0.30 = 30%)."
+    )
     plan: str = Field(min_length=1, max_length=4000)
 
 

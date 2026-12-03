@@ -7,6 +7,7 @@ of re-implementing the same pacing loop — see
 claude/gemini-retry-and-rpm-pacing-2026-09-15.md for the incident (a live
 analysis run 503'd 6/6 holdings) this pacing design fixes.
 """
+
 from __future__ import annotations
 
 import threading

@@ -4,6 +4,7 @@ Equity DCF (discounting owner earnings at the cost of equity) rather than
 FCFF at WACC — CAPM's cost of equity is exactly what that needs, and this
 rebuild has no debt-structure/WACC model to build on yet.
 """
+
 from __future__ import annotations
 
 from decimal import Decimal

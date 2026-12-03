@@ -15,6 +15,7 @@ facts and page text are identical to those from the original file (tested).
 Payloads under ``MIN_PAYLOAD_BYTES`` are left alone (tiny icons; not worth
 changing the file for).
 """
+
 from __future__ import annotations
 
 import re

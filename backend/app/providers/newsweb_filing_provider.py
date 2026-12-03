@@ -45,6 +45,7 @@ site, not a contracted API: every parse is defensive and anything
 unexpected raises NewswebFilingUnavailableError (fail visibly) rather than
 guessing.
 """
+
 from __future__ import annotations
 
 import io
@@ -86,7 +87,13 @@ _REPORT_EXTENSIONS = (".xhtml", ".htm", ".html")
 # report-first order. The PDF fallback should not blindly take "first PDF
 # in the list" when a differently-named one is clearly the presentation,
 # not the report.
-_PRESENTATION_PDF_KEYWORDS = ("presentation", "presentasjon", "webcast", "invitation", "invitasjon")
+_PRESENTATION_PDF_KEYWORDS = (
+    "presentation",
+    "presentasjon",
+    "webcast",
+    "invitation",
+    "invitasjon",
+)
 
 
 # Some issuers file their annual report under the HALF YEAR category (Jæren
@@ -152,7 +159,9 @@ def parse_report_list(
         raise NewswebFilingUnavailableError("Newsweb response had no 'data' object")
     messages = payload["data"].get("messages")
     if not isinstance(messages, list):
-        raise NewswebFilingUnavailableError("Newsweb response had no 'data.messages' list")
+        raise NewswebFilingUnavailableError(
+            "Newsweb response had no 'data.messages' list"
+        )
 
     rows: list[tuple[str, str, datetime | None]] = []
     for message in messages:
@@ -169,20 +178,28 @@ def parse_report_list(
         if not message_id or not title:
             continue
         rows.append((str(message_id), title, _parse_time(message.get("publishedTime"))))
-    rows.sort(key=lambda r: r[2] or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
+    rows.sort(
+        key=lambda r: r[2] or datetime.min.replace(tzinfo=timezone.utc), reverse=True
+    )
     return rows
 
 
 def parse_message_attachments(payload: Any) -> list[NewswebAttachmentRef]:
     """Pure parse of a /message payload -> its attachments. Unit-tested."""
     if not isinstance(payload, dict) or not isinstance(payload.get("data"), dict):
-        raise NewswebFilingUnavailableError("Newsweb message response had no 'data' object")
+        raise NewswebFilingUnavailableError(
+            "Newsweb message response had no 'data' object"
+        )
     message = payload["data"].get("message")
     if not isinstance(message, dict):
-        raise NewswebFilingUnavailableError("Newsweb message response had no 'data.message' object")
+        raise NewswebFilingUnavailableError(
+            "Newsweb message response had no 'data.message' object"
+        )
     attachments = message.get("attachments")
     if not isinstance(attachments, list):
-        raise NewswebFilingUnavailableError("Newsweb message response had no 'attachments' list")
+        raise NewswebFilingUnavailableError(
+            "Newsweb message response had no 'attachments' list"
+        )
     out: list[NewswebAttachmentRef] = []
     for att in attachments:
         if not isinstance(att, dict):
@@ -195,7 +212,9 @@ def parse_message_attachments(payload: Any) -> list[NewswebAttachmentRef]:
     return out
 
 
-def pick_esef_attachment(attachments: list[NewswebAttachmentRef]) -> NewswebAttachmentRef | None:
+def pick_esef_attachment(
+    attachments: list[NewswebAttachmentRef],
+) -> NewswebAttachmentRef | None:
     """The one attachment worth extracting facts from: a .zip (an ESEF
     package almost always ships this way) takes priority over a bare
     .xhtml/.htm attachment; a PDF-only filing (no ESEF published) is None."""
@@ -230,7 +249,9 @@ def pick_report_attachment(
     if allow_pdf_fallback:
         pdfs = [att for att in attachments if att.name.lower().endswith(".pdf")]
         for att in pdfs:
-            if not any(keyword in att.name.lower() for keyword in _PRESENTATION_PDF_KEYWORDS):
+            if not any(
+                keyword in att.name.lower() for keyword in _PRESENTATION_PDF_KEYWORDS
+            ):
                 return att, False
         if pdfs:
             return pdfs[0], False
@@ -256,7 +277,9 @@ def extract_xhtml_from_zip(data: bytes, *, max_member_bytes: int) -> tuple[str, 
     try:
         archive = zipfile.ZipFile(io.BytesIO(data))
     except zipfile.BadZipFile as exc:
-        raise NewswebFilingUnavailableError(f"the attachment is not a valid .zip file: {exc}") from exc
+        raise NewswebFilingUnavailableError(
+            f"the attachment is not a valid .zip file: {exc}"
+        ) from exc
 
     candidates = [
         info
@@ -272,7 +295,9 @@ def extract_xhtml_from_zip(data: bytes, *, max_member_bytes: int) -> tuple[str, 
             if not info.is_dir() and info.filename.lower().endswith(_REPORT_EXTENSIONS)
         ]
     if not candidates:
-        raise ZipHasNoReportError("the ESEF package has no .xhtml/.htm(l) report file inside it")
+        raise ZipHasNoReportError(
+            "the ESEF package has no .xhtml/.htm(l) report file inside it"
+        )
 
     chosen = max(candidates, key=lambda info: info.file_size)
     if chosen.file_size > max_member_bytes:
@@ -303,21 +328,34 @@ class NewswebFilingProvider:
         client = self._client or httpx.Client(timeout=self._timeout)
         try:
             try:
-                response = client.get(url, params=params, headers={"Accept": "application/json"})
+                response = client.get(
+                    url, params=params, headers={"Accept": "application/json"}
+                )
             except httpx.HTTPError as exc:
-                raise NewswebFilingUnavailableError(f"Newsweb request failed: {exc}") from exc
+                raise NewswebFilingUnavailableError(
+                    f"Newsweb request failed: {exc}"
+                ) from exc
             if response.status_code != 200:
-                raise NewswebFilingUnavailableError(f"Newsweb returned HTTP {response.status_code}")
+                raise NewswebFilingUnavailableError(
+                    f"Newsweb returned HTTP {response.status_code}"
+                )
             try:
                 return response.json()
             except ValueError as exc:
-                raise NewswebFilingUnavailableError("Newsweb returned non-JSON") from exc
+                raise NewswebFilingUnavailableError(
+                    "Newsweb returned non-JSON"
+                ) from exc
         finally:
             if self._client is None:
                 client.close()
 
     def _list_rows(
-        self, issuer_sign: str, *, start: date, end: date, category_id: int = ANNUAL_REPORT_CATEGORY_ID
+        self,
+        issuer_sign: str,
+        *,
+        start: date,
+        end: date,
+        category_id: int = ANNUAL_REPORT_CATEGORY_ID,
     ) -> list[tuple[str, str, datetime | None]]:
         payload = self._get_json(
             LIST_URL,
@@ -328,9 +366,13 @@ class NewswebFilingProvider:
                 "toDate": end.isoformat(),
             },
         )
-        return parse_report_list(payload, issuer_sign=issuer_sign, category_id=category_id)
+        return parse_report_list(
+            payload, issuer_sign=issuer_sign, category_id=category_id
+        )
 
-    def _refs_for_rows(self, rows: list[tuple[str, str, datetime | None]]) -> list[NewswebAnnualReportRef]:
+    def _refs_for_rows(
+        self, rows: list[tuple[str, str, datetime | None]]
+    ) -> list[NewswebAnnualReportRef]:
         return [
             NewswebAnnualReportRef(
                 message_id=message_id,
@@ -347,7 +389,9 @@ class NewswebFilingProvider:
     ) -> list[NewswebAnnualReportRef]:
         issuer_sign = issuer_sign.strip().upper()
         end = today or datetime.now(timezone.utc).date()
-        rows = self._list_rows(issuer_sign, start=since, end=end, category_id=category_id)
+        rows = self._list_rows(
+            issuer_sign, start=since, end=end, category_id=category_id
+        )
         return self._refs_for_rows(rows)
 
     def list_annual_reports(
@@ -366,12 +410,19 @@ class NewswebFilingProvider:
         search missed them and they were stored as quarterly reports."""
         issuer_sign = issuer_sign.strip().upper()
         end = today or datetime.now(timezone.utc).date()
-        rows = self._list_rows(issuer_sign, start=since, end=end, category_id=ANNUAL_REPORT_CATEGORY_ID)
+        rows = self._list_rows(
+            issuer_sign, start=since, end=end, category_id=ANNUAL_REPORT_CATEGORY_ID
+        )
         seen = {message_id for message_id, _, _ in rows}
-        for row in self._list_rows(issuer_sign, start=since, end=end, category_id=INTERIM_REPORT_CATEGORY_ID):
+        for row in self._list_rows(
+            issuer_sign, start=since, end=end, category_id=INTERIM_REPORT_CATEGORY_ID
+        ):
             if row[0] not in seen and looks_like_annual_report_title(row[1]):
                 rows.append(row)
-        rows.sort(key=lambda r: r[2] or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
+        rows.sort(
+            key=lambda r: r[2] or datetime.min.replace(tzinfo=timezone.utc),
+            reverse=True,
+        )
         return self._refs_for_rows(rows)
 
     def list_interim_reports(
@@ -386,7 +437,12 @@ class NewswebFilingProvider:
         end = today or datetime.now(timezone.utc).date()
         rows = [
             row
-            for row in self._list_rows(issuer_sign, start=since, end=end, category_id=INTERIM_REPORT_CATEGORY_ID)
+            for row in self._list_rows(
+                issuer_sign,
+                start=since,
+                end=end,
+                category_id=INTERIM_REPORT_CATEGORY_ID,
+            )
             if not looks_like_annual_report_title(row[1])
         ]
         return self._refs_for_rows(rows)
@@ -401,10 +457,15 @@ class NewswebFilingProvider:
             try:
                 response = client.get(
                     ATTACHMENT_URL,
-                    params={"messageId": str(message_id), "attachmentId": str(attachment_id)},
+                    params={
+                        "messageId": str(message_id),
+                        "attachmentId": str(attachment_id),
+                    },
                 )
             except httpx.HTTPError as exc:
-                raise NewswebFilingUnavailableError(f"Newsweb attachment request failed: {exc}") from exc
+                raise NewswebFilingUnavailableError(
+                    f"Newsweb attachment request failed: {exc}"
+                ) from exc
             if response.status_code != 200:
                 raise NewswebFilingUnavailableError(
                     f"Newsweb returned HTTP {response.status_code} fetching the attachment"

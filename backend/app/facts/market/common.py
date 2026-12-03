@@ -10,6 +10,7 @@ useful when a prior observation exists — it falls back to that (now-stale)
 observation with a `reason` explaining why, exactly like
 app/services/research/common.py's ResearchSnapshot.reason.
 """
+
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
@@ -33,7 +34,9 @@ COLD_REASON = "not fetched yet — it is fetched in the background after you add
 # evidence-packet step opens this scope around its valuation. Scoped to the
 # current thread / task, and only ever lifts the *cold* rule: stale values are
 # still served as they are unless the caller asked for a refresh.
-_COLD_FETCH_OK: ContextVar[bool] = ContextVar("market_data_cold_fetch_ok", default=False)
+_COLD_FETCH_OK: ContextVar[bool] = ContextVar(
+    "market_data_cold_fetch_ok", default=False
+)
 
 
 def cold_fetch_is_allowed() -> bool:
@@ -98,8 +101,14 @@ def get_or_refresh(
     """
     existing = latest()
     stale_clock = fetched_at_of or observed_at_of
-    if not force and existing is not None and _age_hours(stale_clock(existing)) <= stale_after_hours:
-        return MarketDataSnapshot(available=True, as_of=observed_at_of(existing), value=existing)
+    if (
+        not force
+        and existing is not None
+        and _age_hours(stale_clock(existing)) <= stale_after_hours
+    ):
+        return MarketDataSnapshot(
+            available=True, as_of=observed_at_of(existing), value=existing
+        )
 
     if not force and not refresh_live and existing is not None:
         return MarketDataSnapshot(
@@ -118,7 +127,9 @@ def get_or_refresh(
         # off the request, right after the holding is added
         # (app/services/warmup.py), on the PC worker's next pass, or on the
         # page's Refresh button (force=True).
-        return MarketDataSnapshot(available=False, as_of=None, value=None, reason=COLD_REASON)
+        return MarketDataSnapshot(
+            available=False, as_of=None, value=None, reason=COLD_REASON
+        )
 
     try:
         fresh = fetch_and_persist()
@@ -130,7 +141,9 @@ def get_or_refresh(
                 value=existing,
                 reason=f"refresh failed, showing cached data from {observed_at_of(existing)}: {exc}",
             )
-        return MarketDataSnapshot(available=False, as_of=None, value=None, reason=str(exc))
+        return MarketDataSnapshot(
+            available=False, as_of=None, value=None, reason=str(exc)
+        )
 
     db.commit()
     return MarketDataSnapshot(available=True, as_of=observed_at_of(fresh), value=fresh)

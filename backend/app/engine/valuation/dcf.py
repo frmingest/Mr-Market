@@ -11,6 +11,7 @@ terminal growth rate are all supplied by the caller (growth.py,
 discount_rate.py, app/domain/valuation_assumptions/) — nothing in this
 module invents an assumption of its own.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -20,7 +21,9 @@ ZERO = Decimal(0)
 ONE = Decimal(1)
 
 
-def growth_path(growth_rate: Decimal, years: int, fade_to_growth: Decimal | None = None) -> list[Decimal]:
+def growth_path(
+    growth_rate: Decimal, years: int, fade_to_growth: Decimal | None = None
+) -> list[Decimal]:
     """The growth rate applied in each explicit year (index 0 = year 1).
 
     Constant at `growth_rate` when `fade_to_growth` is None. Otherwise it
@@ -69,7 +72,9 @@ def terminal_value(
     return final_year_cash_flow * (ONE + terminal_growth_rate) / spread
 
 
-def present_value_of_cash_flows(cash_flows: list[Decimal], discount_rate: Decimal) -> Decimal:
+def present_value_of_cash_flows(
+    cash_flows: list[Decimal], discount_rate: Decimal
+) -> Decimal:
     """Sum of each cash flow (index 0 = year 1) discounted back to present
     at `discount_rate`."""
     total = ZERO
@@ -89,7 +94,9 @@ def intrinsic_equity_value(
 ) -> Decimal:
     """Total intrinsic equity value (not per-share) — present value of the
     explicit projection plus the discounted terminal value."""
-    cash_flows = project_cash_flows(base_owner_earnings, growth_rate, years, fade_to_growth)
+    cash_flows = project_cash_flows(
+        base_owner_earnings, growth_rate, years, fade_to_growth
+    )
     pv_flows = present_value_of_cash_flows(cash_flows, discount_rate)
     tv = terminal_value(cash_flows[-1], discount_rate, terminal_growth_rate)
     pv_terminal = tv / (ONE + discount_rate) ** years
@@ -107,7 +114,9 @@ def intrinsic_value_per_share(
     fade_to_growth: Decimal | None = None,
 ) -> Decimal:
     if shares_outstanding <= ZERO:
-        raise ValueError("Cannot compute per-share value: shares_outstanding must be positive")
+        raise ValueError(
+            "Cannot compute per-share value: shares_outstanding must be positive"
+        )
     total = intrinsic_equity_value(
         base_owner_earnings=base_owner_earnings,
         growth_rate=growth_rate,
@@ -233,7 +242,9 @@ def reverse_dcf_implied_growth(
     nobody should trust.
     """
     if current_price_per_share <= ZERO:
-        raise ValueError("Cannot reverse-solve DCF: current_price_per_share must be positive")
+        raise ValueError(
+            "Cannot reverse-solve DCF: current_price_per_share must be positive"
+        )
 
     def value_at(growth_rate: Decimal) -> Decimal:
         return intrinsic_value_per_share(
@@ -258,7 +269,10 @@ def reverse_dcf_implied_growth(
     for _ in range(max_iterations):
         mid = (low + high) / Decimal(2)
         mid_value = value_at(mid)
-        if abs(mid_value - current_price_per_share) <= tolerance * current_price_per_share:
+        if (
+            abs(mid_value - current_price_per_share)
+            <= tolerance * current_price_per_share
+        ):
             return mid
         if mid_value < current_price_per_share:
             low = mid

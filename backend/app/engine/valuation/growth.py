@@ -2,6 +2,7 @@
 assumption, computed from real, sourced values (FinancialLineItem-derived
 owner earnings/FCF across periods) rather than guessed (CLAUDE.md Rule 1).
 """
+
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -62,7 +63,9 @@ def profitable_run_cagr(history: Sequence[tuple[int, Decimal]]) -> RunGrowth:
         raise ValueError("Cannot compute CAGR: need at least two periods")
     last_year, last_value = history[-1]
     if last_value <= 0:
-        raise ValueError(f"Cannot compute CAGR: latest period (FY{last_year}) is not profitable")
+        raise ValueError(
+            f"Cannot compute CAGR: latest period (FY{last_year}) is not profitable"
+        )
     start = len(history) - 1
     while start > 0 and history[start - 1][1] > 0:
         start -= 1
@@ -74,10 +77,14 @@ def profitable_run_cagr(history: Sequence[tuple[int, Decimal]]) -> RunGrowth:
         )
     years = last_year - first_year
     if years <= 0:
-        raise ValueError("Cannot compute CAGR: the profitable periods do not span a full year")
+        raise ValueError(
+            "Cannot compute CAGR: the profitable periods do not span a full year"
+        )
     rate = (last_value / first_value) ** (ONE / Decimal(years)) - ONE
     skipped = tuple(year for year, _v in history[:start])
-    return RunGrowth(rate=rate, start_year=first_year, end_year=last_year, skipped_years=skipped)
+    return RunGrowth(
+        rate=rate, start_year=first_year, end_year=last_year, skipped_years=skipped
+    )
 
 
 @dataclass(frozen=True)
@@ -87,7 +94,9 @@ class NormalisedBase:
     base: Decimal  # owner earnings to project (the median of the window)
     latest: Decimal  # the latest year's owner earnings, for comparison
     years: tuple[int, ...]  # fiscal years in the window
-    volatile: bool  # True when the window is too uneven to extrapolate a growth rate from
+    volatile: (
+        bool  # True when the window is too uneven to extrapolate a growth rate from
+    )
 
 
 def normalised_base(

@@ -4,6 +4,7 @@ A drill is a pre-commitment, written BEFORE a fall: "if the market drops X%, her
 It lives in its own table on purpose. It is not a decision (so it is not a journal entry and never
 triggers a thesis check or a 6/12-month review) and it is not an order. Nothing reads it to act.
 """
+
 from __future__ import annotations
 
 import uuid
@@ -28,5 +29,7 @@ class StormDrill(Base):
     scenarios_version: Mapped[str] = mapped_column(String(16), nullable=False)
     """The siege scenarios file the slider range came from."""
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc)
+        DateTime(timezone=True),
+        nullable=False,
+        default=lambda: datetime.now(timezone.utc),
     )

@@ -7,6 +7,7 @@ primary/foreign key. Referenced by every model's `id`/`*_id` column so
 Alembic migrations (which already use this same `GUID()`, see
 alembic/versions/) and the ORM models agree on column type.
 """
+
 from __future__ import annotations
 
 import uuid

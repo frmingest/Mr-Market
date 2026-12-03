@@ -17,6 +17,7 @@ negative (it did not fall with the benchmark), and that is the point.
 CLAUDE.md Rule 1: all arithmetic is here, in code. Unknown stays unknown: too
 little history gives no number and a stated reason, never a default.
 """
+
 from __future__ import annotations
 
 import bisect
@@ -77,7 +78,9 @@ def to_nok(points: Points, fx: Points | None) -> Points:
     return out
 
 
-def _aligned_dated_returns(asset: Points, bench: Points) -> list[tuple[date, Decimal, Decimal]]:
+def _aligned_dated_returns(
+    asset: Points, bench: Points
+) -> list[tuple[date, Decimal, Decimal]]:
     """(date the return ends on, holding return, benchmark return) between
     consecutive days that both series have a close for, so two exchanges'
     different holidays do not shift one series against the other."""
@@ -130,7 +133,10 @@ def estimate_downside_beta(
     syy = sum(((y - my) ** 2 for y, _ in down), ZERO)
     sxy = sum(((x - mx) * (y - my) for y, x in down), ZERO)
     if sxx == ZERO:
-        return None, "the benchmark's down days do not vary, so no slope can be measured"
+        return (
+            None,
+            "the benchmark's down days do not vary, so no slope can be measured",
+        )
     r2 = (sxy * sxy / (sxx * syy)) if syy > ZERO else ZERO
     flat = sum(1 for y, _ in pairs if y == ZERO)
     return (
@@ -149,7 +155,9 @@ def _pct(value: Decimal) -> str:
     return f"{(value * 100).quantize(Decimal(1))}%"
 
 
-def caution_for(est: HistoryEstimate, *, weak_fit_r_squared: Decimal, flat_share_warning: Decimal) -> str | None:
+def caution_for(
+    est: HistoryEstimate, *, weak_fit_r_squared: Decimal, flat_share_warning: Decimal
+) -> str | None:
     notes: list[str] = []
     if est.r_squared < weak_fit_r_squared:
         notes.append(
@@ -187,7 +195,9 @@ def sensitivity_from_history(
             observations=est.observations,
             r_squared=est.r_squared,
             caution=caution_for(
-                est, weak_fit_r_squared=weak_fit_r_squared, flat_share_warning=flat_share_warning
+                est,
+                weak_fit_r_squared=weak_fit_r_squared,
+                flat_share_warning=flat_share_warning,
             ),
         ),
         None,

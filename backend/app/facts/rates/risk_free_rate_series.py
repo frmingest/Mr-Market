@@ -20,6 +20,7 @@ different, broader, still-deferred subsystem (macro_observations) — the
 DCF discount rate only ever needs one number per currency, not a full
 central-bank data pipeline.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass

@@ -12,6 +12,7 @@ Two things this fixes, both seen in the local worker's terminal (2026-11-22):
   matters when pandas 4 removes `inplace`; the warning filter hides that one warning and
   leaves every other warning alone.
 """
+
 from __future__ import annotations
 
 import logging
@@ -46,7 +47,9 @@ def _redacting_factory(previous):
                 record.args = ()
         if record.exc_info and record.exc_info[0] is not None:
             # The Formatter adds the traceback later; fixing exc_text now means it never sees the key.
-            record.exc_text = redact(logging.Formatter().formatException(record.exc_info))
+            record.exc_text = redact(
+                logging.Formatter().formatException(record.exc_info)
+            )
         return record
 
     setattr(factory, _INSTALLED_FLAG, True)

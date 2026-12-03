@@ -17,6 +17,7 @@ Why these values:
 - Night Watch: "overnight" is the last 36 hours (a nightly job plus slack for
   a late worker); a watch that has not reported in 36 hours is "old".
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -54,14 +55,54 @@ TIME_AND_FILINGS_V1 = TimeAndFilingsRules(
     resize_min_points=Decimal(2),
     raven_window_days=45,
     raven_measures=(
-        RavenMeasure("roic", "Return on invested capital", "points", "higher_better", Decimal("0.02")),
-        RavenMeasure("roe", "Return on equity", "points", "higher_better", Decimal("0.02")),
-        RavenMeasure("operating_margin", "Operating margin", "points", "higher_better", Decimal("0.02")),
-        RavenMeasure("net_margin", "Net margin", "points", "higher_better", Decimal("0.02")),
-        RavenMeasure("net_debt_to_ebitda", "Net debt / EBITDA", "multiple", "lower_better", Decimal("0.5")),
-        RavenMeasure("interest_coverage", "Interest cover", "multiple", "higher_better", Decimal("1.0")),
-        RavenMeasure("owner_earnings", "Owner earnings", "relative", "higher_better", Decimal("0.15")),
-        RavenMeasure("free_cash_flow", "Free cash flow", "relative", "higher_better", Decimal("0.15")),
+        RavenMeasure(
+            "roic",
+            "Return on invested capital",
+            "points",
+            "higher_better",
+            Decimal("0.02"),
+        ),
+        RavenMeasure(
+            "roe", "Return on equity", "points", "higher_better", Decimal("0.02")
+        ),
+        RavenMeasure(
+            "operating_margin",
+            "Operating margin",
+            "points",
+            "higher_better",
+            Decimal("0.02"),
+        ),
+        RavenMeasure(
+            "net_margin", "Net margin", "points", "higher_better", Decimal("0.02")
+        ),
+        RavenMeasure(
+            "net_debt_to_ebitda",
+            "Net debt / EBITDA",
+            "multiple",
+            "lower_better",
+            Decimal("0.5"),
+        ),
+        RavenMeasure(
+            "interest_coverage",
+            "Interest cover",
+            "multiple",
+            "higher_better",
+            Decimal("1.0"),
+        ),
+        RavenMeasure(
+            "owner_earnings",
+            "Owner earnings",
+            "relative",
+            "higher_better",
+            Decimal("0.15"),
+        ),
+        RavenMeasure(
+            "free_cash_flow",
+            "Free cash flow",
+            "relative",
+            "higher_better",
+            Decimal("0.15"),
+        ),
     ),
     overnight_hours=36,
     watch_old_hours=36,

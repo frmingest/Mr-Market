@@ -1,6 +1,7 @@
 """The shape every valuation-assumptions version conforms to — kept
 separate from a specific version (v1.py) so a future v2 imports the same
 dataclass rather than redefining it."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -76,7 +77,6 @@ class ValuationAssumptions:
     # Bull/bear scenarios move the ROE by this many points around base.
     financials_roe_spread: Decimal = Decimal("0.02")
 
-
     # --- v3 (2026-10-03): how the growth base is chosen ---------------------
     # "earliest_period" (v1, v2): CAGR from the earliest period on file, which
     # fails when that year is a loss. "profitable_run" (v3): CAGR over the
@@ -96,7 +96,6 @@ class ValuationAssumptions:
     normalisation_window_years: int = 5
     normalisation_min_years: int = 3
     normalisation_dispersion: Decimal = Decimal(2)
-
 
     # --- v5 (2026-10-14): which vendor betas are believable --------------------
     # A vendor beta outside [min, max] is not used: the default beta is used

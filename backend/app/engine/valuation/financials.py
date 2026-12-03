@@ -18,6 +18,7 @@ per share = justified P/B x book value per share. CLAUDE.md Rule 1: every
 number is plain arithmetic here; ROE, book value, cost of equity and g are
 all supplied by the caller from filed facts and the versioned assumptions.
 """
+
 from __future__ import annotations
 
 from collections.abc import Sequence
@@ -27,7 +28,9 @@ from decimal import Decimal
 ZERO = Decimal(0)
 
 
-def justified_price_to_book(roe: Decimal, cost_of_equity: Decimal, growth: Decimal) -> Decimal:
+def justified_price_to_book(
+    roe: Decimal, cost_of_equity: Decimal, growth: Decimal
+) -> Decimal:
     """(ROE - g) / (cost of equity - g). Never below zero: a bank whose ROE
     sits under the growth rate destroys value by growing, and its equity is
     worth no more than nothing on this basis rather than a negative number.
@@ -95,7 +98,9 @@ def financials_valuation(
     if not roes:
         raise ValueError("Cannot value on justified P/B: no ROE for any period")
     if book_value_per_share <= ZERO:
-        raise ValueError("Cannot value on justified P/B: book value per share is not positive")
+        raise ValueError(
+            "Cannot value on justified P/B: book value per share is not positive"
+        )
     average = sum(roes, ZERO) / Decimal(len(roes))
     capped = average > max_roe
     base_roe = min(average, max_roe)

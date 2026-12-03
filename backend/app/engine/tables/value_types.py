@@ -1,5 +1,6 @@
 """The shape every game-mapping version conforms to (kept apart from a
 specific version so a future v2 reuses the dataclass)."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
