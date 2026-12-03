@@ -22,6 +22,23 @@ Record quality: good. Each model table names source URL, fetch date and modifica
 
 Note: the "free packs assessment" (`docs/game/game3d-free-3d-packs-assessment-2026-10-31.md`) set the rule "CC0 or equivalent, free, no AI-generation". It also lists Quaternius as unresolved (its licence needed a check before use) and the De Alpe Siege Engine Pack as blocked (no licence line). I saw no Quaternius or De Alpe file in `frontend/public/models/`. Re-check before anyone adds them.
 
+## 1b. Model files, one row per file
+
+Copied from the per-file record in `frontend/public/models/CREDITS.md` (written in Aladdin, files fetched 2026-10-31 to 2026-11-04). The licence texts sit next to the models. Nothing here is a new claim: if CREDITS.md was wrong, this is too.
+
+| File | Made from | Author | Licence | Licence text | What we changed |
+|---|---|---|---|---|---|
+| `public/models/Barbarian.glb` | KayKit Character Pack: Adventurers 1.0 | Kay Lousberg | CC0 1.0 | `public/models/LICENSE-KayKit-Adventurers.txt` | unused animation clips removed, resampled to cut file size |
+| `public/models/Mage.glb` | KayKit Character Pack: Adventurers 1.0 | Kay Lousberg | CC0 1.0 | `public/models/LICENSE-KayKit-Adventurers.txt` | same |
+| `public/models/Rogue_Hooded.glb` | KayKit Character Pack: Adventurers 1.0 | Kay Lousberg | CC0 1.0 | `public/models/LICENSE-KayKit-Adventurers.txt` | same |
+| `public/models/scenery.glb` | KayKit Dungeon Remastered and KayKit Medieval Hexagon Pack (16 props) | Kay Lousberg | CC0 1.0 | `public/models/LICENSE-KayKit-Dungeon-Remastered.txt`, `public/models/LICENSE-KayKit-Medieval-Hexagon.txt` | pieces merged into one file; geometry and texture unchanged |
+| `public/models/horizon.glb` | KayKit Medieval Hexagon Pack (17 trees, rocks, hills, mountains) | Kay Lousberg | CC0 1.0 | `public/models/LICENSE-KayKit-Medieval-Hexagon.txt` | merged into one file; geometry and texture unchanged |
+| `public/models/forest.glb` | KayKit Forest Nature Pack 1.0 (15 trees, bushes, grass, rocks) | Kay Lousberg | CC0 1.0 | `public/models/LICENSE-KayKit-Forest-Nature.txt` | merged into one file |
+| `public/models/holding-stall.glb` | KayKit Medieval Hexagon, Dungeon Remastered, RPG Tools Bits and Resource Bits pieces | Kay Lousberg | CC0 1.0 | `public/models/LICENSE-KayKit-Medieval-Hexagon.txt`, `public/models/LICENSE-KayKit-RPG-Tools-Bits.txt`, `public/models/LICENSE-KayKit-Resource-Bits.txt`, `public/models/LICENSE-KayKit-Dungeon-Remastered.txt` | pieces merged; red and green looking pieces left out |
+| `public/models/town-palette.png` | Kenney Fantasy Town Kit 2.0 palette | Kenney | CC0 1.0 | `LICENSE-Kenney-Fantasy-Town-Kit.txt` (in Aladdin; **not copied to this repo**) | retinted by us (red cells slate blue, green cells teal) |
+
+Open item: the licence text for the Kenney palette was not carried into this repo. Copy `LICENSE-Kenney-Fantasy-Town-Kit.txt` from Aladdin before relying on that row. The holding-stall row names its parent packs from CREDITS.md's file list, which groups several holding models.
+
 ## 2. Not recorded: the gaps
 
 | Asset group | Where | Count | What is missing |
