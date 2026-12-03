@@ -187,16 +187,17 @@ deploy, and a read-only live test. Later features then use a road known to work.
 | 1 | 2026-12-03 | Host? | Railway | D-044 | AC8 |
 | 2 | 2026-12-03 | Commit where? | /version | US4 | AC9 |
 | 3 | 2026-12-03 | Merge commit? | `main` after merge | rule 12 | AC9 |
-| 4 | 2026-12-03 | Did the kit run as PR #2? | Open: waiting for Faiz. Recommended: yes; evidence is its test result (AC2) | Faiz | AC1, AC2 |
+| 4 | 2026-12-03 | Did the kit run as PR #2? | Yes; evidence is its test result (AC2) | Faiz, chat | AC1, AC2 |
 | 5 | 2026-12-03 | Green CI? | No FILL | D-035 | AC3 |
 | 6 | 2026-12-03 | Failed deploy? | Named red | rule 10 | AC15 |
-| 7 | 2026-12-03 | Red blocks? | Open: waiting for Faiz. Recommended: only reports | Faiz | AC15 |
+| 7 | 2026-12-03 | Red blocks? | Only reports | Faiz, chat | AC15 |
 | 8 | 2026-12-03 | AC7 mixed | Split | rule 11 | AC13, AC14 |
 | 9 | 2026-12-03 | Protection owner? | S003 | roadmap | AC4, AC5 |
 | 10 | 2026-12-03 | Page untestable | Fixed | rule 9 | AC8 |
 | 11 | 2026-12-03 | States | Added | skill | AC16 |
 | 12 | 2026-12-03 | Secrets? | Added | rule 9 | AC17 |
-| 13 | 2026-12-03 | Must Railway region and backup checks (D-044) finish before AC8? | Open: waiting for Faiz. Recommended: no, they run beside S001 | Faiz | Constraints |
+| 13 | 2026-12-03 | Must Railway region and backup checks (D-044) finish before AC8? | No, they run beside S001 | Faiz, chat | Constraints |
+| 14 | 2026-12-03 | Status line in spec files? | Decision issue #4 | Faiz, chat | none |
 
 ## Revisions
 
