@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1.7
 # Reused from Aladdin frontend/Dockerfile; changed for Mr Market: no key or API argument, a /version file.
 # Production image for the frontend: a Vite build served as static files
-# (see docs/architecture.md §4). Not used by local dev, which runs `npm run dev`
-# directly — see README.
+# (see docs/architecture.md §10). Not used by local dev, which runs `npm run dev`
+# directly (see the dev script in frontend/package.json).
 #
 # Build context is frontend/ itself:
 #   docker build -f frontend/Dockerfile --build-arg RAILWAY_GIT_COMMIT_SHA=<full sha> -t mr-market-web frontend
