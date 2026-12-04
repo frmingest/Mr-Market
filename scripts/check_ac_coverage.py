@@ -10,7 +10,7 @@ What it reads
       ### S003-AC2: Storm beat in two taps
       ### S003-AC5 [manual]: The yard reads as lemonade on a real phone
   `[manual]` means a person checks it (real GPU, real phone, a playtest). Everything else must have an automated test.
-- Tests: `test_*.py`, `*_test.py`, `*.test.ts(x)`, `*.spec.ts` under the test roots. A test covers an AC when the ID
+- Tests: `test_*.py`, `*_test.py`, `*.test.ts(x)`, `*.spec.ts` under the test roots (backend/tests, frontend/src, frontend/e2e, scripts/tests). A test covers an AC when the ID
   appears in the file outside a comment line, normally in the test name:
       test("S003-AC2 storm beat in two taps", ...)          (Playwright, Vitest)
       def test_s003_ac2_storm_beat_scores_one_page():        (pytest: underscores are read as dashes)
@@ -47,6 +47,8 @@ COMMENT_LINE = re.compile(r"^\s*(#|//|/\*|\*)")
 SPEC_DIR = re.compile(r"^(\d{3})-")
 TEST_GLOBS = ("test_*.py", "*_test.py", "*.test.ts", "*.test.tsx", "*.spec.ts")
 STATUSES = {"draft", "clarified", "planned", "implementing", "done", "retired"}
+# scripts/tests is a root with no exemption: a test there counts, and a made-up ID there is reported like any other.
+DEFAULT_TEST_ROOTS = [Path("backend/tests"), Path("frontend/src"), Path("frontend/e2e"), Path("scripts/tests")]
 SKIP_DIRS = {"node_modules", ".venv", "venv", "dist", "build", "__pycache__", ".git"}
 
 
@@ -169,7 +171,7 @@ def check(specs_root: Path, roots: list[Path]) -> tuple[list[str], list[str], li
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--specs", default="specs", type=Path)
-    parser.add_argument("--tests", nargs="*", type=Path, default=[Path("backend/tests"), Path("frontend/src"), Path("frontend/e2e")])
+    parser.add_argument("--tests", nargs="*", type=Path, default=DEFAULT_TEST_ROOTS)
     parser.add_argument("--summary", type=Path, help="append the markdown table here (GitHub step summary)")
     args = parser.parse_args(argv)
 
