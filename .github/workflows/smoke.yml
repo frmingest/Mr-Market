@@ -1,81 +1,82 @@
-# Post-deploy smoke test (Sprint 7, F4): read-only Playwright checks against
-# the live Railway site. Needs two repository variables (Settings -> Secrets
-# and variables -> Actions -> Variables):
-#   SMOKE_FRONTEND_URL  e.g. https://aladdin-frontend.up.railway.app
-#   SMOKE_API_URL       e.g. https://aladdin-backend.up.railway.app
-# Optional repository secret, only needed once APP_AUTH_TOKEN is set in
-# Railway (2026-09-27, see backend/app/security.py) -- unset, the smoke
-# test's direct API calls send no header, same as before this existed:
-#   SMOKE_API_KEY       must match the backend's APP_AUTH_TOKEN
-# Runs after Railway reports a successful deployment to GitHub, every
-# morning, and on demand (Actions -> Smoke test -> Run workflow).
+# Read-only smoke test of the live page (S001-T3: AC8, AC9, AC10, AC15, AC16).
+# Runs after every push to main, by hand (Actions -> Smoke test -> Run workflow) and every morning.
+# It waits up to 5 minutes for GET /version to name the merge commit, then opens the page on a phone-sized screen.
+# It only reports: it is not a required check, and it never writes (permissions below, GET only in both tools).
+# One repository variable, set by Faiz after the Railway service exists (Settings -> Secrets and variables -> Actions):
+#   SMOKE_BASE_URL   the live address, for example https://mr-market.up.railway.app
+# A push gives a run even when the deploy failed; the old deployment_status trigger gave none (plan decision 9).
 name: Smoke test
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
-  deployment_status:
   schedule:
-    - cron: "30 5 * * *" # 07:30 Oslo summer time
+    - cron: "30 5 * * *" # 06:30 Oslo winter time
 
 permissions:
   contents: read
 
+# A newer push makes an older run wait for a commit that is already replaced, so only the newest push runs.
+concurrency:
+  group: smoke-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
 jobs:
   smoke:
-    if: >-
-      github.event_name != 'deployment_status' ||
-      github.event.deployment_status.state == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
-    defaults:
-      run:
-        working-directory: frontend
+    timeout-minutes: 20
     env:
-      SMOKE_FRONTEND_URL: ${{ vars.SMOKE_FRONTEND_URL }}
-      SMOKE_API_URL: ${{ vars.SMOKE_API_URL }}
-      SMOKE_API_KEY: ${{ secrets.SMOKE_API_KEY }}
+      SMOKE_BASE_URL: ${{ vars.SMOKE_BASE_URL }}
     steps:
-      - name: Needs the two URLs
-        if: env.SMOKE_FRONTEND_URL == '' || env.SMOKE_API_URL == ''
-        # Runs before checkout, so `frontend/` does not exist yet: without this
-        # the step crashed ("working directory ... No such file") instead of
-        # printing the message below.
-        working-directory: .
-        run: |
-          echo "::error::Set the repository variables SMOKE_FRONTEND_URL and SMOKE_API_URL."
-          exit 1
       - uses: actions/checkout@v7
+      - name: Needs the live address
+        run: |
+          if [ -z "$SMOKE_BASE_URL" ]; then
+            echo "::error::Set the repository variable SMOKE_BASE_URL to the live address."
+            exit 1
+          fi
+      - name: Wait for the live page to name this commit
+        # The push time starts the 5 minutes. Manual and daily runs have none, so the window starts now.
+        env:
+          PUSHED_AT: ${{ github.event.head_commit.timestamp }}
+        run: |
+          python3 scripts/smoke_live.py wait --base "$SMOKE_BASE_URL" --expected "${GITHUB_SHA::7}" \
+            --since "$PUSHED_AT" --state smoke-state.json
       - uses: actions/setup-node@v7
         with:
           node-version: "20"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - name: Wait for the new deployment to answer
-        # Railway reports success when the container starts; give migrations
-        # and uvicorn a moment.
+      - name: Install the packages and Chromium
+        working-directory: frontend
         run: |
-          for i in $(seq 1 30); do
-            curl -sf "$SMOKE_API_URL/health" && exit 0
-            sleep 10
-          done
-          echo "::error::$SMOKE_API_URL/health did not answer in 5 minutes"
-          exit 1
-      - name: Smoke, pages (read-only)
-        id: smoke_fast
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Smoke, the page (read-only)
+        working-directory: frontend
         timeout-minutes: 8
-        run: npm run smoke:fast
-      - name: Smoke, 3D places (read-only)
-        # Runs even when the page checks failed, so one red step never hides the other. Its own timeout turns a
-        # hang into a failed step with a name; before 2026-11-13 the whole job hit the 15-minute limit and showed
-        # only "cancelled" (13 of the last 30 runs).
-        if: ${{ !cancelled() }}
-        timeout-minutes: 10
-        run: npm run smoke:3d
+        env:
+          SMOKE_EXPECTED_COMMIT: ${{ github.sha }}
+          PLAYWRIGHT_JSON_OUTPUT_NAME: smoke-results.json
+        run: |
+          export SMOKE_EXPECTED_COMMIT="${SMOKE_EXPECTED_COMMIT::7}"
+          npx playwright test --project=smoke --reporter=list,json
+      - name: Name the cause
+        if: failure()
+        run: |
+          cause="$(python3 scripts/smoke_live.py cause --expected "${GITHUB_SHA::7}" --state smoke-state.json --results frontend/smoke-results.json)"
+          echo "::error::Smoke is red: $cause"
+          echo "### Smoke is red" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Cause: $cause" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: smoke-report
-          path: frontend/playwright-report
+          path: |
+            frontend/smoke-results.json
+            frontend/test-results
+            smoke-state.json
+          if-no-files-found: ignore
           retention-days: 14
