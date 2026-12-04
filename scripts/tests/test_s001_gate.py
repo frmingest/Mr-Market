@@ -82,6 +82,7 @@ class Guards(unittest.TestCase):
                 capture_output=True,
                 text=True,
                 timeout=120,
+                check=False,
             )
             self.assertEqual(
                 done.returncode,

@@ -96,7 +96,11 @@ def check_links(body: str, spec_text: str, tasks_text: str) -> list[str]:
 
 def _git_show(root: Path, ref: str, path: str) -> str | None:
     done = subprocess.run(
-        ["git", "show", f"{ref}:{path}"], cwd=root, capture_output=True, text=True
+        ["git", "show", f"{ref}:{path}"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
     )
     return done.stdout if done.returncode == 0 else None
 
