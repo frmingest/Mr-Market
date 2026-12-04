@@ -1,0 +1,97 @@
+"""S001-AC3: "CI passed" is honestly green. Checks the CI and pre-commit config as text (standard library only).
+
+No YAML parser: the hygiene job installs nothing, so these tests read the files with regular expressions.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+CI = ROOT / ".github" / "workflows" / "ci.yml"
+PRE_COMMIT = ROOT / ".pre-commit-config.yaml"
+
+# The eight gates "CI passed" waits for. e2e-report only reports; nightly is outside "CI passed".
+GATES = {"hygiene", "backend", "migrations", "frontend", "e2e", "secrets", "dependencies", "pr-check"}
+# The only two files a CI step may wait for (D-050), each with a visible warning.
+FILE_GUARDS = {"backend/app/main.py", "scripts/check_fixtures.py"}
+
+
+def jobs(text: str) -> dict[str, str]:
+    """Split the `jobs:` block into {job id: its text}. A job id sits at two spaces of indent."""
+    body = text.split("\njobs:\n", 1)[1]
+    parts = re.split(r"^  ([a-z0-9-]+):\s*$", body, flags=re.MULTILINE)
+    return {parts[i]: parts[i + 1] for i in range(1, len(parts), 2)}
+
+
+class CiConfig(unittest.TestCase):
+    def setUp(self) -> None:
+        self.ci = CI.read_text(encoding="utf-8")
+        self.pre = PRE_COMMIT.read_text(encoding="utf-8")
+
+    def test_s001_ac3_no_fill_marker_in_ci_or_precommit(self) -> None:
+        files = [*sorted(CI.parent.glob("*.yml")), PRE_COMMIT]
+        self.assertIn(CI, files)
+        for path in files:
+            for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                self.assertNotRegex(line, r"\bFILL\b", f"{path.name}:{n} still has a FILL marker")
+
+    def test_s001_ac3_no_job_switched_off(self) -> None:
+        self.assertNotRegex(self.ci, r"(?m)^\s*(-\s+)?if:\s*(\$\{\{\s*)?false\b", "a job or step is switched off with if: false")
+        found = jobs(self.ci)
+        self.assertTrue(GATES <= set(found), f"missing jobs: {GATES - set(found)}")
+        # continue-on-error: only the nightly visual report (D-038).
+        for job, text in found.items():
+            for step in re.split(r"(?m)^      - ", text):
+                if "continue-on-error" in step:
+                    self.assertEqual(job, "nightly", f"continue-on-error in job {job}")
+                    self.assertTrue(step.startswith("name: Visual comparison"), "continue-on-error on a step other than the visual report")
+        self.assertEqual(len(re.findall("continue-on-error", self.ci)), 1)
+        # "CI passed" waits for all eight gates and for nothing else.
+        needs = re.search(r"needs:\s*\[([^\]]*)\]", found["ci-passed"])
+        self.assertIsNotNone(needs)
+        assert needs is not None
+        self.assertEqual({n.strip() for n in needs.group(1).split(",")}, GATES)
+        # Exactly two file guards; each names its file and prints ::warning::.
+        guards = re.findall(r"if \[ -f ([^ \]]+) \]", self.ci)
+        self.assertEqual(set(guards), FILE_GUARDS, guards)
+        self.assertEqual(len(guards), 2, "a third file guard would hide a missing file")
+        for m in re.finditer(r"if \[ -f ([^ \]]+) \]", self.ci):
+            end = re.compile(r"\bfi\b").search(self.ci, m.end())
+            self.assertIsNotNone(end, f"guard on {m.group(1)} never closes")
+            assert end is not None
+            self.assertIn("::warning::", self.ci[m.start() : end.start()], f"guard on {m.group(1)} prints no warning")
+
+    def test_s001_ac3_pinned_versions_agree(self) -> None:
+        pkg = json.loads((ROOT / "frontend" / "package.json").read_text(encoding="utf-8"))
+        lock = json.loads((ROOT / "frontend" / "package-lock.json").read_text(encoding="utf-8"))
+        wanted = pkg["devDependencies"]["@playwright/test"]
+        self.assertRegex(wanted, r"^\d+\.\d+\.\d+$", "@playwright/test must be an exact version")
+        self.assertEqual(lock["packages"]["node_modules/@playwright/test"]["version"], wanted)
+        images = re.findall(r"image: mcr\.microsoft\.com/playwright:v([0-9.]+)-noble", self.ci)
+        env_image = re.search(r"PLAYWRIGHT_IMAGE: mcr\.microsoft\.com/playwright:v([0-9.]+)-noble", self.ci)
+        self.assertIsNotNone(env_image)
+        assert env_image is not None
+        self.assertEqual([env_image.group(1)] + images, [wanted] * 2, "env.PLAYWRIGHT_IMAGE and the nightly container must equal @playwright/test")
+
+        gitleaks = set(re.findall(r"gitleaks/releases/download/v([0-9.]+)/|gitleaks_([0-9.]+)_linux", self.ci))
+        ci_versions = {v for pair in gitleaks for v in pair if v}
+        self.assertEqual(len(ci_versions), 1, ci_versions)
+        pre_gitleaks = re.search(r"gitleaks/gitleaks\s*\n\s*rev: v([0-9.]+)", self.pre)
+        self.assertIsNotNone(pre_gitleaks)
+        assert pre_gitleaks is not None
+        self.assertEqual({pre_gitleaks.group(1)}, ci_versions)
+
+        ruff = re.search(r"(?m)^ruff==([0-9.]+)", (ROOT / "backend" / "requirements-dev.txt").read_text(encoding="utf-8"))
+        pre_ruff = re.search(r"ruff-pre-commit\s*\n\s*rev: v([0-9.]+)", self.pre)
+        self.assertIsNotNone(ruff)
+        self.assertIsNotNone(pre_ruff)
+        assert ruff is not None and pre_ruff is not None
+        self.assertEqual(pre_ruff.group(1), ruff.group(1))
+
+
+if __name__ == "__main__":
+    unittest.main()

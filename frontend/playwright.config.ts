@@ -21,7 +21,7 @@ import { defineConfig, devices } from "@playwright/test";
  */
 
 const CI = !!process.env.CI;
-const FRONTEND = process.env.E2E_FRONTEND_URL ?? "http://127.0.0.1:4173"; // FILL: vite preview port
+const FRONTEND = process.env.E2E_FRONTEND_URL ?? "http://127.0.0.1:4173";
 const PRE_MERGE = { dependencies: ["stack"], use: { baseURL: FRONTEND } };
 
 export default defineConfig({
