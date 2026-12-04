@@ -36,3 +36,7 @@ test-results/
 .DS_Store
 frontend/blob-report/
 frontend/all-blob-reports/
+
+# Smoke run output (S001-T3)
+smoke-state.json
+frontend/smoke-results.json

@@ -66,12 +66,13 @@ export default defineConfig({
     { name: "slow", testMatch: "journeys/**/*.spec.ts", grep: /@slow/, timeout: 600_000, ...PRE_MERGE },
     { name: "visual", testMatch: "visual/**/*.spec.ts", timeout: 120_000, ...PRE_MERGE },
     {
-      // Same read-only rules as Aladdin's smoke project: abort every non-GET, never spend LLM quota.
+      // Read-only: the spec aborts every non-GET (S001-AC10). A phone screen, as Faiz's first look is on his phone.
+      // SMOKE_EXPECTED_COMMIT is the merge commit's first 7 characters; smoke.yml sets both variables.
       name: "smoke",
       testMatch: "smoke/**/*.spec.ts",
       timeout: 90_000,
       retries: 0,
-      use: { baseURL: process.env.SMOKE_FRONTEND_URL },
+      use: { baseURL: process.env.SMOKE_BASE_URL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
     },
     {
       // Only when asked: PLAYTEST=1 npx playwright test --project=playtest. Output in playtest-out/ (gitignored).
