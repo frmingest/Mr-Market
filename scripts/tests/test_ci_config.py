@@ -93,5 +93,24 @@ class CiConfig(unittest.TestCase):
         self.assertEqual(pre_ruff.group(1), ruff.group(1))
 
 
+class FrontendDockerfile(unittest.TestCase):
+    """S001-AC17: the image build takes no key. Reads the Dockerfile and the frontend build config as text."""
+
+    def test_s001_ac17_dockerfile_takes_no_key_argument(self) -> None:
+        dockerfile = (ROOT / "frontend" / "Dockerfile").read_text(encoding="utf-8")
+        code = [ln for ln in dockerfile.splitlines() if not ln.lstrip().startswith("#")]
+        for n, line in enumerate(code, 1):
+            if re.match(r"\s*(ARG|ENV)\b", line, re.IGNORECASE):
+                self.assertNotRegex(line, r"VITE_|KEY|SECRET|TOKEN|PASSWORD", f"Dockerfile ARG/ENV line {n}: {line.strip()}")
+        self.assertRegex(dockerfile, r"(?m)^ARG RAILWAY_GIT_COMMIT_SHA\s*$")
+        # No VITE_ variable in the frontend build config or source (a VITE_ value is inlined into the bundle).
+        frontend = ROOT / "frontend"
+        names = ["Dockerfile", "railway.json", "vite.config.ts", "package.json", "index.html"]
+        files = [frontend / n for n in names] + sorted((frontend / "src").rglob("*.ts*"))
+        for path in files:
+            if path.is_file():
+                self.assertNotIn("VITE_", path.read_text(encoding="utf-8"), f"{path.relative_to(ROOT)} names a VITE_ variable")
+
+
 if __name__ == "__main__":
     unittest.main()

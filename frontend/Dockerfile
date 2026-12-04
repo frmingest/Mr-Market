@@ -1,26 +1,21 @@
 # syntax=docker/dockerfile:1.7
+# Reused from Aladdin frontend/Dockerfile; changed for Mr Market: no key or API argument, a /version file.
 # Production image for the frontend: a Vite build served as static files
 # (see docs/architecture.md §4). Not used by local dev, which runs `npm run dev`
 # directly — see README.
 #
 # Build context is frontend/ itself:
-#   docker build -f frontend/Dockerfile \
-#     --build-arg VITE_API_BASE_URL=https://aladdin-backend.up.railway.app \
-#     -t aladdin-frontend frontend
-# VITE_API_BASE_URL is baked in at build time (Vite env vars are
-# compile-time, not runtime) — see src/lib/api.ts. Leave it unset only
-# if frontend and backend genuinely share an origin in production, which
-# Railway's per-service model does not give you by default.
+#   docker build -f frontend/Dockerfile --build-arg RAILWAY_GIT_COMMIT_SHA=<full sha> -t mr-market-web frontend
+# The image takes no key and no API address (constitution rule 9): any value Vite reads from a VITE-prefixed variable is inlined into the bundle.
+# GET /version returns the file Vite writes at build, {"commit":"<7 chars>"}; "unknown" if the argument is unset.
 
 FROM node:20-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-ARG VITE_API_BASE_URL
-ARG VITE_API_KEY
-ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
-ENV VITE_API_KEY=${VITE_API_KEY}
+# Railway passes its commit as a build argument; vite.config.ts reads it from the environment (S001-AC9).
+ARG RAILWAY_GIT_COMMIT_SHA
 RUN npm run build
 
 FROM nginx:1.27-alpine
@@ -51,6 +46,14 @@ server {
     gzip_comp_level 6;
     gzip_types text/plain text/css text/xml application/javascript application/json
         application/xml application/xml+rss image/svg+xml font/woff2;
+
+    # The build writes version.json (vite.config.ts). An exact match: without it the SPA fallback below
+    # would answer /version with index.html and status 200. Public, no cookie, never cached.
+    location = /version {
+        default_type application/json;
+        add_header Cache-Control "no-store";
+        try_files /version.json =404;
+    }
 
     location /assets/ {
         expires 1y;
