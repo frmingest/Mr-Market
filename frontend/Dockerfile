@@ -21,18 +21,13 @@ RUN npm run build
 FROM nginx:1.27-alpine
 COPY --from=build /app/dist /usr/share/nginx/html
 
-# Written inline with RUN instead of `COPY nginx.conf ...` — Railway's
-# builder (multi-stage Dockerfile + a custom Root Directory) has been seen
-# to fail resolving a plain build-context file referenced only in a later
-# stage ("failed to calculate checksum of ref ...: not found") even though
-# the file is present in the repo. Baking the config in with RUN sidesteps
-# that context-snapshot lookup entirely. Content matches the former
-# frontend/nginx.conf (kept in the repo for local `docker build` reference).
+# The nginx config is written inline with COPY <<EOF, in this Dockerfile, not as a separate file in the build
+# context. Railway's builder (multi-stage Dockerfile + a custom Root Directory) has been seen to fail resolving a
+# plain build-context file referenced only in a later stage ("failed to calculate checksum of ref ...: not found")
+# even though the file is present in the repo. Baking the config in sidesteps that context-snapshot lookup.
 #
-# gzip + long-lived caching added 2026-09-28 (page-load-performance
-# investigation, claude/page-load-performance-investigation-2026-09-28.md):
-# this previously shipped the built JS/CSS bundle uncompressed and with no
-# cache headers on every single visit.
+# gzip and long-lived caching for /assets/ are set below, so the built JS and CSS are not sent uncompressed
+# and are not fetched again on every visit.
 COPY <<EOF /etc/nginx/templates/default.conf.template
 server {
     listen \${PORT};

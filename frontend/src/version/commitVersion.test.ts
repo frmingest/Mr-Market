@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { commitVersion, versionJson } from "./commitVersion";
+import { commitVersion, versionJson, versionJsonFromFile } from "./commitVersion";
 
 const FULL = "0123456789abcdef0123456789abcdef01234567";
 
@@ -36,5 +36,21 @@ describe("commitVersion", () => {
   it('S001-AC9: the version file is exactly {"commit":"<7 chars>"}', () => {
     expect(versionJson("abc1234")).toBe('{"commit":"abc1234"}');
     expect(versionJson("unknown")).toBe('{"commit":"unknown"}');
+  });
+
+  it("S001-AC9: the built version file is served as it is", () => {
+    expect(versionJsonFromFile('{"commit":"abc1234"}')).toBe('{"commit":"abc1234"}');
+    expect(versionJsonFromFile('{"commit":"unknown"}')).toBe('{"commit":"unknown"}');
+  });
+
+  it("S001-AC9: a missing or malformed version file gives unknown", () => {
+    const unknown = '{"commit":"unknown"}';
+    expect(versionJsonFromFile(undefined)).toBe(unknown);
+    expect(versionJsonFromFile("")).toBe(unknown);
+    expect(versionJsonFromFile("not json")).toBe(unknown);
+    expect(versionJsonFromFile("{}")).toBe(unknown);
+    expect(versionJsonFromFile('{"commit":42}')).toBe(unknown);
+    expect(versionJsonFromFile('{"commit":"abc12"}')).toBe(unknown);
+    expect(versionJsonFromFile('{"commit":"<script>"}')).toBe(unknown);
   });
 });

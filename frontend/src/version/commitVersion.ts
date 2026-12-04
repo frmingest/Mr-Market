@@ -16,3 +16,13 @@ export function commitVersion(env: BuildEnv): string {
 export function versionJson(commit: string): string {
   return JSON.stringify({ commit });
 }
+
+/** What preview serves: the commit named in the built version.json. A missing, unreadable or malformed file gives "unknown". */
+export function versionJsonFromFile(text: string | undefined): string {
+  try {
+    const commit: unknown = JSON.parse(text ?? "").commit;
+    return versionJson(typeof commit === "string" && /^[0-9a-f]{7}$/.test(commit) ? commit : "unknown");
+  } catch {
+    return versionJson("unknown");
+  }
+}
