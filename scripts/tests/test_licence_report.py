@@ -13,6 +13,10 @@ class Licences(unittest.TestCase):
         for s in ["MIT", "MIT License", "Apache-2.0", "BSD License", "ISC", "(MIT OR Apache-2.0)"]:
             self.assertTrue(licence_ok(s), s)
 
+    def test_licence_names_pip_licenses_prints(self):
+        for s in ["Mozilla Public License 2.0 (MPL 2.0)", "3-Clause BSD License", "BSD-3-Clause", "MIT", "MIT-CMU"]:
+            self.assertTrue(licence_ok(s), s)
+
     def test_copyleft_and_unknown_fail(self):
         for s in ["GPL-3.0", "AGPL-3.0-only", "LGPL-2.1", "UNKNOWN", "", "SSPL-1.0"]:
             self.assertFalse(licence_ok(s), s)

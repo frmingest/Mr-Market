@@ -9,11 +9,8 @@ psycopg2-binary==2.9.9
 alembic==1.13.2
 
 # LLM providers (see app/providers/) — Gemini primary, Mistral fallback.
-google-genai==2.8.0
-mistralai==1.5.2
 
 # Document ingestion (see app/services/documents/) — Sprint 1.
-pymupdf==1.28.2
 python-pptx==1.0.2
 openpyxl==3.1.5
 # lxml: inline-XBRL (.xhtml ESEF / SEC .htm) parsing — was only a transitive

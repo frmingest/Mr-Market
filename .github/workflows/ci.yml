@@ -382,7 +382,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: pip install pip-audit==2.9.0 pip-licenses==5.0.0 -r backend/requirements.txt
+      - run: pip install pip-audit==2.9.0 pip-licenses==5.5.5 -r backend/requirements.txt
       - name: Python advisories
         run: pip-audit -r backend/requirements.txt --progress-spinner off
       - name: npm advisories (production dependencies, high and above)

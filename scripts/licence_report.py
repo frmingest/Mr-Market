@@ -21,14 +21,19 @@ from pathlib import Path
 
 ALLOWED = {
     "mit", "mit license", "mit-0", "isc", "isc license", "bsd", "bsd license", "bsd-2-clause", "bsd-3-clause",
-    "bsd 3-clause", "new bsd license", "apache-2.0", "apache 2.0", "apache software license", "apache license 2.0",
+    "bsd 3-clause", "3-clause bsd license", "new bsd license", "apache-2.0", "apache 2.0", "apache software license", "apache license 2.0",
     "mpl-2.0", "mozilla public license 2.0 (mpl 2.0)", "0bsd", "cc0-1.0", "unlicense", "the unlicense (unlicense)",
-    "python software foundation license", "psf-2.0", "python-2.0", "blueoak-1.0.0", "cc-by-4.0", "zlib", "hpnd",
+    "python software foundation license", "psf-2.0", "python-2.0", "blueoak-1.0.0", "cc-by-4.0", "zlib", "hpnd", "mit-cmu",
 }
 
 
 def norm(s: str) -> str:
-    return re.sub(r"\s+", " ", s.strip().strip("()").lower())
+    s = re.sub(r"\s+", " ", s.strip()).lower()
+    while s.startswith("(") and s.count("(") > s.count(")"):  # only unbalanced outer brackets, so "(MPL 2.0)" stays whole
+        s = s[1:]
+    while s.endswith(")") and s.count(")") > s.count("("):
+        s = s[:-1]
+    return s
 
 
 def licence_ok(expr: str) -> bool:

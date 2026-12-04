@@ -1,3 +1,5 @@
 # Packages allowed despite a copyleft or unknown licence (read by scripts/licence_report.py in CI).
 # One per line: package name, two spaces, the reason and who accepted it. Start empty; every line is a decision for Faiz.
 mr-market-frontend  our own code, no licence granted (all rights reserved); accepted by Faiz 2026-12-04
+psycopg2-binary  LGPL, used unmodified as the Postgres driver; accepted by Faiz 2026-12-04
+peewee  MIT licence file read, metadata field is empty; yfinance dependency; accepted by Faiz 2026-12-04
