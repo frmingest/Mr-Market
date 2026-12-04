@@ -30,3 +30,13 @@ test("S001-AC16 a screen reader finds one main area that says hello @phone", asy
   await page.goto("/");
   await expect(page.getByRole("main")).toHaveText(/^hello$/i);
 });
+
+test("S001-AC9 /version answers JSON with a 7-char or unknown commit @phone", async ({ request }) => {
+  const response = await request.get("/version"); // GET only
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("application/json");
+  expect(response.headers()["set-cookie"], "no cookie").toBeUndefined();
+  const body = (await response.json()) as { commit: unknown };
+  expect(Object.keys(body)).toEqual(["commit"]);
+  expect(String(body.commit)).toMatch(/^([0-9a-f]{7}|unknown)$/);
+});
