@@ -6,7 +6,7 @@ A task PR must:
   * name the rev that is the newest row of the spec's Revisions table on main (AC13);
   * tick its own task's box in tasks.md, in the same PR (AC14).
 
-`spec-checker` applies this at review; it is not a CI gate. The pure functions take text. Only `run` reads files and
+`spec-checker` applies this at review; CI's PR check (check_pr.py) judges the template and the spec link. The pure functions take text. Only `run` reads files and
 git: the spec comes from the base branch (main), tasks.md from the working tree, because the tick is part of the PR.
 
     python3 scripts/pr_links.py --body-file /abs/path/body.md [--base origin/main]
@@ -123,10 +123,12 @@ def run(body_file: str, root: str, base: str | None) -> list[str]:
     if not folders:
         return [f"{links.spec} has no folder specs/{links.spec[1:]}-<slug>/"]
     rel = f"specs/{folders[0].name}"
-    spec_text = (
-        _git_show(base_root, base, f"{rel}/specification.md") if base else None
-    ) or ""
-    if not spec_text:
+    if base:
+        spec_text = _git_show(base_root, base, f"{rel}/specification.md")
+        if spec_text is None:
+            unknown = "so the newest rev is unknown"
+            return [f"could not read {rel}/specification.md from {base}, {unknown}"]
+    else:  # no base given: read the working tree (tests, or a checkout with no git)
         spec_path = base_root / rel / "specification.md"
         spec_text = spec_path.read_text(encoding="utf-8") if spec_path.is_file() else ""
     tasks_path = base_root / rel / "tasks.md"

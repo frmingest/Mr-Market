@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
@@ -131,6 +132,38 @@ class CommandLine(unittest.TestCase):
                 pl.run(str(root / "nope.md"), str(root), None),
                 ["could not read the PR body file"],
             )
+
+    def make_repo(self, root: Path, spec_text: str) -> Path:
+        folder = root / "specs" / "001-bootstrap"
+        folder.mkdir(parents=True)
+        (folder / "specification.md").write_text(spec_text, encoding="utf-8")
+        (folder / "tasks.md").write_text(TASKS_TICKED, encoding="utf-8")
+        out = root / "body.md"
+        out.write_text(body(spec="S001, rev 2"), encoding="utf-8")
+        return out
+
+    def test_s001_ac13_the_spec_comes_from_the_base_branch_not_the_pr_copy(self):
+        # The PR's own copy says rev 2 is newest (it added the row itself); main says rev 1.
+        with tempfile.TemporaryDirectory() as d:
+            out = self.make_repo(Path(d), SPEC)
+            main_spec = SPEC.split("| 2 |")[0]  # main's table stops at rev 1
+            with mock.patch.object(pl, "_git_show", return_value=main_spec) as shown:
+                errors = pl.run(str(out), d, "origin/main")
+            self.assertEqual(
+                shown.call_args.args[1:],
+                ("origin/main", "specs/001-bootstrap/specification.md"),
+            )
+            self.assertEqual(len(errors), 1)
+            self.assertIn("newest Revisions row on main is rev 1", errors[0])
+
+    def test_s001_ac13_an_unreadable_base_is_an_error_not_a_pass(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = self.make_repo(Path(d), SPEC)
+            with mock.patch.object(pl, "_git_show", return_value=None):
+                errors = pl.run(str(out), d, "origin/main")
+            self.assertEqual(len(errors), 1)
+            self.assertIn("could not read", errors[0])
+            self.assertIn("origin/main", errors[0])
 
 
 if __name__ == "__main__":
