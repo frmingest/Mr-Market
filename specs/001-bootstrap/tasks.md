@@ -10,7 +10,7 @@ the task's own PR, and the line lists only criteria whose tests land in that PR,
 - [x] S001-T1 Make CI green and the page say hello (S001-AC3; pre-merge copies of S001-AC8, S001-AC16; touches the CI part of AC17, gitleaks and bundle scan, proved in S001-T2) · after: none · about 7 h, a deliberate exception (below) · world-builder
 - [x] S001-T2 Version address, Dockerfile without a key, Railway config (S001-AC9 unit, S001-AC17) · after: S001-T1 · 2.5 h · world-builder
 - [x] S001-T3 Read-only smoke after every merge (S001-AC8, S001-AC9, S001-AC10, S001-AC15, S001-AC16) · after: S001-T2 · 3 h · world-builder
-- [ ] S001-T4 Gate tests and evidence (S001-AC1, S001-AC6, S001-AC7, S001-AC13, S001-AC14) · after: S001-T3 · 2 h · engine-builder
+- [x] S001-T4 Gate tests and evidence (S001-AC1, S001-AC6, S001-AC7, S001-AC13, S001-AC14) · after: S001-T3 · 2 h · engine-builder
 
 What each task holds:
 
