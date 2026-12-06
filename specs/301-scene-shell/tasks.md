@@ -19,7 +19,7 @@ for the two allowed hosts. Each task writes its failing tests first, named `S301
 - [ ] S301-T3 The mover, input and camera follow (S301-AC10, S301-AC2 unit) · after: none · 4 h · #N
   - `engine/move/mover.ts`: 0.35 m circle against XZ boxes, 1/60 s steps, at most 3 a frame, rest dropped; heading smoothing here.
   - `input.ts`: keys and stick vector, 12 % dead zone. `engine/camera/cameraFit.ts`: offset by aspect, follow smoothing. Vector maths writes into passed objects, so `useFrame` allocates nothing.
-- [ ] S301-T4 Budget file, place registry and the yard's plan (S301-AC4) · after: none · 3 h · #N
+- [x] S301-T4 Budget file, place registry and the yard's plan (S301-AC4) · after: none · 3 h · #N
   - `budgets.json` per standard rule 47 plus `"blockAbove": 1.5`; the Book is zeros, unregistered. `engine/perf/budgets.ts` with `budgetVerdict(count, limit, blockAbove)`.
   - `places/registry.ts`, `places/practice-yard/plan.ts` (colliders as data), `words.ts`, `data/words/shell.ts`, words snapshot.
   - `eslint.config.js` folder boundaries and `src/structure.test.ts` line counts (Faiz's click).

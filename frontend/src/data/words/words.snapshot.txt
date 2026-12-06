@@ -1,0 +1,7 @@
+places/practice-yard/words.ts name: Practice yard
+places/practice-yard/words.ts empty: Nothing here yet
+data/words/shell.ts plainView: Plain view
+data/words/shell.ts walkHint: Walk with the arrow keys or the stick.
+data/words/shell.ts overlay.draws: draw calls
+data/words/shell.ts overlay.triangles: triangles
+data/words/shell.ts overlay.fps: fps
