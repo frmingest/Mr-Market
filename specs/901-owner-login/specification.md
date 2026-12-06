@@ -143,7 +143,7 @@ Only Faiz opens Mr Market, with a passphrase. Signed out, all but a short open l
 | 2 | 2026-12-06 | Session length? | 30 days cap, 7 days idle | open: Faiz confirms at spec PR | AC6 |
 | 3 | 2026-12-06 | How do CI and the demo stack sign in? | Browser stack: test passphrase, sample mode; API tests: sessions in code | open: Faiz confirms at spec PR | AC4, AC7, AC8 |
 | 4 | 2026-12-06 | A login bypass switch? | None | open: Faiz confirms at spec PR | AC7 |
-| 5 | 2026-12-06 | Spec-checker rounds 1-2 gaps? | In the criteria | open: Faiz confirms at spec PR | AC1-3, AC5, AC6, AC8, AC11 |
+| 5 | 2026-12-06 | Spec-checker rounds 1-2 gaps? | In the criteria | Faiz, chat: "global limit is fine"; rest open | AC1-3, AC5, AC6, AC8, AC11 |
 | 6 | 2026-12-06 | S001-AC8 bars a login root | S001 rev 2: AC8, AC15 retired; AC18, AC19 | open: Faiz confirms at spec PR | S001 |
 
 ## Revisions
