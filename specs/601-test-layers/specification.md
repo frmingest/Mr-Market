@@ -107,7 +107,7 @@ Most test machinery exists, unproven. Each part gets a test with an ID. Three sl
 
 ### S601-AC13 (US5): the nightly run times the world
 
-- **Given** S401's test town and a new real-server nightly leg (database, server, sample mode)
+- **Given** the sample town (S402) on a new real-server nightly leg (database, server, sample mode)
 - **When** a nightly test sends 100 or more world-state requests
 - **Then** the summary shows p95 in milliseconds against 300, report-only; under 100 shows "not measured"
 - Test level: e2e, nightly; feeds S401's server-time check
@@ -141,7 +141,7 @@ Most test machinery exists, unproven. Each part gets a test with an ID. Three sl
 - Rules 2, 9, 11 and 12; the test strategy sets layers and the 8-minute, 12-minute and 90-second limits.
 - An existing test proving a case is renamed with its criterion ID, not rewritten. The "CI passed" decision, run summary and test-hook check move into tested code.
 - Handoffs: S402 sample town and comparison; S901-AC1 login and S901-AC7 passphrase (API tests make sessions in test code); S401 API and 300 ms target; S301 draw-call budgets. Demo-stack sign-in setup is S601's (AC11).
-- AC10, AC11, AC13 get tasks only once S402, S901, S401 merge.
+- AC10, AC11, AC13 start only once S402, S901, S401 merge.
 
 ## Checks every spec answers
 
