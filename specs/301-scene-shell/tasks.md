@@ -31,6 +31,7 @@ for the two allowed hosts. Each task writes its failing tests first, named `S301
   - First test: `S301-AC1: signed in, the root opens the yard in 0 taps`; then `S301-AC2: an arrow key moves the hook's position`.
   - `app/route.ts` `routeFor` (`/` world, `/plain`, others `/`); lazy world in `App.tsx`; no login routing.
   - `world/WorldPage.tsx` (300 lines at most), `YardScene`, `Figure` with back-face outline, `CameraRig`, `PerfProbe`.
+  - A pure adapter (in `world/`, with a unit test) turns the yard plan's `{x, z, w, d}` boxes into the mover's `{minX, maxX, minZ, maxZ}` and adds four perimeter wall boxes from `size` and `wall.thickness`; a test walks the figure into each wall and it stays inside.
 - [ ] S301-T7 Thumb stick and the phone tier on a phone (S301-AC2 phone, S301-AC3 e2e) · after: T6 · 3 h · #N
   - First test: `S301-AC2: the stick moves the hook's position @phone`.
   - `hud/TouchStick.tsx`, 44 px; `data-tier` on the canvas; blob shadow; e2e at 390 x 844.
