@@ -92,7 +92,7 @@ One task closes each criterion; named parts land earlier. AC10 is closed by Faiz
 | S401-AC11 | S401-T1 | unit | `backend/tests/unit/test_wall_rule.py` | |
 | S401-AC12 | S401-T1 | unit | `backend/tests/unit/test_size_rule.py` | |
 
-S401-AC10 goes on the sprint's look-and-judge list. Its evidence line is needed before the spec is Done, not before
+S401-AC10 goes on the sprint's look-and-judge list. Its evidence line is needed before the spec can close, not before
 T9 merges.
 
 ## Found while building
