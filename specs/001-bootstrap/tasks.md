@@ -82,9 +82,9 @@ Each criterion is proved in exactly one place: one task, or evidence by Faiz for
 | S001-AC17 | S001-T2 | CI (gitleaks, bundle scan) and unit | `scripts/tests/test_ci_config.py` (Dockerfile takes no key argument) | T1: gitleaks job and `scan_bundle.py` green. The scan passes although the Dockerfile still has `VITE_API_KEY`: CI builds without the Dockerfile, and the hello code reads no `VITE_*` value |
 
 The [manual] criteria (AC2, AC4, AC5, AC11, AC12) go on Sprint 0's look-and-judge list. `check_ac_coverage.py` counts a
-[manual] criterion as covered when any line of `evidence.md` names its ID. A missing line is an error only once the
-spec's Status is Done, and a warning while it is Implementing. A ticked task never fails on a manual criterion. So
-`evidence.md` must hold the AC11 and AC12 lines before the spec is marked Done, not before.
+[manual] criterion as covered when any line of `evidence.md` names its ID. A missing line is an error only when
+`/verify` runs the check with `--done S001` (D-061). A ticked task never fails on a manual criterion. So
+`evidence.md` must hold the AC11 and AC12 lines before the Spec issue closes as verified live, not before.
 
 ## Found while building
 

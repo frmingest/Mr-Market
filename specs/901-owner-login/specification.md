@@ -1,7 +1,5 @@
 # S901: Owner login, closed by default
 
-Status: Draft
-
 | | |
 |---|---|
 | Spec issue | #N (opened by the main session after this spec merges) |

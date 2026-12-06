@@ -1,7 +1,5 @@
 # S001: From the kit to a live "hello" page
 
-Status: Draft
-
 | | |
 |---|---|
 | Spec issue | #3 |

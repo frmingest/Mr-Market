@@ -233,7 +233,7 @@ Source: `handbook/07-process/README.md` section 3.
 | Item | Decision | Why | Source path(s) in Aladdin | Effort |
 |---|---|---|---|---|
 | Board: issue per item, milestone per sprint | Reuse with changes | It works: 83 of 83 PRs since the move close one issue. Add Spec, Task and Decision issues and phase labels | `docs/ops/github-projects-workflow-2026-11-12.md` | S |
-| Board Status moved by hand | Rewrite | Why do we have it? To show the flow. But agents cannot reach the Projects API ("Limits" in the same doc), so Faiz or nobody moves it. Status now comes from things that move by themselves: issue closed on merge, the spec's `Status:` line, the `in-progress` label | same | S |
+| Board Status moved by hand | Rewrite | Why do we have it? To show the flow. But agents cannot reach the Projects API ("Limits" in the same doc), so Faiz or nobody moves it. Status now comes from things that move by themselves: issue closed on merge, the closed Spec and Task issues, the `in-progress` label | same | S |
 | "PR has a linked issue" check | Reuse with changes | Cheap and it held every time. Also accept `Refs #N` for a spec PR, which must not close its Spec issue | `.github/workflows/pr-linked-issue.yml` | S |
 | Plain-words limits | Reuse as-is | They cut the median from 774 to 350 words outside the table | `check_pr_template.py` lines 41 to 45, `CLAUDE.md` "Plain words" | S |
 | PR template | Rewrite | Keep the plain opening and honest checks. Add spec and task IDs and an AC-to-test table, which replace "What changed and why" | `.github/pull_request_template.md` | S |

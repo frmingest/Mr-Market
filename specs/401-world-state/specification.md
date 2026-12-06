@@ -1,7 +1,5 @@
 # S401: One world state, and the sample town
 
-Status: Draft
-
 | | |
 |---|---|
 | Spec issue | #N (opened by the main session after this spec merges) |

@@ -1,7 +1,5 @@
 # S301: The scene shell, the places, the phone tier and the budgets
 
-Status: Draft
-
 | | |
 |---|---|
 | Spec issue | #N |
