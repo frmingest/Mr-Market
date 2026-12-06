@@ -8,15 +8,16 @@ Which lines are still to come, and when, is in `tasks.md` (section "AC coverage"
 
 ## Lines
 
-- S001-AC2, 2026-12-06, Claude (main session), confirmed by Faiz's merge of this line: the kit run was PR #2
-  (merged 2026-12-03, merge commit 7992fff). Its session reported hook tests 30 of 30, tool tests 44 of 44, and the AC
-  coverage script ran to the end. CI on PR #2 was red as expected (no frontend yet, 12 FILL markers open); "Specs
-  and hygiene", "Backend" and "Secret scan" were green.
-- S001-AC4, 2026-12-06, Claude (main session), confirmed by Faiz's merge of this line: `main` is protected by the
-  repository ruleset "Protect main" (id 28697033, active since 2026-12-03, D-056). `gh api
-  repos/frmingest/Mr-Market/rules/branches/main` shows: `pull_request` required, `non_fast_forward`, `deletion`.
-  `bypass_actors` is empty and `current_user_can_bypass` is `never`, so administrators are included. The
-  `branches/main/protection` endpoint named in AC4 reads classic protection only and does not show rulesets.
-- S001-AC5, 2026-12-06, Claude (main session), confirmed by Faiz's merge of this line: the same output has
-  `required_status_checks` with the one context "CI passed" (GitHub Actions). PRs #10 to #13 each had "CI passed"
-  green on their head commit before merge.
+- S001-AC2, 2026-12-06, Faiz (his sign-off is merging the PR that adds this line; recorded by Claude): the kit run
+  was PR #2 (merged 2026-12-03, merge commit 7992fff). Its session reported hook tests 30 of 30, tool tests 44 of 44,
+  and the AC coverage script ran to the end. CI on PR #2 was red as expected (no frontend yet, FILL markers open);
+  "Specs and hygiene", "Backend" and "Secret scan" were green.
+- S001-AC4, 2026-12-06, Faiz (his sign-off is merging the PR that adds this line; recorded by Claude): `main` is
+  protected by the repository ruleset "Protect main" (D-056). `gh api repos/frmingest/Mr-Market/rules/branches/main`
+  shows `pull_request` required, `non_fast_forward` and `deletion`. `gh api
+  repos/frmingest/Mr-Market/rulesets/28697033` shows enforcement `active`, `bypass_actors` empty and
+  `current_user_can_bypass` `never`, so administrators are included. This replaces the `branches/main/protection`
+  output named in AC4, which shows classic protection, not rulesets; Faiz chose this substitute on 2026-12-06.
+- S001-AC5, 2026-12-06, Faiz (his sign-off is merging the PR that adds this line; recorded by Claude): the same
+  output has `required_status_checks` with the one context "CI passed". PRs #10 to #13 each had "CI passed" green on
+  their head commit before merge.
