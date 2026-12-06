@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sys
 
-from app.auth.passphrase import meets_production_floor, parse_hash
+from app.auth.passphrase import can_verify, meets_production_floor, parse_hash
 from app.config.auth_settings import AuthSettings
 
 MIN_SECRET_CHARS = 32
@@ -31,7 +31,8 @@ def check_auth_settings(s: AuthSettings) -> list[str]:
     bad: list[str] = []
     if _bad_secret(s.session_secret):
         bad.append("SESSION_SECRET")
-    if not meets_production_floor(parse_hash(s.owner_passphrase_hash)):
+    parsed = parse_hash(s.owner_passphrase_hash)
+    if not meets_production_floor(parsed) or not can_verify(parsed):
         bad.append("OWNER_PASSPHRASE_HASH")
     if s.test_owner_passphrase:
         bad.append("TEST_OWNER_PASSPHRASE")

@@ -70,6 +70,24 @@ def meets_production_floor(parsed: ParsedHash | None) -> bool:
     )
 
 
+def can_verify(parsed: ParsedHash | None) -> bool:
+    """True when one real scrypt call with these parameters runs here (result discarded)."""
+    if parsed is None:
+        return False
+    try:
+        _scrypt(
+            "startup-check",
+            parsed.salt,
+            parsed.n,
+            parsed.r,
+            parsed.p,
+            len(parsed.digest),
+        )
+    except (ValueError, MemoryError):
+        return False
+    return True
+
+
 def verify_passphrase(passphrase: str, stored: str | None) -> bool:
     """True only when the passphrase matches. Empty input still costs a full hash when the stored value parses."""
     parsed = parse_hash(stored)

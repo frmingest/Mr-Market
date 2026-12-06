@@ -7,6 +7,7 @@ import pytest
 from app.auth import make_hash
 from app.auth.passphrase import (
     PRODUCTION_N,
+    can_verify,
     hash_passphrase,
     meets_production_floor,
     parse_hash,
@@ -228,3 +229,27 @@ def test_s901_ac4_bad_setting_exits_naming_it(
 def test_s901_ac4_error_type_carries_names_only() -> None:
     err = AuthStartupError(["SAMPLE_MODE"])
     assert "SAMPLE_MODE" in str(err)
+
+
+def _fake_hash(n: int, r: int, p: int = 1) -> str:
+    return f"scrypt${n}${r}${p}${'ab' * 16}${'cd' * 32}"
+
+
+def test_s901_ac4_hash_that_cannot_verify_is_named(good_hash: str) -> None:
+    too_big = _fake_hash(2**18, 8)
+    assert (
+        meets_production_floor(parse_hash(too_big)) is True
+    )  # floor alone would accept it
+    assert check_auth_settings(make(good_hash, owner_passphrase_hash=too_big)) == [
+        "OWNER_PASSPHRASE_HASH"
+    ]
+
+
+def test_s901_ac4_hash_with_odd_r_over_memory_is_named(good_hash: str) -> None:
+    odd_r = _fake_hash(2**17, 33)
+    assert check_auth_settings(make(good_hash, owner_passphrase_hash=odd_r)) == [
+        "OWNER_PASSPHRASE_HASH"
+    ]
+    assert can_verify(parse_hash(odd_r)) is False
+    assert can_verify(None) is False
+    assert can_verify(parse_hash(good_hash)) is True
