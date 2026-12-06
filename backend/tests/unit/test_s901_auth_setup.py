@@ -21,7 +21,7 @@ from app.auth.startup_check import (
 from app.config.auth_settings import AuthSettings
 
 LOW = {"n": 16, "r": 8, "p": 1}
-GOOD_SECRET = "ab" * 18  # 36 chars, no placeholder word; low entropy, plainly not a real key
+GOOD_SECRET = "ab" * 18  # 36 chars, low entropy: plainly not a real key
 PASSPHRASE = "a long enough passphrase"
 
 
