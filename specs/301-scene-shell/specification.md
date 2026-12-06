@@ -5,7 +5,7 @@
 | Spec issue | #30 |
 | Area | 3D |
 | Roadmap sprint | Sprint 1 |
-| Written by | spec-writer agent |
+| Written by | spec-writer |
 
 ## In plain words
 
@@ -16,7 +16,7 @@ After sign-in, Faiz walks an empty practice yard. CI stops heavy places; without
 - **S301-US1.** As the owner on my phone, I want smooth walking, so the base feels good.
 - **S301-US2.** As the owner, I want CI to limit each place's drawing, so the world never grows heavy.
 - **S301-US3.** As a player without 3D, with a screen reader or reduced motion, I want a way in, so I am never stuck.
-- **S301-US4.** As a tester, I want the world's counts, so checks are exact.
+- **S301-US4.** As a tester, I want the world's counts, for exact checks.
 
 ## Words used here
 
@@ -39,7 +39,7 @@ After sign-in, Faiz walks an empty practice yard. CI stops heavy places; without
 - **Given** the figure in the yard, desktop or touch phone
 - **When** the player holds a move key or drags the stick past its 12 % dead zone (rule 34)
 - **Then** the figure walks; the camera follows, keeping it in view in portrait (rule 46)
-- Test level: e2e
+- Test level: unit, e2e (position from the hook)
 
 ### S301-AC10 (US1): the mover's edge cases
 
@@ -100,14 +100,14 @@ After sign-in, Faiz walks an empty practice yard. CI stops heavy places; without
 
 - **Given** a development or e2e build
 - **When** a test reads the hook
-- **Then** it reports ready, stats (draws, triangles), place and active loops, holds no fact and refuses writes; production bundles hold no hook
+- **Then** it reports ready, stats (draws, triangles), place, the figure's position and active loops, holds no fact and refuses writes; production bundles hold no hook
 - Test level: unit, e2e, bundle check
 
 ### S301-AC12 (US2): the developer view
 
 - **Given** any build, production included
 - **When** the player presses P, or adds `?debug` to the address on a phone
-- **Then** draw calls, triangles and frames per second show, from the 3D library's own counts (no new dependency); never a fact
+- **Then** draw calls, triangles and frames per second show, from the 3D library's own counts (nothing beyond three and fiber); never a fact
 - Test level: unit, e2e
 
 ### S301-AC9 [manual] (US1, US2): real devices
@@ -135,7 +135,7 @@ After sign-in, Faiz walks an empty practice yard. CI stops heavy places; without
 | Check | Answer |
 |---|---|
 | **Nudge check.** | No: no facts, rewards or timers. Owner's-mind test: pass |
-| **Data check.** | Shows, stores, sends nothing; no new dependency |
+| **Data check.** | Shows, stores, sends nothing; adds `three` and `@react-three/fiber` (MIT, stack, see nothing; rule 7) |
 | **Truth check.** | No facts; developer counts only |
 | **Name check.** | Key labels below pass the banned-word lint. No art |
 
@@ -162,9 +162,9 @@ After sign-in, Faiz walks an empty practice yard. CI stops heavy places; without
 |---|---|---|---|---|---|
 | 1 | 2026-12-06 | Reference phone? | D-027: "your own phone"; project chat says iPhone 17 Pro | open: Faiz confirms at spec PR | AC9 |
 | 2 | 2026-12-06 | Book: panel or room? | A panel; no 3D budget | open: Faiz confirms at spec PR | AC4 |
-| 3 | 2026-12-06 | Walking here? | Yes; Sprint 1's done test walks | open: Faiz confirms at spec PR | AC2, AC10 |
+| 3 | 2026-12-06 | Walking here? | Yes; Sprint 1 walks | open: Faiz confirms at spec PR | AC2, AC10 |
 | 4 | 2026-12-06 | Shell below ladder 2 in Sprint 1? | Yes; Sprint 2's yard reaches 2 | open: Faiz confirms at spec PR | Game page |
-| 5 | 2026-12-06 | Yard size, speed, step up, live developer view, keys? | 40 m; 4 m/s; 10 s under 25 ms; yes; Plain view V; P: a developer tool, exempt from player-experience rule 14 like `?debug` | open: Faiz confirms at spec PR | Words, AC3, AC11, AC12 |
+| 5 | 2026-12-06 | Yard size, speed, step up, live developer view, keys? | 40 m; 4 m/s; 10 s under 25 ms; yes; Plain view V; P exempt from player-experience rule 14, like `?debug` | open: Faiz confirms at spec PR | Words, AC3, AC11, AC12 |
 
 ## Revisions
 
