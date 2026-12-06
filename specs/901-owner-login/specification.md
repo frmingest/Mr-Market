@@ -50,7 +50,7 @@ Only Faiz opens Mr Market, with a passphrase. Signed out, all but a short open l
 ### S901-AC4 (US2): refuse to start unprotected
 
 - **Given** production mode on
-- **When** the server starts with the passphrase hash or session secret missing, too short or a known placeholder (the plan sets the minimum), or the test passphrase set
+- **When** the server starts with the passphrase hash or session secret missing, too short or a known placeholder (the plan sets the minimum), or the test passphrase or sample mode set
 - **Then** it exits naming the setting, never its value
 - Checked by: unit.
 
@@ -93,7 +93,7 @@ Only Faiz opens Mr Market, with a passphrase. Signed out, all but a short open l
 
 - **Given** the database, logs and error pages
 - **When** a login succeeds or fails
-- **Then** only a slow, salted passphrase hash and a hash per session token are stored; no log line or error page holds the passphrase, a cookie value or the session secret
+- **Then** only a slow, salted passphrase hash, a hash per session token and keyed caller hashes are stored; no log line or error page holds the passphrase, a cookie value or the session secret
 - Checked by: API, capturing logs and stored rows.
 
 ### S901-AC11 [manual] (US1): the owner gets back in
@@ -126,7 +126,7 @@ Only Faiz opens Mr Market, with a passphrase. Signed out, all but a short open l
 | Check | Answer |
 |---|---|
 | **Nudge check** | No: no reward, count, streak or "welcome back". Owner's-mind test: pass |
-| **Data check** | One passphrase hash; session rows (token hash, start, last use). Nothing sent; no vendor. The data map gains session rows |
+| **Data check** | One passphrase hash; session rows (token hash, start, last use); failure rows (keyed caller hash, 24 h). Nothing sent; no vendor |
 | **Truth check** | No facts; retry time from the server |
 | **Name check** | None |
 
