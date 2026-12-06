@@ -1,153 +1,162 @@
-# S401: One world state, and the sample town
+# S401: One world state
 
 | | |
 |---|---|
-| Spec issue | #N (opened by the main session after this spec merges) |
+| Spec issue | #14 |
 | Area | architecture |
-| Roadmap sprint | Sprint 1 (after the walking skeleton) |
-| Written by | System Architect agent (seed spec, R3b) |
+| Roadmap sprint | Sprint 1 |
+| Written by | System Architect agent |
 
 ## In plain words
 
-The world asks the server one question and gets one answer: every tower, wall, land and the vault, already judged by tested code. Before any real data exists, that answer comes from a sample town with made-up companies. The 3D team can build the whole world on it. Real data later uses the same answer.
+One answer holds every tower's wall, size and mood; unknowns are fog. S402's sample town uses it too.
 
 ## User stories
 
-- **S401-US1.** As the owner, I want the world to load from one request, so that it opens fast and never shows half a picture.
-- **S401-US2.** As the owner, I want a sample town with made-up companies, so that I can try the game before my own holdings are in.
-- **S401-US3.** As a 3D developer, I want one fixed shape of answer, so that I can draw it without guessing.
-- **S401-US4.** As the owner, I want unknown facts shown as fog with a reason, so that nothing invented looks real.
-- **S401-US5.** As a reviewer, I want proof that the page never calls the outside world, so that opening the game cannot spend quota or change data.
+- **S401-US1.** As the owner, I want the world in one answer, so that it is never half shown.
+- **S401-US2.** As a 3D developer, I want one fixed answer shape, so that I draw without guessing.
+- **S401-US3.** As the owner, I want unknown facts as fog with a reason, so that nothing invented looks real.
+- **S401-US4.** As a reviewer, I want proof the world calls nothing outside, so that it spends no quota.
+- **S401-US5.** As the owner, I want one written rule per wall and size, so that I see why.
+
+## Wall and size rules (v1)
+
+Aladdin's tested rules as v1, with a provenance line (rules 3, 9). Each wall's reason line gives the deciding number and edge ("net debt is 1.8x EBITDA (brick: up to 2.5x)" for Pip's Lemonade) or what is missing. A figure that would round onto an edge it is not on shows three decimals, or more until it differs (net debt to EBITDA, cover, equity to assets).
+
+- **Walls.** Funds (no balance sheet): not applicable. The stored sector picks the ladder; none stored: unsurveyed, "sector not stored". Others (latest filed statement): net debt below zero basalt; zero basalt, "cash covers all debt"; net debt to EBITDA up to 1x granite, 2.5x brick, 4x timber, above (or EBITDA zero or below) rotted. Interest cover under 3x, negative too, drops a tier, never below rotted; basalt never drops. No drop with "no interest paid" or "cover not stored". Banks and insurers: equity to assets 10% or more granite, 7% brick, 5% timber, below rotted; negative equity rotted. Unsurveyed: a needed input missing, bank assets zero or below, or paired figures in two currencies.
+- **Size.** One tower per company, its positions summed. In order: (1) priced: price and quantity above zero, price within S501's age limit; (2) two price currencies among these: every size unknown ("exchange rates come later"); (3) a price not in its statement's currency: that position unpriced (a fund skips this; another company with no statement is unpriced); (4) under half the companies priced ("too few prices") or a zero priced total: every size unknown; (5) else share (D-021) is its value over the total of priced companies, an exact fraction: 0.15 or more great, 0.07 medium, 0.03 small, below tiny. A company with any unpriced position is unpriced: unknown with a reason, never tiny; the note counts them, naming stale.
 
 ## Acceptance criteria
 
 ### S401-AC1 (US1): one answer
 
-- **Given** a signed-in owner (see S901) and the sample town on
-- **When** the world asks for the world state
-- **Then** one response holds the rule versions used, the as-of date, the mode (`sample`), every tower, the vault, standing, today's watch and which places are open
-- Test level: API.
+- **Given** a signed-in owner (S901) and the test town
+- **When** the world asks for its state
+- **Then** one response holds rule versions, as-of (newest fact), mode `real`, places (D-001, open or later with a reason), a note and one tower per company (size, wall, mood, worth range, price)
+- Checked by: API.
 
-### S401-AC2 (US3): fixed shape
+### S401-AC2 (US2): fixed shape
 
-- **Given** the world state response
-- **When** it is checked against the published schema
-- **Then** it matches, and the client types generated from that schema are current (CI fails on a stale file)
-- Test level: contract.
+- **Given** the response
+- **When** checked against the published schema
+- **Then** it matches; CI fails on stale generated client types
+- Checked by: API.
 
-### S401-AC3 (US2): sample town is made up
+### S401-AC3 (US3): fog, not defaults
 
-- **Given** the sample town file
-- **When** the fixture check runs
-- **Then** every company name is on the made-up list, no ticker matches a real listing, and no amount looks like a real holding
-- Test level: unit (the check also reads the compliance data check list).
+- **Given** in turn: no worth range; a stale price; both; no statement; no price
+- **When** the state is built
+- **Then** Masked, Asleep, Masked, wall unsurveyed, size unknown, each with a reason; no made-up number
+- Checked by: unit.
 
-### S401-AC4 (US2): demo equals fixture
-
-- **Given** the fixture world and demo mode
-- **When** the `--check` command compares them
-- **Then** the two world states are equal apart from the as-of date, and any difference fails the command
-- Test level: unit, and a CI step.
-
-### S401-AC5 (US2): the real path stays shut
-
-- **Given** the sample town is on
-- **When** the world state is built
-- **Then** no query touches the owner's real tables, and a test that watches database access proves it
-- Test level: integration.
-
-### S401-AC6 (US4): fog, not defaults
-
-- **Given** an input with a missing worth range, a stale price or a missing statement
-- **When** the world state is built
-- **Then** that field is `null` with a plain reason, and the tower shows the matching mood (Masked or Asleep, R13) and never a made-up number
-- Test level: unit, one case per field.
-
-### S401-AC7 (US1): judged by code only
+### S401-AC4 (US1): judged by code only
 
 - **Given** the same inputs and rule versions
-- **When** the world state is built twice
-- **Then** both results are identical, and no number or judgement in it was computed by the browser or an LLM (R10)
-- Test level: unit, plus the lint that bans maths helpers in the world folder.
+- **When** the state is built twice
+- **Then** bodies and ETags match; a lint bars src/world and src/plain from rule thresholds and amount comparisons (practice yard: S501-AC8)
+- Checked by: unit, lint.
 
-### S401-AC8 (US5): reads never fetch
+### S401-AC5 (US1, US4): reads never fetch, within budget
 
-- **Given** the world state route
-- **When** it runs with every provider replaced by one that fails the test if called
-- **Then** it answers, calls no provider and writes nothing
-- Test level: integration.
+- **Given** the test town (30 towers); an outside call fails the test
+- **When** the state is requested
+- **Then** it answers; no world-table write (S901's session bookkeeping excluded); 15 queries or fewer; 150 KB gzipped or less (architecture targets)
+- Checked by: API, a CI gate.
 
-### S401-AC9 (US1): budgets
+### S401-AC6 (US1): quick repeat
 
-- **Given** the sample town with 30 towers
-- **When** the world state is requested
-- **Then** it uses 15 queries or fewer, the body is 150 KB gzipped or less, and p95 server time is 300 ms or less
-- Test level: integration (query cap, size); the time is measured on the test stack.
+- **Given** a client holding the state's ETag
+- **When** it asks again with it
+- **Then** unchanged: 304, no body; a changed fact or rule version: 200 and a new ETag
+- Checked by: API.
 
-### S401-AC10 (US1): quick repeat
+### S401-AC7 (US3): sourced or honestly unknown
 
-- **Given** the client already holds a world state with an ETag
-- **When** it asks again and nothing changed
-- **Then** the answer is 304 with no body
-- Test level: API.
+- **Given** any test town or unit input
+- **When** it is built
+- **Then** every fact has source and as-of (stored date, not request time), or its unknown form with a reason; never zero or a default (rule 2)
+- Checked by: unit.
 
-### S401-AC11 (US2): writes refused in the sample town
+### S401-AC8 (US3): empty town
 
-- **Given** the sample town is on
-- **When** any write route is called
-- **Then** it is refused with a plain message, and nothing is stored
-- Test level: API.
+- **Given** no positions
+- **When** the state is built
+- **Then** no towers; the note holds a plain line
+- Checked by: unit.
 
-### S401-AC12 [manual] (US2): the sample town reads as a town
+### S401-AC9 (US1): closed when signed out
 
-- **Given** the sample town drawn in the world (S301)
-- **When** the owner walks it
-- **Then** it has towers of different sizes, walls in different states and at least one fogged tower, and the made-up names read as made up
+- **Given** no session, with or without an ETag
+- **When** the state is requested
+- **Then** 401 with no world data, never 304; S901's route walk lists it closed; real mode here, S402 proves the sample half
+- Checked by: API.
+
+### S401-AC10 [manual] (US1): server time
+
+- **Given** the test town on the test stack
+- **When** at least 100 requests are timed
+- **Then** p95 is 300 ms or less, logged in evidence.md; by hand until S601's nightly job; not a PR gate
 - Who looks: Faiz at look-and-judge.
+
+### S401-AC11 (US5): wall rule
+
+- **Given** Pip's Lemonade on and just past every edge; 1.004x, 0.996x; cover 2.9x, 2.996x, 3x, negative, not stored, no interest; equity to assets 9.996%, 6.996%; zero net debt; 2.51x; no sector; mixed currencies; bank assets zero; negative equity; each missing input
+- **When** the wall rule runs
+- **Then** each wall and reason line is as the wall rule says
+- Checked by: unit.
+
+### S401-AC12 (US5): size rule
+
+- **Given** shares of 0.15, 0.149, 0.07, 0.03 and 0.029; one of five unpriced, one stale; a two-position company; zero price, quantity or total; three USD prices and one EUR price, USD statement; two of four companies priced; two of five; price and statement currencies differing
+- **When** the size rule runs
+- **Then** great, medium, medium, small, tiny; one tower for the two positions; EUR case: "exchange rates come later"; two of four sized; two of five "too few prices"; the rest as the size rule says; shares are exact fractions
+- Checked by: unit.
 
 ## States that are easy to forget
 
 | State | Covered by |
 |---|---|
-| Empty (nothing to show yet) | S401-AC6 (no positions: an empty town with a plain note) |
-| Unknown data | S401-AC6 |
-| Error or offline | S401-AC1 (a failed request shows the last world, with its age; drawn by S301) |
-| First visit and return visit | S401-AC10 |
-| Phone, portrait | not applicable: data only; payload budget in S401-AC9 |
-| Reduced motion | not applicable: data only |
-| Screen reader | not applicable here; the same world state feeds the plain page (S201) |
+| Empty | AC8 |
+| Unknown data | AC3, AC7, AC11, AC12 |
+| Error or offline | AC7 (as-of); last world: S301 |
+| First and return visit | AC6, AC9 |
+| Phone, portrait | payload, AC5 |
+| Reduced motion, screen reader | not applicable: data only |
 
 ## Constraints
 
-- Constitution: arithmetic and judgement in backend code only; every fact carries source and as-of date; reads never fetch; no LLM in v1.
-- Thresholds come from the one rules package and its generated contract (S501). This spec does not restate them.
-- Made-up data only (S901 data check). The sample town uses the practice company and invented neighbours.
+- Judgement in backend code only; reads never fetch; no LLM.
+- Tests use made-up data; the test town is S402's companies as stored rows, sample mode off.
+- openapi-typescript: dev only, sends nothing, licence checked by the Compliance and Security Officer before the PR.
+- Needs S901 (session), S501 (moods, price age) and S601 (CI contract layer, nightly job).
 
 ## Checks every spec answers
 
 | Check | Answer |
 |---|---|
-| **Nudge check.** Does this make the owner more likely to trade, check more often, or act on a price move? | No. It shows facts already stored. No alert, no count of visits. |
-| **Data check.** What real data does it show, store or send? | Sample mode: none. Real mode: stored facts only, nothing sent out. No new field, vendor or library. |
-| **Truth check.** Does every number shown come from tested code? Does unknown stay unknown? | Yes, S401-AC6 and AC7. |
-| **Name check.** Any new name, brand-like word or art? | Made-up company names only, checked in S401-AC3. |
+| **Nudge check** | No: stored facts; no alert or visit count. Owner's-mind test: pass |
+| **Data check** | Stored facts only; nothing sent; no new runtime vendor |
+| **Truth check** | Yes: AC3, AC4, AC7, AC11, AC12 |
+| **Name check** | No new names |
 
 ## Out of scope
 
-- Real positions, prices and statements (later specs).
-- Tower detail, siege what-if, practice outcomes and records routes.
-- Saved daily frames and history.
-- The Brain and any moat judgement (fog in v1, R11).
-- Drawing the world (S301).
+- Loading real positions, prices and statements.
+- Damped size (moves only 0.01 past an edge): later, before real-price size.
+- The Brain and moat (fog, R11), standing (D-012), the vault (D-001).
+- Today's watch: the later journal spec.
 
 ## Clarifications log
 
-| # | Date | Question | Answer | Answered by | Changed |
+| # | Date | Question | Answer | By | Changed |
 |---|---|---|---|---|---|
-| 1 | | Is the sample town a per-session toggle or a build setting? | Draft assumes a toggle in the session. | | none |
+| 1 | 2026-12-06 | Wall and size rules? | "Reuse Aladdin's tested rules as v1" | Faiz | AC11, AC12 |
+| 2 | 2026-12-06 | 300 ms? | Proposed target, measured nightly, not a PR gate | Faiz | AC10 |
+| 3 | 2026-12-06 | Budgets in sample mode? | Test town | spec-writer | AC5 |
+| 4 | 2026-12-06 | Plan-gate findings | As the rules read; "holdings" means companies; the priced total counts priced companies only | main session (Faiz's delegation) | AC1, AC4, AC5, AC9, AC11, AC12 |
 
 ## Revisions
 
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
-| 1 | 2026-12-03 | First version | | #N |
+| 1 | 2026-12-03 | First version, split at Clarify; plan-gate revisions | AC1 to AC12 (rest to S402); AC1, 4 to 7, 9, 11, 12 revised | the spec PR |
