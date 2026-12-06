@@ -11,14 +11,14 @@ After you sign in, the root opens a flat practice yard with two boxes and a simp
 the arrow keys or a thumb stick. V opens the Plain view; P shows the draw counts.
 
 We add the 3D library and its React bridge, both free (MIT): about 262 KB compressed, measured, against a
-500 KB limit. We pin an older 3D version: the newest warns with our React bridge.
+500 KB limit. We pin an older 3D version that suits our React bridge.
 
 Phones get a lighter setting, and the game lowers its own sharpness when frames get slow. CI counts the
 yard's drawing on every pull request.
 
-The yard scores 0 of 3 on the identity ladder: a shell (clarification 4, you confirm at the spec PR).
+The yard scores 0 of 3 on the identity ladder: a shell (clarification 4).
 
-Biggest risk: phone frame rate, judged only on your phone. Undo: revert the task PRs.
+Biggest risk: phone frame rate, judged on your phone. Undo: revert task PRs.
 
 ## Decisions
 
@@ -35,7 +35,7 @@ Biggest risk: phone frame rate, judged only on your phone. Undo: revert the task
 | 9 | `budgets.json` gains `"blockAbove": 1.5` per place, the one named setting; 1.0 only with AC9's numbers. This changes rule 47's shape: S301-T4 edits `3d-world.md` rules 7 (no drei monitor) and 47; Faiz clicks (`.claude/`) | A constant elsewhere | One budget file | D-036 |
 | 10 | The scene test adds `draws` and `triangles` annotations (`practice-yard desktop: 19 of 150 (headless count)`); e2e-report gains a `triangles` line, or S601's code if it moved first | A new job | The job parses this format | 10 |
 | 11 | Words in `places/practice-yard/words.ts` and `data/words/shell.ts`, linted by `check_words.py`; a Vitest writes `words.snapshot.txt` | Strings in components | Standard rule 38 | 3, 6 |
-| 12 | Phone only when `(pointer: coarse)`. Desktop: full dpr at most 2, one 1024 sun map; lower dpr 1.25; lowest no shadow map. Phone: full dpr 1.5, blob shadow; lower dpr 1.0. Off when `MODE === "e2e"` | drei monitor | Lower dpr cuts pixels about 60 % | 8 |
+| 12 | Phone only when `(pointer: coarse)`. Desktop: full dpr at most 2, one 1024 sun map; lower dpr 1.25; lowest no shadow map. Phone: full dpr 1.5, blob shadow; lower dpr 1.0. Off when `MODE === "e2e"`; a frame gap over 1 s (hidden tab) restarts both windows | drei monitor | Lower dpr cuts pixels 60 % | 8 |
 | 13 | A failed start retries once in memory, then shows the Plain page | sessionStorage | Nothing stored | 2 |
 | 14 | Heading and follow smoothing: pure, tested maths in `mover.ts` and `cameraFit.ts`. Nothing allocates inside `useFrame` | Inline in components | Rules 1 and 6 | 1, 8 |
 

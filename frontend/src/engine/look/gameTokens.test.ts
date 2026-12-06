@@ -15,7 +15,7 @@ function files(dir: string): string[] {
 }
 
 describe("game tokens", () => {
-  it("S301-AC3: no inline hex under engine/, world/ or places/ outside a token file", () => {
+  it("rule 17: no inline hex under engine/, world/ or places/ outside a token file", () => {
     const offenders: string[] = [];
     for (const root of ["engine", "world", "places"]) {
       let all: string[] = [];
@@ -34,12 +34,12 @@ describe("game tokens", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("S301-AC3: the grep really catches a hex colour", () => {
+  it("rule 17: the grep really catches a hex colour", () => {
     expect(HEX.test(`const c = "${"#"}a1B2c3";`)).toBe(true);
     expect(HEX.test("const c = colours.ground;")).toBe(false);
   });
 
-  it("S301-AC3: every token is a six-digit hex", () => {
+  it("rule 17: every token is a six-digit hex", () => {
     for (const v of Object.values(colours)) expect(v).toMatch(/^#[0-9a-f]{6}$/);
   });
 });
