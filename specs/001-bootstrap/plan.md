@@ -92,7 +92,7 @@ file is reused from Aladdin, T2 adds the provenance line after `# syntax=`. Ever
 | ci.yml:186 | the same seven settings, `MACRO_DATA_PROVIDER: none` included |
 | ci.yml:95 | "FILL: command." goes. The command already runs at `run:` lines 98 to 100; S401 writes the script |
 | ci.yml:142, :211, :439 | `frontend` |
-| ci.yml:162 | a real step: JS gzip at most 80 kB, number in the run summary |
+| ci.yml:168-172 | a real step: JS gzip at most 80 kB, number in the run summary |
 | ci.yml:451 | the marker goes. `continue-on-error` stays, as D-038's exception |
 | pre-commit:3 | the comment says the revs equal CI's gitleaks 8.30.1 and `ruff==0.16.8` in `backend/requirements-dev.txt` (both match today; a test checks them) |
 
