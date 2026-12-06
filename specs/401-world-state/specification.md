@@ -26,7 +26,7 @@ One answer holds every tower's wall, size and mood; unknowns are fog. S402's sam
 Aladdin's tested rules as v1, with a provenance line (rules 3, 9). Each wall's reason line gives the deciding number and edge ("net debt is 1.8x EBITDA (brick: up to 2.5x)" for Pip's Lemonade) or what is missing. A figure that would round onto an edge it is not on shows three decimals, or more until it differs (net debt to EBITDA, cover, equity to assets).
 
 - **Walls.** Funds (no balance sheet): not applicable. The stored sector picks the ladder; none stored: unsurveyed, "sector not stored". Others (latest filed statement): net debt below zero basalt; zero basalt, "cash covers all debt"; net debt to EBITDA up to 1x granite, 2.5x brick, 4x timber, above (or EBITDA zero or below) rotted. Interest cover under 3x, negative too, drops a tier, never below rotted; basalt never drops. No drop with "no interest paid" or "cover not stored". Banks and insurers: equity to assets 10% or more granite, 7% brick, 5% timber, below rotted; negative equity rotted. Unsurveyed: a needed input missing, bank assets zero or below, or paired figures in two currencies.
-- **Size.** One tower per company, its positions summed. In order: (1) priced: price and quantity above zero, price within S501's age limit; (2) two price currencies among these: every size unknown ("exchange rates come later"); (3) a price not in its statement's currency: that position unpriced (funds without a statement skip this); (4) under half the companies priced ("too few prices") or a zero priced total: every size unknown; (5) else share (D-021) is priced value over priced total, an exact fraction: 0.15 or more great, 0.07 medium, 0.03 small, below tiny. A company with any unpriced position is unpriced: unknown with a reason, never tiny; the note counts them, naming stale.
+- **Size.** One tower per company, its positions summed. In order: (1) priced: price and quantity above zero, price within S501's age limit; (2) two price currencies among these: every size unknown ("exchange rates come later"); (3) a price not in its statement's currency: that position unpriced (a fund skips this; another company with no statement is unpriced); (4) under half the companies priced ("too few prices") or a zero priced total: every size unknown; (5) else share (D-021) is its value over the total of priced companies, an exact fraction: 0.15 or more great, 0.07 medium, 0.03 small, below tiny. A company with any unpriced position is unpriced: unknown with a reason, never tiny; the note counts them, naming stale.
 
 ## Acceptance criteria
 
@@ -154,11 +154,11 @@ Aladdin's tested rules as v1, with a provenance line (rules 3, 9). Each wall's r
 |---|---|---|---|---|---|
 | 1 | 2026-12-06 | Wall and size rules? | "Reuse Aladdin's tested rules as v1" | Faiz | AC11, AC12 |
 | 2 | 2026-12-06 | 300 ms? | Proposed target, measured nightly, not a PR gate | Faiz | AC10 |
-| 3 | 2026-12-06 | Budgets ran in sample mode | Now the test town | spec-writer | AC5 |
-| 4 | 2026-12-06 | Plan-gate findings: cover, real-price size, unpriced, tower unit, rounding, check order | As the rules and Out of scope now read; "holdings" means companies | main session (Faiz's delegation) | AC1, AC4, AC5, AC9, AC11, AC12 |
+| 3 | 2026-12-06 | Budgets in sample mode? | Test town | spec-writer | AC5 |
+| 4 | 2026-12-06 | Plan-gate findings | As the rules read; "holdings" means companies; the priced total counts priced companies only | main session (Faiz's delegation) | AC1, AC4, AC5, AC9, AC11, AC12 |
 
 ## Revisions
 
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
-| 1 | 2026-12-03 | First version, split at Clarify (Faiz agreed); plan-gate revisions 2026-12-06 | AC1 to AC12 (rest to S402); AC1, 4 to 7, 9, 11, 12 revised | the spec PR |
+| 1 | 2026-12-03 | First version, split at Clarify; plan-gate revisions | AC1 to AC12 (rest to S402); AC1, 4 to 7, 9, 11, 12 revised | the spec PR |
