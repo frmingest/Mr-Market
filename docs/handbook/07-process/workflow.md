@@ -93,7 +93,7 @@ changes nothing else, with Faiz's explicit yes (constitution section 6).
 - After deploy, the main session runs `/verify S101`: `truth-checker` confirms the live app reports the merge commit
   and runs the read-only smoke test (R6). Until both pass, the word is "merged", not "deployed".
 - `[manual]` ACs go on the sprint's look-and-judge issue. Each result becomes a line in the spec folder's
-  `evidence.md`: AC ID, date, who looked. One evidence PR per sprint also sets those specs to `Status: Done`.
+  `evidence.md`: AC ID, date, who looked. Before the Spec issue closes, `/verify` runs `python3 scripts/check_ac_coverage.py --done SNNN` (D-061).
 - The Spec issue closes with "verified live" and the date when every AC is tested or evidenced on the live app.
 - **A change after merge starts by revising the spec.** Add a Revisions row. Never change what an AC ID means: retire
   it and add a new ID. Tests change in the same PR. Then the plan and tasks, then new Task issues.
@@ -147,7 +147,7 @@ Faiz's attention is the scarce resource. These limits protect it.
 | What | Limit | When it is hit |
 |---|---|---|
 | Spec PRs waiting for Faiz | 2 | No new spec is drafted |
-| Specs in Implementing | 1 (2 if different areas and no shared files) | No new spec PR |
+| Specs with a task in progress (open Task issue labelled `in-progress`) | 1 (2 if different areas and no shared files) | No new spec PR |
 | Task PRs waiting for Faiz | 3 | Agents fix findings or prepare the next task; no new PR |
 | Decision issues waiting for Faiz | 5 | Past its decide-by date, the recommended answer is taken at planning; Faiz can reopen |
 | Active board items | 7 | Kept from Aladdin's `board-steward` rule 6 |

@@ -170,7 +170,7 @@ under 8 minutes. L6 nightly holds `@slow` playthroughs and screenshots. L8 is pe
 **Spec-driven traceability, concretely.** A criterion is a line that starts with its ID, then Given / When / Then.
 `[manual]` marks the ones a person checks; their proof is a line in `evidence.md`. Ticked tasks list their IDs.
 `tools/check_ac_coverage.py` reads specs, tasks, evidence and test files in about a second and fails on: a ticked task
-with an untested AC; a Done spec with a gap; a test naming an ID no spec defines; a duplicate ID. A comment does not
+with an untested AC; a spec named in `--done SNNN` with a gap (D-061); a test naming an ID no spec defines; a duplicate ID. A comment does not
 count as a test. pytest names use underscores (`test_s003_ac2_...`) and still match.
 
 **Definition of Done**, for a task PR and for a spec: only in `template/docs/test-strategy.md`, section 8 (R7). Not restated here.
@@ -235,7 +235,7 @@ The Scrum Master assigns the final numbers.
 |---|---|
 | 3D Tech Lead | `window.__mm` (ready, stats, place, activeLoops) in dev and `--mode e2e` builds only; seeded random via `?seed=`; first `perf/budgets.json`; WebGL-off page with Plain view; no adaptive quality in e2e mode. |
 | System Architect | Fixture world format and a backend `--check` command that compares it with demo mode; `/health` and a status endpoint with migration head; repo paths for the `FILL` lines; `vite preview` proxy. |
-| Scrum Master / Product Owner | Spec template with the AC line format, `Status:` line, `tasks.md` lines listing AC IDs, an `evidence.md` template; PR template asks for AC IDs and "headless only / real GPU". |
+| Scrum Master / Product Owner | Spec template with the AC line format, `tasks.md` lines listing AC IDs, an `evidence.md` template; PR template asks for AC IDs and "headless only / real GPU". |
 | AI Enablement Lead | Rewrite `playtest-qa` to use `--project=playtest` and `playtest-out/`; update the `qa-testlead` skill (AC names, no Testing Library); a pre-commit hook refusing `*.tmp.*` and `.timestamp-*.mjs`; `CLAUDE.md.tmpl` line "never leave a throw-away spec". |
 | Game Director | First specs with 3 to 7 criteria each in Given / When / Then, tap targets per main task, and which Aladdin journeys survive. |
 | Player Experience Lead | Phone sizes, the reduced-motion definition (zero loops), tap targets, screen-reader checks to automate. |

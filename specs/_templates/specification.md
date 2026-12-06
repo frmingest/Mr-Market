@@ -5,7 +5,7 @@ Spec template v1. Copy to specs/NNN-slug/specification.md and replace S000 with 
 Rules (handbook 07-process/workflow.md):
 - What and why only. No file names, components, endpoints or libraries: those go in plan.md.
 - Under 1,500 words in total. A bigger feature is two specs.
-- No status line (constitution rule 10, D-061). Merged, deployed and verified live live on the Spec issue.
+- No status line (constitution rule 10, D-061). Merged, deployed and verified live are on the Spec issue.
 - No real holdings, amounts or names of real people. Use the practice company ("Pip's Lemonade") in examples.
 Delete this comment when the spec is written.
 -->
