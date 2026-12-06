@@ -1,7 +1,5 @@
 # S601: Test layers, AC coverage check and a fast pull-request run
 
-Status: Draft
-
 | | |
 |---|---|
 | Spec issue | #N (opened by the main session after this spec merges) |

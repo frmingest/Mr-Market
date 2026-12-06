@@ -39,7 +39,7 @@ keeps its number.
 | S800 to S899 | Agentic | 08-agentic | none |
 | S900 to S999 | Compliance and security | 09-compliance | S901 |
 
-A seed spec ships with `Status: Draft` and no plan or tasks. The new repo runs `/clarify` and `/plan` on it as its first
+A seed spec ships with no plan or tasks. The new repo runs `/clarify` and `/plan` on it as its first
 real use of the method (R3b).
 
 ## 0. Constitution
@@ -120,7 +120,8 @@ Use exactly these, in this order. Each needs its check first (constitution rule 
 | deployed | the live app runs that commit | `truth-checker` in `/verify`, this session |
 | verified live | every AC tested or evidenced on the live app | smoke test, `evidence.md` |
 
-Where each fact lives, once: spec phase in the spec's `Status:` line; task merged in the closed Task issue and the
+Where each fact lives, once: spec phase in what is on `main` (a merged spec PR holds specification, plan and tasks)
+and on the Spec issue; task merged in the closed Task issue and the
 ticked box (both move with the merge); deployed and verified live on the Spec issue; the sprint in its milestone. No
 doc carries any other status line.
 

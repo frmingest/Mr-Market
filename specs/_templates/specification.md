@@ -5,14 +5,10 @@ Spec template v1. Copy to specs/NNN-slug/specification.md and replace S000 with 
 Rules (handbook 07-process/workflow.md):
 - What and why only. No file names, components, endpoints or libraries: those go in plan.md.
 - Under 1,500 words in total. A bigger feature is two specs.
-- Status line: Draft, Clarified, Planned, Implementing, Done or Retired. It changes only in the PR that makes it
-  true (the spec PR merges it as Planned; the first task PR sets Implementing; the sprint's evidence PR sets Done).
-  The CI coverage check (scripts/check_ac_coverage.py) reads it. Deployed and verified live live on the board.
+- No status line (constitution rule 10, D-061). Merged, deployed and verified live live on the Spec issue.
 - No real holdings, amounts or names of real people. Use the practice company ("Pip's Lemonade") in examples.
 Delete this comment when the spec is written.
 -->
-
-Status: Draft
 
 | | |
 |---|---|

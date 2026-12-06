@@ -133,7 +133,7 @@ This is the only Definition of Done (ruling R7). The workflow, the PR template, 
 
 **A spec is done when:**
 
-1. Its Status is Done and the AC check is green: every automated AC tested, every manual AC with an evidence line.
+1. The AC check run by `/verify` with `--done SNNN` is green: every automated AC tested, every manual AC with an evidence line.
 2. Real-GPU look, real-phone check and draw-call calibration are in `evidence.md` (for 3D specs); a newcomer playtest is
    there for specs that teach.
 3. New places are in `perf/budgets.json` and have visual baselines.

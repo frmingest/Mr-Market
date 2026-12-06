@@ -52,7 +52,7 @@ The top 8 decisions are answered: yes to all, on 2026-12-03. They start the new 
 | `specs/constitution.md` | The one home of the rules (phase 0). Each rule says how it is checked. |
 | `specs/decisions.md` | The decisions log, starting with the top 8 answered on 2026-12-03 |
 | `specs/_templates/` | `specification.md`, `plan.md`, `tasks.md`, `decisions.md` |
-| `specs/001`, `101`, `201`, `301`, `401`, `501`, `601`, `901` | Eight seed specs, `Status: Draft`, ready for `/clarify` |
+| `specs/001`, `101`, `201`, `301`, `401`, `501`, `601`, `901` | Eight seed specs, no status line (D-061), ready for `/clarify` |
 | `.claude/agents/` | 9 agents: 2 draft, 2 build, 5 check |
 | `.claude/commands/` | `/specify`, `/clarify`, `/plan`, `/tasks`, `/implement`, `/review`, `/ship-pr`, `/verify` |
 | `.claude/hooks/` | Frozen-file guard, words guard, bash guard, PR check, session start, with their tests |
