@@ -24,15 +24,15 @@ Undo: revert the task PRs; one migration down removes the new, empty tables.
 | 3 | Frozen as one rule version: `backend/app/engine/world_rules/wall_v1.py`, `size_v1.py` and `world_rules_v1.py`, three lines in `.claude/frozen-versions.sha256` (T1). A change is new `wall_v2.py`, `size_v2.py`, `world_rules_v2.py`; `rules_version.world_rules` is the table's file stem | Freeze the table only; a typed string | Reason lines shape what Faiz sees | 3 |
 | 4 | Build judges against `inputs.judged_on` (today, or S402's as-of); ETag `"w1-"` + 32 hex SHA-256 of the sorted-key body; `Cache-Control: private, no-cache`, `Vary: Cookie` | Clock in the build; hash inputs | Same inputs, same body | 1, 2 |
 | 5 | Currency as the spec says: two price currencies make every size unknown; a price off its statement currency leaves that position, so its company, unpriced; mixed statement figures leave the wall unsurveyed | An FX table | No FX rule yet | 2 |
-| 6 | `openapi-typescript` (dev only, sends nothing) writes `frontend/src/api/types.gen.ts` from committed `contract/openapi.json`; T5 adds its `docs/compliance/third-party-register.md` row after the Compliance and Security Officer checks the licence | Hand-written types | No runtime bytes | 7 |
+| 6 | `openapi-typescript` (dev only, sends nothing) writes `frontend/src/api/types.gen.ts` from committed `contract/openapi.json`; T6 adds its `docs/compliance/third-party-register.md` row after the Compliance and Security Officer checks the licence | Hand-written types | No runtime bytes | 7 |
 | 7 | S401 owns the `get_world_source` seam, real source only; S402 adds `SAMPLE_MODE` (default off) | Session toggle | Faiz, S402 clarification 1 | 9 |
-| 8 | Until S501, T2's `backend/app/world/price_age_stub.py` fixes `PRICE_AGE_LIMIT_DAYS = 5` (S501-AC4); T7 replaces it with S501's limit | No limit until S501 | A stale price is never counted as priced | 2 |
+| 8 | Until S501, T3's `backend/app/world/price_age_stub.py` fixes `PRICE_AGE_LIMIT_DAYS = 5` (S501-AC4); T8 replaces it with S501's limit | No limit until S501 | A stale price is never counted as priced | 2 |
 
 Proposed `specs/decisions.md` rows: 2, 4, 5, 6.
 
 ## Data
 
-No rows written outside tests. One migration, chained to the head at build time; up, down, up in CI only. Money is `Numeric`. `docs/compliance/data-map.md` changes in T3.
+No rows written outside tests. One migration, chained to the head at build time; up, down, up in CI only. Money is `Numeric`. `docs/compliance/data-map.md` changes in T4.
 
 | Table / field | Change | Real data? | Migration |
 |---|---|---|---|
@@ -58,7 +58,7 @@ Files stay under 400 lines. Aladdin at `7ced1af`; sources checked with `ls`.
 | `backend/app/world/` (inputs, build, places_v1, etag, gather, sources, price_age_stub), `api/world.py`, `models/world_facts.py` (`WORLD_TABLES`), migration | S402's file reader, pure build, ETag, `RealSource`, `get_world_source`, route, models | rewrite |
 | `backend/app/schemas/world_v1.py` | replaces this repo's 665-line file (unused game schema) | rewrite |
 | `backend/app/main.py` | router; `TimingMiddleware` sets headers only; S901 may create it | `backend/app/timing.py` |
-| `backend/scripts/export_openapi.py`, `gen:types` | write or check contract and types | rewrite; tool |
+| `backend/scripts/export_openapi.py`, `gen:types`, `frontend/src/api/types.gen.test.ts` | write or check contract and types | rewrite; tool |
 | `frontend/eslint.config.js` | `src/world/**`, `src/plain/**`, minus the practice yard: bar `<`, `<=`, `>`, `>=`, `Number()`, `parseFloat` on `amount`, `low`, `middle`, `high`; bar imports matching `(^|/)contract/rules[^/]*$` or `world_rules` | rewrite |
 | `backend/scripts/time_world.py` | stdlib GETs; cookie from `WORLD_COOKIE`, never printed; prints count, p50, p95 | rewrite |
 | `.github/workflows/ci.yml` | `export_openapi --check`; `gen:types`, `git diff --exit-code`; a reporting timing step | edit |
@@ -71,13 +71,13 @@ Not taken: `margins_v1.py`.
 | Item | Change | Budget effect |
 |---|---|---|
 | `types.gen.ts`, lint | types only | 0 draw calls, 0 runtime bytes, phone tier unchanged |
-| `/api/world` | 30 towers | about 6 kB gzip, 6 queries: estimated until T4 measures (limits 150 kB, 15) |
+| `/api/world` | 30 towers | about 6 kB gzip, 6 queries: estimated until T5 measures (limits 150 kB, 15) |
 
 ## Dependencies
 
-- S901's session dependency (not stubbed) before T4; S402-T1 (input file) before T2 and T4.
+- S901's session dependency (not stubbed) before T5; S402-T1 (input file) before T2 and T5.
 - S402's plan must adopt the names `SAMPLE_MODE` and `get_world_source`.
-- S501's mood and price-age limit. Until then the mood stub returns Masked, "Mr Market's mood rule is not built yet", `rules_version.mood` null, and Decision 8's 5-day limit holds; AC3's Asleep cases stay half-proved until T7.
+- S501's mood and price-age limit. Until then the mood stub returns Masked, "Mr Market's mood rule is not built yet", `rules_version.mood` null, and Decision 8's 5-day limit holds; AC3's Asleep cases stay half-proved until T8.
 - New library: `openapi-typescript` (dev). Settings: none (`WORLD_COOKIE` is local).
 
 ## Test plan
@@ -88,7 +88,7 @@ API tests: in-memory SQLite, `get_db` overrides, sockets blocked. The AC5 watche
 |---|---|---|
 | S401-AC1 | API | `test_s401_ac1_one_answer_holds_every_key` (`backend/tests/integration/test_world_api.py`) |
 | S401-AC2 | API, Vitest | `test_s401_ac2_response_matches_schema`, `..._openapi_is_current`; "S401-AC2: types.gen.ts matches the contract" |
-| S401-AC3 | unit | `test_s401_ac3_fog_case` x5 (`backend/tests/unit/test_world_build.py`); `..._six_day_price_unpriced`; Asleep ones from T7 |
+| S401-AC3 | unit | `test_s401_ac3_fog_case` x5 (`backend/tests/unit/test_world_build.py`); `..._six_day_price_unpriced`; Asleep ones from T8 |
 | S401-AC4 | unit, lint | `test_s401_ac4_same_inputs_same_body_and_etag`; "S401-AC4: lint refuses an amount comparison", "... a rules import", "... allows src/api/types.gen.ts", "... skips the practice yard" (`frontend/src/lint/worldLint.test.ts`) |
 | S401-AC5 | API | `test_s401_ac5_no_outside_call_no_world_write_within_budget`, `..._session_write_passes`, `..._world_write_fails`, `..._imports_no_provider` |
 | S401-AC6 | API | `test_s401_ac6_same_etag_gives_304_no_body`, `..._changed_fact_new_etag`, `..._changed_rule_version_new_etag` |
@@ -101,7 +101,7 @@ API tests: in-memory SQLite, `get_db` overrides, sockets blocked. The AC5 watche
 
 ## Tasks (for `tasks.md`)
 
-T1 rules, three freeze lines (Faiz clicks; AC11, AC12; 4 h). T2 schema, reader, build, ETag, mood and age stubs (AC3 half, AC4, AC7, AC8; needs T1, S402-T1; 4 h). T3 tables, migration, gather (3 h). T4 route, seam, watcher (AC1, AC5, AC6, AC9; needs S901; 3 h). T5 contract, types, `ci.yml`, register row (Faiz clicks; AC2; 3 h). T6 lint (AC4; 2 h). T7 S501's mood and limit (AC3; 2 h). T8 timing, `ci.yml` (Faiz clicks; AC10; 1.5 h).
+T1 rules, freeze lines (AC11, AC12; 4 h). T2 schema, reader, places, ETag (AC7, AC8; 3 h). T3 build, fog, stubs (AC3 half, AC4 half; 3 h). T4 tables, migration, gather (3 h). T5 route, seam, watcher (AC1, AC5, AC6, AC9; 3 h). T6 contract, types (AC2; 3 h). T7 lint (AC4; 2 h). T8 S501's mood and limit (AC3; 2 h). T9 timing (AC10; 1.5 h).
 
 ## Reviewers this plan needs
 
@@ -113,6 +113,6 @@ Revert task PRs newest first; `alembic downgrade -1` drops the seven empty table
 
 ## Risks and open questions
 
-- The practice yard folder is unnamed until S305; T6's ignore follows it.
+- The practice yard folder is unnamed until S305; T7's ignore follows it.
 - The lint sees named fields only.
 - `reuse-parts/backend/app/engine/tables/game_mapping_v1.py` is Aladdin's `v2.py`; T1 reads `v1.py`.
