@@ -4,7 +4,7 @@ Status: Draft
 
 | | |
 |---|---|
-| Spec issue | #N |
+| Spec issue | #14 |
 | Area | architecture |
 | Roadmap sprint | Sprint 1 |
 | Written by | System Architect agent |
