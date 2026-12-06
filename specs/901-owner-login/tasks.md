@@ -6,7 +6,7 @@ Spec: `specs/901-owner-login/specification.md`, rev 1. Plan: `specs/901-owner-lo
 
 Each task writes its failing `S901-ACn` tests first, then the code. "Faiz clicks" marks a `ci.yml` edit (his approval); "Railway" marks Railway work he does.
 
-- [ ] S901-T1 Auth settings, passphrase hash and startup check (S901-AC4) · after: none · 3 h · #N
+- [x] S901-T1 Auth settings, passphrase hash and startup check (S901-AC4) · after: none · 3 h · #N
   - New `config/auth_settings.py`; remove `app_auth_token`, `cors_allowed_origins`, `environment` from `settings.py` and fix their readers.
   - Defines `SAMPLE_MODE` (default off); S402 adds the sample town behind it.
   - Placeholders refused: `change`, `example`, `placeholder`, `secret`, one repeated character. `APP_ENV` exact match only. Production refuses `SAMPLE_MODE=true`.
