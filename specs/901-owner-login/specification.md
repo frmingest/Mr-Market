@@ -2,169 +2,152 @@
 
 | | |
 |---|---|
-| Spec issue | #N (opened by the main session after this spec merges) |
+| Spec issue | #29 |
 | Area | compliance |
-| Roadmap sprint | Sprint 0 or 1 (with the walking skeleton, S400) |
-| Written by | Compliance and Security Officer agent (seed spec, R3b) |
+| Roadmap sprint | Sprint 1 |
+| Written by | spec-writer, from the security officer's seed |
 
 ## In plain words
 
-Only Faiz can open Mr Market. He signs in once with a passphrase and stays signed in on that browser for a while. A visitor with no sign-in sees nothing about his holdings. If login is not set up, the app will not start. No secret ever sits in the code the browser downloads.
+Only Faiz opens Mr Market, with a passphrase. Signed out, all but a short open list says no.
 
 ## User stories
 
-- **S901-US1.** As the owner, I want to sign in with a passphrase, so that nobody else can see my holdings.
-- **S901-US2.** As the owner, I want the app to refuse to run unprotected, so that a forgotten setting never exposes my data.
-- **S901-US3.** As the owner, I want repeated wrong guesses to be slowed down, so that nobody can guess my passphrase.
-- **S901-US4.** As the owner, I want to sign out and have that end the session everywhere, so that a lost laptop is not a leak.
-- **S901-US5.** As a reviewer, I want proof that no secret is in the browser bundle, so that the old "key in the bundle" mistake cannot return.
+- **S901-US1.** As the owner, I want to sign in with a passphrase, so that nobody else sees my holdings.
+- **S901-US2.** As the owner, I want everything closed unless named open, so that a forgotten route never leaks.
+- **S901-US3.** As the owner, I want guessing slowed and sessions that end, so that a lost phone is not a leak.
+- **S901-US4.** As a reviewer, I want proof that no secret reaches the browser, so that a key in the bundle cannot return.
+
+## Words used here
+
+- **Production mode**: the live deploy's setting.
+- **Sample mode**: S402's made-up data setting.
+- **Test passphrase**: a made-up passphrase kept only as a CI secret.
 
 ## Acceptance criteria
 
 ### S901-AC1 (US1): sign in
 
-- **Given** a configured owner passphrase and no session
-- **When** the owner submits the right passphrase on the login screen
-- **Then** the browser receives a session cookie that is HttpOnly, Secure and SameSite=Strict, and the world opens
-- Checked by: backend test on the cookie flags; browser test that the world opens after login.
+- **Given** a configured passphrase and no session
+- **When** the owner submits it, a wrong one and an empty one
+- **Then** right: an HttpOnly, Secure, SameSite=Strict session cookie; the login page closes and the next world request gets data. Wrong or empty: "That did not work", same status, no hint, no cookie; both count toward AC5. Unreachable or failing server: the same line, no cookie. A double tap sends one request
+- Checked by: API; e2e.
 
-### S901-AC2 (US1): wrong passphrase
+### S901-AC2 (US2): one session check, closed by default
 
-- **Given** no session
-- **When** a wrong passphrase is submitted
-- **Then** the answer is a plain "That did not work" with no hint whether the passphrase or anything else was wrong, and no cookie is set
-- Checked by: backend test.
+- **Given** every route on the server's own list, docs pages included, real and sample mode
+- **When** each, and unknown API and page addresses, are called with no cookie, an ended session and a made-up cookie
+- **Then** API addresses and other non-page requests, unknown ones too, answer 401, never 304, with no holding, price or account data; other pages get the login screen (200, no data). Open list only: health; a readiness check answering only "ok" or "not ready"; version; login; the login page; static files. One shared session check guards the rest. An unlisted open route fails; adding one revises this spec
+- Checked by: API route walk (S401-AC9 relies on it).
 
-### S901-AC3 (US1): closed by default
+### S901-AC3 (US1): signed out, only the login screen
 
-- **Given** a request with no session cookie, to any route except the health check and the login route
-- **When** it arrives
-- **Then** the answer is 401 and the body holds no holding, price or account data
-- Checked by: backend test that walks every registered route and fails on a route that is open and not on the allow-list. A new route is closed unless someone adds it to the allow-list with a reason.
+- **Given** no session, on a 390 x 844 phone
+- **When** any page address opens
+- **Then** the login screen, with no world, holding or price in the page or its responses; no sideways scrolling; the field is labelled, password managers can fill it, screen readers announce errors
+- Checked by: e2e on the demo stack; live smoke at the root (S001-AC18).
 
 ### S901-AC4 (US2): refuse to start unprotected
 
-- **Given** the setting for production mode is on and the owner passphrase hash or the session secret is missing or empty
-- **When** the api starts
-- **Then** it exits with a clear message naming the missing setting (by name only, never a value)
-- Checked by: backend test of the startup check.
+- **Given** production mode on
+- **When** the server starts with the passphrase hash or session secret missing, too short or a known placeholder (the plan sets the minimum), or the test passphrase or sample mode set
+- **Then** it exits naming the setting, never its value
+- Checked by: unit.
 
-### S901-AC5 (US2): no weak values in production
+### S901-AC5 (US3): guessing is slowed
 
-- **Given** production mode
-- **When** the session secret is shorter than 32 random bytes, or equals a placeholder from `.env.example`
-- **Then** the api refuses to start
-- Checked by: backend test.
+- **Given** 5 failures from one caller or 20 from all within 15 minutes (working answer, clarification 5)
+- **When** another login arrives
+- **Then** 429, even for the right passphrase, until the window passes; a success never resets the all-caller count. The screen shows the server's retry time, no countdown. In an all-caller lockout, recovery (AC11) is the way in. Limits are settings. Caller: client address per the host's trusted proxy (plan names it)
+- Checked by: API with a fake clock.
 
-### S901-AC6 (US3): rate limit on login
+### S901-AC6 (US3): sessions end
 
-- **Given** a caller who failed login several times in a short window
-- **When** the caller tries again
-- **Then** the answer is 429 with a retry time, and a right passphrase is also refused until the window passes
-- Checked by: backend test. The limits (attempts, window) are set in the plan and written as settings, not code constants.
-
-### S901-AC7 (US3): the limit is per caller and also global
-
-- **Given** one caller spreading attempts over many addresses is possible
-- **When** the global failure count passes a higher limit
-- **Then** login slows for everyone and the owner still has a way in through the host console (documented in the plan)
-- Checked by: backend test of the global counter.
-
-### S901-AC8 (US4): sign out
-
-- **Given** a signed-in owner
-- **When** they sign out
-- **Then** the session is deleted on the server (not only the cookie in the browser), and the old cookie is refused after that
-- Checked by: backend test that reuses the old cookie.
-
-### S901-AC9 (US4): session ends
-
-- **Given** a session older than its maximum age, or idle longer than its idle limit
+- **Given** a session signed out, 30 days past sign-in, or 7 days unused (working answer, clarification 2)
 - **When** a request arrives with its cookie
-- **Then** the answer is 401 and the login screen shows
-- Checked by: backend test with a fake clock. The ages are settings.
+- **Then** 401 and the login screen, even mid-use; signing in reopens the world, maybe not the same spot. Idle counts from last use; the cap from sign-in, never extended: 29d 23h 59m passes, 30d 1m fails; 6d 23h idle passes, 7d 1m idle fails. Within both, a return visit goes straight to the world. Sign-out deletes the server's session, not just the cookie. Limits are settings
+- Checked by: API with a fake clock; e2e.
 
-### S901-AC10 (US5): no secret in the bundle
+### S901-AC7 (US1): CI signs in like the owner
 
-- **Given** a production build of the frontend
-- **When** CI searches the built files
-- **Then** no environment variable name that holds a credential, no session secret and no passphrase appear, and no `VITE_` variable holds a credential
-- Checked by: a CI step on the built output. It also fails on any request to another origin at page load (no third-party font or script).
+- **Given** the test passphrase (working answer, clarification 3)
+- **When** it is submitted with production mode off
+- **Then** it signs in only with sample mode on; otherwise it fails like a wrong passphrase. API tests make sessions in code, either mode; browser tests sign in with it. No setting skips login (working answer, clarification 4)
+- Checked by: API, sample mode on and off (production on: AC4).
 
-### S901-AC11 (US5): the origin and headers
+### S901-AC8 (US4): no secret in the bundle
 
-- **Given** the deployed stack
-- **When** a browser opens the app
-- **Then** the world and the api share one origin, no cross-origin permission is granted, and the response carries a content security policy, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`
-- Checked by: backend or proxy test on headers; a browser test that a cross-origin call from another page is refused.
+- **Given** a production build of the game
+- **When** CI runs the existing bundle scan, extended here
+- **Then** no secret-shaped string, credential setting name, passphrase, test passphrase or credential build-time variable, and no outside host off the Compliance and Security Officer's reviewed list
+- Checked by: CI (existing scan); unit test per new search.
 
-### S901-AC12 (US1): login screen is the only open page
+### S901-AC9 (US4): one origin, safe headers
 
-- **Given** a visitor with no session who opens any address of the app
-- **When** the page loads
-- **Then** the login screen shows, with no world, no holding name and no price in the page or in the responses behind it
-- Checked by: browser test on the demo stack with the session removed.
+- **Given** the app as served
+- **When** a browser opens it
+- **Then** one origin, no other origin granted access; headers block scripts, styles and connections from other origins, plus nosniff and no-referrer; the plan sets exact values
+- Checked by: API; e2e (another origin's call is refused).
 
-### S901-AC13 [manual] (US1): the owner can get back in
+### S901-AC10 (US1): nothing in clear
 
-- **Given** the owner has forgotten the passphrase
-- **When** they follow the recovery steps in the plan (reset the stored hash from the host console)
-- **Then** they sign in with a new passphrase, and old sessions are gone
-- Checked by: the owner, once, on a test deployment. Result goes in `evidence.md`.
-
-### S901-AC14 (US1): the passphrase is never stored or logged in clear
-
-- **Given** the database, the logs and the error pages
+- **Given** the database, logs and error pages
 - **When** a login succeeds or fails
-- **Then** only a slow salted hash of the passphrase exists, and no log line holds the passphrase, the cookie value or the session secret
-- Checked by: backend test that captures logs during a login.
+- **Then** only a slow, salted passphrase hash, a hash per session token and keyed caller hashes are stored; no log line or error page holds the passphrase, a cookie value or the session secret
+- Checked by: API, capturing logs and stored rows.
+
+### S901-AC11 [manual] (US1): the owner gets back in
+
+- **Given** a forgotten passphrase, on a test deployment
+- **When** the owner follows the plan's recovery steps
+- **Then** failure counts clear, the new passphrase signs in, the old one fails like a wrong one, and every older session gets 401
+- Who looks: Faiz, once; he records the date and test address in this folder's evidence.
 
 ## States that are easy to forget
 
-| State | What the owner sees |
+| State | Covered by |
 |---|---|
-| Empty (nothing to show yet) | Not applicable: login shows before any data |
-| Unknown data (shows as fog, never a made-up number) | Not applicable |
-| Error or offline | "Can't reach the world right now", no technical detail |
-| First visit and return visit | First: login. Return within the session age: straight to the world |
-| Phone, portrait | The login field and button fit at 390 px width, the passphrase field allows a password manager |
-| Reduced motion | No motion on the login screen |
-| Screen reader | The field has a label and the error is announced |
-| Demo stack | Login is bypassed only when the app runs with made-up data and demo mode on; never in production |
+| Empty, unknown data | No facts; retry time: AC5 |
+| Error, offline, double submit | AC1 |
+| First, return visit; session ends mid-use | AC1, AC6 |
+| Phone, portrait; screen reader | AC3 |
+| Reduced motion | Not applicable: no motion |
 
 ## Constraints
 
-- Constitution rule 9 (secrets and real data stay out) and section 5 (security baseline).
-- No third-party login service in v1: it would be a new vendor (rule 7) that sees when the owner opens the app.
-- No library or algorithm names here; the plan chooses them and names their licences.
-- Words on the login screen pass the words lint (`docs/compliance/banned-words.txt`).
+- Rule 9 and section 5; D-026. No outside login service: a new vendor (rule 7) seeing every visit.
+- S401 needs the shared session check (S401-AC1, AC9); its bookkeeping is the only write a world read may cause (S401-AC5).
+- The version address stays public (S001-AC9).
+- S901's tasks renumber and update tests of retired S001-AC8 and AC15 to AC18 and AC19; S601's coverage check learns retired IDs.
+- S402 revision: its sample-mode write refusal must except sign-in and sign-out.
 
 ## Checks every spec answers
 
 | Check | Answer |
 |---|---|
-| **Nudge check.** Does this make the owner more likely to trade, check more often, or act on a price move? Yes or unknown blocks the spec | No. Login adds no reward, count or reminder. No "welcome back" message with a count of days |
-| **Data check.** What real data does it show, store or send? Any new field, vendor or library? | Stores one passphrase hash and server-side sessions. Sends nothing out. No vendor. The plan lists any library with its licence |
-| **Truth check.** Does every number shown come from tested code, never from an LLM? Does unknown stay unknown? | No numbers shown |
-| **Name check.** Any new name, brand-like word or art? Checked against real brands before art is made | None |
+| **Nudge check** | No: no reward, count, streak or "welcome back". Owner's-mind test: pass |
+| **Data check** | One passphrase hash; session rows (token hash, start, last use); failure rows (keyed caller hash, 24 h). Nothing sent; no vendor |
+| **Truth check** | No facts; retry time from the server |
+| **Name check** | None |
 
 ## Out of scope
 
-- More than one user, roles, sharing, password reset by email (needs a mail vendor), social login.
-- Two-factor sign-in and passkeys: a later spec once the single-owner version works. Passkeys are the likely next step. Not decided here.
-- Per-route rate limits other than login (export and delete come with S905).
-- Encryption of the database at rest (host feature; recorded in `third-party-register.md`).
+- More users, roles, email reset, social login, two-factor, passkeys.
+- Rate limits beyond login (export and delete: S905).
 
 ## Clarifications log
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | | Passphrase or passkey first? Draft assumes passphrase | | | |
-| 2 | | Session age and idle limit: how long may a phone stay signed in? | | | |
-| 3 | | Does the demo stack skip login, or use a known demo passphrase? | | | |
+| 1 | 2026-12-06 | Passphrase or passkey first? | Passphrase, HttpOnly cookie | D-026 | AC1 |
+| 2 | 2026-12-06 | Session length? | 30 days cap, 7 days idle | open: Faiz confirms at spec PR | AC6 |
+| 3 | 2026-12-06 | How do CI and the demo stack sign in? | Browser stack: test passphrase, sample mode; API tests: sessions in code | open: Faiz confirms at spec PR | AC4, AC7, AC8 |
+| 4 | 2026-12-06 | A login bypass switch? | None | open: Faiz confirms at spec PR | AC7 |
+| 5 | 2026-12-06 | Spec-checker rounds 1-2 gaps? | In the criteria | Faiz, chat: "global limit is fine"; rest open | AC1-3, AC5, AC6, AC8, AC11 |
+| 6 | 2026-12-06 | S001-AC8 bars a login root | S001 rev 2: AC8, AC15 retired; AC18, AC19 | open: Faiz confirms at spec PR | S001 |
 
 ## Revisions
 
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
-| 1 | 2026-12-03 | First version | AC1 to AC14 | #N |
+| 1 | 2026-12-06 | First version; carries S001 rev 2 | AC1 to AC11 | the spec PR |
