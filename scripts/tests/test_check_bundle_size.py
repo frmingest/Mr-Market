@@ -83,10 +83,10 @@ class CiAndHosts(unittest.TestCase):
         self.assertIn("scripts/check_bundle_size.py", self.ci)
 
     def test_s301_ac8_bundle_grep_fails_on_mmfail_as_well_as_mm(self) -> None:
-        m = re.search(r"if grep -l ([^;]*dist/assets/\*\.js);", self.ci)
-        self.assertIsNotNone(m, "the bundle grep step is missing")
-        self.assertIn("__mm", m.group(1))
-        self.assertIn("mmFail", m.group(1))
+        self.assertIn("scripts/check_test_hook.py dist", self.ci, "the bundle test-hook step is missing")
+        src = (ROOT / "scripts" / "check_test_hook.py").read_text(encoding="utf-8")
+        self.assertIn("__mm", src)
+        self.assertIn("mmFail", src)
 
     def test_s301_ac8_the_two_library_hosts_have_reasons_with_the_error_text(self) -> None:
         lines = {ln.split("#")[0].strip(): ln for ln in HOSTS.read_text().splitlines() if ln.strip() and not ln.startswith("#")}
