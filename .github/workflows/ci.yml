@@ -258,12 +258,12 @@ jobs:
             sleep 2
           done
           echo "::error::The stack did not come up"; tail -n 40 /tmp/frontend.log; tail -n 40 /tmp/backend.log 2>/dev/null || true; exit 1
-      - name: Playwright (scene, no-webgl, journeys, phone)
+      - name: Playwright (scene, no-webgl, journeys, phone, selftest)
         # The step timeout is below the job's, so a hang fails this named step and the report below still uploads.
         # (Aladdin's cancelled E2E runs uploaded nothing, so nobody could see which test was slow.)
         timeout-minutes: 8
         working-directory: frontend
-        run: npx playwright test --project=scene --project=no-webgl --project=journeys --project=phone --shard=${{ matrix.shard }}/3
+        run: npx playwright test --project=scene --project=no-webgl --project=journeys --project=phone --project=selftest --shard=${{ matrix.shard }}/3
       - name: Stack logs
         if: failure()
         run: tail -n 80 /tmp/frontend.log; tail -n 80 /tmp/backend.log 2>/dev/null || true
