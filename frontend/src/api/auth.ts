@@ -1,5 +1,5 @@
 // The three auth calls (S901-T5 API). Same-origin, cookie only: the page never holds a token.
-export type LoginResult = { kind: "ok" } | { kind: "wrong" } | { kind: "locked"; seconds: number };
+export type LoginResult = { kind: "ok" } | { kind: "wrong" } | { kind: "locked"; seconds: number | null };
 
 type Fetch = typeof fetch;
 
@@ -22,7 +22,7 @@ export async function login(passphrase: string, fetchFn: Fetch = fetch): Promise
   }
 }
 
-async function retrySeconds(res: Response): Promise<number> {
+async function retrySeconds(res: Response): Promise<number | null> {
   try {
     const body: unknown = await res.json();
     const n = (body as { retry_after_seconds?: unknown } | null)?.retry_after_seconds;
@@ -30,8 +30,9 @@ async function retrySeconds(res: Response): Promise<number> {
   } catch {
     // fall through to the header
   }
-  const header = Number(res.headers.get("Retry-After"));
-  return Number.isFinite(header) ? header : 0;
+  const raw = res.headers.get("Retry-After");
+  const header = raw === null || raw.trim() === "" ? Number.NaN : Number(raw);
+  return Number.isFinite(header) ? header : null; // unknown stays unknown (S901-AC5)
 }
 
 /** Ends the server session. The answer does not matter: either way the next page load shows the login screen. */

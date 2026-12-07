@@ -30,7 +30,7 @@ describe("api/auth", () => {
   it("S901-AC5: a 429 carries retry_after_seconds; the Retry-After header is the fallback", async () => {
     expect(await login("x", reply(429, { retry_after_seconds: 300 }) as unknown as typeof fetch)).toEqual({ kind: "locked", seconds: 300 });
     expect(await login("x", reply(429, undefined, { "Retry-After": "90" }) as unknown as typeof fetch)).toEqual({ kind: "locked", seconds: 90 });
-    expect(await login("x", reply(429) as unknown as typeof fetch)).toEqual({ kind: "locked", seconds: 0 });
+    expect(await login("x", reply(429) as unknown as typeof fetch)).toEqual({ kind: "locked", seconds: null });
   });
   it("S901-AC6: logout posts to the logout route and does not throw when offline or signed out", async () => {
     const f = reply(204);

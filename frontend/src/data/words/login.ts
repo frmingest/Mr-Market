@@ -7,5 +7,6 @@ export const loginWords = {
   failed: "That did not work",
   lockedMany: "Too many tries. Wait about {n} minutes.",
   lockedOne: "Too many tries. Wait about 1 minute.",
+  lockedUnknown: "Too many tries. Wait a little and try again.",
   signOut: "Sign out",
 } as const;

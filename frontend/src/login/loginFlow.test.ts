@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { loginWords } from "../data/words/login";
-import { initialLogin, loginMessage, loginStep, retryMinutes, type LoginState } from "./loginFlow";
+import { initialLogin, loginMessage, loginStep, onceAtATime, retryMinutes, type LoginState } from "./loginFlow";
 
 const sub = loginStep(initialLogin, { type: "submit" });
 
@@ -41,11 +41,36 @@ describe("loginFlow", () => {
     expect(loginMessage(locked, loginWords)).toBe(loginMessage(locked, loginWords));
     expect(Object.keys(locked).sort()).toEqual(["minutes", "phase"]);
   });
-  it("S901-AC5: one minute reads singular; unknown or zero seconds count as 1, never a made-up wait", () => {
+  it("S901-AC5: one minute reads singular; unknown or zero seconds stay unknown, never a made-up wait", () => {
     const one: LoginState = { phase: "locked", minutes: 1 };
     expect(loginMessage(one, loginWords)).toBe("Too many tries. Wait about 1 minute.");
-    expect(retryMinutes(0)).toBe(1);
-    expect(retryMinutes(-5)).toBe(1);
-    expect(retryMinutes(Number.NaN)).toBe(1);
+    expect(retryMinutes(0)).toBeNull();
+    expect(retryMinutes(-5)).toBeNull();
+    expect(retryMinutes(Number.NaN)).toBeNull();
+    expect(retryMinutes(null)).toBeNull();
+  });
+  it("S901-AC5: no retry time from the server shows no number", () => {
+    const locked = loginStep({ phase: "submitting" }, { type: "locked", seconds: null });
+    expect(locked).toEqual({ phase: "locked", minutes: null });
+    const line = loginMessage(locked, loginWords);
+    expect(line).toBe("Too many tries. Wait a little and try again.");
+    expect(line).not.toMatch(/\d/);
+  });
+  it("S901-AC1: a double tap sends one request", async () => {
+    let release: () => void = () => {};
+    let calls = 0;
+    const send = onceAtATime(async () => {
+      calls += 1;
+      await new Promise<void>((r) => (release = r));
+    });
+    const first = send();
+    await send(); // second tap while the first is pending: nothing
+    expect(calls).toBe(1);
+    release();
+    await first;
+    const third = send(); // after the first ends, a new try is allowed
+    expect(calls).toBe(2);
+    release();
+    await third;
   });
 });

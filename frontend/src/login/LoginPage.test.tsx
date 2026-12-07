@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { loginWords } from "../data/words/login";
 import { LoginView } from "./LoginPage";
-import { SignOut } from "./SignOut";
+import { SignOut, signOut } from "./SignOut";
 
 const read = (rel: string) => readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
 
@@ -41,6 +41,22 @@ describe("login screen", () => {
   });
   it("S901-AC6: the world shell has a Sign out button", () => {
     expect(renderToStaticMarkup(<SignOut />)).toContain(">Sign out</button>");
+  });
+  it("S901-AC6: main.tsx imports and renders SignOut", () => {
+    const main = read("../main.tsx");
+    expect(main).toMatch(/import \{ SignOut \} from "\.\/login\/SignOut"/);
+    expect(main).toContain("<SignOut />");
+  });
+  it("S901-AC6: Sign out calls logout first and only then goes to /", async () => {
+    const order: string[] = [];
+    let finish: () => void = () => {};
+    const logoutFn = () => new Promise<void>((r) => { order.push("logout"); finish = r; });
+    const done = signOut(logoutFn, (p) => order.push(`go ${p}`));
+    await Promise.resolve();
+    expect(order).toEqual(["logout"]); // not redirected while logout is pending
+    finish();
+    await done;
+    expect(order).toEqual(["logout", "go /"]);
   });
   it("S901-AC1: the css uses no hex colour", () => {
     expect(read("./login.css")).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);

@@ -12,4 +12,5 @@ data/words/login.ts working: Opening
 data/words/login.ts failed: That did not work
 data/words/login.ts lockedMany: Too many tries. Wait about {n} minutes.
 data/words/login.ts lockedOne: Too many tries. Wait about 1 minute.
+data/words/login.ts lockedUnknown: Too many tries. Wait a little and try again.
 data/words/login.ts signOut: Sign out

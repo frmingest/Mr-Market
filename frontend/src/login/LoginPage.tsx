@@ -1,7 +1,7 @@
-import { useReducer, useRef } from "react";
+import { useMemo, useReducer } from "react";
 import { login } from "../api/auth";
 import { loginWords } from "../data/words/login";
-import { initialLogin, loginMessage, loginStep, type LoginState } from "./loginFlow";
+import { initialLogin, loginMessage, onceAtATime, loginStep, type LoginState } from "./loginFlow";
 
 /** What the screen draws for one state. Pure: the tests render it to markup. */
 export function LoginView({ state, onSubmit }: { state: LoginState; onSubmit?: (passphrase: string) => void }) {
@@ -31,18 +31,19 @@ export function LoginView({ state, onSubmit }: { state: LoginState; onSubmit?: (
 
 export function LoginPage() {
   const [state, dispatch] = useReducer(loginStep, initialLogin);
-  const inFlight = useRef(false);
-  const submit = async (passphrase: string) => {
-    if (inFlight.current) return; // a double tap sends one request (S901-AC1)
-    inFlight.current = true;
-    dispatch({ type: "submit" });
-    const result = await login(passphrase);
-    inFlight.current = false;
-    if (result.kind === "ok") {
-      dispatch({ type: "ok" });
-      window.location.replace("/"); // the server now sees the cookie and serves the world
-    } else if (result.kind === "locked") dispatch({ type: "locked", seconds: result.seconds });
-    else dispatch({ type: "wrong" });
-  };
+  const submit = useMemo(
+    () =>
+      onceAtATime(async (passphrase: string) => {
+        // a double tap sends one request (S901-AC1)
+        dispatch({ type: "submit" });
+        const result = await login(passphrase);
+        if (result.kind === "ok") {
+          dispatch({ type: "ok" });
+          window.location.replace("/"); // the server now sees the cookie and serves the world
+        } else if (result.kind === "locked") dispatch({ type: "locked", seconds: result.seconds });
+        else dispatch({ type: "wrong" });
+      }),
+    [],
+  );
   return <LoginView state={state} onSubmit={submit} />;
 }
