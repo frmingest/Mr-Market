@@ -38,7 +38,7 @@ test("S001-AC8 hello over https at 390x844, no redirect, no login", async ({ pag
   expect(landed.origin, "still on the address that was asked for").toBe(new URL(BASE).origin);
   expect(landed.pathname).toBe("/");
   expect(page.viewportSize()).toEqual({ width: 390, height: 844 });
-  await expect(page.locator("body")).toHaveText(/^\s*hello\s*$/i);
+  await expect(page.getByRole("main")).toHaveText(/^\s*hello\s*$/i);
 });
 
 test("S001-AC8 the page fetches only its own files and /version, and raises no error", async ({ page }) => {
@@ -49,7 +49,7 @@ test("S001-AC8 the page fetches only its own files and /version, and raises no e
   page.on("pageerror", (err) => problems.push(`uncaught: ${err.message}`));
   page.on("console", (m) => m.type() === "error" && problems.push(`console: ${m.text()}`));
   await page.goto("/");
-  await expect(page.locator("body")).toHaveText(/^\s*hello\s*$/i);
+  await expect(page.getByRole("main")).toHaveText(/^\s*hello\s*$/i);
   await page.waitForLoadState("networkidle");
   const outside = requested.filter((url) => !url.startsWith("data:") && new URL(url).origin !== origin);
   expect(outside, "no request to another address").toEqual([]);

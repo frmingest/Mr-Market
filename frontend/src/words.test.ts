@@ -3,12 +3,13 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { yardWords } from "./places/practice-yard/words";
 import { shellWords } from "./data/words/shell";
+import { loginWords } from "./data/words/login";
 
 const snapshotPath = fileURLToPath(new URL("./data/words/words.snapshot.txt", import.meta.url));
 
 function lines(): string[] {
   const out: string[] = [];
-  for (const [file, words] of [["places/practice-yard/words.ts", yardWords], ["data/words/shell.ts", shellWords]] as const) {
+  for (const [file, words] of [["places/practice-yard/words.ts", yardWords], ["data/words/shell.ts", shellWords], ["data/words/login.ts", loginWords]] as const) {
     const walk = (prefix: string, v: unknown) => {
       if (typeof v === "string") out.push(`${file} ${prefix}: ${v}`);
       else for (const [k, x] of Object.entries(v as object)) walk(prefix ? `${prefix}.${k}` : k, x);

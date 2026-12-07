@@ -16,7 +16,7 @@ test("S001-AC8 the page says hello, no redirect, only its own requests @phone", 
   expect(response?.status()).toBe(200);
   expect(response?.request().redirectedFrom(), "no redirect").toBeNull();
   expect(new URL(page.url()).pathname).toBe("/");
-  await expect(page.locator("body")).toHaveText(/^\s*hello\s*$/i);
+  await expect(page.getByRole("main")).toHaveText(/^\s*hello\s*$/i);
   expect(outside, "no request outside the page's own origin").toEqual([]);
 });
 
