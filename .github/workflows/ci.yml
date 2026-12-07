@@ -160,16 +160,13 @@ jobs:
         run: npx vitest run --reporter=default --reporter=github-actions
       - run: npm run build
       - name: The production bundle carries no test hook
-        # window.__mm (place the hero, read draw calls) exists only in development and e2e builds.
+        # window.__mm (place the hero, read draw calls) and the ?mmFail start switch exist only in development and e2e builds.
         run: |
-          if grep -l "__mm" dist/assets/*.js; then echo "::error::The test hook window.__mm is in the production bundle"; exit 1; fi
+          if grep -l -e "__mm" -e "mmFail" dist/assets/*.js; then echo "::error::The test hook (__mm or mmFail) is in the production bundle"; exit 1; fi
       - name: The bundle holds no secret and calls no third-party host
         run: python3 ../scripts/scan_bundle.py dist --allow-hosts ../docs/compliance/allowed-hosts.txt
-      - name: The JavaScript is at most 80 kB gzip (S301 raises this with a measurement)
-        run: |
-          kb="$(cat dist/assets/*.js | gzip -9 | wc -c | awk '{printf "%.1f", $1/1024}')"
-          echo "JavaScript gzip: ${kb} kB (budget 80 kB)" | tee -a "$GITHUB_STEP_SUMMARY"
-          awk -v k="$kb" 'BEGIN { exit !(k <= 80) }' || { echo "::error::JavaScript is ${kb} kB gzip, over the 80 kB budget"; exit 1; }
+      - name: The JavaScript is at most 500 kB gzip (S301-AC6, all of dist/assets/*.js)
+        run: python3 ../scripts/check_bundle_size.py dist --limit-kb 500 --summary "$GITHUB_STEP_SUMMARY"
 
   e2e:
     name: E2E shard ${{ matrix.shard }}/3 (Playwright, demo stack)

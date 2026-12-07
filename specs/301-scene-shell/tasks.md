@@ -9,7 +9,7 @@ for the two allowed hosts. Each task writes its failing tests first, named `S301
 
 ## Tasks
 
-- [ ] S301-T1 Add the 3D library and raise the script budget to 500 KB (S301-AC6, S301-AC8 grep) · after: Decision issue on allowed hosts · 3 h · #N
+- [x] S301-T1 Add the 3D library and raise the script budget to 500 KB (S301-AC6, S301-AC8 grep) · after: Decision issue on allowed hosts · 3 h · #N
   - Exact pins (plan decision 1); register "no change, sends nothing"; licence report with fiber 8's transitive packages, checked MIT on install.
   - `allowed-hosts.txt`: `docs.pmnd.rs` and `github.com`, each reason quoting the library's exact error text.
   - New `scripts/check_bundle_size.py` sums all `dist/assets/*.js`; pytest first; retire the 80 kB step; measured number in the PR.
