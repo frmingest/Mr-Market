@@ -26,7 +26,7 @@ Each task is one PR; its tests come first, named by criterion. "Faiz clicks" mea
   `test_s601_ac15_only_alert_job_has_issues_write`.
 - [ ] S601-T7 Sample-town comparison gates every run (S601-AC10) · after: none; waits: S402 spec PR merged (draft, Spec issue #15), then the S402 task that delivers `check_fixtures.py` · 1 h · Faiz clicks · #N
   Drop its `if [ -f ]` guard and its `FILE_GUARDS` entry.
-- [ ] S601-T8 Browser tests sign in through the real login (S601-AC11) · after: none; waits: S901-T1 (settings, `SAMPLE_MODE`), S901-T4 (e2e server step), S901-T5 (login, `/api/auth/me`) · 3 h · Faiz clicks; Faiz sets secret `E2E_OWNER_PASSPHRASE` once · #N
+- [x] S601-T8 Browser tests sign in through the real login (S601-AC11) · after: none; waits: S901-T1 (settings, `SAMPLE_MODE`), S901-T4 (e2e server step), S901-T5 (login, `/api/auth/me`) · 3 h · Faiz clicks; Faiz sets secret `E2E_OWNER_PASSPHRASE` once · #65
   Setup project per decision 10; add `frontend/playwright/.auth/` to `.gitignore`; remove the "NOT started" warning
   (`ci.yml` line 227). Tests: `..._auth_dir_ignored_and_not_uploaded`, `..._setup_project_records_nothing`,
   `..._no_not_started_warning`. Needs only login and one signed-in `/api/auth/me` request. S901 owns the server step;
