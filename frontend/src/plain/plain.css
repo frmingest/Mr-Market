@@ -1,0 +1,2 @@
+/* The Plain page: readable text, clear of the screen edges and the notch. System colours only. */
+.plain { padding: calc(1rem + env(safe-area-inset-top, 0px)) calc(1rem + env(safe-area-inset-right, 0px)) 6rem calc(1rem + env(safe-area-inset-left, 0px)); max-width: 40rem; line-height: 1.5; }
