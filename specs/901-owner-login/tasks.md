@@ -28,7 +28,7 @@ Each task writes its failing `S901-ACn` tests first, then the code. "Faiz clicks
   - Body parsed by hand: anything but a 1 to 1,024 character `passphrase` is a counted failure.
   - Process lock; 429 check before any hashing; hash in a threadpool. Test passphrase only with `SAMPLE_MODE` on and production off.
   - AC10 test captures logs and stored rows for right, wrong and malformed tries.
-- [ ] S901-T6 Login screen and sign-out (S901-AC1, S901-AC5, S901-AC6) · after: S901-T5 · 4 h · #N
+- [x] S901-T6 Login screen and sign-out (S901-AC1, S901-AC5, S901-AC6) · after: S901-T5 · 4 h · #40
   - `login.html`, `src/login/`, pure `loginFlow.ts` with Vitest, `src/data/words/login.ts`, `src/api/auth.ts`, sign-out in the world shell.
   - Labelled field, `type=password`, `autocomplete=current-password`, hidden `username`; errors in `role=alert`; one submit in flight. No inline `<style>` or `style` attribute.
   - AC5 screen half: a 429 shows "about N minutes" from `retry_after_seconds`, no countdown (Vitest "S901-AC5 retry time in minutes, no countdown").
