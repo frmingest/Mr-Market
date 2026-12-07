@@ -1,0 +1,95 @@
+import { describe, it, expect } from "vitest";
+import { buildHook, installHook, readFailFlag, type HookSource } from "./testHook";
+
+const src = (over: Partial<HookSource> = {}): HookSource => ({
+  ready: () => true,
+  place: "practice-yard",
+  stats: () => ({ draws: 19, triangles: 4200 }),
+  position: () => ({ x: 1, z: 2 }),
+  activeLoops: () => 0,
+  ...over,
+});
+
+describe("testHook", () => {
+  it("S301-AC8: reports ready, place, stats, position and active loops", () => {
+    const h = buildHook(src());
+    expect(h.ready).toBe(true);
+    expect(h.place).toBe("practice-yard");
+    expect(h.stats()).toEqual({ draws: 19, triangles: 4200 });
+    expect(h.position()).toEqual({ x: 1, z: 2 });
+    expect(h.activeLoops()).toBe(0);
+  });
+  it("S301-AC8: ready follows the source, not a copy taken at build time", () => {
+    let r = false;
+    const h = buildHook(src({ ready: () => r }));
+    expect(h.ready).toBe(false);
+    r = true;
+    expect(h.ready).toBe(true);
+  });
+  it("S301-AC8: the hook is frozen and refuses writes to all five keys", () => {
+    const h = buildHook(src());
+    expect(Object.isFrozen(h)).toBe(true);
+    expect(Object.keys(h).sort()).toEqual(["activeLoops", "place", "position", "ready", "stats"]);
+    for (const k of ["ready", "place", "stats", "position", "activeLoops"]) {
+      expect(() => {
+        (h as unknown as Record<string, unknown>)[k] = 1;
+      }).toThrow();
+    }
+    expect(() => {
+      (h as unknown as Record<string, unknown>).extra = 1;
+    }).toThrow();
+  });
+  it("S301-AC8: position is a fresh copy; changing it never moves the figure", () => {
+    const real = { x: 1, z: 2 };
+    const h = buildHook(src({ position: () => real }));
+    const p = h.position() as { x: number };
+    expect(() => {
+      p.x = 99;
+    }).toThrow();
+    expect(real.x).toBe(1);
+    expect(h.position()).not.toBe(h.position());
+    expect(Object.isFrozen(h.position())).toBe(true);
+  });
+  it("S301-AC8: stats is a fresh copy and unknown stays unknown (null, never 0)", () => {
+    const h = buildHook(src({ stats: () => null }));
+    expect(h.stats()).toBeNull();
+    const h2 = buildHook(src());
+    expect(h2.stats()).not.toBe(h2.stats());
+  });
+  it("S301-AC8: a bad position from the source is refused, not passed on as numbers", () => {
+    const h = buildHook(src({ position: () => ({ x: NaN, z: 0 }) }));
+    expect(h.position()).toBeNull();
+  });
+  it("S301-AC8: a bad loop count is unknown (null), never a passing 0", () => {
+    expect(buildHook(src({ activeLoops: () => NaN })).activeLoops()).toBeNull();
+    expect(buildHook(src({ activeLoops: () => -1 })).activeLoops()).toBeNull();
+    expect(buildHook(src({ activeLoops: () => 2 })).activeLoops()).toBe(2);
+  });
+  it("S301-AC8: holds no fact: only the five keys and numbers", () => {
+    const h = buildHook(src());
+    expect(JSON.stringify({ s: h.stats(), p: h.position(), l: h.activeLoops(), pl: h.place, r: h.ready })).not.toMatch(/holding|price|value|owner/i);
+  });
+  it("S301-AC8: installs as window.__mm, not writable, not configurable, not replaceable", () => {
+    const w = {} as Record<string, unknown>;
+    const h = buildHook(src());
+    installHook(w, h);
+    expect(w.__mm).toBe(h);
+    expect(() => {
+      w.__mm = {};
+    }).toThrow();
+    expect(() => installHook(w, h)).toThrow();
+    expect(Object.getOwnPropertyDescriptor(w, "__mm")?.configurable).toBe(false);
+  });
+});
+
+describe("readFailFlag", () => {
+  it("S301-AC7: ?mmFail=start asks for a failed start", () => {
+    expect(readFailFlag("?mmFail=start")).toBe("start");
+  });
+  it("S301-AC7: nothing, empty or another value is no failure", () => {
+    expect(readFailFlag("")).toBeNull();
+    expect(readFailFlag("?mmFail=")).toBeNull();
+    expect(readFailFlag("?mmFail=other")).toBeNull();
+    expect(readFailFlag("?debug")).toBeNull();
+  });
+});

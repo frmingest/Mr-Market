@@ -24,7 +24,7 @@ for the two allowed hosts. Each task writes its failing tests first, named `S301
   - `places/registry.ts`, `places/practice-yard/plan.ts` (colliders as data), `words.ts`, `data/words/shell.ts`, words snapshot.
   - `eslint.config.js` folder boundaries and `src/structure.test.ts` line counts (Faiz's click).
   - `.claude/standards/3d-world.md`: rule 7 drops the drei monitor (our `qualityStep`); rule 47's shape gains `blockAbove` (Faiz clicks).
-- [ ] S301-T5 Test hook, frame stats and start policy (S301-AC8, S301-AC12 unit, S301-AC7 unit) · after: T4 · 3 h · #N
+- [x] S301-T5 Test hook, frame stats and start policy (S301-AC8, S301-AC12 unit, S301-AC7 unit) · after: T4 · 3 h · #N
   - `engine/testHook/`: frozen `ready`, `place`, `stats(): {draws, triangles}`, `position(): {x, z}` (read-only copy), `activeLoops()`; dynamic import under `MODE !== "production"`; `?mmFail` read only here.
   - `engine/perf/frameStats.ts`: unknown before the first frame, tested. `engine/start/startPolicy.ts`: world, retry once, plain. `engine/motion/`: reduced motion and loop count.
 - [ ] S301-T6 The root opens the yard and arrow keys walk (S301-AC1, S301-AC2 desktop) · after: T1, T2, T3, T4, T5, S901-T3, S901-T4, S901-T8, S601-T8 · 4 h · #N
