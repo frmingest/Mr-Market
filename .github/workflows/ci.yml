@@ -229,7 +229,11 @@ jobs:
           fi
           # A new secret every run; it never leaves this step and is never printed.
           SESSION_SECRET="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+          # The login store keys its rows on an owner hash, so the server needs one even in test mode. It is the hash of
+          # a random passphrase nobody knows: CI signs in with the test passphrase only.
+          OWNER_PASSPHRASE_HASH="$(cd backend && python3 -c 'import secrets; from app.auth.passphrase import hash_passphrase; print(hash_passphrase(secrets.token_hex(32)))')"
           (cd backend && APP_ENV=test SAMPLE_MODE=true TEST_OWNER_PASSPHRASE="$E2E_OWNER_PASSPHRASE" SESSION_SECRET="$SESSION_SECRET" \
+            OWNER_PASSPHRASE_HASH="$OWNER_PASSPHRASE_HASH" \
             LOGIN_LIMIT_PER_CALLER=50 LOGIN_LIMIT_ALL=200 FRONTEND_DIST_DIR="$GITHUB_WORKSPACE/frontend/dist" \
             nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/backend.log 2>&1 &)
       - name: Playwright browser (cached)

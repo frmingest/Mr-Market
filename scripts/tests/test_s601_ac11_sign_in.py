@@ -65,5 +65,15 @@ class SignIn(unittest.TestCase):
         self.assertIn("E2E_OWNER_PASSPHRASE", job)
 
 
+class ServerCanSignIn(unittest.TestCase):
+    def test_s601_ac11_e2e_server_has_an_owner_hash(self) -> None:
+        # The login store keys its rows on OWNER_PASSPHRASE_HASH; without one every sign-in is a 401 (PR #85, run 1).
+        job = e2e_job()
+        start = job.index("SESSION_SECRET=")
+        server = job[start : job.index("nohup uvicorn", start)]
+        self.assertIn('OWNER_PASSPHRASE_HASH="$OWNER_PASSPHRASE_HASH"', server)
+        self.assertIn("hash_passphrase(secrets.token_hex(32))", job)
+
+
 if __name__ == "__main__":
     unittest.main()
