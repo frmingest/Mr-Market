@@ -24,7 +24,7 @@ Each task writes its failing `S901-ACn` tests first, then the code. "Faiz clicks
   - `ci.yml`, pre-merge e2e job only (not `nightly`): uvicorn serves `dist` at `http://localhost:8000`; `APP_ENV=test`, `SAMPLE_MODE=true`, `TEST_OWNER_PASSPHRASE` set from the `E2E_OWNER_PASSPHRASE` secret, a per-run `SESSION_SECRET`, `LOGIN_LIMIT_PER_CALLER=50`, `LOGIN_LIMIT_ALL=200`; no `vite preview`, no CORS.
   - If Chromium refuses `__Host-` on `http://localhost`, drop the prefix in test mode only and say why in the PR.
   - Fork and Dependabot PRs get no secret: their e2e sign-in fails. Say so in the PR.
-- [ ] S901-T5 Login, logout and me API (S901-AC1, S901-AC5, S901-AC6, S901-AC7, S901-AC10) · after: S901-T4 · 4 h · #N
+- [x] S901-T5 Login, logout and me API (S901-AC1, S901-AC5, S901-AC6, S901-AC7, S901-AC10) · after: S901-T4 · 4 h · #39
   - Body parsed by hand: anything but a 1 to 1,024 character `passphrase` is a counted failure.
   - Process lock; 429 check before any hashing; hash in a threadpool. Test passphrase only with `SAMPLE_MODE` on and production off.
   - AC10 test captures logs and stored rows for right, wrong and malformed tries.
