@@ -1,6 +1,6 @@
 """The app (S901-T3): `create_app(settings, clock)`. Routers from later tasks (S401-T5) are added here.
 
-Order, outermost first: the 500 handler (Starlette's ServerErrorMiddleware), timing, the session gate, routing.
+Order, outermost first: the 500 handler (Starlette's ServerErrorMiddleware), safe headers, timing, the session gate, routing.
 No CORS: nothing allows another origin.
 """
 
@@ -9,6 +9,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -21,6 +22,8 @@ from app.auth.gate import NO_STORE, SessionGate
 from app.auth.startup_check import enforce_auth_settings
 from app.config.auth_settings import AuthSettings
 from app.timing import TimingMiddleware
+from app.web import pages
+from app.web.headers import SECURITY_HEADERS, SecurityHeaders
 
 log = logging.getLogger(__name__)
 
@@ -41,7 +44,9 @@ async def _server_error(request: Request, exc: Exception) -> JSONResponse:
         "unhandled error: %s", type(exc).__name__
     )  # type only: no message, path or input
     return JSONResponse(
-        {"detail": "Something went wrong"}, status_code=500, headers=NO_STORE
+        {"detail": "Something went wrong"},
+        status_code=500,
+        headers={**NO_STORE, **SECURITY_HEADERS},
     )
 
 
@@ -64,13 +69,21 @@ def create_app(
     application = FastAPI(
         docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json"
     )
+    dist = Path(cfg.frontend_dist_dir)
     application.add_exception_handler(RequestValidationError, _invalid)  # type: ignore[arg-type]
     application.add_exception_handler(Exception, _server_error)
     application.include_router(build_router(db_factory, commit_name()))
+    application.include_router(pages.build_router(dist))
+    application.add_exception_handler(404, pages.not_found_handler(dist))
     application.add_middleware(
-        SessionGate, cfg=cfg, clock=clock or _now, db_factory=db_factory
+        SessionGate,
+        cfg=cfg,
+        clock=clock or _now,
+        db_factory=db_factory,
+        login_page=pages.login_page_from(dist),
     )
     application.add_middleware(TimingMiddleware)
+    application.add_middleware(SecurityHeaders)
     return application
 
 
