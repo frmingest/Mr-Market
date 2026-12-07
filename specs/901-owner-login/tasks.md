@@ -15,7 +15,7 @@ Each task writes its failing `S901-ACn` tests first, then the code. "Faiz clicks
   - `models/owner_auth.py`, one migration chained to the head at build time; up, down, up with rows in both tables.
   - Pure `session_rules.py` (the spec's four edge times, tag check), `login_rules.py` (window, 429 rows not counted), `caller.py` (hops, peer fallback, IPv6 /64).
   - `auth/store.py`; `backend/tests/auth_helpers.py` makes sessions in code.
-- [ ] S901-T3 App, gate, open list, 422 and 500 handlers (S901-AC2) · after: S901-T2 · 3 h · #N
+- [x] S901-T3 App, gate, open list, 422 and 500 handlers (S901-AC2) · after: S901-T2 · 3 h · #37
   - `main.py` (`create_app(settings, clock)`, `TimingMiddleware`), `gate.py`, `open_routes.py`, `api/health.py`, own 422 and 500 handlers. `require_owner` reads the gate's result.
   - Route walk: unknown paths 401 never 404 or 304; `Accept: */*` is 401; `/ready` shows no error text.
 - [ ] S901-T4 Headers, pages, static files, CI e2e stack step (S901-AC2, S901-AC9) · after: S901-T3 · 4 h · #N · Faiz clicks

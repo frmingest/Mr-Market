@@ -219,7 +219,7 @@ jobs:
           # No API exists until S401 adds backend/app/main.py (D-050). Until then this says so, loudly, and the job goes on.
           # The file is the condition: the step switches itself on when the file appears.
           if [ -f backend/app/main.py ]; then
-            (cd backend && nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/backend.log 2>&1 &)
+            (cd backend && APP_ENV=development nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/backend.log 2>&1 &)
             echo "BACKEND_STARTED=1" >> "$GITHUB_ENV"
           else echo "::warning::backend/app/main.py does not exist yet: the API is NOT started, e2e runs against the frontend only"; fi
       - name: Frontend dependencies and the e2e build
