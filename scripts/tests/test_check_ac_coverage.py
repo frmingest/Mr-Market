@@ -74,7 +74,7 @@ class AcCoverage(unittest.TestCase):
     def run_check(self, done: bool = False):
         return check(self.root / "specs", [self.root / "tests"], frozenset({NUM}) if done else frozenset())
 
-    def test_done_spec_with_every_ac_covered_passes(self) -> None:
+    def test_s601_ac2_done_spec_with_every_ac_covered_passes(self) -> None:
         self.write("specs/003-storms/spec.md", spec_text())
         self.write("specs/003-storms/evidence.md", "- <AC3> 2027-01-10 Faiz, Pixel 7: rain reads as rain\n")
         self.write("tests/storm.spec.ts", 'test("<AC1> card opens", () => {});\ntest("<AC2> two taps", () => {});\n')
@@ -89,14 +89,14 @@ class AcCoverage(unittest.TestCase):
         errors, _, _ = self.run_check(done=True)
         self.assertEqual(errors, [])
 
-    def test_done_spec_missing_a_test_fails(self) -> None:
+    def test_s601_ac2_done_spec_missing_a_test_fails(self) -> None:
         self.write("specs/003-storms/spec.md", spec_text())
         self.write("specs/003-storms/evidence.md", "<AC3> 2027-01-10 Faiz\n")
         self.write("tests/storm.spec.ts", 'test("<AC1> card opens", () => {});\n')
         errors, _, _ = self.run_check(done=True)
         self.assertTrue(any(ac(2) in e and "done" in e for e in errors), errors)
 
-    def test_manual_ac_needs_evidence_not_a_test(self) -> None:
+    def test_s601_ac2_manual_ac_needs_evidence_not_a_test(self) -> None:
         self.write("specs/003-storms/spec.md", spec_text())
         self.write("tests/storm.spec.ts", 'test("<AC1>", () => {});\ntest("<AC2>", () => {});\n')
         errors, _, _ = self.run_check(done=True)
@@ -109,7 +109,7 @@ class AcCoverage(unittest.TestCase):
         errors, _, _ = self.run_check(done=True)
         self.assertTrue(any(ac(2) in e for e in errors), errors)
 
-    def test_without_done_a_gap_is_only_listed(self) -> None:
+    def test_s601_ac3_without_done_a_gap_is_only_listed(self) -> None:
         self.write("specs/003-storms/spec.md", spec_text())
         errors, _, rows = self.run_check()
         self.assertEqual(errors, [])
@@ -121,20 +121,20 @@ class AcCoverage(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertFalse(any("Status" in r for r in rows), rows)
 
-    def test_ticked_task_without_its_test_fails_without_done(self) -> None:
+    def test_s601_ac1_ticked_task_without_its_test_fails(self) -> None:
         self.write("specs/003-storms/spec.md", spec_text())
         self.write("specs/003-storms/tasks.md", "- [x] T1 Storm card (<AC1>)\n- [ ] T2 Two taps (<AC2>)\n")
         errors, _, _ = self.run_check()
         self.assertEqual(len(errors), 1, errors)
         self.assertIn(ac(1), errors[0])
 
-    def test_unknown_ac_in_a_test_fails(self) -> None:
+    def test_s601_ac1_unknown_ac_in_a_test_fails(self) -> None:
         self.write("specs/003-storms/spec.md", spec_text())
         self.write("tests/storm.test.ts", 'it("<AC9> a criterion nobody wrote", () => {});\n')
         errors, _, _ = self.run_check()
         self.assertTrue(any(ac(9) in e and "no spec defines it" in e for e in errors), errors)
 
-    def test_duplicate_and_misnumbered_ids_fail(self) -> None:
+    def test_s601_ac1_duplicate_and_misnumbered_ids_fail(self) -> None:
         self.write("specs/003-storms/spec.md", "### <AC1>: one\n### <AC1>: again\n### <OTHER>-AC1: wrong folder\n")
         errors, _, _ = self.run_check()
         self.assertTrue(any("defined twice" in e for e in errors), errors)
@@ -183,6 +183,46 @@ class AcCoverage(unittest.TestCase):
         self.assertEqual((gap, none, unknown), (1, 0, 1), out.getvalue())
         self.assertIn("is checked as done", out.getvalue())
         self.assertIn("no spec folder", out.getvalue())
+
+    def test_s601_ac2_done_number_with_no_spec_fails(self) -> None:
+        self.write("specs/003-storms/spec.md", spec_text())
+        here = os.getcwd()
+        os.chdir(self.root)
+        try:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = main(["--specs", "specs", "--tests", "tests", "--done", f"S{int(NUM) + 1:03d}"])
+        finally:
+            os.chdir(here)
+        self.assertEqual(code, 1, out.getvalue())
+        self.assertIn("no spec folder", out.getvalue())
+
+    def test_s601_ac3_two_specs_two_rows_with_counts(self) -> None:
+        self.write("specs/003-storms/spec.md", spec_text())
+        self.write("specs/003-storms/evidence.md", "<AC3> 2027-01-10 Faiz\n")
+        self.write("tests/storm.spec.ts", 'test("<AC1>", () => {});\n')
+        other = f"{int(NUM) + 1:03d}"
+        self.write(f"specs/{other}-frost/spec.md", f"### S{other}-AC1: Frost warning\n")
+        errors, _, rows = self.run_check()
+        self.assertEqual(errors, [])
+        data = rows[2:]
+        self.assertEqual(len(data), 2, rows)
+        self.assertIn("| 003-storms | 1 of 2 | 1 of 1 | " + ac(2) + " |", data[0])
+        self.assertIn(f"| {other}-frost | 0 of 1 | 0 of 0 | S{other}-AC1 |", data[1])
+
+    def test_s601_ac3_empty_folder_passes(self) -> None:
+        errors, warnings, rows = self.run_check(done=False)
+        self.assertEqual((errors, warnings, len(rows)), ([], [], 2), rows)
+        (self.spec).rmdir()
+        here = os.getcwd()
+        os.chdir(self.root)
+        try:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                code = main(["--specs", "specs", "--tests", "tests"])
+        finally:
+            os.chdir(here)
+        self.assertEqual(code, 0, out.getvalue())
 
 
 if __name__ == "__main__":
