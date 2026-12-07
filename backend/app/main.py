@@ -17,6 +17,7 @@ from fastapi.exceptions import RequestValidationError
 from sqlalchemy.orm import Session
 from starlette.responses import JSONResponse
 
+from app.api import auth as auth_api
 from app.api.health import build_router, commit_name
 from app.auth.gate import NO_STORE, SessionGate
 from app.auth.startup_check import enforce_auth_settings
@@ -73,12 +74,14 @@ def create_app(
     application.add_exception_handler(RequestValidationError, _invalid)  # type: ignore[arg-type]
     application.add_exception_handler(Exception, _server_error)
     application.include_router(build_router(db_factory, commit_name()))
+    now = clock or _now
+    application.include_router(auth_api.build_router(cfg, now, db_factory))
     application.include_router(pages.build_router(dist))
     application.add_exception_handler(404, pages.not_found_handler(dist))
     application.add_middleware(
         SessionGate,
         cfg=cfg,
-        clock=clock or _now,
+        clock=now,
         db_factory=db_factory,
         login_page=pages.login_page_from(dist),
     )
