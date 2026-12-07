@@ -32,8 +32,8 @@ permissions:
   contents: read
 
 env:
-  PYTHON_VERSION: "3.12" # same as backend/Dockerfile
-  NODE_VERSION: "20" # same as frontend/Dockerfile
+  PYTHON_VERSION: "3.12" # same as the root Dockerfile (runtime stage)
+  NODE_VERSION: "20" # same as the root Dockerfile (web stage)
   PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.63.0-noble # same version as @playwright/test (a test checks it)
 
 jobs:
