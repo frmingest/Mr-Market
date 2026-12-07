@@ -4,6 +4,38 @@ import { DEAD_ZONE, keyDown, keyUp, keysToVector, newKeys, stickToVector } from 
 const out = () => ({ x: 9, z: 9 });
 
 describe("keys", () => {
+  it("S301-AC2: W, A, S and D (by key code) walk like the arrows", () => {
+    const v = out();
+    for (const [code, x, z] of [["KeyW", 0, -1], ["KeyS", 0, 1], ["KeyA", -1, 0], ["KeyD", 1, 0]] as const) {
+      const k = newKeys();
+      expect(keyDown(k, code)).toBe(true);
+      keysToVector(k, v);
+      expect(v).toEqual({ x, z });
+      expect(keyUp(k, code)).toBe(true);
+      keysToVector(k, v);
+      expect(v).toEqual({ x: 0, z: 0 });
+    }
+  });
+
+  it("S301-AC2: a letter's printed character does not count, only its place on the board", () => {
+    const k = newKeys();
+    expect(keyDown(k, "w")).toBe(false);
+    expect(keyDown(k, "KeyQ")).toBe(false);
+    expect(k).toEqual(newKeys());
+  });
+
+  it("S301-AC2: W with the up arrow is still one step, and W with S cancels", () => {
+    const k = newKeys();
+    const v = out();
+    keyDown(k, "KeyW");
+    keyDown(k, "ArrowUp");
+    keysToVector(k, v);
+    expect(v).toEqual({ x: 0, z: -1 });
+    keyDown(k, "KeyS");
+    keysToVector(k, v);
+    expect(v).toEqual({ x: 0, z: 0 });
+  });
+
   it("S301-AC2: an arrow key gives a unit vector for that way", () => {
     const k = newKeys();
     const v = out();

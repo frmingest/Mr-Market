@@ -17,10 +17,10 @@ export function Walker({ boxes, blobShadow }: { boxes: readonly Box[]; blobShado
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
-      if (keyDown(keys, e.key)) e.preventDefault();
+      if (keyDown(keys, e.code.startsWith("Key") ? e.code : e.key)) e.preventDefault();
     };
     const up = (e: KeyboardEvent) => {
-      if (keyUp(keys, e.key)) e.preventDefault();
+      if (keyUp(keys, e.code.startsWith("Key") ? e.code : e.key)) e.preventDefault();
     };
     const drop = () => releaseAll(keys);
     window.addEventListener("keydown", down);
@@ -37,6 +37,11 @@ export function Walker({ boxes, blobShadow }: { boxes: readonly Box[]; blobShado
   useFrame((_, delta) => {
     const m = shared.mover;
     keysToVector(keys, wish);
+    const st = shared.stick;
+    if (st.x !== 0 || st.z !== 0) {
+      wish.x = st.x;
+      wish.z = st.z;
+    }
     advanceMover(m, wish.x, wish.z, delta, boxes);
     const g = group.current;
     if (g) {
