@@ -29,7 +29,7 @@ class AssetGate(unittest.TestCase):
     def test_exact_and_glob(self):
         self.assertEqual(uncovered(["frontend/src/assets/logo.svg", "frontend/public/audio/pop.ogg"], self.p), [])
 
-    def test_unlisted_file_fails(self):
+    def test_s601_ac9_unlisted_asset_fails(self):
         self.assertEqual(uncovered(["frontend/public/x.png"], self.p), ["frontend/public/x.png"])
 
     def test_gap_section_does_not_count(self):

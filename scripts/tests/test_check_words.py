@@ -26,7 +26,7 @@ class WordsLint(unittest.TestCase):
     def test_clean_string_passes(self):
         self.assertEqual(self.hits('export const a = "Hold and watch the lemonade stand";'), [])
 
-    def test_banned_word_is_found_case_insensitively(self):
+    def test_s601_ac9_banned_word_is_found(self):
         self.assertEqual(self.hits("const a = 'Time to BUY';"), ["buy"])
 
     def test_whole_word_only(self):

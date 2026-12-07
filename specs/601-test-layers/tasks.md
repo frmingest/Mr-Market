@@ -11,7 +11,7 @@ Each task is one PR; its tests come first, named by criterion. "Faiz clicks" mea
   Rename the old coverage tests to `test_s601_ac1_*`, `ac2_*`, `ac3_*` first; then add the new cases.
 - [ ] S601-T2 Retired-criterion rule (S601-AC1) · after: S601-T1; waits: S901-T8 (S001 renames) · 2 h · #N
   Marker as plan decision 3. Never merges before S901's rename task. The PR shows the rule run against `main` with zero hits.
-- [ ] S601-T3 "CI passed" script and guard tests (S601-AC6, S601-AC9) · after: none · 3 h · Faiz clicks · #N
+- [x] S601-T3 "CI passed" script and guard tests (S601-AC6, S601-AC9) · after: none · 3 h · Faiz clicks · #60
   `ci_passed.py` per decision 2: same regex split as `test_ci_config.py`, a fake job id in a temp workflow, the pinned
   exclusion list, `ci-passed` keeps its schedule skip and gains a checkout. Add `check_test_hook.py` and
   `check_throwaway.py`; rename the words, licence and register tests to `test_s601_ac9_*`.

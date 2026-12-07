@@ -24,7 +24,7 @@ class Register(unittest.TestCase):
     def test_pass_without_new_packages(self):
         self.assertEqual(verdict(["backend/requirements.txt"], {"backend/requirements.txt": set()}, ""), [])
 
-    def test_fail_without_register(self):
+    def test_s601_ac9_new_package_without_register_fails(self):
         self.assertEqual(len(verdict(["frontend/package.json"], {"frontend/package.json": {"three"}}, "")), 1)
 
     def test_pass_with_register_change(self):

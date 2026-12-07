@@ -59,9 +59,7 @@ jobs:
         run: python3 -m unittest discover -s scripts/tests -p "test_*.py" && python3 .claude/hooks/test_hooks.py
       - name: No throw-away files committed
         # Aladdin collected ten _*.tmp.spec.ts play files and 47 vitest.config.ts.timestamp-*.mjs files in its working tree.
-        run: |
-          bad="$(git ls-files | grep -E '\.tmp\.|\.timestamp-[0-9]+-[0-9a-f]+\.mjs$|(^|/)(playtest-out|postcards|test-results)/' || true)"
-          if [ -n "$bad" ]; then echo "::error::Throw-away files are committed:"; echo "$bad"; exit 1; fi
+        run: python3 scripts/check_throwaway.py
 
   backend:
     name: Backend (ruff, mypy, pytest)
@@ -161,8 +159,7 @@ jobs:
       - run: npm run build
       - name: The production bundle carries no test hook
         # window.__mm (place the hero, read draw calls) and the ?mmFail start switch exist only in development and e2e builds.
-        run: |
-          if grep -l -e "__mm" -e "mmFail" dist/assets/*.js; then echo "::error::The test hook (__mm or mmFail) is in the production bundle"; exit 1; fi
+        run: python3 ../scripts/check_test_hook.py dist
       - name: The bundle holds no secret and calls no third-party host
         run: python3 ../scripts/scan_bundle.py dist --allow-hosts ../docs/compliance/allowed-hosts.txt
       - name: The JavaScript is at most 500 kB gzip (S301-AC6, all of dist/assets/*.js)
@@ -420,24 +417,21 @@ jobs:
 
   ci-passed:
     name: CI passed
-    # The one required check. It fails when any gate above failed or was cancelled. "skipped" is accepted only for pr-check,
-    # which runs on pull requests alone (a push to main skips it).
+    # The one required check. scripts/ci_passed.py fails when any gate failed, was cancelled or was skipped ("skipped" is
+    # accepted only for pr-check, which runs on pull requests alone), and when a pre-merge job is not in `needs`.
     if: ${{ always() && github.event_name != 'schedule' }}
     needs: [hygiene, backend, migrations, frontend, e2e, secrets, dependencies, pr-check]
     runs-on: ubuntu-latest
     timeout-minutes: 1
     steps:
-      - name: Every gate is green
+      - uses: actions/checkout@v7
+      - name: Every gate is green (scripts/ci_passed.py)
         env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          NEEDS: ${{ toJSON(needs) }}
           EVENT: ${{ github.event_name }}
         run: |
-          echo "Results: $RESULTS"
-          for r in $RESULTS; do
-            [ "$r" = "success" ] && continue
-            [ "$r" = "skipped" ] && [ "$EVENT" != "pull_request" ] && continue
-            echo "::error::A required job ended '$r'"; exit 1
-          done
+          printf '%s' "$NEEDS" > /tmp/needs.json
+          python3 scripts/ci_passed.py --needs-file /tmp/needs.json --event "$EVENT"
 
   nightly:
     name: Nightly (@slow journeys, visual comparison)
