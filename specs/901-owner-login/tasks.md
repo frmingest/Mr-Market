@@ -11,7 +11,7 @@ Each task writes its failing `S901-ACn` tests first, then the code. "Faiz clicks
   - Defines `SAMPLE_MODE` (default off); S402 adds the sample town behind it.
   - Placeholders refused: `change`, `example`, `placeholder`, `secret`, one repeated character. `APP_ENV` exact match only. Production refuses `SAMPLE_MODE=true`.
   - `make_hash` reads via `getpass`, refuses under 16 characters. Tests use a low-cost hash; the floor is checked only by the production startup check.
-- [ ] S901-T2 Session and failure tables, pure rules (S901-AC5, S901-AC6) · after: S901-T1 · 4 h · #N
+- [x] S901-T2 Session and failure tables, pure rules (S901-AC5, S901-AC6) · after: S901-T1 · 4 h · #36
   - `models/owner_auth.py`, one migration chained to the head at build time; up, down, up with rows in both tables.
   - Pure `session_rules.py` (the spec's four edge times, tag check), `login_rules.py` (window, 429 rows not counted), `caller.py` (hops, peer fallback, IPv6 /64).
   - `auth/store.py`; `backend/tests/auth_helpers.py` makes sessions in code.
