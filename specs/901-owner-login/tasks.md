@@ -32,7 +32,7 @@ Each task writes its failing `S901-ACn` tests first, then the code. "Faiz clicks
   - `login.html`, `src/login/`, pure `loginFlow.ts` with Vitest, `src/data/words/login.ts`, `src/api/auth.ts`, sign-out in the world shell.
   - Labelled field, `type=password`, `autocomplete=current-password`, hidden `username`; errors in `role=alert`; one submit in flight. No inline `<style>` or `style` attribute.
   - AC5 screen half: a 429 shows "about N minutes" from `retry_after_seconds`, no countdown (Vitest "S901-AC5 retry time in minutes, no countdown").
-- [ ] S901-T7 Playwright login scenarios (S901-AC1, S901-AC3, S901-AC6, S901-AC9) · after: S901-T6 · 3 h · #N
+- [x] S901-T7 Playwright login scenarios (S901-AC1, S901-AC3, S901-AC6, S901-AC9) · after: S901-T6 · 3 h · #41
   - AC1 double tap and offline, AC3 signed out at 390 x 844, AC6 ends mid-use, AC9 another origin refused. Runs in CI only; not run here.
 - [ ] S901-T8 Switch-over to one service, and the S001 test renames (S001-AC18, S001-AC19, live half of S901-AC3) · after: S901-T7 · 3 h · #N · Faiz clicks · Railway
   - Root `Dockerfile`, `railway.json` (health `/ready`), `docker/backend-entrypoint.sh`; delete `frontend/Dockerfile`, `frontend/railway.json`, `backend/Dockerfile`.
