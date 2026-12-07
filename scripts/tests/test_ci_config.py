@@ -111,6 +111,24 @@ class FrontendDockerfile(unittest.TestCase):
             if path.is_file():
                 self.assertNotIn("VITE_", path.read_text(encoding="utf-8"), f"{path.relative_to(ROOT)} names a VITE_ variable")
 
+class NightlyAlert(unittest.TestCase):
+    """S601-AC15 (plan decision 9): `issues: write` exists in the nightly-alert job and nowhere else."""
+
+    def setUp(self) -> None:
+        self.ci = CI.read_text(encoding="utf-8")
+
+    def test_s601_ac15_only_alert_job_has_issues_write(self) -> None:
+        self.assertEqual(len(re.findall(r"issues:\s*write", self.ci)), 1)
+        self.assertNotIn("issues: write", self.ci.split("\njobs:\n", 1)[0])
+        job = jobs(self.ci)["nightly-alert"]
+        self.assertIn("issues: write", job)
+        self.assertIn("contents: read", job)
+        self.assertRegex(job, r"needs:\s*\[nightly\]")
+        self.assertIn("failure() && github.event_name == 'schedule'", job)
+        self.assertIn("GH_TOKEN: ${{ github.token }}", job)
+        self.assertIn("scripts/nightly_issue.py", job)
+        self.assertNotRegex(self.ci.split("\njobs:\n", 1)[0], r"issues:")
+
 
 if __name__ == "__main__":
     unittest.main()
