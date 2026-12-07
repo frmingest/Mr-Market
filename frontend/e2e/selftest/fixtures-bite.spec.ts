@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { expect, test } from "../support/fixtures";
+import { API, expect, test } from "../support/fixtures";
 
 /**
  * S601-AC5 and S601-AC8: the browser fixtures bite. The inner tests (inner/fixtures.inner.ts) fail on purpose under
@@ -91,7 +91,7 @@ for (const project of PROJECTS) {
   test(`S601-AC8: demo-stack 5xx fails (${project})`, () => {
     const r = row("bites: a demo-stack server error", project);
     expect(r.status).toBe("failed");
-    expect(r.text).toContain("500 GET http://127.0.0.1:8000/api/world");
+    expect(r.text).toContain(`500 GET ${API}/api/world`);
   });
 
   test(`S601-AC5: a 91-second timeout with no slow tag fails naming the tag (${project})`, () => {

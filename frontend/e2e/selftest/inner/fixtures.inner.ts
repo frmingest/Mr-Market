@@ -1,4 +1,4 @@
-import { test, type Taps } from "../../support/fixtures";
+import { API, test, type Taps } from "../../support/fixtures";
 import type { Locator } from "@playwright/test";
 
 /**
@@ -8,7 +8,6 @@ import type { Locator } from "@playwright/test";
  */
 
 const ORIGIN = "http://selftest.invalid";
-const API = "http://127.0.0.1:8000"; // the fixtures' default API origin (E2E_API_URL unset)
 
 /** A tap on the phone project, a click on the desktop one: the same counter either way. */
 const press = (taps: Taps, hasTouch: boolean, target: Locator, why: string) =>

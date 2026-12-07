@@ -26,7 +26,8 @@ const KNOWN_CONSOLE_NOISE: { match: RegExp; why: string }[] = [
   },
 ];
 
-const API = (process.env.E2E_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
+/** The demo-stack API origin; the self-tests reuse it so CI (localhost) and a local run (127.0.0.1) agree. */
+export const API = (process.env.E2E_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
 const SLOW_LIMIT_MS = 90_000;
 /** The nightly `visual` project keeps 120 s: screenshots of a software-rendered world are slower. */
 const VISUAL_LIMIT_MS = 120_000;
