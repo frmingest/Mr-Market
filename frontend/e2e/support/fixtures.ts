@@ -13,8 +13,9 @@ import { test as base, expect, type Locator, type Page, type TestInfo } from "@p
  *
  * It relies on the app's test hook `window.__mm` (development and e2e builds only; the 3D Tech Lead owns it):
  *   ready: boolean                         true once the world has drawn its first settled frame
- *   stats(): { calls, triangles }          renderer.info of the last frame
- *   place(x, z, yaw): void                 put the hero on an exact spot (walking cannot aim on a 2 fps software frame)
+ *   stats(): { draws, triangles }          renderer.info of the last frame
+ *   place: string                          the place's id
+ *   position(): { x, z }                   the figure's spot, a read-only copy (there is no teleport: walk, then read it)
  *   activeLoops(): number                  running animation loops (must be 0 under reduced motion)
  */
 
@@ -32,7 +33,12 @@ const SLOW_LIMIT_MS = 90_000;
 /** The nightly `visual` project keeps 120 s: screenshots of a software-rendered world are slower. */
 const VISUAL_LIMIT_MS = 120_000;
 
-type MmHook = { ready?: boolean; stats?: () => { calls: number; triangles: number }; activeLoops?: () => number };
+type MmHook = {
+  ready?: boolean;
+  stats?: () => { draws: number; triangles: number } | null;
+  position?: () => { x: number; z: number } | null;
+  activeLoops?: () => number | null;
+};
 
 export class Taps {
   private n = 0;
@@ -82,8 +88,13 @@ export async function worldReady(page: Page, timeout = 60_000): Promise<void> {
 }
 
 /** Draw calls and triangles of the last frame, read from the app's own renderer.info. */
-export async function drawStats(page: Page): Promise<{ calls: number; triangles: number }> {
+export async function drawStats(page: Page): Promise<{ draws: number; triangles: number } | null> {
   return page.evaluate(() => (window as unknown as { __mm: Required<MmHook> }).__mm.stats());
+}
+
+/** The figure's spot, read from the hook. Null if the hook has none. */
+export async function figureAt(page: Page): Promise<{ x: number; z: number } | null> {
+  return page.evaluate(() => (window as unknown as { __mm: Required<MmHook> }).__mm.position());
 }
 
 /** Put a save in local storage before the app's scripts run (only when the key is missing, so a reload keeps it). */

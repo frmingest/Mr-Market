@@ -1,0 +1,5 @@
+/* System colour keywords only: no one-off hex. A file, not an inline style (CSP style-src 'self'). */
+.world { position: fixed; inset: 0; overflow: hidden; }
+.world-canvas { position: absolute; inset: 0; }
+.world-name { position: absolute; top: 0.5rem; left: 0.75rem; margin: 0; font-size: 1.25rem; z-index: 1; pointer-events: none; }
+.world-hint { position: absolute; bottom: 0.75rem; left: 0; right: 0; margin: 0; text-align: center; z-index: 1; pointer-events: none; }

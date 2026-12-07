@@ -1,0 +1,62 @@
+import { FAKE_API } from "../../playwright.auth";
+import { drawStats, expect, figureAt, test } from "../support/fixtures";
+
+/**
+ * S301-AC1 and S301-AC2 (desktop), against the gated server and the built yard. Every project starts signed in.
+ * Walking is proved by the hook's position, never by pixels: there is no teleport, so the test holds a key and reads.
+ */
+
+test.beforeEach(() => {
+  test.skip(FAKE_API, "no gated server, so no sign-in and no signed-in root");
+});
+
+test("S301-AC1: signed in, the root opens the yard in 0 taps @phone", async ({ page, taps }) => {
+  await taps.coldLoad("/");
+  await taps.expectAtMost(0, "open the yard");
+  await expect(page.getByRole("heading", { name: "Practice yard" })).toBeVisible();
+  await expect(page.getByText("hello", { exact: false })).toHaveCount(0);
+  await expect.poll(async () => (await drawStats(page))?.draws ?? 0, { message: "the yard draws" }).toBeGreaterThan(0);
+  expect(await page.evaluate(() => (window as unknown as { __mm: { ready: boolean } }).__mm.ready), "the hook reports ready").toBe(true);
+  expect(await page.evaluate(() => (window as unknown as { __mm: { place: string } }).__mm.place)).toBe("practice-yard");
+  await expect(page.getByRole("main")).toHaveCount(1);
+});
+
+test("S301-AC2: an arrow key moves the hook's position", async ({ page, taps }) => {
+  await taps.coldLoad("/");
+  const start = await figureAt(page);
+  expect(start, "the hook knows where the figure is").not.toBeNull();
+
+  await page.keyboard.down("ArrowUp");
+  await expect.poll(async () => (await figureAt(page))?.z ?? 99, { message: "up walks toward -z" }).toBeLessThan(start!.z - 0.5);
+  await page.keyboard.up("ArrowUp");
+
+  // After the key is let go the figure settles, and holding left then moves x.
+  await expect
+    .poll(async () => {
+      const a = await figureAt(page);
+      await page.waitForTimeout(300);
+      const b = await figureAt(page);
+      return a!.x === b!.x && a!.z === b!.z;
+    }, { message: "released key, the figure stops" })
+    .toBe(true);
+
+  const mid = await figureAt(page);
+  await page.keyboard.down("ArrowLeft");
+  await expect.poll(async () => (await figureAt(page))?.x ?? 99, { message: "left walks toward -x" }).toBeLessThan(mid!.x - 0.5);
+  await page.keyboard.up("ArrowLeft");
+});
+
+test("S301-AC8: the hook refuses writes", async ({ page, taps }) => {
+  await taps.coldLoad("/");
+  const result = await page.evaluate(() => {
+    const w = window as unknown as { __mm: { ready: boolean; place: string } };
+    try {
+      w.__mm.ready = false;
+      w.__mm.place = "elsewhere";
+    } catch {
+      /* strict mode refuses; either way the values must not change */
+    }
+    return { ready: w.__mm.ready, place: w.__mm.place };
+  });
+  expect(result).toEqual({ ready: true, place: "practice-yard" });
+});

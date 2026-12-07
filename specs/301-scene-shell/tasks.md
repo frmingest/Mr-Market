@@ -14,9 +14,9 @@ for the two allowed hosts. Each task writes its failing tests first, named `S301
   - `allowed-hosts.txt`: `docs.pmnd.rs` and `github.com`, each reason quoting the library's exact error text.
   - New `scripts/check_bundle_size.py` sums all `dist/assets/*.js`; pytest first; retire the 80 kB step; measured number in the PR.
   - Bundle grep fails on `mmFail` as well as `__mm`.
-- [ ] S301-T2 Pick the tier and step quality down and up (S301-AC3) · after: none · 3 h · #N
+- [x] S301-T2 Pick the tier and step quality down and up (S301-AC3) · after: none · 3 h · #46
   - `engine/tier/tier.ts`, `quality.ts`: `chooseTier`, `tierSettings`, `qualityStep(state, frameMs, nowMs)`; off in e2e. `engine/look/gameTokens.ts` with its hex grep test.
-- [ ] S301-T3 The mover, input and camera follow (S301-AC10, S301-AC2 unit) · after: none · 4 h · #N
+- [x] S301-T3 The mover, input and camera follow (S301-AC10, S301-AC2 unit) · after: none · 4 h · #47
   - `engine/move/mover.ts`: 0.35 m circle against XZ boxes, 1/60 s steps, at most 3 a frame, rest dropped; heading smoothing here.
   - `input.ts`: keys and stick vector, 12 % dead zone. `engine/camera/cameraFit.ts`: offset by aspect, follow smoothing. Vector maths writes into passed objects, so `useFrame` allocates nothing.
 - [x] S301-T4 Budget file, place registry and the yard's plan (S301-AC4) · after: none · 3 h · #N
@@ -27,7 +27,7 @@ for the two allowed hosts. Each task writes its failing tests first, named `S301
 - [x] S301-T5 Test hook, frame stats and start policy (S301-AC8, S301-AC12 unit, S301-AC7 unit) · after: T4 · 3 h · #N
   - `engine/testHook/`: frozen `ready`, `place`, `stats(): {draws, triangles}`, `position(): {x, z}` (read-only copy), `activeLoops()`; dynamic import under `MODE !== "production"`; `?mmFail` read only here.
   - `engine/perf/frameStats.ts`: unknown before the first frame, tested. `engine/start/startPolicy.ts`: world, retry once, plain. `engine/motion/`: reduced motion and loop count.
-- [ ] S301-T6 The root opens the yard and arrow keys walk (S301-AC1, S301-AC2 desktop) · after: T1, T2, T3, T4, T5, S901-T3, S901-T4, S901-T8, S601-T8 · 4 h · #N
+- [x] S301-T6 The root opens the yard and arrow keys walk (S301-AC1, S301-AC2 desktop) · after: T1, T2, T3, T4, T5, S901-T3, S901-T4, S901-T8, S601-T8 · 4 h · #50
   - First test: `S301-AC1: signed in, the root opens the yard in 0 taps`; then `S301-AC2: an arrow key moves the hook's position`.
   - `app/route.ts` `routeFor` (`/` world, `/plain`, others `/`); lazy world in `App.tsx`; no login routing.
   - `world/WorldPage.tsx` (300 lines at most), `YardScene`, `Figure` with back-face outline, `CameraRig`, `PerfProbe`.
