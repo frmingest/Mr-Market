@@ -18,7 +18,7 @@ Each task writes its failing `S901-ACn` tests first, then the code. "Faiz clicks
 - [x] S901-T3 App, gate, open list, 422 and 500 handlers (S901-AC2) · after: S901-T2 · 3 h · #37
   - `main.py` (`create_app(settings, clock)`, `TimingMiddleware`), `gate.py`, `open_routes.py`, `api/health.py`, own 422 and 500 handlers. `require_owner` reads the gate's result.
   - Route walk: unknown paths 401 never 404 or 304; `Accept: */*` is 401; `/ready` shows no error text.
-- [ ] S901-T4 Headers, pages, static files, CI e2e stack step (S901-AC2, S901-AC9) · after: S901-T3 · 4 h · #N · Faiz clicks
+- [x] S901-T4 Headers, pages, static files, CI e2e stack step (S901-AC2, S901-AC9) · after: S901-T3 · 4 h · #38 · Faiz clicks
   - `web/headers.py`, `web/pages.py`, static serving; a bare `login.html` Vite entry so the page choice is testable; S901-T6 fills it.
   - Static escape tests: `..`, `%2e%2e`, a symlink out, a directory. Header test: 200, 401, 404, 405, 422 and a forced 500.
   - `ci.yml`, pre-merge e2e job only (not `nightly`): uvicorn serves `dist` at `http://localhost:8000`; `APP_ENV=test`, `SAMPLE_MODE=true`, `TEST_OWNER_PASSPHRASE` set from the `E2E_OWNER_PASSPHRASE` secret, a per-run `SESSION_SECRET`, `LOGIN_LIMIT_PER_CALLER=50`, `LOGIN_LIMIT_ALL=200`; no `vite preview`, no CORS.
@@ -77,4 +77,4 @@ Each task writes its failing `S901-ACn` tests first, then the code. "Faiz clicks
 
 ## Found while building
 
-- #N: ...
+- #38: S901-T4 keeps `vite preview` on :4173 for the e2e tests until sign-in exists; otherwise every existing e2e test gets the sign-in page. S601-T8 removes the preview, `E2E_FRONTEND_URL` and the 4173 wait.
