@@ -195,7 +195,6 @@ jobs:
       ANNOUNCEMENTS_PROVIDER: none
       NEWSWEB_FILING_PROVIDER: none
       LLM_FALLBACK_PROVIDER: none
-      E2E_FRONTEND_URL: http://127.0.0.1:4173
       E2E_API_URL: http://localhost:8000
     steps:
       - uses: actions/checkout@v7
@@ -218,9 +217,6 @@ jobs:
         run: |
           npm ci
           npx vite build --mode e2e
-          # TEMPORARY (S901-T4): the existing tests still open the built page here, signed out. The gated server below
-          # (S901-AC9, one origin, no CORS) takes over in S601-T8, which adds the sign-in; then this preview is deleted.
-          nohup npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/frontend.log 2>&1 &
       - name: Start the server (uvicorn serves the build, signed-in only)
         # S901-T4: the real server, one origin, http://localhost:8000. No CORS. Test mode, sample data only.
         env:
@@ -233,12 +229,13 @@ jobs:
           fi
           # A new secret every run; it never leaves this step and is never printed.
           SESSION_SECRET="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
-          # The file is the condition (D-050); it exists since S901-T3, so the warning is never printed.
-          if [ -f backend/app/main.py ]; then
-            (cd backend && APP_ENV=test SAMPLE_MODE=true TEST_OWNER_PASSPHRASE="$E2E_OWNER_PASSPHRASE" SESSION_SECRET="$SESSION_SECRET" \
-              LOGIN_LIMIT_PER_CALLER=50 LOGIN_LIMIT_ALL=200 FRONTEND_DIST_DIR="$GITHUB_WORKSPACE/frontend/dist" \
-              nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/backend.log 2>&1 &)
-          else echo "::warning::backend/app/main.py does not exist yet: the server is NOT started"; fi
+          # The login store keys its rows on an owner hash, so the server needs one even in test mode. It is the hash of
+          # a random passphrase nobody knows: CI signs in with the test passphrase only.
+          OWNER_PASSPHRASE_HASH="$(cd backend && python3 -c 'import secrets; from app.auth.passphrase import hash_passphrase; print(hash_passphrase(secrets.token_hex(32)))')"
+          (cd backend && APP_ENV=test SAMPLE_MODE=true TEST_OWNER_PASSPHRASE="$E2E_OWNER_PASSPHRASE" SESSION_SECRET="$SESSION_SECRET" \
+            OWNER_PASSPHRASE_HASH="$OWNER_PASSPHRASE_HASH" \
+            LOGIN_LIMIT_PER_CALLER=50 LOGIN_LIMIT_ALL=200 FRONTEND_DIST_DIR="$GITHUB_WORKSPACE/frontend/dist" \
+            nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/backend.log 2>&1 &)
       - name: Playwright browser (cached)
         id: pw-cache
         uses: actions/cache@v4 # not checked: Aladdin never cached the browser (its install took 30 s to 4.5 min)
@@ -249,24 +246,26 @@ jobs:
         working-directory: frontend
         run: |
           if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then npx playwright install-deps chromium; else npx playwright install --with-deps chromium; fi
-      - name: Wait for both
-        # The server on :8000 (gated) and the temporary preview on :4173.
+      - name: Wait for the server
+        # The one origin, http://localhost:8000 (gated). The `stack` setup project then signs in.
         run: |
           for i in $(seq 1 60); do
-            curl -sf http://127.0.0.1:8000/health >/dev/null || { sleep 2; continue; }
-            curl -sf http://127.0.0.1:4173/ >/dev/null && exit 0
+            curl -sf http://127.0.0.1:8000/health >/dev/null && exit 0
             sleep 2
           done
-          echo "::error::The stack did not come up"; tail -n 40 /tmp/frontend.log; tail -n 40 /tmp/backend.log 2>/dev/null || true; exit 1
+          echo "::error::The stack did not come up"; tail -n 40 /tmp/backend.log 2>/dev/null || true; exit 1
       - name: Playwright (scene, no-webgl, journeys, phone, selftest)
         # The step timeout is below the job's, so a hang fails this named step and the report below still uploads.
         # (Aladdin's cancelled E2E runs uploaded nothing, so nobody could see which test was slow.)
         timeout-minutes: 8
         working-directory: frontend
+        env:
+          # The `stack` setup project signs in with it (S601-AC11). Never printed; the setup records nothing.
+          TEST_OWNER_PASSPHRASE: ${{ secrets.E2E_OWNER_PASSPHRASE }}
         run: npx playwright test --project=scene --project=no-webgl --project=journeys --project=phone --project=selftest --shard=${{ matrix.shard }}/3
       - name: Stack logs
         if: failure()
-        run: tail -n 80 /tmp/frontend.log; tail -n 80 /tmp/backend.log 2>/dev/null || true
+        run: tail -n 80 /tmp/backend.log 2>/dev/null || true
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:

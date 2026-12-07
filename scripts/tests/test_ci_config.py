@@ -16,8 +16,9 @@ PRE_COMMIT = ROOT / ".pre-commit-config.yaml"
 
 # The eight gates "CI passed" waits for. e2e-report only reports; nightly is outside "CI passed".
 GATES = {"hygiene", "backend", "migrations", "frontend", "e2e", "secrets", "dependencies", "pr-check"}
-# The only two files a CI step may wait for (D-050), each with a visible warning.
-FILE_GUARDS = {"backend/app/main.py", "scripts/check_fixtures.py"}
+# The only file a CI step may wait for (D-050), with a visible warning. The e2e server guard on backend/app/main.py went
+# with S601-T8: the file exists since S901-T3, so the step starts the server without a condition.
+FILE_GUARDS = {"scripts/check_fixtures.py"}
 
 
 def jobs(text: str) -> dict[str, str]:
@@ -55,10 +56,10 @@ class CiConfig(unittest.TestCase):
         self.assertIsNotNone(needs)
         assert needs is not None
         self.assertEqual({n.strip() for n in needs.group(1).split(",")}, GATES)
-        # Exactly two file guards; each names its file and prints ::warning::.
+        # Exactly one file guard; each names its file and prints ::warning::.
         guards = re.findall(r"if \[ -f ([^ \]]+) \]", self.ci)
         self.assertEqual(set(guards), FILE_GUARDS, guards)
-        self.assertEqual(len(guards), 2, "a third file guard would hide a missing file")
+        self.assertEqual(len(guards), 1, "a third file guard would hide a missing file")
         for m in re.finditer(r"if \[ -f ([^ \]]+) \]", self.ci):
             end = re.compile(r"\bfi\b").search(self.ci, m.end())
             self.assertIsNotNone(end, f"guard on {m.group(1)} never closes")
