@@ -1,4 +1,4 @@
-# Read-only smoke test of the live page (S001-T3: AC8, AC9, AC10, AC15, AC16).
+# Read-only smoke test of the live page (S001-T3: AC18, AC9, AC10, AC19, AC16).
 # Runs after every push to main, by hand (Actions -> Smoke test -> Run workflow) and every morning.
 # It waits up to 5 minutes for GET /version to name the merge commit, then opens the page on a phone-sized screen.
 # It only reports: it is not a required check, and it never writes (permissions below, GET only in both tools).

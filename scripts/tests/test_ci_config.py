@@ -94,11 +94,11 @@ class CiConfig(unittest.TestCase):
         self.assertEqual(pre_ruff.group(1), ruff.group(1))
 
 
-class FrontendDockerfile(unittest.TestCase):
+class RootDockerfile(unittest.TestCase):
     """S001-AC17: the image build takes no key. Reads the Dockerfile and the frontend build config as text."""
 
     def test_s001_ac17_dockerfile_takes_no_key_argument(self) -> None:
-        dockerfile = (ROOT / "frontend" / "Dockerfile").read_text(encoding="utf-8")
+        dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
         code = [ln for ln in dockerfile.splitlines() if not ln.lstrip().startswith("#")]
         for n, line in enumerate(code, 1):
             if re.match(r"\s*(ARG|ENV)\b", line, re.IGNORECASE):
@@ -106,11 +106,27 @@ class FrontendDockerfile(unittest.TestCase):
         self.assertRegex(dockerfile, r"(?m)^ARG RAILWAY_GIT_COMMIT_SHA\s*$")
         # No VITE_ variable in the frontend build config or source (a VITE_ value is inlined into the bundle).
         frontend = ROOT / "frontend"
-        names = ["Dockerfile", "railway.json", "vite.config.ts", "package.json", "index.html"]
-        files = [frontend / n for n in names] + sorted((frontend / "src").rglob("*.ts*"))
+        names = ["vite.config.ts", "package.json", "index.html"]
+        files = [frontend / n for n in names] + [ROOT / "Dockerfile", ROOT / "railway.json"] + sorted((frontend / "src").rglob("*.ts*"))
         for path in files:
             if path.is_file():
                 self.assertNotIn("VITE_", path.read_text(encoding="utf-8"), f"{path.relative_to(ROOT)} names a VITE_ variable")
+
+    def test_s001_ac17_every_dockerfile_copy_source_exists_and_the_image_serves_the_build(self) -> None:
+        dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+        for line in dockerfile.splitlines():
+            m = re.match(r"COPY\s+(?!--from)(?:--\S+\s+)*(\S+)\s+\S+\s*$", line)
+            if m:
+                self.assertTrue((ROOT / m.group(1)).exists(), f"COPY source missing: {m.group(1)}")
+        self.assertIn("ENV FRONTEND_DIST_DIR=/app/frontend/dist", dockerfile)
+        self.assertIn("COPY --from=web /app/dist frontend/dist", dockerfile)
+        self.assertIn("backend-entrypoint.sh", dockerfile)
+        railway = json.loads((ROOT / "railway.json").read_text(encoding="utf-8"))
+        self.assertEqual(railway["build"]["dockerfilePath"], "Dockerfile")
+        self.assertEqual(railway["deploy"]["healthcheckPath"], "/ready")
+        for gone in ("frontend/Dockerfile", "frontend/railway.json", "backend/Dockerfile"):
+            self.assertFalse((ROOT / gone).exists(), gone)
+
 
 class NightlyAlert(unittest.TestCase):
     """S601-AC15 (plan decision 9): `issues: write` exists in the nightly-alert job and nowhere else."""

@@ -34,7 +34,7 @@ Each task writes its failing `S901-ACn` tests first, then the code. "Faiz clicks
   - AC5 screen half: a 429 shows "about N minutes" from `retry_after_seconds`, no countdown (Vitest "S901-AC5 retry time in minutes, no countdown").
 - [ ] S901-T7 Playwright login scenarios (S901-AC1, S901-AC3, S901-AC6, S901-AC9) · after: S901-T6 · 3 h · #N
   - AC1 double tap and offline, AC3 signed out at 390 x 844, AC6 ends mid-use, AC9 another origin refused. Runs in CI only; not run here.
-- [ ] S901-T8 Switch-over to one service, and the S001 test renames (S001-AC18, S001-AC19, live half of S901-AC3) · after: S901-T7 · 3 h · #N · Faiz clicks · Railway
+- [x] S901-T8 Switch-over to one service, and the S001 test renames (S001-AC18, S001-AC19, live half of S901-AC3) · after: S901-T7 · 3 h · #42 · Faiz clicks · Railway
   - Root `Dockerfile`, `railway.json` (health `/ready`), `docker/backend-entrypoint.sh`; delete `frontend/Dockerfile`, `frontend/railway.json`, `backend/Dockerfile`.
   - S001 renames: smoke `S001-AC8` titles become `S001-AC18`; `smoke_live.py` cause "hello missing" becomes "login screen missing"; `test_s001_ac15_*` become `test_s001_ac19_*`; `hello.spec.ts` becomes `login.spec.ts`; the hello Vitest in `App.test.tsx` goes; `test_s001_ac17_*` reads the root `Dockerfile`.
   - `ci.yml` version comments name the root `Dockerfile` (Faiz clicks).

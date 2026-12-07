@@ -1,14 +1,14 @@
 import { expect, test } from "@playwright/test";
 
 /**
- * Read-only smoke test of the live Mr Market page (S001-AC8, AC9, AC16). It runs after every push to `main`, by hand,
+ * Read-only smoke test of the live Mr Market page (S001-AC18, AC9, AC16). It runs after every push to `main`, by hand,
  * and once a day, at 390 x 844 with touch (playwright.config.ts, project "smoke").
  *
  * It cannot change anything: every request that is not a GET is aborted before it leaves the browser, and the spec
  * sends none itself (scripts/tests/test_smoke_read_only.py, S001-AC10, checks both).
  *
  * Test titles matter: scripts/smoke_live.py reads them from the JSON report to name the one cause of a red run.
- * "S001-AC8 hello over https..." means "hello missing"; "S001-AC9..." means "/version lacks the commit"; any other
+ * "S001-AC18 login screen over https..." means "login screen missing"; "S001-AC9..." means "/version lacks the commit"; any other
  * title is "another page check failed".
  *
  * Environment: SMOKE_BASE_URL (the live address, https) and SMOKE_EXPECTED_COMMIT (the merge commit's first 7 characters).
@@ -29,19 +29,21 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test("S001-AC8 hello over https at 390x844, no redirect, no login", async ({ page }) => {
+test("S001-AC18 login screen over https at 390x844, no redirect, no world data", async ({ page }) => {
   const response = await page.goto("/");
   expect(response?.status(), "status of the page").toBe(200);
-  expect(response?.request().redirectedFrom(), "no redirect, so no login page").toBeNull();
+  expect(response?.request().redirectedFrom(), "no redirect: the root itself answers with the login screen").toBeNull();
   const landed = new URL(page.url());
   expect(landed.protocol, "served over https").toBe("https:");
   expect(landed.origin, "still on the address that was asked for").toBe(new URL(BASE).origin);
   expect(landed.pathname).toBe("/");
   expect(page.viewportSize()).toEqual({ width: 390, height: 844 });
-  await expect(page.getByRole("main")).toHaveText(/^\s*hello\s*$/i);
+  await expect(page.getByLabel("Passphrase"), "the login screen's passphrase field").toBeVisible();
+  await expect(page.locator("canvas"), "no world drawn for a signed-out visitor").toHaveCount(0);
+  await expect(page.getByRole("main")).not.toContainText(/hello/i);
 });
 
-test("S001-AC8 the page fetches only its own files and /version, and raises no error", async ({ page }) => {
+test("S001-AC18 the page fetches only its own files and /version, and raises no error", async ({ page }) => {
   const origin = new URL(BASE).origin;
   const requested: string[] = [];
   const problems: string[] = [];
@@ -49,7 +51,7 @@ test("S001-AC8 the page fetches only its own files and /version, and raises no e
   page.on("pageerror", (err) => problems.push(`uncaught: ${err.message}`));
   page.on("console", (m) => m.type() === "error" && problems.push(`console: ${m.text()}`));
   await page.goto("/");
-  await expect(page.getByRole("main")).toHaveText(/^\s*hello\s*$/i);
+  await expect(page.getByLabel("Passphrase")).toBeVisible();
   await page.waitForLoadState("networkidle");
   const outside = requested.filter((url) => !url.startsWith("data:") && new URL(url).origin !== origin);
   expect(outside, "no request to another address").toEqual([]);
@@ -76,5 +78,4 @@ test("S001-AC16 title is Mr Market and lang is en", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Mr Market");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("main")).toHaveText(/^hello$/i);
 });
