@@ -15,7 +15,7 @@ Each task is one PR; its tests come first, named by criterion. "Faiz clicks" mea
   `ci_passed.py` per decision 2: same regex split as `test_ci_config.py`, a fake job id in a temp workflow, the pinned
   exclusion list, `ci-passed` keeps its schedule skip and gains a checkout. Add `check_test_hook.py` and
   `check_throwaway.py`; rename the words, licence and register tests to `test_s601_ac9_*`.
-- [ ] S601-T4 90-second rule and the inner-run harness (S601-AC5, S601-AC8) · after: none · 4 h · Faiz clicks · #N
+- [x] S601-T4 90-second rule and the inner-run harness (S601-AC5, S601-AC8) · after: none · 4 h · Faiz clicks · #61
   `SLOW_LIMIT_MS` to 90 s at the four places in decision 5, with `test_s601_ac5_limit_text_matches_in_docs`; `visual`
   stays 120 s. Build `selftest/inner.config.ts`, the `selftest` project, and add it to the shard command.
 - [x] S601-T5 Run summary script (S601-AC7) · after: none · 3 h · Faiz clicks · #62

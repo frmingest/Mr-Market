@@ -37,7 +37,7 @@ Shape: about 80 % of all tests sit in L1. A rule that can be tested without a br
 - **Names carry the ID.** `test("S003-AC2 storm beat in two taps", ...)`, `def test_s003_ac2_storm_scores_a_page()`.
 - **Seeded, not slept.** Browser tests seed the save they need (`seedSave`), wait for `window.__mm.ready`, and never use
   `waitForTimeout` after a load. Random choices take a seed (`?seed=`); time comes from `page.clock` where it matters.
-- **Short.** A pre-merge browser test takes under 90 s on CI. A test may raise its timeout above 120 s only with the
+- **Short.** A pre-merge browser test takes under 90 s on CI. A test may raise its timeout above 90 s only with the
   `@slow` tag, which moves it to the nightly run (`e2e/support/fixtures.ts` fails it otherwise).
 - **Clean.** Every test gets the `problems` fixture: a page error, a console error or an API 5xx fails it. A new entry
   in its allow-list needs a written reason.
@@ -126,7 +126,7 @@ This is the only Definition of Done (ruling R7). The workflow, the PR template, 
 2. Each of those ACs has at least one test that starts with its ID and asserts the "Then". A bug fix has a test that was
    seen failing before the fix.
 3. Any new number-to-world mapping is pure, with a test for the unknown case.
-4. "CI passed" is green. No `test.only`, no new allow-list entry without a reason, no timeout above 120 s without `@slow`.
+4. "CI passed" is green. No `test.only`, no new allow-list entry without a reason, no timeout above 90 s without `@slow`.
 5. A 3D change shows its draw calls within budget in the run summary, and the author has looked at the postcards. The PR
    says "headless only" or "real GPU" under "Seen in a browser?".
 6. If behaviour differs from the spec, the spec changed first, in the same PR.

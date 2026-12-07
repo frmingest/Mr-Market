@@ -12,12 +12,14 @@ import { defineConfig, devices } from "@playwright/test";
  *   scene/no-webgl.spec   no-webgl   WebGL switched off: the page explains it and offers the Plain view. Pre-merge.
  *   journeys/             journeys   the spec flows, one acceptance criterion per test, tap counts. Pre-merge, sharded.
  *                         phone      the journeys tagged @phone, on a 390x844 touch screen. Pre-merge.
+ *   selftest/             selftest   the fixtures bite: starts selftest/inner.config.ts (tests that fail on purpose) and checks each
+ *                                    failure. Needs no demo stack. Pre-merge, once per run (S601-AC5, S601-AC8).
  *   visual/               visual     screenshots against baselines. Nightly, report-only until 20 green nights.
  *   smoke/                smoke      read-only checks of the deployed site. After each deploy. Never writes.
  *   playtest/             playtest   a person's look-and-feel runs (screenshots, phone, reduced motion). Never in CI.
  *
  * Tags: @slow runs nightly only. @phone also runs on the phone project. @visual is a screenshot test.
- * A test may not raise its own timeout above 120 s unless it is tagged @slow (fixtures.ts enforces this).
+ * A test may not raise its own timeout above 90 s unless it is tagged @slow (fixtures.ts enforces this).
  */
 
 const CI = !!process.env.CI;
@@ -53,6 +55,8 @@ export default defineConfig({
       ...PRE_MERGE,
       use: { ...PRE_MERGE.use, launchOptions: { args: ["--disable-webgl", "--disable-3d-apis"] } },
     },
+    // No `stack` dependency: the inner tests build their own pages and need neither the backend nor the built app.
+    { name: "selftest", testMatch: "selftest/*.spec.ts", timeout: 90_000, use: { baseURL: FRONTEND } },
     { name: "journeys", testMatch: "journeys/**/*.spec.ts", timeout: 90_000, grepInvert: /@slow|@visual/, ...PRE_MERGE },
     {
       name: "phone",

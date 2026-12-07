@@ -7,7 +7,7 @@ import { test as base, expect, type Locator, type Page, type TestInfo } from "@p
  * What every test gets without asking:
  * - `problems`: page errors, console errors and API 5xx fail the test (from Aladdin frontend/e2e/support/guard.ts, now
  *   automatic, so nobody can forget the closing assert);
- * - a timeout rule: above 120 s only for tests tagged @slow (Aladdin's E2E job grew to 15 to 21 minutes partly through
+ * - a timeout rule: above 90 s only for tests tagged @slow (Aladdin's E2E job grew to 15 to 21 minutes partly through
  *   tests that raised their own timeout to 180, 240, 300 and 420 s);
  * - `taps`: a tap counter for the cold-load tap-count gate (target 2 or fewer for a place's main task).
  *
@@ -27,7 +27,9 @@ const KNOWN_CONSOLE_NOISE: { match: RegExp; why: string }[] = [
 ];
 
 const API = (process.env.E2E_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
-const SLOW_LIMIT_MS = 120_000;
+const SLOW_LIMIT_MS = 90_000;
+/** The nightly `visual` project keeps 120 s: screenshots of a software-rendered world are slower. */
+const VISUAL_LIMIT_MS = 120_000;
 
 type MmHook = { ready?: boolean; stats?: () => { calls: number; triangles: number }; activeLoops?: () => number };
 
@@ -133,8 +135,9 @@ export const test = base.extend<{ problems: string[]; taps: Taps; fakeApi: void 
         if (r.status() >= 500 && r.status() !== 503 && r.url().startsWith(API)) list.push(`${r.status()} ${r.request().method()} ${r.url()}`);
       });
       await use(list);
-      if (testInfo.timeout > SLOW_LIMIT_MS && !testInfo.tags.includes("@slow")) {
-        throw new Error(`Timeout raised to ${testInfo.timeout / 1000} s without the @slow tag. Split the test or tag it @slow (nightly).`);
+      const limit = testInfo.project.name === "visual" ? VISUAL_LIMIT_MS : SLOW_LIMIT_MS;
+      if (testInfo.timeout > limit && !testInfo.tags.includes("@slow")) {
+        throw new Error(`Timeout raised to ${testInfo.timeout / 1000} s (limit ${limit / 1000} s) without the @slow tag. Split the test or tag it @slow (nightly).`);
       }
       expect(list, "no page errors, console errors or API 5xx").toEqual([]);
     },
