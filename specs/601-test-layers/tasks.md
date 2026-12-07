@@ -18,7 +18,7 @@ Each task is one PR; its tests come first, named by criterion. "Faiz clicks" mea
 - [ ] S601-T4 90-second rule and the inner-run harness (S601-AC5, S601-AC8) · after: none · 4 h · Faiz clicks · #N
   `SLOW_LIMIT_MS` to 90 s at the four places in decision 5, with `test_s601_ac5_limit_text_matches_in_docs`; `visual`
   stays 120 s. Build `selftest/inner.config.ts`, the `selftest` project, and add it to the shard command.
-- [ ] S601-T5 Run summary script (S601-AC7) · after: none · 3 h · Faiz clicks · #N
+- [x] S601-T5 Run summary script (S601-AC7) · after: none · 3 h · Faiz clicks · #62
   `e2e_summary.py` replaces the inline summary step; include the p95 section (nearest rank, "not measured" under 100)
   with its two AC13 unit tests, so T9 only feeds it.
 - [ ] S601-T6 Red night opens or updates one issue (S601-AC15) · after: none · 2 h · Faiz clicks · #N
@@ -63,4 +63,4 @@ Each task is one PR; its tests come first, named by criterion. "Faiz clicks" mea
 
 ## Found while building
 
-- #N: ...
+- #62: S601-T5 reads a report as "this run" only when its `stats.startTime` is under 3 hours old (`--max-age-hours`); a missing time counts as another run. The spec names no rule; an exact run id in the report metadata would be stricter.

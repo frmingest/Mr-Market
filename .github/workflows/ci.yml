@@ -300,17 +300,8 @@ jobs:
       - name: Numbers in the run summary
         # Aladdin wrote its draw-call count only to a log: the 2026-11-28 contest still quoted a 528 from early November.
         # Here the numbers go where a person reads them, on every run.
-        working-directory: frontend
-        run: |
-          {
-            echo "### Draw calls per place (headless count; the budget is in perf/budgets.json)"
-            echo "| Place | Draw calls | Budget |"; echo "|---|---|---|"
-            jq -r '.. | objects | select(has("annotations")) | .annotations[]? | select(.type=="draw-calls") | .description' merged.json | sort -u | sed 's/^/| /; s/: / | /; s/ of / | /; s/ (headless count)/ |/'
-            echo; echo "### Taps from a cold load"
-            jq -r '.. | objects | select(has("annotations")) | .annotations[]? | select(.type=="taps") | "- " + .description' merged.json | sort -u
-            echo; echo "### Slowest tests"
-            jq -r '[.. | objects | select(has("tests") and has("title")) | .title as $n | .tests[] | {t: (.results[-1].duration // 0), n: $n, p: .projectName}] | sort_by(-.t) | .[0:8][] | "- \(.t/1000|floor) s [\(.p)] \(.n)"' merged.json
-          } >> "$GITHUB_STEP_SUMMARY"
+        # scripts/e2e_summary.py (S601-AC7): a missing, empty or other run's report shows "not measured", never 0.
+        run: python3 scripts/e2e_summary.py frontend/merged.json --summary "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         with:
           name: e2e-report
