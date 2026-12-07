@@ -1,0 +1,84 @@
+// Keys and the touch stick, as a wish vector for the mover (S301-AC2; 3D standard rule 34).
+// Up is -z, right is +x. Writes into the object it is given: no allocation per frame.
+
+export const DEAD_ZONE = 0.12;
+
+export interface Vec2 {
+  x: number;
+  z: number;
+}
+
+export interface Keys {
+  up: boolean;
+  down: boolean;
+  left: boolean;
+  right: boolean;
+}
+
+export function newKeys(): Keys {
+  return { up: false, down: false, left: false, right: false };
+}
+
+function set(k: Keys, key: string, on: boolean): boolean {
+  switch (key) {
+    case "ArrowUp":
+      k.up = on;
+      return true;
+    case "ArrowDown":
+      k.down = on;
+      return true;
+    case "ArrowLeft":
+      k.left = on;
+      return true;
+    case "ArrowRight":
+      k.right = on;
+      return true;
+    default:
+      return false;
+  }
+}
+
+/** Returns true if the key is one of ours (the caller may then stop its default). */
+export function keyDown(k: Keys, key: string): boolean {
+  return set(k, key, true);
+}
+
+export function keyUp(k: Keys, key: string): boolean {
+  return set(k, key, false);
+}
+
+export function releaseAll(k: Keys): void {
+  k.up = k.down = k.left = k.right = false;
+}
+
+/** Held keys to a wish of length 0 or 1. Opposite keys cancel. */
+export function keysToVector(k: Keys, out: Vec2): Vec2 {
+  const x = (k.right ? 1 : 0) - (k.left ? 1 : 0);
+  const z = (k.down ? 1 : 0) - (k.up ? 1 : 0);
+  const len = Math.hypot(x, z);
+  if (len === 0) {
+    out.x = 0;
+    out.z = 0;
+  } else {
+    out.x = x / len;
+    out.z = z / len;
+  }
+  return out;
+}
+
+/**
+ * Stick drag (`dx` right, `dy` down, in pixels) to a wish. `radius` is the rim in pixels.
+ * Inside the 12 % dead zone it is zero; past it, strength rises from 0 so there is no jump; at the rim and beyond it is 1.
+ */
+export function stickToVector(dx: number, dy: number, radius: number, out: Vec2): Vec2 {
+  out.x = 0;
+  out.z = 0;
+  if (!(radius > 0) || !Number.isFinite(dx) || !Number.isFinite(dy)) return out;
+  const len = Math.hypot(dx, dy);
+  const frac = len / radius;
+  if (frac <= DEAD_ZONE) return out;
+  const strength = Math.min(1, (frac - DEAD_ZONE) / (1 - DEAD_ZONE));
+  out.x = (dx / len) * strength;
+  out.z = (dy / len) * strength;
+  return out;
+}
