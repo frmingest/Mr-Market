@@ -1,7 +1,7 @@
 """ORM models kept so far. Import every model here so `Base.metadata` sees them (alembic/env.py needs it).
 New models are added by their spec; the rest of Aladdin's models wait in reuse-parts/backend/app/models/."""
 
-from app.models import storm_drill  # noqa: F401
+from app.models import owner_auth, storm_drill  # noqa: F401
 from app.models.base import Base
 
 __all__ = ["Base"]
