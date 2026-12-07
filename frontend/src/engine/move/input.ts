@@ -15,22 +15,33 @@ export interface Keys {
   right: boolean;
 }
 
+/** Which name a key event goes by: letters by their place on the board (code), arrows by key. Missing fields give "". */
+export function keyIdOf(code: string | undefined, key: string | undefined): string {
+  if (typeof code === "string" && code.startsWith("Key")) return code;
+  return typeof key === "string" ? key : "";
+}
+
 export function newKeys(): Keys {
   return { up: false, down: false, left: false, right: false };
 }
 
+// `key` is KeyboardEvent.key for arrows and KeyboardEvent.code for letters: W, A, S, D match by position, so any layout works.
 function set(k: Keys, key: string, on: boolean): boolean {
   switch (key) {
     case "ArrowUp":
+    case "KeyW":
       k.up = on;
       return true;
     case "ArrowDown":
+    case "KeyS":
       k.down = on;
       return true;
     case "ArrowLeft":
+    case "KeyA":
       k.left = on;
       return true;
     case "ArrowRight":
+    case "KeyD":
       k.right = on;
       return true;
     default:

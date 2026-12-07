@@ -46,6 +46,47 @@ test("S301-AC2: an arrow key moves the hook's position", async ({ page, taps }) 
   await page.keyboard.up("ArrowLeft");
 });
 
+test("S301-AC3: a coarse touch screen at 390 x 844 gets the phone tier @phone", async ({ page, taps, isMobile }) => {
+  test.skip(!isMobile, "phone project only");
+  await taps.coldLoad("/");
+  await expect(page.locator("canvas[data-tier='phone']")).toHaveCount(1);
+});
+
+test("S301-AC2: the stick moves the hook's position @phone", async ({ page, taps, isMobile }) => {
+  test.skip(!isMobile, "the stick shows on the phone tier only");
+  await taps.coldLoad("/");
+  await expect(page.locator("canvas[data-tier='phone']"), "a coarse touch screen is the phone tier").toHaveCount(1);
+  const stick = page.getByTestId("touch-stick");
+  const box = (await stick.boundingBox())!;
+  expect(box.width, "the stick is at least a 44 px target").toBeGreaterThanOrEqual(44);
+  expect(box.height).toBeGreaterThanOrEqual(44);
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+
+  const start = await figureAt(page);
+  expect(start).not.toBeNull();
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", y: number) =>
+    cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: cx, y, id: 1 }] });
+
+  // Inside the dead zone nothing moves; past it the figure walks up (-z).
+  await touch("touchStart", cy - 2);
+  await page.waitForTimeout(400);
+  const still = await figureAt(page);
+  expect(Math.hypot(still!.x - start!.x, still!.z - start!.z), "inside the dead zone the figure stays").toBeLessThan(0.05);
+  await touch("touchMove", cy - box.height / 2);
+  await expect.poll(async () => (await figureAt(page))?.z ?? 99, { message: "the stick up walks toward -z" }).toBeLessThan(start!.z - 0.5);
+  await touch("touchEnd", cy);
+  await expect
+    .poll(async () => {
+      const a = await figureAt(page);
+      await page.waitForTimeout(300);
+      const b = await figureAt(page);
+      return a!.x === b!.x && a!.z === b!.z;
+    }, { message: "stick let go, the figure stops" })
+    .toBe(true);
+});
+
 test("S301-AC8: the hook refuses writes", async ({ page, taps }) => {
   await taps.coldLoad("/");
   const result = await page.evaluate(() => {

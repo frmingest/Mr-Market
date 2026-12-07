@@ -14,6 +14,8 @@ export function reducedMotion(): boolean | undefined {
 
 export const shared = {
   mover: newMover(yardPlan.spawn.x, yardPlan.spawn.z),
+  /** The thumb stick's wish, written by hud/TouchStick, read by the Walker. */
+  stick: { x: 0, z: 0 },
   frameStats: newFrameStats(),
   loops: newLoopCounter(reducedMotion),
 };
@@ -25,6 +27,8 @@ export function resetShared(): void {
   m.z = yardPlan.spawn.z;
   m.heading = 0;
   m.accum = 0;
+  shared.stick.x = 0;
+  shared.stick.z = 0;
   shared.frameStats.reset();
 }
 

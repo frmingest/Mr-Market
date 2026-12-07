@@ -6,10 +6,11 @@ import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 
 import { newStartPolicy, type StartPolicy } from "../engine/start/startPolicy";
 import { chooseTier, tierSettings } from "../engine/tier/tier";
 import { shellWords } from "../data/words/shell";
+import { TouchStick } from "../hud/TouchStick";
 import { PlainPage } from "../plain/PlainPage";
 import { yardWords } from "../places/practice-yard/words";
 import { CameraRig, FOV } from "./CameraRig";
-import { installTestHook, resetShared } from "./hookBridge";
+import { installTestHook, resetShared, shared } from "./hookBridge";
 import { PerfProbe } from "./PerfProbe";
 import { YardScene } from "./YardScene";
 import "./world.css";
@@ -68,6 +69,7 @@ export default function WorldPage() {
           frameloop="always"
           shadows={tier === "desktop"}
           dpr={settings.dpr}
+          onCreated={({ gl }) => gl.domElement.setAttribute("data-tier", tier)}
           camera={{ fov: FOV, near: 0.1, far: 200, position: [0, 15, 12] }}
         >
           <YardScene tier={tier} shadowMapSize={settings.shadowMapSize} />
@@ -75,6 +77,7 @@ export default function WorldPage() {
           <PerfProbe tier={tier} onStep={setStep} onReady={() => policy.current?.ready()} />
         </Canvas>
       </StartGuard>
+      {tier === "phone" ? <TouchStick wish={shared.stick} /> : null}
     </main>
   );
 }
