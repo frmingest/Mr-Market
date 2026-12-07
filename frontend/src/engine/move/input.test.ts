@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { DEAD_ZONE, keyDown, keyUp, keysToVector, newKeys, stickToVector } from "./input";
+import { DEAD_ZONE, keyDown, keyIdOf, keyUp, keysToVector, newKeys, stickToVector } from "./input";
 
 const out = () => ({ x: 9, z: 9 });
 
 describe("keys", () => {
+  it("S301-AC2: letters go by code, arrows by key, and a bare event gives nothing", () => {
+    expect(keyIdOf("KeyW", "z")).toBe("KeyW");
+    expect(keyIdOf("ArrowUp", "ArrowUp")).toBe("ArrowUp");
+    expect(keyIdOf(undefined, undefined)).toBe("");
+    expect(keyIdOf(undefined, "ArrowLeft")).toBe("ArrowLeft");
+  });
+
   it("S301-AC2: W, A, S and D (by key code) walk like the arrows", () => {
     const v = out();
     for (const [code, x, z] of [["KeyW", 0, -1], ["KeyS", 0, 1], ["KeyA", -1, 0], ["KeyD", 1, 0]] as const) {

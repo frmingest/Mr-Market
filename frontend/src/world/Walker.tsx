@@ -3,7 +3,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import type { Group } from "three";
-import { keyDown, keysToVector, keyUp, newKeys, releaseAll, type Vec2 } from "../engine/move/input";
+import { keyDown, keyIdOf, keysToVector, keyUp, newKeys, releaseAll, type Vec2 } from "../engine/move/input";
 import { advanceMover, type Box } from "../engine/move/mover";
 import { colours } from "../engine/look/gameTokens";
 import { Figure } from "./Figure";
@@ -17,10 +17,10 @@ export function Walker({ boxes, blobShadow }: { boxes: readonly Box[]; blobShado
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
-      if (keyDown(keys, e.code.startsWith("Key") ? e.code : e.key)) e.preventDefault();
+      if (keyDown(keys, keyIdOf(e.code, e.key))) e.preventDefault();
     };
     const up = (e: KeyboardEvent) => {
-      if (keyUp(keys, e.code.startsWith("Key") ? e.code : e.key)) e.preventDefault();
+      if (keyUp(keys, keyIdOf(e.code, e.key))) e.preventDefault();
     };
     const drop = () => releaseAll(keys);
     window.addEventListener("keydown", down);

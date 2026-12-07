@@ -46,6 +46,12 @@ test("S301-AC2: an arrow key moves the hook's position", async ({ page, taps }) 
   await page.keyboard.up("ArrowLeft");
 });
 
+test("S301-AC3: a coarse touch screen at 390 x 844 gets the phone tier @phone", async ({ page, taps, isMobile }) => {
+  test.skip(!isMobile, "phone project only");
+  await taps.coldLoad("/");
+  await expect(page.locator("canvas[data-tier='phone']")).toHaveCount(1);
+});
+
 test("S301-AC2: the stick moves the hook's position @phone", async ({ page, taps, isMobile }) => {
   test.skip(!isMobile, "the stick shows on the phone tier only");
   await taps.coldLoad("/");

@@ -31,7 +31,7 @@ export function TouchStick({ wish }: { wish: Vec2 }) {
       ref={base}
       className="touch-stick"
       role="group"
-      aria-label={shellWords.stick}
+      aria-label={shellWords.walkHint}
       data-testid="touch-stick"
       style={{ width: STICK_RADIUS * 2, height: STICK_RADIUS * 2 }}
       onPointerDown={(e) => {

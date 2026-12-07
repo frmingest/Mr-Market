@@ -15,6 +15,12 @@ export interface Keys {
   right: boolean;
 }
 
+/** Which name a key event goes by: letters by their place on the board (code), arrows by key. Missing fields give "". */
+export function keyIdOf(code: string | undefined, key: string | undefined): string {
+  if (typeof code === "string" && code.startsWith("Key")) return code;
+  return typeof key === "string" ? key : "";
+}
+
 export function newKeys(): Keys {
   return { up: false, down: false, left: false, right: false };
 }
