@@ -17,6 +17,8 @@ export const shared = {
   /** The thumb stick's wish, written by hud/TouchStick, read by the Walker. */
   stick: { x: 0, z: 0 },
   frameStats: newFrameStats(),
+  /** True only when a test asked for a failed start (set by the gated hook module; always false in production). */
+  failStart: false,
   loops: newLoopCounter(reducedMotion),
 };
 
@@ -32,9 +34,11 @@ export function resetShared(): void {
   shared.frameStats.reset();
 }
 
-export function installTestHook(): void {
-  if (import.meta.env.MODE === "production") return;
-  void import("../engine/testHook/testHook").then(({ buildHook, installHook }) => {
+/** Resolves once the hook is in place (at once in production), so the world starts after a test's failure flag is read. */
+export function installTestHook(): Promise<void> {
+  if (import.meta.env.MODE === "production") return Promise.resolve();
+  return import("../engine/testHook/testHook").then(({ buildHook, installHook, readFailFlag }) => {
+    shared.failStart = readFailFlag(window.location.search) === "start";
     if (Object.prototype.hasOwnProperty.call(window, "__mm")) return; // StrictMode runs effects twice
     installHook(
       window,

@@ -1,0 +1,50 @@
+import type { Page } from "@playwright/test";
+import { FAKE_API } from "../../playwright.auth";
+import { expect, test } from "../support/fixtures";
+
+/**
+ * S301-AC7 with WebGL off (3D standard rules 45 and 49). The project launches Chromium with WebGL disabled; if
+ * SwiftShader stays on anyway, the second test makes `getContext` refuse WebGL, so the Plain page is proved either way.
+ * Fixtures fail any console error, so "no console error" is asserted by every test here.
+ */
+
+test.beforeEach(() => {
+  test.skip(FAKE_API, "no gated server, so no signed-in root");
+});
+
+async function expectPlainPage(page: Page): Promise<void> {
+  await expect(page.getByRole("heading", { name: "Practice yard" })).toBeVisible();
+  await expect(page.getByText("Nothing here yet")).toBeVisible();
+  await expect(page.locator("canvas"), "no 3D on the Plain page").toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Plain view" }), "no yard to return to, so no control").toHaveCount(0);
+  await expect(page.getByRole("main")).toHaveCount(1);
+  await page.keyboard.press("v");
+  await expect(page.getByText("Nothing here yet"), "V changes nothing without a yard").toBeVisible();
+}
+
+test("S301-AC7: WebGL off shows the Plain page", async ({ page }, info) => {
+  await page.goto("/");
+  await expectPlainPage(page);
+  const stillOn = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    return !!(c.getContext("webgl2") ?? c.getContext("webgl"));
+  });
+  info.annotations.push({ type: "webgl", description: stillOn ? "SwiftShader stayed on; see the stubbed run" : "WebGL really off" });
+});
+
+test("S301-AC7: WebGL refused by getContext shows the Plain page", async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      if (/webgl/i.test(kind)) return null;
+      return (real as (k: string, ...r: unknown[]) => RenderingContext | null).call(this, kind, ...rest);
+    } as typeof real;
+  });
+  await page.goto("/");
+  await expectPlainPage(page);
+});
+
+test("S301-AC7: /plain opens the Plain page directly", async ({ page }) => {
+  await page.goto("/plain");
+  await expectPlainPage(page);
+});

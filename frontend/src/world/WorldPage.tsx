@@ -2,16 +2,21 @@
 // It wires; the rules sit in engine/ and the drawing in the other files here. No file in world/ holds a number
 // that is a fact. Under 300 lines (3D standard rule 40).
 import { Canvas } from "@react-three/fiber";
-import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { newStartPolicy, type StartPolicy } from "../engine/start/startPolicy";
 import { chooseTier, tierSettings } from "../engine/tier/tier";
 import { shellWords } from "../data/words/shell";
+import { PlainViewButton } from "../hud/PlainViewButton";
+import { nextView, type View } from "../hud/plainViewLogic";
 import { TouchStick } from "../hud/TouchStick";
 import { PlainPage } from "../plain/PlainPage";
 import { yardWords } from "../places/practice-yard/words";
 import { CameraRig, FOV } from "./CameraRig";
+import { canvasName } from "./accessLogic";
 import { installTestHook, resetShared, shared } from "./hookBridge";
+import { LiveName } from "./LiveName";
 import { PerfProbe } from "./PerfProbe";
+import { WorldLabel } from "./WorldLabel";
 import { YardScene } from "./YardScene";
 import "./world.css";
 
@@ -46,38 +51,66 @@ export default function WorldPage() {
   const tier = useMemo(() => chooseTier({ coarsePointer: window.matchMedia("(pointer: coarse)").matches }), []);
   const settings = tierSettings(tier, step, window.devicePixelRatio);
 
+  const [armed, setArmed] = useState(false);
+  const [open, setOpen] = useState<View>("yard");
+  const toggle = useCallback(() => setOpen(nextView), []);
+  const forced = view === "world" && armed && open === "yard" && shared.failStart;
+
   useEffect(() => {
     resetShared();
-    installTestHook();
+    void installTestHook().then(() => setArmed(true));
   }, []);
 
-  if (view === "plain") return <PlainPage />;
+  // The Plain view shows no frame, so no frame is known: the hook reads "not ready" until the yard draws again.
+  useEffect(() => {
+    if (open === "plain") shared.frameStats.reset();
+  }, [open]);
 
-  const failed = () => {
+  const failed = useCallback(() => {
     const next = policy.current!.fail();
     if (next === "plain") setView("plain");
     else setAttempt((n) => n + 1);
-  };
+  }, []);
 
-  return (
+  // A test can ask for a failed start: it counts as a failed start and draws no frame (S301-AC7, "two starts").
+  useEffect(() => {
+    if (forced) failed();
+  }, [forced, attempt, failed]);
+
+  const yard = (
     <main className="world">
-      <h1 className="world-name">{yardWords.name}</h1>
+      <WorldLabel name={yardWords.name} />
       <p className="world-hint">{shellWords.walkHint}</p>
-      <StartGuard key={attempt} onFail={failed}>
-        <Canvas
-          className="world-canvas"
-          frameloop="always"
-          shadows={tier === "desktop"}
-          dpr={settings.dpr}
-          onCreated={({ gl }) => gl.domElement.setAttribute("data-tier", tier)}
-          camera={{ fov: FOV, near: 0.1, far: 200, position: [0, 15, 12] }}
-        >
-          <YardScene tier={tier} shadowMapSize={settings.shadowMapSize} />
-          <CameraRig />
-          <PerfProbe tier={tier} onStep={setStep} onReady={() => policy.current?.ready()} />
-        </Canvas>
-      </StartGuard>
+      {armed && !shared.failStart ? (
+        <StartGuard key={attempt} onFail={failed}>
+          <Canvas
+            className="world-canvas"
+            frameloop="always"
+            shadows={tier === "desktop"}
+            dpr={settings.dpr}
+            onCreated={({ gl }) => {
+              gl.domElement.setAttribute("data-tier", tier);
+              gl.domElement.setAttribute("role", "img");
+              gl.domElement.setAttribute("aria-label", canvasName(yardWords.name, shellWords.walkHint));
+            }}
+            camera={{ fov: FOV, near: 0.1, far: 200, position: [0, 15, 12] }}
+          >
+            <YardScene tier={tier} shadowMapSize={settings.shadowMapSize} />
+            <CameraRig />
+            <PerfProbe tier={tier} onStep={setStep} onReady={() => policy.current?.ready()} />
+          </Canvas>
+        </StartGuard>
+      ) : null}
       {tier === "phone" ? <TouchStick wish={shared.stick} /> : null}
     </main>
+  );
+
+  // One tree shape for every view, so the control keeps focus and the live region keeps its one announcement.
+  return (
+    <>
+      {view === "plain" || open === "plain" ? <PlainPage /> : yard}
+      {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} /> : null}
+      <LiveName name={yardWords.name} />
+    </>
   );
 }
