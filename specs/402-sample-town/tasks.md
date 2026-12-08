@@ -22,10 +22,11 @@ Blocked lines:
   every sample tower is Masked and the six-moods test fails by design; it is not skipped or stubbed.
 - AC8 waits for an S301 follow-up revision: a criterion that draws S401's towers and shows Practice when mode is
   `sample`. AC8 is judged once that criterion is built, not by a task here.
-- S901 gate: `SessionGate` is already in `backend/app/main.py` (S901-T3), so T3 does not wait on S901. T3 adds the
-  guard just before it, so 401 comes before 403.
+- S901 gate: T3 comes after S901-T3 (`SessionGate` in `backend/app/main.py`) and adds the guard just before it, so 401
+  comes before 403.
 - S601-T7 removes the CI skip on `check_fixtures --check` once T4 merges. T4 does not edit CI.
-- S401-T8 changes the town's answer, so it must run `check_fixtures --write`, or `--check` turns CI red.
+- S402-T4 merges before S401-T8. S401-T8 changes the town's answer, so it must run `check_fixtures --write`, or
+  `--check` turns CI red; the S401-T8 builder reads this line.
 
 What each task holds:
 
