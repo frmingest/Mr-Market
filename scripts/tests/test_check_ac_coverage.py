@@ -140,6 +140,28 @@ class AcCoverage(unittest.TestCase):
         self.assertTrue(any("defined twice" in e for e in errors), errors)
         self.assertTrue(any("must match the folder" in e for e in errors), errors)
 
+    def test_s601_ac1_retired_criterion_needs_no_test(self) -> None:
+        self.write("specs/003-storms/spec.md", spec_text() + "\n### <AC4> (US3): retired in rev 2, replaced by <AC2>\n### <AC5>: Retired plain\n")
+        self.write("tests/storm.test.ts", 'it("<AC1> a", () => {});\nit("<AC2> b", () => {});\n')
+        errors, _, rows = self.run_check()
+        self.assertEqual(errors, [])
+        self.assertIn("2 of 2", rows[2])
+        self.assertNotIn(ac(4), rows[2])
+        self.assertNotIn(ac(5), rows[2])
+
+    def test_s601_ac1_retired_id_in_a_test_fails(self) -> None:
+        self.write("specs/003-storms/spec.md", spec_text() + "\n### <AC4> (US3): retired in rev 2, replaced by <AC2>\n")
+        self.write("tests/test_storm.py", "def test_<ac4>_old():\n    pass\n")
+        errors, _, _ = self.run_check()
+        self.assertEqual(len(errors), 1, errors)
+        self.assertIn(f"{ac(4)} is retired in spec {NUM} but named in", errors[0])
+        self.assertIn("test_storm.py", errors[0])
+
+    def test_s601_ac1_retired_word_later_in_title_is_not_retired(self) -> None:
+        self.write("specs/003-storms/spec.md", spec_text() + "\n### <AC4> (US3): The retired storm card\n")
+        errors, _, rows = self.run_check(done=True)
+        self.assertTrue(any(ac(4) in e for e in errors), errors)
+
     def test_prose_mention_is_not_a_definition(self) -> None:
         self.write("specs/003-storms/spec.md", spec_text())
         errors, _, rows = self.run_check()

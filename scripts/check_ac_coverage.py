@@ -10,6 +10,9 @@ What it reads
       ### S003-AC2: Storm beat in two taps
       ### S003-AC5 [manual]: The yard reads as lemonade on a real phone
   `[manual]` means a person checks it (real GPU, real phone, a playtest). Everything else must have an automated test.
+- Retired criteria: a heading whose title, after the optional (USn), starts with "retired"
+      ### S001-AC8 (US3): retired in rev 2, replaced by AC18
+  The ID stays defined and needs no test; a test that names it fails.
 - Tests: `test_*.py`, `*_test.py`, `*.test.ts(x)`, `*.spec.ts` under the test roots (backend/tests, frontend/src, frontend/e2e, scripts/tests). A test covers an AC when the ID
   appears in the file outside a comment line, normally in the test name:
       test("S003-AC2 storm beat in two taps", ...)          (Playwright, Vitest)
@@ -40,6 +43,8 @@ AC_DEF = re.compile(
     r"^\s*(?:#{1,6}\s*|[-*]\s+)?(?:\*\*)?(S(\d{3})-AC(\d+))(?:\*\*)?\s*(\[manual\])?\s*[:.\-–— ]",
     re.IGNORECASE,
 )
+# A retired criterion: after the ID and an optional "(USn)", the title starts with "retired" (S601 plan decision 3).
+RETIRED_TITLE = re.compile(r"^\s*(?:\(US\d+\)\s*)?[:.\-–—]?\s*retired\b", re.IGNORECASE)
 # Not \b: in a pytest name (test_s003_ac2_...) the ID sits between underscores, which are word characters.
 AC_ANY = re.compile(r"(?<![A-Za-z0-9])S(\d{3})[-_]AC(\d+)(?![0-9])", re.IGNORECASE)
 TICKED_TASK = re.compile(r"^\s*[-*]\s*\[[xX]\]")
@@ -61,6 +66,7 @@ class Spec:
     folder: Path
     auto: list[str] = field(default_factory=list)
     manual: list[str] = field(default_factory=list)
+    retired: list[str] = field(default_factory=list)
     evidence: set[str] = field(default_factory=set)
     ticked: list[tuple[str, list[str]]] = field(default_factory=list)
 
@@ -96,6 +102,9 @@ def load_specs(specs_root: Path, errors: list[str]) -> dict[str, Spec]:
                 errors.append(f"{ac} is defined twice ({seen[ac]} and {where})")
                 continue
             seen[ac] = where
+            if RETIRED_TITLE.match(line[d.end():]):
+                spec.retired.append(ac)
+                continue
             (spec.manual if d.group(4) else spec.auto).append(ac)
         for line in read(folder / "evidence.md"):
             spec.evidence.update(norm(a, b) for a, b in AC_ANY.findall(line))
@@ -137,7 +146,11 @@ def check(specs_root: Path, roots: list[Path], done: frozenset[str] = frozenset(
     warnings: list[str] = []
     specs = load_specs(specs_root, errors)
     covered = load_tests(test_files(roots))
-    defined = {ac for s in specs.values() for ac in s.auto + s.manual}
+    defined = {ac for s in specs.values() for ac in s.auto + s.manual + s.retired}
+    for s in specs.values():
+        for ac in s.retired:
+            if ac in covered:
+                errors.append(f"{ac} is retired in spec {s.number} but named in {', '.join(sorted(covered[ac]))}")
 
     for ac in sorted(set(covered) - defined):
         errors.append(f"{ac} is named in {', '.join(sorted(covered[ac]))} but no spec defines it")
