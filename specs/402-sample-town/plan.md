@@ -94,7 +94,7 @@ API tests reuse S901's `TestClient`, SQLite, `make_settings(sample_mode=True)` a
 
 ## Tasks (for `tasks.md`)
 
-T1 name list, town file, input models, data-map line, section 7 fix (AC3; 3 h). T2 sample source, seam, AC4 without moods (AC1, AC2; 3 h; after S401-T5). T3 guard, route-walk helper, `reads=True` watcher (AC6, AC7, AC9; 3 h; after S401-T5; S901's `SessionGate` is already in `main.py`). T4 `check_fixtures`, generated file, `fixtures.ts` default (AC5; 2 h; after T2). T5 moods, freeze line (AC4; 1.5 h; after S401-T8, S501-AC3 revision, T4).
+T1 name list, town file, input models, data-map line, section 7 fix (AC3; 3 h). T2 sample source, seam, AC4 without moods (AC1, AC2; 3 h; after S401-T5). T3 guard, route-walk helper, `reads=True` watcher (AC6, AC7, AC9; 3 h; after T2, S401-T5 and S901-T3). T4 `check_fixtures`, generated file, `fixtures.ts` default (AC5; 2 h; after T2). T5 moods, freeze line (AC4; 1.5 h; after S401-T8, S501-AC3 revision, T4).
 
 ## Reviewers this plan needs
 
