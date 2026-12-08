@@ -19,9 +19,8 @@ flowchart LR
   end
 
   subgraph RAILWAY["Railway, one region"]
-    W["web<br/>nginx: static build + /api proxy"]
-    A["api<br/>FastAPI, migrates on start"]
-    J["jobs<br/>same image, cron: run-due"]
+    A["app<br/>FastAPI: serves the built game, /version and /api; migrates on start"]
+    J["jobs (planned, not set up yet)<br/>same image, cron: run-due"]
     P[("Postgres 16")]
   end
 
@@ -184,9 +183,10 @@ Spec S401 holds the criteria.
 ## 8. Owner login
 
 - One owner. A passphrase is checked against `OWNER_PASSPHRASE_HASH` in constant time.
-- Success sets an HttpOnly, Secure, SameSite=Strict cookie. The `sessions` table stores a hash of the token.
-- web and api share one origin through the nginx proxy. No CORS, no key in the bundle.
-- Login attempts are rate-limited.
+- Success sets an HttpOnly, Secure, SameSite=Strict cookie. The `owner_sessions` table stores a keyed hash of the token (HMAC with `SESSION_SECRET`), never the token.
+- One service serves the game and the api on one origin: FastAPI serves the built frontend, `/version` and `/api`. No nginx, no CORS, no key in the bundle (S901 plan decision 2).
+- Login attempts are rate-limited. The `login_failures` table keeps a keyed hash of each caller address for 24 hours.
+- Forgotten passphrase: `specs/901-owner-login/recovery.md`.
 - With `APP_ENV=production` and no auth settings, the api refuses to start.
 
 ## 9. Jobs
@@ -209,9 +209,8 @@ end and a summary, and fails without stopping the others.
 
 | Service | Image | Start |
 |---|---|---|
-| web | `frontend/Dockerfile` (Vite build, nginx) | nginx; `/api` proxies to the api |
-| api | `backend/Dockerfile` | `docker/backend-entrypoint.sh`: `alembic upgrade head`, then uvicorn |
-| jobs | `backend/Dockerfile` | `python -m app.jobs run-due` (never migrates) |
+| app (game and api) | root `Dockerfile` (Node builds the game, Python runs it); `railway.json`, health `/ready` | `docker/backend-entrypoint.sh`: `alembic upgrade head`, then uvicorn |
+| jobs (planned, not set up in Railway yet) | root `Dockerfile` (same image) | `python -m app.jobs run-due` (never migrates) |
 | Postgres 16 | Railway | Same region as api and jobs |
 
 A merge to `main` deploys. Railway service settings live in the repo as config files (format not checked).
@@ -220,9 +219,8 @@ Environment variables, by name only. Values live in Railway or a local `.env`, n
 
 | Where | Names |
 |---|---|
-| api, jobs | `DATABASE_URL`, `APP_ENV`, `LOG_LEVEL`, `SESSION_SECRET`, `OWNER_PASSPHRASE_HASH`, `SESSION_MAX_AGE_HOURS`, `MARKET_DATA_PROVIDER`, `FILINGS_PROVIDER`, `FRED_API_KEY` |
+| app, jobs | `DATABASE_URL`, `APP_ENV`, `LOG_LEVEL`, `SESSION_SECRET`, `OWNER_PASSPHRASE_HASH`, `SESSION_MAX_AGE_HOURS`, `MARKET_DATA_PROVIDER`, `FILINGS_PROVIDER`, `FRED_API_KEY` |
 | M2 | `LLM_PROVIDER`, `LLM_FALLBACK_PROVIDER`, `GOOGLE_AI_STUDIO_API_KEY`, `MISTRAL_API_KEY`, `LLM_DAILY_CALL_BUDGET` |
-| web | `PORT`, `API_UPSTREAM` |
 | CI | `E2E_OWNER_PASSPHRASE` (secret), `SMOKE_BASE_URL` |
 
 Rule-table versions are code constants, not settings. Aim for about 20 settings in all.

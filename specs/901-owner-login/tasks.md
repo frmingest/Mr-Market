@@ -44,7 +44,7 @@ Each task writes its failing `S901-ACn` tests first, then the code. "Faiz clicks
   - Scan every file in `dist`, any suffix: `login.html`, `version.json`, any `.map`. Sourcemaps stay off.
   - New searches: scrypt hash shape; a `VITE_` name (any case) with KEY, SECRET, TOKEN or PASS; each credential setting name; the `E2E_OWNER_PASSPHRASE` value, never printed, and "skipped" (never "pass") when absent. One unit test per search.
   - `ci.yml` passes the secret to the scan step.
-- [ ] S901-T10 Recovery steps and docs (S901-AC11) · after: S901-T8 · 2 h · #N · Railway
+- [ ] S901-T10 Recovery steps and docs (S901-AC11) · after: S901-T8 · 2 h · #44 · Railway
   - `recovery.md`: new hash with `make_hash`, set it in Railway, redeploy; what to check.
   - `docs/architecture.md` nginx lines follow plan decision 2; `data-map.md`: owner login becomes a setting, two rows added; `third-party-register.md` Railway row adds session token and caller hashes.
   - Faiz runs the steps on the Railway test environment and records the date and test address in `evidence.md`.

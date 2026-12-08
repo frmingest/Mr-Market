@@ -25,7 +25,9 @@ Owner of the data and of this file: Faiz. Not legal advice.
 | notes, thesis, journal text | none in v1 | private opinion | no for v1 | no | n/a |
 | uploaded documents and extracted text | none | financial documents | no | **not in v1** | n/a |
 | LLM prompts and responses | none | evidence copies | no | **not in v1** | n/a |
-| owner login (password hash or passkey) | `owner` | credential | yes | yes | until changed |
+| owner login: passphrase hash | none: a setting (`OWNER_PASSPHRASE_HASH`, in Railway, not in the database) | credential | yes | yes | until Faiz changes it (`specs/901-owner-login/recovery.md`) |
+| owner session: keyed hash of the cookie token, passphrase tag, created and last-used times | `owner_sessions` | credential | yes | yes | until sign-out, 30 days after sign-in, 7 days unused, or the passphrase hash or `SESSION_SECRET` changes (the row stays, but no longer works) |
+| failed login: keyed hash of the caller address, time, passphrase tag | `login_failures` | personal (an address, hashed) | yes (the guessing limit) | yes | 24 hours, then removed at the next failed login |
 | game state (rooms opened, settings) | `game_state` | low | yes | yes | until deleted |
 
 Today's Aladdin tables for comparison (opened 2026-12-02): `backend/app/models/holding.py`, `portfolio.py`, `account.py` (has `account_number`), `document.py`, `llm_prompt_log.py` (30 days retention default, `backend/app/config/settings.py:71`).
