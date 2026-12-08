@@ -102,12 +102,16 @@ def render(
         and is_this_run(report, when, max_age_hours)
         else None
     )
-    draws, taps, rows = [], [], []
+    draws, tris, taps, rows = [], [], [], []
     if current is not None:
         for d in annotations(current, "draw-calls"):
             m = DRAW.match(d)
             if m:
                 draws.append(f"| {m['place']} | {m['n']} | {m['budget']} |")
+        for d in annotations(current, "triangles"):
+            m = DRAW.match(d)
+            if m:
+                tris.append(f"| {m['place']} | {m['n']} | {m['budget']} |")
         taps = [f"- {t}" for t in annotations(current, "taps")]
         rows = [f"- {s} s [{p}] {t}" for s, p, t in slowest(current)]
     out = [
@@ -116,6 +120,12 @@ def render(
     out += (
         ["| Place | Draw calls | Budget |", "|---|---|---|", *draws]
         if draws
+        else [NOT_MEASURED]
+    )
+    out += ["", "### Triangles per place (headless count; the budget is in perf/budgets.json)"]
+    out += (
+        ["| Place | Triangles | Budget |", "|---|---|---|", *tris]
+        if tris
         else [NOT_MEASURED]
     )
     out += ["", "### Taps from a cold load", *(taps or [NOT_MEASURED])]

@@ -39,7 +39,7 @@ for the two allowed hosts. Each task writes its failing tests first, named `S301
   - `plain/PlainPage.tsx`, `YardPlain.tsx`, `hud/PlainViewButton.tsx` (V and tap, one control in both views).
   - Canvas name, polite live region, `WorldLabel` with `?labels=off`, reduced motion, no `AudioContext`; no-webgl run (stub `getContext` if SwiftShader stays on); `?mmFail=start` twice.
   - CSP test: zero `securitypolicyviolation` events and console errors under S901-T4's headers; "not run" in the PR if the stack lacks them.
-- [ ] S301-T9 CI counts the yard's draws and triangles (S301-AC5) · after: T6, T7 · 3 h · #N
+- [x] S301-T9 CI counts the yard's draws and triangles (S301-AC5) · after: T6, T7 · 3 h · #53
   - First test: `S301-AC5: practice-yard desktop draws and triangles` (scene test, fails above `blockAbove`).
   - Scene test annotations (`practice-yard desktop: 19 of 150 (headless count)`), phone at 390 px, fails above `blockAbove`; e2e-report `triangles` line (Faiz's click if in `ci.yml`).
 - [x] S301-T10 Developer view on P and `?debug` (S301-AC12) · after: T5, T6 · 2 h · #54
