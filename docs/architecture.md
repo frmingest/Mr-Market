@@ -170,7 +170,7 @@ A delete needs `confirm=true`. A test compares this table with the app's routes.
 | Mode | Where | Data | Writes |
 |---|---|---|---|
 | Real | Production, owner session | Postgres | Allowed |
-| Sample town | Any non-production server with `SAMPLE_MODE=true`; production refuses to start (S901-AC4) | `world/fixtures/sample_town_v1.json`: made-up companies only, no real tickers | Refused by one guard on the write routers |
+| Sample town | Planned (S402-T2): any non-production server with `SAMPLE_MODE=true`; production already refuses to start with it (S901-AC4) | `world/fixtures/sample_town_v1.json`: made-up companies only, no real tickers | Planned (S402-T3): refused by one guard on the write routers |
 | Test stack | CI and local, `APP_ENV=test` | Throw-away Postgres seeded from the same fixture | Allowed (throw-away) |
 
 The sample town is a different `WorldSource`. The real gather code never runs for it.

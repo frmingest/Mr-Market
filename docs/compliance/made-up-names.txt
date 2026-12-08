@@ -4,39 +4,40 @@
 # Owner: the Compliance and Security Officer. Every name and ticker is checked by hand against real brands and
 # real listings before it is added; there is no deny list to check against by machine. A change needs that review.
 # The list must hold at least 30 names, plus Pip's Lemonade.
+# House style: made-up tickers use six letters, which few real exchanges list; PIP is fixed by the constitution.
 
 Pip's Lemonade|PIP
-Brackenmoor Ironworks|BMIW
-Quillfeather Mills|QFML
-Tallow Hollow Dairy|THDY
-Ember Fen Power|EMFN
-Larkspur Lanterns|LKSL
-Mossgate Shipping|MSGS
-Northwick Looms|NWLM
-Pebblebrook Paper|PBBP
-Cinder Bay Foundry|CNBF
-Hazelwren Bakery|HZWB
-Windmere Cables|WMCB
-Saltmarsh Brewing|SMBW
-Thistledown Textiles|TDTX
-Ravenhollow Mutual|RVHM
-Copperkettle Pots|CKTP
-Marrowby Savings|MRBS
-Fernwick Insurance|FWKI
-Oakenshield Timber|OKST
-Dunlin Quay Freight|DLQF
-Sparrowfield Seeds|SPFS
-Bramblecote Homes|BCHM
-Tinkerton Gears|TNKG
-Wisteria Glassworks|WSTG
-Harrowgate Rail|HGRL
-Lumenbrook Lamps|LMBL
-Cobbleford Stores|CBFS
-Gullcrest Fisheries|GCFS
-Almondsbury Candles|AMBC
-Pennywhistle Toys|PWTY
-Kettlebrook Soups|KBKS
-Yarrowdale Wool|YRDW
-Plumtree Pharmacy|PLTP
-Redwater Mining|RDWM
-Stonebarrow Cement|SBCM
+Brackenmoor Ironworks|BRACIR
+Quillfeather Mills|QUILMI
+Tallow Hollow Dairy|TALLDA
+Ember Fen Power|EMBEPO
+Larkspur Lanterns|LARKLA
+Mossgate Shipping|MOSSSH
+Northwick Looms|NORTLO
+Pebblebrook Paper|PEBBPA
+Cinder Bay Foundry|CINDFO
+Hazelwren Bakery|HAZEBA
+Windmoor Cables|WINDCA
+Saltmarsh Brewing|SALTBR
+Thistledown Textiles|THISTE
+Ravenhollow Mutual|RAVEMU
+Copperkettle Pots|COPPPO
+Marrowby Savings|MARRSA
+Fernwick Insurance|FERNIN
+Oakenshield Timber|OAKETI
+Dunlin Quay Freight|DUNLFR
+Sparrowfield Seeds|SPARSE
+Bramblecote Homes|BRAMHO
+Tinkerton Gears|TINKGE
+Wisteria Glassworks|WISTGL
+Harrowgate Rail|HARRRA
+Lumenbrook Lamps|LUMELA
+Cobbleford Stores|COBBST
+Gullcrest Fisheries|GULLFI
+Almondsbury Candles|ALMOCA
+Pennywhistle Toys|PENNTO
+Kettlebrook Soups|KETTSO
+Yarrowdale Wool|YARRWO
+Plumtree Pharmacy|PLUMPH
+Redwater Mining|REDWMI
+Stonebarrow Cement|STONCE

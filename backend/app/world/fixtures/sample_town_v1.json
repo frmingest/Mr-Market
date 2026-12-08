@@ -9,7 +9,7 @@
     {
       "id": "bmiw",
       "name": "Brackenmoor Ironworks",
-      "ticker": "BMIW",
+      "ticker": "BRACIR",
       "sector": "Industrials",
       "instrument_type": "stock",
       "statement": {
@@ -45,7 +45,7 @@
     {
       "id": "qfml",
       "name": "Quillfeather Mills",
-      "ticker": "QFML",
+      "ticker": "QUILMI",
       "sector": "Consumer Staples",
       "instrument_type": "stock",
       "statement": {
@@ -81,7 +81,7 @@
     {
       "id": "thdy",
       "name": "Tallow Hollow Dairy",
-      "ticker": "THDY",
+      "ticker": "TALLDA",
       "sector": "Consumer Staples",
       "instrument_type": "stock",
       "statement": {
@@ -117,7 +117,7 @@
     {
       "id": "emfn",
       "name": "Ember Fen Power",
-      "ticker": "EMFN",
+      "ticker": "EMBEPO",
       "sector": "Utilities",
       "instrument_type": "stock",
       "statement": {
@@ -153,7 +153,7 @@
     {
       "id": "lksl",
       "name": "Larkspur Lanterns",
-      "ticker": "LKSL",
+      "ticker": "LARKLA",
       "sector": "Consumer Discretionary",
       "instrument_type": "stock",
       "statement": {
@@ -183,7 +183,7 @@
     {
       "id": "msgs",
       "name": "Mossgate Shipping",
-      "ticker": "MSGS",
+      "ticker": "MOSSSH",
       "sector": "Industrials",
       "instrument_type": "stock",
       "statement": {
@@ -219,7 +219,7 @@
     {
       "id": "nwlm",
       "name": "Northwick Looms",
-      "ticker": "NWLM",
+      "ticker": "NORTLO",
       "sector": "Consumer Discretionary",
       "instrument_type": "stock",
       "statement": {
@@ -255,7 +255,7 @@
     {
       "id": "pbbp",
       "name": "Pebblebrook Paper",
-      "ticker": "PBBP",
+      "ticker": "PEBBPA",
       "sector": "Materials",
       "instrument_type": "stock",
       "statement": {
@@ -285,7 +285,7 @@
     {
       "id": "cnbf",
       "name": "Cinder Bay Foundry",
-      "ticker": "CNBF",
+      "ticker": "CINDFO",
       "sector": "Materials",
       "instrument_type": "stock",
       "statement": {
@@ -321,7 +321,7 @@
     {
       "id": "hzwb",
       "name": "Hazelwren Bakery",
-      "ticker": "HZWB",
+      "ticker": "HAZEBA",
       "sector": "Consumer Staples",
       "instrument_type": "stock",
       "statement": {
@@ -356,8 +356,8 @@
     },
     {
       "id": "wmcb",
-      "name": "Windmere Cables",
-      "ticker": "WMCB",
+      "name": "Windmoor Cables",
+      "ticker": "WINDCA",
       "sector": "Industrials",
       "instrument_type": "stock",
       "statement": {
@@ -393,7 +393,7 @@
     {
       "id": "rvhm",
       "name": "Ravenhollow Mutual",
-      "ticker": "RVHM",
+      "ticker": "RAVEMU",
       "sector": "Financials",
       "instrument_type": "stock",
       "statement": {
@@ -429,7 +429,7 @@
     {
       "id": "mrbs",
       "name": "Marrowby Savings",
-      "ticker": "MRBS",
+      "ticker": "MARRSA",
       "sector": "Financials",
       "instrument_type": "stock",
       "statement": {
@@ -465,7 +465,7 @@
     {
       "id": "fwki",
       "name": "Fernwick Insurance",
-      "ticker": "FWKI",
+      "ticker": "FERNIN",
       "sector": "Financials",
       "instrument_type": "stock",
       "statement": {
@@ -501,7 +501,7 @@
     {
       "id": "okst",
       "name": "Oakenshield Timber",
-      "ticker": "OKST",
+      "ticker": "OAKETI",
       "sector": "Materials",
       "instrument_type": "stock",
       "statement": {
@@ -531,7 +531,7 @@
     {
       "id": "dlqf",
       "name": "Dunlin Quay Freight",
-      "ticker": "DLQF",
+      "ticker": "DUNLFR",
       "sector": "Industrials",
       "instrument_type": "stock",
       "statement": {
@@ -603,7 +603,7 @@
     {
       "id": "spfs",
       "name": "Sparrowfield Seeds",
-      "ticker": "SPFS",
+      "ticker": "SPARSE",
       "sector": "Consumer Staples",
       "instrument_type": "stock",
       "statement": {
@@ -639,7 +639,7 @@
     {
       "id": "bchm",
       "name": "Bramblecote Homes",
-      "ticker": "BCHM",
+      "ticker": "BRAMHO",
       "sector": "Financials",
       "instrument_type": "stock",
       "statement": {
@@ -675,7 +675,7 @@
     {
       "id": "tnkg",
       "name": "Tinkerton Gears",
-      "ticker": "TNKG",
+      "ticker": "TINKGE",
       "sector": "Industrials",
       "instrument_type": "stock",
       "statement": {
@@ -705,7 +705,7 @@
     {
       "id": "wstg",
       "name": "Wisteria Glassworks",
-      "ticker": "WSTG",
+      "ticker": "WISTGL",
       "sector": "Diversified Fund",
       "instrument_type": "equity_etf",
       "statement": null,
@@ -726,7 +726,7 @@
     {
       "id": "hgrl",
       "name": "Harrowgate Rail",
-      "ticker": "HGRL",
+      "ticker": "HARRRA",
       "sector": "Diversified Fund",
       "instrument_type": "equity_fund",
       "statement": null,
@@ -741,7 +741,7 @@
     {
       "id": "lmbl",
       "name": "Lumenbrook Lamps",
-      "ticker": "LMBL",
+      "ticker": "LUMELA",
       "sector": "Consumer Discretionary",
       "instrument_type": "stock",
       "statement": {
@@ -777,7 +777,7 @@
     {
       "id": "cbfs",
       "name": "Cobbleford Stores",
-      "ticker": "CBFS",
+      "ticker": "COBBST",
       "sector": "Consumer Discretionary",
       "instrument_type": "stock",
       "statement": {
@@ -813,7 +813,7 @@
     {
       "id": "gcfs",
       "name": "Gullcrest Fisheries",
-      "ticker": "GCFS",
+      "ticker": "GULLFI",
       "sector": "Consumer Staples",
       "instrument_type": "stock",
       "statement": {
@@ -843,7 +843,7 @@
     {
       "id": "ambc",
       "name": "Almondsbury Candles",
-      "ticker": "AMBC",
+      "ticker": "ALMOCA",
       "sector": "Consumer Discretionary",
       "instrument_type": "stock",
       "statement": null,
@@ -864,7 +864,7 @@
     {
       "id": "pwty",
       "name": "Pennywhistle Toys",
-      "ticker": "PWTY",
+      "ticker": "PENNTO",
       "sector": "Consumer Discretionary",
       "instrument_type": "stock",
       "statement": null,
@@ -879,7 +879,7 @@
     {
       "id": "kbks",
       "name": "Kettlebrook Soups",
-      "ticker": "KBKS",
+      "ticker": "KETTSO",
       "sector": "Consumer Staples",
       "instrument_type": "stock",
       "statement": {
@@ -915,7 +915,7 @@
     {
       "id": "yrdw",
       "name": "Yarrowdale Wool",
-      "ticker": "YRDW",
+      "ticker": "YARRWO",
       "sector": null,
       "instrument_type": "stock",
       "statement": {
@@ -945,7 +945,7 @@
     {
       "id": "pltp",
       "name": "Plumtree Pharmacy",
-      "ticker": "PLTP",
+      "ticker": "PLUMPH",
       "sector": "Health Care",
       "instrument_type": "stock",
       "statement": {
