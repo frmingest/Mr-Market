@@ -41,4 +41,9 @@ test("S301-AC12: ?debug starts it open @phone", async ({ page, taps }) => {
   await expect(page.getByTestId("dev-overlay")).toHaveCount(1);
   await expect(value(page, "draws")).toHaveText(/^[1-9]\d*$/);
   await expect(value(page, "fps")).toHaveText(/^[1-9]\d*$/);
+  // The overlay never hides Sign out (player-checker found it did).
+  const o = (await page.getByTestId("dev-overlay").boundingBox())!;
+  const s = (await page.locator(".login-out").boundingBox())!;
+  const apart = o.y >= s.y + s.height || s.y >= o.y + o.height || o.x >= s.x + s.width || s.x >= o.x + o.width;
+  expect(apart, "the developer view leaves Sign out uncovered").toBe(true);
 });
