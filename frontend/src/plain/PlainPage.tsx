@@ -1,13 +1,13 @@
-// The Plain page: the yard's facts as words, with no 3D. S301-T8 grows it (Plain view button, V key, live region).
-// This is the floor: the place's name and what is in it, from the registry's Plain view.
-import { placeById } from "../places/registry";
+// The Plain page: the place's facts as words, with no 3D. It is the page for no WebGL and for two failed starts, and
+// the Plain view the player opens from the yard (S301-AC7, AC11). The Plain view button is not here: it lives in the
+// world page, so one control serves both views.
+import { YardPlain } from "./YardPlain";
+import "./plain.css";
 
 export function PlainPage({ placeId = "practice-yard" }: { placeId?: string }) {
-  const place = placeById(placeId);
   return (
-    <main>
-      <h1>{place ? place.plainView.title : "?"}</h1>
-      <p>{place ? place.plainView.empty : "?"}</p>
+    <main className="plain">
+      <YardPlain placeId={placeId} />
     </main>
   );
 }

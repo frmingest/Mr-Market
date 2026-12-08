@@ -35,7 +35,7 @@ for the two allowed hosts. Each task writes its failing tests first, named `S301
 - [x] S301-T7 Thumb stick and the phone tier on a phone (S301-AC2 phone, S301-AC3 e2e) · after: T6 · 3 h · #51
   - First test: `S301-AC2: the stick moves the hook's position @phone`.
   - `hud/TouchStick.tsx`, 44 px; `data-tier` on the canvas; blob shadow; e2e at 390 x 844.
-- [ ] S301-T8 Plain page, Plain view and access (S301-AC7, S301-AC11) · after: T6 · 4 h · #N
+- [x] S301-T8 Plain page, Plain view and access (S301-AC7, S301-AC11) · after: T6 · 4 h · #52
   - `plain/PlainPage.tsx`, `YardPlain.tsx`, `hud/PlainViewButton.tsx` (V and tap, one control in both views).
   - Canvas name, polite live region, `WorldLabel` with `?labels=off`, reduced motion, no `AudioContext`; no-webgl run (stub `getContext` if SwiftShader stays on); `?mmFail=start` twice.
   - CSP test: zero `securitypolicyviolation` events and console errors under S901-T4's headers; "not run" in the PR if the stack lacks them.
