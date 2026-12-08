@@ -17,8 +17,6 @@ You click once, to freeze the town file.
 
 Biggest risk: you cannot walk the town (AC8) until an S301 revision draws it.
 
-Undo: revert the task PRs.
-
 ## Decisions
 
 | # | Decision | Options weighed | Why | Rule |
@@ -26,9 +24,9 @@ Undo: revert the task PRs.
 | 1 | `SAMPLE_MODE` is S901's `AuthSettings.sample_mode` (`backend/app/config/auth_settings.py`, default off). `startup_check.py` already refuses it in production. No new setting | A second setting | One switch; S901-AC4 guards it | 9 |
 | 2 | `backend/app/world/fixtures/sample_town_v1.json` holds inputs only: companies, quantities, prices, statement lines, worth ranges, the written as-of, a `provenance` field and the "later" reason. No note, no places, no answer. `SampleSource` reads it; S401's build judges it with `judged_on` = the written as-of. Places come from S401's `places_v1`; only the "later" reason is town input | Python literals; a stored answer | Same rules in both modes | 1, 2 |
 | 3 | The served note is S401's computed note. The town file has no note. The expected note lives only in the test as `EXPECTED_NOTE_V1`, labelled "expected output; changes when the stale rule changes" | Serve a written note | No served text skips the rules | 2 |
-| 4 | Write guard: ASGI `SampleWriteGuard` in `backend/app/world/sample_guard.py`. With sample mode on it refuses every POST, PUT, PATCH and DELETE except S901's exempt list, `/api/auth/login` and `/api/auth/logout`, matched exactly after normalising the path (lower case, doubled slashes collapsed, trailing slash removed). Answer: 403 `{"detail":"This is the sample town: nothing is saved."}`, `no-store`. Order: Starlette runs the last-added middleware outermost, so `main.py` calls `add_middleware(SampleWriteGuard)` before `add_middleware(SessionGate)`. A request passes SecurityHeaders, Timing, SessionGate, then the guard: 401 comes before 403 | Aladdin's per-route call; a list of fact routes | Deny by default | 9 |
+| 4 | Write guard: ASGI `SampleWriteGuard` in `backend/app/world/sample_guard.py`. With sample mode on it refuses every POST, PUT, PATCH and DELETE except S901's exempt list, `/api/auth/login` and `/api/auth/logout`, matched exactly after normalising the path (lower case, doubled slashes collapsed, trailing slash removed). Answer: 403 `{"detail":"This is the sample town: nothing is saved."}`, `no-store`. `SessionGate` is already in `main.py` (S901-T3). Starlette runs the last-added middleware outermost, so the guard is added just before `SessionGate`: a request passes SecurityHeaders, Timing, SessionGate, then the guard, so 401 comes before 403 | Aladdin's per-route call; a list of fact routes | Deny by default | 9 |
 | 5 | Statement watcher: S401-T5 builds `backend/tests/statement_watch.py` (writes only). S402-T3, after S401-T5, adds `reads=True`, which fails on any statement naming a `WORLD_TABLES` table as a whole word | A query counter | AC6 says "touches", reads included | 2 |
-| 6 | Generated file `fixtures/worlds/sample-town.json` = `{"/world": body}`. `cd backend && python -m scripts.check_fixtures --write` writes it; `--check` compares key by key and names the first difference. `frontend/e2e/support/fixtures.ts` is edited as it is now on `main` (read first): line 103's `MM_WORLD` default `"pips-lemonade"` becomes `"sample-town"`; nothing else changes | Hand copy | One source | 1 |
+| 6 | Generated file `fixtures/worlds/sample-town.json` = `{"/world": body}`. `cd backend && python -m scripts.check_fixtures --write` writes it; `--check` compares key by key and names the first difference. `frontend/e2e/support/fixtures.ts` line 117 (`WORLD_FILE`): the `MM_WORLD` default `"pips-lemonade"` becomes `"sample-town"`; nothing else changes. `fixtures/worlds/` does not exist until T4 writes this file | Hand copy | One source | 1 |
 | 7 | `docs/compliance/made-up-names.txt`: `Name\|TICKER` per line, `#` comments. 30 or more names plus `Pip's Lemonade\|PIP`; tickers `^[A-Z]{2,6}$`. The officer checks tickers against real listings by hand; there is no deny list | A list in code; a deny list | The officer owns it, beside `banned-words.txt` | 9 |
 | 8 | The frozen file is `sample_town_v1.json` itself (ET-12), its `provenance` field required by the model. T5 adds the freeze line, after T4 generated the browser file. A later change is `sample_town_v2.json` | Freeze at once; never | The mood cases may need one fix after S501 lands | 3 |
 | 9 | One owner of the input models: S402's `sample_town.py`. S401's input reader (S401-T2) imports them | Two model sets | One shape for both modes | 8 |
@@ -96,7 +94,7 @@ API tests reuse S901's `TestClient`, SQLite, `make_settings(sample_mode=True)` a
 
 ## Tasks (for `tasks.md`)
 
-T1 name list, town file, input models, data-map line, section 7 fix (AC3; 3 h). T2 sample source, seam, AC4 without moods (AC1, AC2; 3 h; after S401-T5). T3 guard, route-walk helper, `reads=True` watcher (AC6, AC7, AC9; 3 h; after S401-T5). T4 `check_fixtures`, generated file, `fixtures.ts` default (AC5; 2 h; after T2). T5 moods, freeze line (AC4; 1.5 h; after S401-T8, S501-AC3 revision, T4).
+T1 name list, town file, input models, data-map line, section 7 fix (AC3; 3 h). T2 sample source, seam, AC4 without moods (AC1, AC2; 3 h; after S401-T5). T3 guard, route-walk helper, `reads=True` watcher (AC6, AC7, AC9; 3 h; after S401-T5; S901's `SessionGate` is already in `main.py`). T4 `check_fixtures`, generated file, `fixtures.ts` default (AC5; 2 h; after T2). T5 moods, freeze line (AC4; 1.5 h; after S401-T8, S501-AC3 revision, T4).
 
 ## Reviewers this plan needs
 
@@ -108,7 +106,7 @@ Revert task PRs, newest first. No migration.
 
 ## Risks and open questions
 
-- **AC8 waits for S301.** An S301 criterion (follow-up revision) draws S401's towers and shows Practice when mode is `sample`. AC8 cannot be judged until it is built.
+- **AC8 waits for S301.** It cannot be judged until the S301 revision (Dependencies) is built.
 - **COIN.** Until the S501-AC3 revision and S401-T8 land, the six-moods test fails by design.
 - **Freeze order.** T5 freezes after T4 generated the browser file. Any town fix in T5 must rerun `--write` first.
 - S401-T8 must run `--write`, or `--check` turns CI red.
