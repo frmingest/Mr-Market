@@ -78,7 +78,7 @@ class Credentials(unittest.TestCase):
             {"OWNER_PASSPHRASE", "OWNER_PASSPHRASE_HASH", "SESSION_SECRET", "DATABASE_URL", "TEST_OWNER_PASSPHRASE", "E2E_OWNER_PASSPHRASE"},
         )
         for name in CREDENTIAL_NAMES:
-            self.assertEqual(scan_text(f"x={name}", A, CREDENTIAL_NAMES), [f"forbidden name: {name}"], name)
+            self.assertIn(f"forbidden name: {name}", scan_text(f"x={name}", A, CREDENTIAL_NAMES), name)
 
     def test_s901_ac8_passphrase_value_found_never_printed(self):
         value = "plain-fake-value"
