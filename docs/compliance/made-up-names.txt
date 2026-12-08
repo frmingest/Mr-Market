@@ -4,7 +4,7 @@
 # Owner: the Compliance and Security Officer. Every name and ticker is checked by hand against real brands and
 # real listings before it is added; there is no deny list to check against by machine. A change needs that review.
 # The list must hold at least 30 names, plus Pip's Lemonade.
-# House style: made-up tickers use six letters, which few real exchanges list; PIP is fixed by the constitution.
+# House style: made-up tickers use six letters, which few real exchanges list; PIP is fixed by specs 101 and 402.
 
 Pip's Lemonade|PIP
 Brackenmoor Ironworks|BRACIR
