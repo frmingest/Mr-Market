@@ -6,7 +6,7 @@ were opened in this session, unless the line says "not checked". The target desi
 
 ## 1. Answer first
 
-1. Same stack, smaller system: one FastAPI + Postgres backend, one React + R3F world, three Railway services.
+1. Same stack, smaller system: one FastAPI + Postgres backend, one React + R3F world, one Railway app service plus Postgres (the game and the api in one image; jobs reuse it).
 2. The world reads **one "world state"** built by deterministic code. Today the 3D calls 48 client methods on 16 routers.
 3. **Fresh schema from migration 0001**: about 18 tables. No legacy tables, no 44-migration history.
 4. Build in tiers: a sample town (M0), the real fortress from stored facts (M1), then the LLM "Brain" (M2).
@@ -140,7 +140,7 @@ Full design, diagrams and env var names: `template/docs/architecture.md`. The co
 - **Thresholds in one `rules/` package** with a generated JSON contract both sides test (Economy Lead). **One fixture world** checked against demo mode by `check_fixtures --check` (QA Lead). **Positions store quantity only** (Compliance). Every write answers with the new world version.
 - **A source, not a flag.** `RealSource` reads Postgres. `SampleSource` reads a made-up fixture (Pip's Lemonade and
   friends). One request dependency picks the source. Tests run on a throw-away database seeded from the same fixture.
-- **Owner login.** A passphrase sets an HttpOnly session cookie. nginx serves the world and proxies `/api` on one
+- **Owner login.** A passphrase sets an HttpOnly session cookie. FastAPI serves the built world and `/api` on one
   origin, so there is no CORS and no key in the bundle. Production refuses to start without auth settings.
 - **Jobs, not reads, fetch.** A `jobs` service on Railway cron runs `run-due`. Each job is idempotent and locked.
 - **App shell.** Routes `/` (the world), `/plain` (the same world state as HTML), `/desk` (owner chores), `/login`.

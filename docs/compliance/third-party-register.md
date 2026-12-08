@@ -8,7 +8,7 @@ Role words: **processor** = handles data for us on our instructions; **controlle
 
 | Vendor | What it sees | Role | Runs where | Terms the repo relies on | Status |
 |---|---|---|---|---|---|
-| Railway (host, Postgres) | everything stored: holdings, weights, values, cash, login hash | processor (if Faiz is controller) | UNKNOWN - owner: Faiz | none recorded in Aladdin | needs region, backup and data-processing terms check |
+| Railway (host, Postgres) | everything stored: holdings, weights, values, cash, login hash, session token hashes, caller address hashes (24 h) | processor (if Faiz is controller) | UNKNOWN - owner: Faiz | none recorded in Aladdin | needs region, backup and data-processing terms check |
 | One price source (decision pending) | ticker symbols; the vendor also sees the server IP | controller of its own data; sees no holdings, but a list of tickers is a hint of what he owns | UNKNOWN - owner: Faiz | Yahoo data via `yfinance` in Aladdin (`backend/app/providers/yfinance_provider.py`); terms of use not checked | decide: keep for owner-only prototype, replace before sharing |
 | GitHub | source code, issues | processor | UNKNOWN - owner: Faiz | repo stays private | no real data ever in git |
 
