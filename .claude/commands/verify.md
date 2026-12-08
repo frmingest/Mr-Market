@@ -12,7 +12,8 @@ criteria, Faiz's look for "look" criteria); only then the Spec issue closes. **A
 
 1. `truth-checker`: does the live app report the merge commit? Run the read-only smoke test. Until both
    pass, the status word is "merged", not "deployed".
-2. List each criterion of the spec: verified by CI, by smoke, or waiting for look-and-judge.
+2. List each criterion of the spec: verified by CI, by smoke, or waiting for look-and-judge. Before the Spec issue
+   closes, `python3 scripts/check_ac_coverage.py --done SNNN` must pass (D-061).
 3. `player-checker` takes read-only screenshots of the touched places (no non-GET calls, no LLM quota) and
    names what only a real GPU or phone can judge.
 4. Write the look-and-judge items for Faiz: one checkbox each, what to open, one question each.

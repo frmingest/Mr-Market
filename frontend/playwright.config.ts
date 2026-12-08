@@ -1,28 +1,34 @@
 import { defineConfig, devices } from "@playwright/test";
+import { AUTH_FILE, FAKE_API } from "./playwright.auth";
 
 /**
  * Mr Market browser tests. Copy to frontend/playwright.config.ts (starter kit, handbook/06-quality).
  * Built from Aladdin's frontend/playwright.config.ts; what changed and why is in handbook/06-quality/README.md.
  *
  * Folders under e2e/ and the project that runs each:
- *   setup/stack.setup.ts  stack      waits for the demo stack, switches demo mode on, checks it is on. Every pre-merge
- *                                    project depends on it, so one broken stack is one clear failure.
+ *   setup/stack.setup.ts  stack      waits for the stack, signs in through the real login, saves the state. Every pre-merge
+ *                                    project depends on it and starts signed in, so one broken stack is one clear failure.
  *   scene/                scene      one cold load per place: world ready, tab title, no console error, draw calls
  *                                    under the budget in perf/budgets.json. Pre-merge.
  *   scene/no-webgl.spec   no-webgl   WebGL switched off: the page explains it and offers the Plain view. Pre-merge.
  *   journeys/             journeys   the spec flows, one acceptance criterion per test, tap counts. Pre-merge, sharded.
  *                         phone      the journeys tagged @phone, on a 390x844 touch screen. Pre-merge.
+ *   selftest/             selftest   the fixtures bite: starts selftest/inner.config.ts (tests that fail on purpose) and checks each
+ *                                    failure. Needs no demo stack. Pre-merge, once per run (S601-AC5, S601-AC8).
  *   visual/               visual     screenshots against baselines. Nightly, report-only until 20 green nights.
  *   smoke/                smoke      read-only checks of the deployed site. After each deploy. Never writes.
  *   playtest/             playtest   a person's look-and-feel runs (screenshots, phone, reduced motion). Never in CI.
  *
  * Tags: @slow runs nightly only. @phone also runs on the phone project. @visual is a screenshot test.
- * A test may not raise its own timeout above 120 s unless it is tagged @slow (fixtures.ts enforces this).
+ * A test may not raise its own timeout above 90 s unless it is tagged @slow (fixtures.ts enforces this).
  */
 
 const CI = !!process.env.CI;
-const FRONTEND = process.env.E2E_FRONTEND_URL ?? "http://127.0.0.1:4173";
-const PRE_MERGE = { dependencies: ["stack"], use: { baseURL: FRONTEND } };
+// One origin: the gated server serves the build and the API (S901-AC9). "localhost", not 127.0.0.1, so the session cookie
+// (a secure-context cookie) is kept. E2E_FRONTEND_URL is only for MM_FAKE_API=1 runs (the nightly's `vite preview`).
+const FRONTEND = process.env.E2E_FRONTEND_URL ?? "http://localhost:8000";
+// Every pre-merge project starts signed in from the state the `stack` setup project saved (S601-AC11).
+const PRE_MERGE = { dependencies: ["stack"], use: { baseURL: FRONTEND, ...(FAKE_API ? {} : { storageState: AUTH_FILE }) } };
 
 export default defineConfig({
   testDir: "./e2e",
@@ -45,7 +51,8 @@ export default defineConfig({
     locale: "en-GB",
   },
   projects: [
-    { name: "stack", testMatch: "setup/stack.setup.ts", use: { baseURL: FRONTEND } },
+    // Records nothing, so the cookie never lands in a trace, video or screenshot artifact.
+    { name: "stack", testMatch: "setup/stack.setup.ts", use: { baseURL: FRONTEND, trace: "off", video: "off", screenshot: "off" } },
     { name: "scene", testMatch: "scene/**/*.spec.ts", testIgnore: "scene/no-webgl.spec.ts", grepInvert: /@slow|@visual/, ...PRE_MERGE },
     {
       name: "no-webgl",
@@ -53,6 +60,8 @@ export default defineConfig({
       ...PRE_MERGE,
       use: { ...PRE_MERGE.use, launchOptions: { args: ["--disable-webgl", "--disable-3d-apis"] } },
     },
+    // No `stack` dependency: the inner tests build their own pages and need neither the backend nor the built app.
+    { name: "selftest", testMatch: "selftest/*.spec.ts", timeout: 90_000, use: { baseURL: FRONTEND } },
     { name: "journeys", testMatch: "journeys/**/*.spec.ts", timeout: 90_000, grepInvert: /@slow|@visual/, ...PRE_MERGE },
     {
       name: "phone",

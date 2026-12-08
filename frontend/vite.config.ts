@@ -37,6 +37,8 @@ function versionPlugin(): Plugin {
 export default defineConfig({
   plugins: [react(), versionPlugin()],
   publicDir: false,
+  // Two pages (S901): the server picks one. login.html is bare until S901-T6 fills it.
+  build: { rollupOptions: { input: { main: resolve(__dirname, "index.html"), login: resolve(__dirname, "login.html") } } },
   // Only src/: the default would also collect the Playwright specs under e2e/.
   test: { include: ["src/**/*.test.{ts,tsx}"], environment: "node" },
 });

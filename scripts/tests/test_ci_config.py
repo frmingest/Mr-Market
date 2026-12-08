@@ -16,8 +16,9 @@ PRE_COMMIT = ROOT / ".pre-commit-config.yaml"
 
 # The eight gates "CI passed" waits for. e2e-report only reports; nightly is outside "CI passed".
 GATES = {"hygiene", "backend", "migrations", "frontend", "e2e", "secrets", "dependencies", "pr-check"}
-# The only two files a CI step may wait for (D-050), each with a visible warning.
-FILE_GUARDS = {"backend/app/main.py", "scripts/check_fixtures.py"}
+# The only file a CI step may wait for (D-050), with a visible warning. The e2e server guard on backend/app/main.py went
+# with S601-T8: the file exists since S901-T3, so the step starts the server without a condition.
+FILE_GUARDS = {"scripts/check_fixtures.py"}
 
 
 def jobs(text: str) -> dict[str, str]:
@@ -55,10 +56,10 @@ class CiConfig(unittest.TestCase):
         self.assertIsNotNone(needs)
         assert needs is not None
         self.assertEqual({n.strip() for n in needs.group(1).split(",")}, GATES)
-        # Exactly two file guards; each names its file and prints ::warning::.
+        # Exactly one file guard; each names its file and prints ::warning::.
         guards = re.findall(r"if \[ -f ([^ \]]+) \]", self.ci)
         self.assertEqual(set(guards), FILE_GUARDS, guards)
-        self.assertEqual(len(guards), 2, "a third file guard would hide a missing file")
+        self.assertEqual(len(guards), 1, "a third file guard would hide a missing file")
         for m in re.finditer(r"if \[ -f ([^ \]]+) \]", self.ci):
             end = re.compile(r"\bfi\b").search(self.ci, m.end())
             self.assertIsNotNone(end, f"guard on {m.group(1)} never closes")
@@ -93,11 +94,11 @@ class CiConfig(unittest.TestCase):
         self.assertEqual(pre_ruff.group(1), ruff.group(1))
 
 
-class FrontendDockerfile(unittest.TestCase):
+class RootDockerfile(unittest.TestCase):
     """S001-AC17: the image build takes no key. Reads the Dockerfile and the frontend build config as text."""
 
     def test_s001_ac17_dockerfile_takes_no_key_argument(self) -> None:
-        dockerfile = (ROOT / "frontend" / "Dockerfile").read_text(encoding="utf-8")
+        dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
         code = [ln for ln in dockerfile.splitlines() if not ln.lstrip().startswith("#")]
         for n, line in enumerate(code, 1):
             if re.match(r"\s*(ARG|ENV)\b", line, re.IGNORECASE):
@@ -105,11 +106,45 @@ class FrontendDockerfile(unittest.TestCase):
         self.assertRegex(dockerfile, r"(?m)^ARG RAILWAY_GIT_COMMIT_SHA\s*$")
         # No VITE_ variable in the frontend build config or source (a VITE_ value is inlined into the bundle).
         frontend = ROOT / "frontend"
-        names = ["Dockerfile", "railway.json", "vite.config.ts", "package.json", "index.html"]
-        files = [frontend / n for n in names] + sorted((frontend / "src").rglob("*.ts*"))
+        names = ["vite.config.ts", "package.json", "index.html"]
+        files = [frontend / n for n in names] + [ROOT / "Dockerfile", ROOT / "railway.json"] + sorted((frontend / "src").rglob("*.ts*"))
         for path in files:
             if path.is_file():
                 self.assertNotIn("VITE_", path.read_text(encoding="utf-8"), f"{path.relative_to(ROOT)} names a VITE_ variable")
+
+    def test_s001_ac17_every_dockerfile_copy_source_exists_and_the_image_serves_the_build(self) -> None:
+        dockerfile = (ROOT / "Dockerfile").read_text(encoding="utf-8")
+        for line in dockerfile.splitlines():
+            m = re.match(r"COPY\s+(?!--from)(?:--\S+\s+)*(\S+)\s+\S+\s*$", line)
+            if m:
+                self.assertTrue((ROOT / m.group(1)).exists(), f"COPY source missing: {m.group(1)}")
+        self.assertIn("ENV FRONTEND_DIST_DIR=/app/frontend/dist", dockerfile)
+        self.assertIn("COPY --from=web /app/dist frontend/dist", dockerfile)
+        self.assertIn("backend-entrypoint.sh", dockerfile)
+        railway = json.loads((ROOT / "railway.json").read_text(encoding="utf-8"))
+        self.assertEqual(railway["build"]["dockerfilePath"], "Dockerfile")
+        self.assertEqual(railway["deploy"]["healthcheckPath"], "/ready")
+        for gone in ("frontend/Dockerfile", "frontend/railway.json", "backend/Dockerfile"):
+            self.assertFalse((ROOT / gone).exists(), gone)
+
+
+class NightlyAlert(unittest.TestCase):
+    """S601-AC15 (plan decision 9): `issues: write` exists in the nightly-alert job and nowhere else."""
+
+    def setUp(self) -> None:
+        self.ci = CI.read_text(encoding="utf-8")
+
+    def test_s601_ac15_only_alert_job_has_issues_write(self) -> None:
+        self.assertEqual(len(re.findall(r"issues:\s*write", self.ci)), 1)
+        self.assertNotIn("issues: write", self.ci.split("\njobs:\n", 1)[0])
+        job = jobs(self.ci)["nightly-alert"]
+        self.assertIn("issues: write", job)
+        self.assertIn("contents: read", job)
+        self.assertRegex(job, r"needs:\s*\[nightly\]")
+        self.assertIn("failure() && github.event_name == 'schedule'", job)
+        self.assertIn("GH_TOKEN: ${{ github.token }}", job)
+        self.assertIn("scripts/nightly_issue.py", job)
+        self.assertNotRegex(self.ci.split("\njobs:\n", 1)[0], r"issues:")
 
 
 if __name__ == "__main__":

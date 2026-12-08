@@ -2,3 +2,5 @@
 # One host per line, then two spaces and the reason. A host without a reason fails the scan.
 # Start empty: v1 serves fonts and assets from its own origin and calls only its own /api (handbook/09-compliance section 4.6).
 reactjs.org  # text inside react-dom's production error message, never requested; accepted by Faiz 2026-12-04
+docs.pmnd.rs  # text inside react-three-fiber's error message "R3F: ... is not part of the THREE namespace! Did you forget to extend? See: https://docs.pmnd.rs/react-three-fiber/api/objects#using-3rd-party-objects-declaratively", never requested; remove when a library update drops it; accepted by Faiz 2026-12-07 (D-062)
+github.com  # text inside react-use-measure's error message "This browser does not support ResizeObserver out of the box. See: https://github.com/react-spring/react-use-measure/#resize-observer-polyfills", never requested; remove when a library update drops it; accepted by Faiz 2026-12-07 (D-062)

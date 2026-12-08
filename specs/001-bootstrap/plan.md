@@ -22,7 +22,7 @@ Undo: revert the PRs and redeploy the old build in Railway. No data exists.
 
 | # | Decision | Options weighed | Why this one | Rule |
 |---|---|---|---|---|
-| 1 | One Railway service, `web`: `frontend/Dockerfile` (Vite build, then nginx). No backend service | Add a FastAPI `/health` now | Spec: one frontend service. The API is S401 | 7, 11 |
+| 1 | Replaced by S901 plan decision 2 (one service, FastAPI serves the build). Was: one Railway service, `web`: `frontend/Dockerfile` (Vite build, then nginx). No backend service | Add a FastAPI `/health` now | Spec: one frontend service. The API is S401 | 7, 11 |
 | 2 | /version is a static file. A Vite plugin writes `dist/version.json` at build time. nginx has `location = /version`, JSON type, `Cache-Control: no-store` | A server route; nginx env substitution at start | "Fixed at build". Without the exact `location`, the page fallback answers /version with HTML and status 200 | 2 |
 | 3 | Commit source: `RAILWAY_GIT_COMMIT_SHA` (declared as `ARG` in the Dockerfile), else `GITHUB_SHA` (CI builds). Taken lowercase, first 7 characters, only if it is 7 to 40 hex characters; otherwise `"unknown"` | A typed version | Never typed (AC9). The CI e2e run then checks the real value too | 1, 2 |
 | 4 | Code with no spec yet moves to `reuse-parts/frontend/`: `src/` (78 files of 3D code), `scripts/assets/` (7), `e2e/regression/`, `e2e/support/guard.ts`, `e2e/scene/example-scene.spec.ts`, `e2e/journeys/taps.spec.ts`, the old `e2e/setup/stack.setup.ts` | Install the 3D stack now; hide the files from tsc and Vitest | Same as the backend (`reuse-parts/README.md`, PR #2). They import three, rapier, gltf-transform or a missing `support/api.ts`. `example-scene.spec.ts` names S001-AC1, AC2, AC4 and AC5 for a made-up yard: false coverage for this spec | 7, 8, 11 |
@@ -92,7 +92,7 @@ file is reused from Aladdin, T2 adds the provenance line after `# syntax=`. Ever
 | ci.yml:186 | the same seven settings, `MACRO_DATA_PROVIDER: none` included |
 | ci.yml:95 | "FILL: command." goes. The command already runs at `run:` lines 98 to 100; S401 writes the script |
 | ci.yml:142, :211, :439 | `frontend` |
-| ci.yml:162 | a real step: JS gzip at most 80 kB, number in the run summary |
+| ci.yml:168-172 | a real step: JS gzip at most 80 kB, number in the run summary |
 | ci.yml:451 | the marker goes. `continue-on-error` stays, as D-038's exception |
 | pre-commit:3 | the comment says the revs equal CI's gitleaks 8.30.1 and `ruff==0.16.8` in `backend/requirements-dev.txt` (both match today; a test checks them) |
 

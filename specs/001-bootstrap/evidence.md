@@ -21,3 +21,11 @@ Which lines are still to come, and when, is in `tasks.md` (section "AC coverage"
 - S001-AC5, 2026-12-06, Faiz (his sign-off is merging the PR that adds this line; recorded by Claude): the same
   output has `required_status_checks` with the one context "CI passed". PRs #10 to #13 each had "CI passed" green on
   their head commit before merge.
+- S001-AC11, 2026-12-06, Faiz, iPhone 17 Pro (the web app in the phone's browser), his sign-off is merging the PR
+  that adds this line: asked to look at the live hello page and judge the load time, he answered "verified" in chat.
+  The smoke run on `main` 8473df8 was green at the time
+  (https://github.com/frmingest/Mr-Market/actions/runs/47685927502).
+- S001-AC12, 2026-12-06, truth-checker (run by the main session): the status word on the Spec issue (#3, comment
+  of 2026-12-06 18:52 UTC) is "deployed". It matches git (`main` at 8473df8) and the smoke run on that commit, which
+  passed. The live URL itself was not fetched in this session; the smoke run is the live check. "Verified live"
+  follows only when this line and AC11 are merged.

@@ -1,7 +1,5 @@
 # S401: One world state
 
-Status: Draft
-
 | | |
 |---|---|
 | Spec issue | #14 |

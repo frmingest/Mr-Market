@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Read-only helper for the live smoke test (S001-AC9, AC10, AC15). Standard library only.
+"""Read-only helper for the live smoke test (S001-AC9, AC10, AC19). Standard library only.
 
 Two commands, both used by .github/workflows/smoke.yml:
 
   wait   Ask the live address for GET /version every 10 s until it names the merge commit, or the window ends.
          The window is 5 minutes after the push (`--since`), or after now when there is no push time (manual and
          daily runs). Writes what it last saw to a state file. Exit 0 when the commit matches, 1 when it does not.
-  cause  After a red run, read the state file and the Playwright JSON report and print the one cause (AC15).
+  cause  After a red run, read the state file and the Playwright JSON report and print the one cause (AC19).
          Prints nothing and exits 0 when nothing failed.
 
 The pure parts are `classify`, `name_cause` and `failed_tests`; the network part is `fetch_version`. The only request
@@ -25,12 +25,12 @@ from collections.abc import Callable
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-WINDOW_SECONDS = 300  # "5 minutes after the push" (AC15)
+WINDOW_SECONDS = 300  # "5 minutes after the push" (AC19)
 INTERVAL_SECONDS = 10
 REQUEST_TIMEOUT_SECONDS = 10
 
 # Playwright test titles that decide the cause. They start with the criterion they prove (smoke.spec.ts).
-HELLO_TEST = "S001-AC8 hello over https at 390x844"
+LOGIN_TEST = "S001-AC18 login screen over https at 390x844"
 VERSION_TEST = "S001-AC9"
 NOT_RUN = "the page checks did not run"
 
@@ -100,7 +100,7 @@ def wait_for_commit(
 def classify(
     answered: bool, commit: str | None, expected: str, failed: list[str] | None
 ) -> str | None:
-    """One cause, never two. Order: silent, version, hello, other. None when nothing is wrong.
+    """One cause, never two. Order: silent, version, login, other. None when nothing is wrong.
 
     `failed` holds the titles of the failed page checks, or None when they never ran.
     """
@@ -112,19 +112,19 @@ def classify(
         return "other"
     if any(title.startswith(VERSION_TEST) for title in failed):
         return "version"
-    if any(title.startswith(HELLO_TEST) for title in failed):
-        return "hello"
+    if any(title.startswith(LOGIN_TEST) for title in failed):
+        return "login"
     return "other" if failed else None
 
 
 def name_cause(kind: str, expected: str, failed: list[str] | None) -> str:
-    """The one line the run summary shows, exactly the four wordings of S001-AC15."""
+    """The one line the run summary shows, exactly the four wordings of S001-AC19."""
     if kind == "silent":
         return "no answer in 5 minutes"
     if kind == "version":
         return f"/version lacks commit {expected} (deploy failed or not finished)"
-    if kind == "hello":
-        return "hello missing"
+    if kind == "login":
+        return "login screen missing"
     return f"another page check failed: {failed[0] if failed else NOT_RUN}"
 
 

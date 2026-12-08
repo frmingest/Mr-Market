@@ -32,8 +32,8 @@ permissions:
   contents: read
 
 env:
-  PYTHON_VERSION: "3.12" # same as backend/Dockerfile
-  NODE_VERSION: "20" # same as frontend/Dockerfile
+  PYTHON_VERSION: "3.12" # same as the root Dockerfile (runtime stage)
+  NODE_VERSION: "20" # same as the root Dockerfile (web stage)
   PLAYWRIGHT_IMAGE: mcr.microsoft.com/playwright:v1.63.0-noble # same version as @playwright/test (a test checks it)
 
 jobs:
@@ -59,9 +59,7 @@ jobs:
         run: python3 -m unittest discover -s scripts/tests -p "test_*.py" && python3 .claude/hooks/test_hooks.py
       - name: No throw-away files committed
         # Aladdin collected ten _*.tmp.spec.ts play files and 47 vitest.config.ts.timestamp-*.mjs files in its working tree.
-        run: |
-          bad="$(git ls-files | grep -E '\.tmp\.|\.timestamp-[0-9]+-[0-9a-f]+\.mjs$|(^|/)(playtest-out|postcards|test-results)/' || true)"
-          if [ -n "$bad" ]; then echo "::error::Throw-away files are committed:"; echo "$bad"; exit 1; fi
+        run: python3 scripts/check_throwaway.py
 
   backend:
     name: Backend (ruff, mypy, pytest)
@@ -160,16 +158,12 @@ jobs:
         run: npx vitest run --reporter=default --reporter=github-actions
       - run: npm run build
       - name: The production bundle carries no test hook
-        # window.__mm (place the hero, read draw calls) exists only in development and e2e builds.
-        run: |
-          if grep -l "__mm" dist/assets/*.js; then echo "::error::The test hook window.__mm is in the production bundle"; exit 1; fi
+        # window.__mm (place the hero, read draw calls) and the ?mmFail start switch exist only in development and e2e builds.
+        run: python3 ../scripts/check_test_hook.py dist
       - name: The bundle holds no secret and calls no third-party host
         run: python3 ../scripts/scan_bundle.py dist --allow-hosts ../docs/compliance/allowed-hosts.txt
-      - name: The JavaScript is at most 80 kB gzip (S301 raises this with a measurement)
-        run: |
-          kb="$(cat dist/assets/*.js | gzip -9 | wc -c | awk '{printf "%.1f", $1/1024}')"
-          echo "JavaScript gzip: ${kb} kB (budget 80 kB)" | tee -a "$GITHUB_STEP_SUMMARY"
-          awk -v k="$kb" 'BEGIN { exit !(k <= 80) }' || { echo "::error::JavaScript is ${kb} kB gzip, over the 80 kB budget"; exit 1; }
+      - name: The JavaScript is at most 500 kB gzip (S301-AC6, all of dist/assets/*.js)
+        run: python3 ../scripts/check_bundle_size.py dist --limit-kb 500 --summary "$GITHUB_STEP_SUMMARY"
 
   e2e:
     name: E2E shard ${{ matrix.shard }}/3 (Playwright, demo stack)
@@ -201,9 +195,7 @@ jobs:
       ANNOUNCEMENTS_PROVIDER: none
       NEWSWEB_FILING_PROVIDER: none
       LLM_FALLBACK_PROVIDER: none
-      CORS_ALLOWED_ORIGINS: http://127.0.0.1:4173
-      E2E_FRONTEND_URL: http://127.0.0.1:4173
-      E2E_API_URL: http://127.0.0.1:8000
+      E2E_API_URL: http://localhost:8000
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -216,15 +208,8 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: Backend dependencies, migrations, start
-        run: |
-          (cd backend && pip install -r requirements.txt && alembic upgrade head)
-          # No API exists until S401 adds backend/app/main.py (D-050). Until then this says so, loudly, and the job goes on.
-          # The file is the condition: the step switches itself on when the file appears.
-          if [ -f backend/app/main.py ]; then
-            (cd backend && nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/backend.log 2>&1 &)
-            echo "BACKEND_STARTED=1" >> "$GITHUB_ENV"
-          else echo "::warning::backend/app/main.py does not exist yet: the API is NOT started, e2e runs against the frontend only"; fi
+      - name: Backend dependencies, migrations
+        run: (cd backend && pip install -r requirements.txt && alembic upgrade head)
       - name: Frontend dependencies and the e2e build
         # A built bundle, not the dev server: a cold 3D load then fetches a few chunks instead of hundreds of modules.
         # Mode "e2e" keeps the test hook window.__mm; the production build drops it.
@@ -232,7 +217,25 @@ jobs:
         run: |
           npm ci
           npx vite build --mode e2e
-          nohup npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/frontend.log 2>&1 &
+      - name: Start the server (uvicorn serves the build, signed-in only)
+        # S901-T4: the real server, one origin, http://localhost:8000. No CORS. Test mode, sample data only.
+        env:
+          E2E_OWNER_PASSPHRASE: ${{ secrets.E2E_OWNER_PASSPHRASE }}
+        run: |
+          # Fork and Dependabot PRs get no secrets: say so, never start a server nobody can sign in to.
+          if [ -z "$E2E_OWNER_PASSPHRASE" ]; then
+            echo "::error title=E2E_OWNER_PASSPHRASE is empty::The repository secret E2E_OWNER_PASSPHRASE is missing, or this is a fork or Dependabot PR (those get no secrets). The e2e server cannot start without it, so sign-in could never work."
+            exit 1
+          fi
+          # A new secret every run; it never leaves this step and is never printed.
+          SESSION_SECRET="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+          # The login store keys its rows on an owner hash, so the server needs one even in test mode. It is the hash of
+          # a random passphrase nobody knows: CI signs in with the test passphrase only.
+          OWNER_PASSPHRASE_HASH="$(cd backend && python3 -c 'import secrets; from app.auth.passphrase import hash_passphrase; print(hash_passphrase(secrets.token_hex(32)))')"
+          (cd backend && APP_ENV=test SAMPLE_MODE=true TEST_OWNER_PASSPHRASE="$E2E_OWNER_PASSPHRASE" SESSION_SECRET="$SESSION_SECRET" \
+            OWNER_PASSPHRASE_HASH="$OWNER_PASSPHRASE_HASH" \
+            LOGIN_LIMIT_PER_CALLER=50 LOGIN_LIMIT_ALL=200 FRONTEND_DIST_DIR="$GITHUB_WORKSPACE/frontend/dist" \
+            nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/backend.log 2>&1 &)
       - name: Playwright browser (cached)
         id: pw-cache
         uses: actions/cache@v4 # not checked: Aladdin never cached the browser (its install took 30 s to 4.5 min)
@@ -243,23 +246,26 @@ jobs:
         working-directory: frontend
         run: |
           if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then npx playwright install-deps chromium; else npx playwright install --with-deps chromium; fi
-      - name: Wait for both
+      - name: Wait for the server
+        # The one origin, http://localhost:8000 (gated). The `stack` setup project then signs in.
         run: |
           for i in $(seq 1 60); do
-            if [ "${BACKEND_STARTED:-}" = "1" ]; then curl -sf http://127.0.0.1:8000/health >/dev/null || { sleep 2; continue; }; fi
-            curl -sf http://127.0.0.1:4173/ >/dev/null && exit 0
+            curl -sf http://127.0.0.1:8000/health >/dev/null && exit 0
             sleep 2
           done
-          echo "::error::The stack did not come up"; tail -n 40 /tmp/frontend.log; tail -n 40 /tmp/backend.log 2>/dev/null || true; exit 1
-      - name: Playwright (scene, no-webgl, journeys, phone)
+          echo "::error::The stack did not come up"; tail -n 40 /tmp/backend.log 2>/dev/null || true; exit 1
+      - name: Playwright (scene, no-webgl, journeys, phone, selftest)
         # The step timeout is below the job's, so a hang fails this named step and the report below still uploads.
         # (Aladdin's cancelled E2E runs uploaded nothing, so nobody could see which test was slow.)
         timeout-minutes: 8
         working-directory: frontend
-        run: npx playwright test --project=scene --project=no-webgl --project=journeys --project=phone --shard=${{ matrix.shard }}/3
+        env:
+          # The `stack` setup project signs in with it (S601-AC11). Never printed; the setup records nothing.
+          TEST_OWNER_PASSPHRASE: ${{ secrets.E2E_OWNER_PASSPHRASE }}
+        run: npx playwright test --project=scene --project=no-webgl --project=journeys --project=phone --project=selftest --shard=${{ matrix.shard }}/3
       - name: Stack logs
         if: failure()
-        run: tail -n 80 /tmp/frontend.log; tail -n 80 /tmp/backend.log 2>/dev/null || true
+        run: tail -n 80 /tmp/backend.log 2>/dev/null || true
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
@@ -306,17 +312,8 @@ jobs:
       - name: Numbers in the run summary
         # Aladdin wrote its draw-call count only to a log: the 2026-11-28 contest still quoted a 528 from early November.
         # Here the numbers go where a person reads them, on every run.
-        working-directory: frontend
-        run: |
-          {
-            echo "### Draw calls per place (headless count; the budget is in perf/budgets.json)"
-            echo "| Place | Draw calls | Budget |"; echo "|---|---|---|"
-            jq -r '.. | objects | select(has("annotations")) | .annotations[]? | select(.type=="draw-calls") | .description' merged.json | sort -u | sed 's/^/| /; s/: / | /; s/ of / | /; s/ (headless count)/ |/'
-            echo; echo "### Taps from a cold load"
-            jq -r '.. | objects | select(has("annotations")) | .annotations[]? | select(.type=="taps") | "- " + .description' merged.json | sort -u
-            echo; echo "### Slowest tests"
-            jq -r '[.. | objects | select(has("tests") and has("title")) | .title as $n | .tests[] | {t: (.results[-1].duration // 0), n: $n, p: .projectName}] | sort_by(-.t) | .[0:8][] | "- \(.t/1000|floor) s [\(.p)] \(.n)"' merged.json
-          } >> "$GITHUB_STEP_SUMMARY"
+        # scripts/e2e_summary.py (S601-AC7): a missing, empty or other run's report shows "not measured", never 0.
+        run: python3 scripts/e2e_summary.py frontend/merged.json --summary "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         with:
           name: e2e-report
@@ -423,24 +420,21 @@ jobs:
 
   ci-passed:
     name: CI passed
-    # The one required check. It fails when any gate above failed or was cancelled. "skipped" is accepted only for pr-check,
-    # which runs on pull requests alone (a push to main skips it).
+    # The one required check. scripts/ci_passed.py fails when any gate failed, was cancelled or was skipped ("skipped" is
+    # accepted only for pr-check, which runs on pull requests alone), and when a pre-merge job is not in `needs`.
     if: ${{ always() && github.event_name != 'schedule' }}
     needs: [hygiene, backend, migrations, frontend, e2e, secrets, dependencies, pr-check]
     runs-on: ubuntu-latest
     timeout-minutes: 1
     steps:
-      - name: Every gate is green
+      - uses: actions/checkout@v7
+      - name: Every gate is green (scripts/ci_passed.py)
         env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
+          NEEDS: ${{ toJSON(needs) }}
           EVENT: ${{ github.event_name }}
         run: |
-          echo "Results: $RESULTS"
-          for r in $RESULTS; do
-            [ "$r" = "success" ] && continue
-            [ "$r" = "skipped" ] && [ "$EVENT" != "pull_request" ] && continue
-            echo "::error::A required job ended '$r'"; exit 1
-          done
+          printf '%s' "$NEEDS" > /tmp/needs.json
+          python3 scripts/ci_passed.py --needs-file /tmp/needs.json --event "$EVENT"
 
   nightly:
     name: Nightly (@slow journeys, visual comparison)
@@ -481,3 +475,18 @@ jobs:
             frontend/test-results
             frontend/e2e/visual/**/*-snapshots/**
           retention-days: 14
+
+  nightly-alert:
+    name: Nightly alert (one issue per red night)
+    needs: [nightly] # S601-T9 adds nightly-server
+    if: failure() && github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      issues: write # the only job that may write issues
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 scripts/nightly_issue.py

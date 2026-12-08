@@ -7,14 +7,15 @@ import { test as base, expect, type Locator, type Page, type TestInfo } from "@p
  * What every test gets without asking:
  * - `problems`: page errors, console errors and API 5xx fail the test (from Aladdin frontend/e2e/support/guard.ts, now
  *   automatic, so nobody can forget the closing assert);
- * - a timeout rule: above 120 s only for tests tagged @slow (Aladdin's E2E job grew to 15 to 21 minutes partly through
+ * - a timeout rule: above 90 s only for tests tagged @slow (Aladdin's E2E job grew to 15 to 21 minutes partly through
  *   tests that raised their own timeout to 180, 240, 300 and 420 s);
  * - `taps`: a tap counter for the cold-load tap-count gate (target 2 or fewer for a place's main task).
  *
  * It relies on the app's test hook `window.__mm` (development and e2e builds only; the 3D Tech Lead owns it):
  *   ready: boolean                         true once the world has drawn its first settled frame
- *   stats(): { calls, triangles }          renderer.info of the last frame
- *   place(x, z, yaw): void                 put the hero on an exact spot (walking cannot aim on a 2 fps software frame)
+ *   stats(): { draws, triangles }          renderer.info of the last frame
+ *   place: string                          the place's id
+ *   position(): { x, z }                   the figure's spot, a read-only copy (there is no teleport: walk, then read it)
  *   activeLoops(): number                  running animation loops (must be 0 under reduced motion)
  */
 
@@ -26,10 +27,18 @@ const KNOWN_CONSOLE_NOISE: { match: RegExp; why: string }[] = [
   },
 ];
 
-const API = (process.env.E2E_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
-const SLOW_LIMIT_MS = 120_000;
+/** The demo-stack API origin; the self-tests reuse it so CI (localhost) and a local run (127.0.0.1) agree. */
+export const API = (process.env.E2E_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
+const SLOW_LIMIT_MS = 90_000;
+/** The nightly `visual` project keeps 120 s: screenshots of a software-rendered world are slower. */
+const VISUAL_LIMIT_MS = 120_000;
 
-type MmHook = { ready?: boolean; stats?: () => { calls: number; triangles: number }; activeLoops?: () => number };
+type MmHook = {
+  ready?: boolean;
+  stats?: () => { draws: number; triangles: number } | null;
+  position?: () => { x: number; z: number } | null;
+  activeLoops?: () => number | null;
+};
 
 export class Taps {
   private n = 0;
@@ -79,8 +88,13 @@ export async function worldReady(page: Page, timeout = 60_000): Promise<void> {
 }
 
 /** Draw calls and triangles of the last frame, read from the app's own renderer.info. */
-export async function drawStats(page: Page): Promise<{ calls: number; triangles: number }> {
+export async function drawStats(page: Page): Promise<{ draws: number; triangles: number } | null> {
   return page.evaluate(() => (window as unknown as { __mm: Required<MmHook> }).__mm.stats());
+}
+
+/** The figure's spot, read from the hook. Null if the hook has none. */
+export async function figureAt(page: Page): Promise<{ x: number; z: number } | null> {
+  return page.evaluate(() => (window as unknown as { __mm: Required<MmHook> }).__mm.position());
 }
 
 /** Put a save in local storage before the app's scripts run (only when the key is missing, so a reload keeps it). */
@@ -133,8 +147,9 @@ export const test = base.extend<{ problems: string[]; taps: Taps; fakeApi: void 
         if (r.status() >= 500 && r.status() !== 503 && r.url().startsWith(API)) list.push(`${r.status()} ${r.request().method()} ${r.url()}`);
       });
       await use(list);
-      if (testInfo.timeout > SLOW_LIMIT_MS && !testInfo.tags.includes("@slow")) {
-        throw new Error(`Timeout raised to ${testInfo.timeout / 1000} s without the @slow tag. Split the test or tag it @slow (nightly).`);
+      const limit = testInfo.project.name === "visual" ? VISUAL_LIMIT_MS : SLOW_LIMIT_MS;
+      if (testInfo.timeout > limit && !testInfo.tags.includes("@slow")) {
+        throw new Error(`Timeout raised to ${testInfo.timeout / 1000} s (limit ${limit / 1000} s) without the @slow tag. Split the test or tag it @slow (nightly).`);
       }
       expect(list, "no page errors, console errors or API 5xx").toEqual([]);
     },

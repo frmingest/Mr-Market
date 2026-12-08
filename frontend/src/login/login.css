@@ -1,0 +1,7 @@
+/* System colour keywords only: no one-off hex. A file, not an inline style (CSP style-src 'self'). */
+body { margin: 0; font-family: system-ui, sans-serif; background: Canvas; color: CanvasText; }
+.login { max-width: 22rem; margin: 0 auto; padding: 2rem 1rem; box-sizing: border-box; }
+.login form { display: flex; flex-direction: column; gap: 0.75rem; }
+.login input, .login button { font: inherit; padding: 0.75rem; min-height: 2.75rem; box-sizing: border-box; width: 100%; }
+.login [role="alert"] { margin: 0; min-height: 1.5rem; }
+.login-out { position: fixed; top: 0.5rem; right: 0.5rem; font: inherit; padding: 0.5rem 0.75rem; min-height: 2.75rem; }

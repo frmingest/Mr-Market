@@ -1,7 +1,5 @@
 # S201: A newcomer's first ten minutes
 
-Status: Draft
-
 | | |
 |---|---|
 | Spec issue | #N |

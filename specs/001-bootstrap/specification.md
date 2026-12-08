@@ -1,7 +1,5 @@
 # S001: From the kit to a live "hello" page
 
-Status: Draft
-
 | | |
 |---|---|
 | Spec issue | #3 |
@@ -72,12 +70,7 @@ deploy, and a read-only live test. Later features then reuse a proven road.
 - **Then** it names `Spec: S001, rev N` and `Task: S001-T1`, and the PR check is green
 - Checked by: CI
 
-### S001-AC8 (US3): the page is live
-
-- **Given** AC9 passes for the merge commit; the smoke never reads Railway's status
-- **When** the smoke opens the page at 390 x 844
-- **Then** https, status 200, no login redirect; the visible text is "hello" (any case); it fetches only its files and /version
-- Checked by: e2e smoke
+### S001-AC8 (US3): retired in rev 2, replaced by AC18
 
 ### S001-AC9 (US4): the live app names its commit
 
@@ -105,7 +98,7 @@ deploy, and a read-only live test. Later features then reuse a proven road.
 
 - **Given** the hello task merged
 - **When** the main session writes status on the Spec issue
-- **Then** "merged" until a deploy passes AC8 and AC9, then "deployed"; "verified live" once every criterion is tested or evidenced
+- **Then** "merged" until a deploy passes AC18 and AC9, then "deployed"; "verified live" once every criterion is tested or evidenced
 - Who looks: `truth-checker` in `/verify`; result: an evidence line
 
 ### S001-AC13 (US3): the PR names the current rev
@@ -122,12 +115,7 @@ deploy, and a read-only live test. Later features then reuse a proven road.
 - **Then** it ticks the hello task's box
 - Checked by: `spec-checker`
 
-### S001-AC15 (US3): a red smoke names its cause
-
-- **Given** the merge commit pushed to `main`
-- **When** 5 minutes after the push the address is silent, /version lacks that commit (deploy failed or not finished), "hello" is missing, or another page check than hello failed
-- **Then** the smoke is red, names that one cause, and only reports
-- Checked by: unit and e2e smoke
+### S001-AC15 (US3): retired in rev 2, replaced by AC19
 
 ### S001-AC16 (US3): a screen reader can name the page
 
@@ -143,17 +131,31 @@ deploy, and a read-only live test. Later features then reuse a proven road.
 - **Then** the gitleaks job and the bundle secret check are green
 - Checked by: CI
 
+### S001-AC18 (US3): the live root shows the login screen
+
+- **Given** AC9 passes for the merge commit
+- **When** the smoke opens the root at 390 x 844
+- **Then** https, 200, the login screen's passphrase field, no world data; it fetches only its files and /version
+- Checked by: e2e smoke
+
+### S001-AC19 (US3): a red smoke names its cause
+
+- **Given** the merge commit pushed to `main`
+- **When** 5 minutes later the address is silent, /version lacks that commit, or the login screen or another page check fails
+- **Then** the smoke is red, names that one cause, and only reports
+- Checked by: unit and e2e smoke
+
 ## States that are easy to forget
 
 | State | Covered by |
 |---|---|
 | Empty | n/a: one word |
-| Unknown data | AC9, AC15 |
-| Stale | AC15 |
-| Error or offline | AC15, AC12 |
+| Unknown data | AC9, AC19 |
+| Stale | AC19 |
+| Error or offline | AC19, AC12 |
 | First run | AC12 |
 | First and return visit | n/a: no state |
-| Phone, portrait | AC8, AC11 |
+| Phone, portrait | AC18, AC11 |
 | Reduced motion | n/a: no motion |
 | Screen reader | AC16 |
 
@@ -161,9 +163,9 @@ deploy, and a read-only live test. Later features then reuse a proven road.
 
 - Rules 9 to 12. Railway hosts (D-044); the plan deploys `main` from GitHub.
 - One frontend service, version fixed at build, with skeleton and Railway config.
-- Public until S901 (only "hello" and the commit): section 5 deferred, not broken. /version stays open.
+- /version stays open after S901.
 - Keys only in Railway or repo settings. D-044 checks run beside S001.
-- S003 owns the merge gate. The page goes when S301 and S401 land.
+- S003 owns the merge gate.
 
 ## Checks every spec answers
 
@@ -206,3 +208,4 @@ deploy, and a read-only live test. Later features then reuse a proven road.
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | | First version | | #N |
+| 2 | 2026-12-06 | Login closes the root (S901) | AC8, AC15 retired; AC18, AC19 added | the S901 spec PR |

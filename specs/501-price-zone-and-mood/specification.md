@@ -1,7 +1,5 @@
 # S501: Price zone and Mr Market's mood
 
-Status: Draft
-
 | | |
 |---|---|
 | Spec issue | #N |

@@ -39,7 +39,7 @@ keeps its number.
 | S800 to S899 | Agentic | 08-agentic | none |
 | S900 to S999 | Compliance and security | 09-compliance | S901 |
 
-A seed spec ships with `Status: Draft` and no plan or tasks. The new repo runs `/clarify` and `/plan` on it as its first
+A seed spec ships with no plan or tasks. The new repo runs `/clarify` and `/plan` on it as its first
 real use of the method (R3b).
 
 ## 0. Constitution
@@ -93,7 +93,7 @@ changes nothing else, with Faiz's explicit yes (constitution section 6).
 - After deploy, the main session runs `/verify S101`: `truth-checker` confirms the live app reports the merge commit
   and runs the read-only smoke test (R6). Until both pass, the word is "merged", not "deployed".
 - `[manual]` ACs go on the sprint's look-and-judge issue. Each result becomes a line in the spec folder's
-  `evidence.md`: AC ID, date, who looked. One evidence PR per sprint also sets those specs to `Status: Done`.
+  `evidence.md`: AC ID, date, who looked. Before the Spec issue closes, `/verify` runs `python3 scripts/check_ac_coverage.py --done SNNN` (D-061).
 - The Spec issue closes with "verified live" and the date when every AC is tested or evidenced on the live app.
 - **A change after merge starts by revising the spec.** Add a Revisions row. Never change what an AC ID means: retire
   it and add a new ID. Tests change in the same PR. Then the plan and tasks, then new Task issues.
@@ -120,7 +120,8 @@ Use exactly these, in this order. Each needs its check first (constitution rule 
 | deployed | the live app runs that commit | `truth-checker` in `/verify`, this session |
 | verified live | every AC tested or evidenced on the live app | smoke test, `evidence.md` |
 
-Where each fact lives, once: spec phase in the spec's `Status:` line; task merged in the closed Task issue and the
+Where each fact lives, once: spec phase in what is on `main` (a merged spec PR holds specification, plan and tasks)
+and on the Spec issue; task merged in the closed Task issue and the
 ticked box (both move with the merge); deployed and verified live on the Spec issue; the sprint in its milestone. No
 doc carries any other status line.
 
@@ -146,7 +147,7 @@ Faiz's attention is the scarce resource. These limits protect it.
 | What | Limit | When it is hit |
 |---|---|---|
 | Spec PRs waiting for Faiz | 2 | No new spec is drafted |
-| Specs in Implementing | 1 (2 if different areas and no shared files) | No new spec PR |
+| Specs with a task in progress (open Task issue labelled `in-progress`) | 1 (2 if different areas and no shared files) | No new spec PR |
 | Task PRs waiting for Faiz | 3 | Agents fix findings or prepare the next task; no new PR |
 | Decision issues waiting for Faiz | 5 | Past its decide-by date, the recommended answer is taken at planning; Faiz can reopen |
 | Active board items | 7 | Kept from Aladdin's `board-steward` rule 6 |

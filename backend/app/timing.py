@@ -56,6 +56,4 @@ class TimingMiddleware(BaseHTTPMiddleware):
             f'total;dur={total_ms:.0f}, db;dur={db_ms:.0f};desc="{stats["queries"]} queries"'
         )
         response.headers["X-DB-Queries"] = str(stats["queries"])
-        # Lets the browser's Performance API read Server-Timing cross-origin.
-        response.headers["Timing-Allow-Origin"] = "*"
         return response

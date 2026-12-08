@@ -1,0 +1,95 @@
+// Keys and the touch stick, as a wish vector for the mover (S301-AC2; 3D standard rule 34).
+// Up is -z, right is +x. Writes into the object it is given: no allocation per frame.
+
+export const DEAD_ZONE = 0.12;
+
+export interface Vec2 {
+  x: number;
+  z: number;
+}
+
+export interface Keys {
+  up: boolean;
+  down: boolean;
+  left: boolean;
+  right: boolean;
+}
+
+/** Which name a key event goes by: letters by their place on the board (code), arrows by key. Missing fields give "". */
+export function keyIdOf(code: string | undefined, key: string | undefined): string {
+  if (typeof code === "string" && code.startsWith("Key")) return code;
+  return typeof key === "string" ? key : "";
+}
+
+export function newKeys(): Keys {
+  return { up: false, down: false, left: false, right: false };
+}
+
+// `key` is KeyboardEvent.key for arrows and KeyboardEvent.code for letters: W, A, S, D match by position, so any layout works.
+function set(k: Keys, key: string, on: boolean): boolean {
+  switch (key) {
+    case "ArrowUp":
+    case "KeyW":
+      k.up = on;
+      return true;
+    case "ArrowDown":
+    case "KeyS":
+      k.down = on;
+      return true;
+    case "ArrowLeft":
+    case "KeyA":
+      k.left = on;
+      return true;
+    case "ArrowRight":
+    case "KeyD":
+      k.right = on;
+      return true;
+    default:
+      return false;
+  }
+}
+
+/** Returns true if the key is one of ours (the caller may then stop its default). */
+export function keyDown(k: Keys, key: string): boolean {
+  return set(k, key, true);
+}
+
+export function keyUp(k: Keys, key: string): boolean {
+  return set(k, key, false);
+}
+
+export function releaseAll(k: Keys): void {
+  k.up = k.down = k.left = k.right = false;
+}
+
+/** Held keys to a wish of length 0 or 1. Opposite keys cancel. */
+export function keysToVector(k: Keys, out: Vec2): Vec2 {
+  const x = (k.right ? 1 : 0) - (k.left ? 1 : 0);
+  const z = (k.down ? 1 : 0) - (k.up ? 1 : 0);
+  const len = Math.hypot(x, z);
+  if (len === 0) {
+    out.x = 0;
+    out.z = 0;
+  } else {
+    out.x = x / len;
+    out.z = z / len;
+  }
+  return out;
+}
+
+/**
+ * Stick drag (`dx` right, `dy` down, in pixels) to a wish. `radius` is the rim in pixels.
+ * Inside the 12 % dead zone it is zero; past it, strength rises from 0 so there is no jump; at the rim and beyond it is 1.
+ */
+export function stickToVector(dx: number, dy: number, radius: number, out: Vec2): Vec2 {
+  out.x = 0;
+  out.z = 0;
+  if (!(radius > 0) || !Number.isFinite(dx) || !Number.isFinite(dy)) return out;
+  const len = Math.hypot(dx, dy);
+  const frac = len / radius;
+  if (frac <= DEAD_ZONE) return out;
+  const strength = Math.min(1, (frac - DEAD_ZONE) / (1 - DEAD_ZONE));
+  out.x = (dx / len) * strength;
+  out.z = (dy / len) * strength;
+  return out;
+}

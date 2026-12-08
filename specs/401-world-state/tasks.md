@@ -35,7 +35,7 @@ What each task holds:
   - a non-fund with no statement is unpriced;
   - the priced total counts only fully priced companies: A = 100 plus an unpriced position, B = 100, C = 100 gives B
     the exact share 1/2 (`Fraction`), and A unknown;
-  - reason lines for 1.0004x (brick) and 0.9996x (granite);
+  - reason lines for 1.004x (brick) and 0.996x (granite);
   - display rounding of reason lines runs in its own `Decimal` context, separate from the compare context that traps
     `Inexact`; a test proves rounding a figure never raises and never changes a comparison.
 
@@ -46,7 +46,8 @@ What each task holds:
   `backend/tests/unit/test_world_build.py`: the AC7 pair and the AC8 empty town.
 - **S401-T3.** Add the fog paths to the build, the mood stub and `price_age_stub.py` (`PRICE_AGE_LIMIT_DAYS = 5`). The
   mood stub returns Masked with "Mr Market's mood rule is not built yet" and `rules_version.mood` null. Tests first, in
-  `test_world_build.py`: the five fog cases and `..._six_day_price_unpriced` (AC3 first half),
+  `test_world_build.py`: no worth range, no statement and no price in full; the stale-price cases' price and size
+  fog, with their Asleep mood left to T8; `..._six_day_price_unpriced` (AC3 first half);
   `test_s401_ac4_same_inputs_same_body_and_etag`.
 - **S401-T4.** Add `backend/app/models/world_facts.py` (`WORLD_TABLES`, money as `Numeric`), one migration chained to the
   head at build time (up, down, up in CI only), `gather.py` and `RealSource` in `sources.py`. No real rows outside
@@ -57,7 +58,7 @@ What each task holds:
   `docs/architecture.md` sections 3, 4, 5, 7 and 13.
 - **S401-T6.** Add `backend/scripts/export_openapi.py`, committed `contract/openapi.json`, `openapi-typescript` as a dev
   dependency, `gen:types`, `frontend/src/api/types.gen.ts` and `frontend/src/api/types.gen.test.ts`. Add its row to
-  `docs/compliance/third-party-register.md` after the Compliance and Security Officer checks the licence. Tests first:
+  `docs/compliance/third-party-register.md` once the licence is checked; the PR does not ship without it. Tests first:
   `test_s401_ac2_response_matches_schema`, `..._openapi_is_current`, Vitest "S401-AC2: types.gen.ts matches the
   contract" in `types.gen.test.ts`. Faiz clicks: `.github/workflows/ci.yml` gains `export_openapi --check` and
   `gen:types` with `git diff --exit-code`.
@@ -80,7 +81,7 @@ One task closes each criterion; named parts land earlier. AC10 is closed by Faiz
 |---|---|---|---|---|
 | S401-AC1 | S401-T5 | API | `backend/tests/integration/test_world_api.py` | |
 | S401-AC2 | S401-T6 | API and Vitest | `test_world_api.py`; `frontend/src/api/types.gen.test.ts` | |
-| S401-AC3 | S401-T8 | unit | `backend/tests/unit/test_world_build.py` | T3: first half (five fog cases, six-day price) |
+| S401-AC3 | S401-T8 | unit | `backend/tests/unit/test_world_build.py` | T3: first half (three fog cases in full, stale-price fog, six-day price); T8: Asleep |
 | S401-AC4 | S401-T7 | lint unit | `frontend/src/lint/worldLint.test.ts` | T3: same inputs, same body and ETag |
 | S401-AC5 | S401-T5 | API | `test_world_api.py` (15 queries, 150 KB gzip, normal CI) | |
 | S401-AC6 | S401-T5 | API | `test_world_api.py` | |
@@ -91,7 +92,7 @@ One task closes each criterion; named parts land earlier. AC10 is closed by Faiz
 | S401-AC11 | S401-T1 | unit | `backend/tests/unit/test_wall_rule.py` | |
 | S401-AC12 | S401-T1 | unit | `backend/tests/unit/test_size_rule.py` | |
 
-S401-AC10 goes on the sprint's look-and-judge list. Its evidence line is needed before the spec is Done, not before
+S401-AC10 goes on the sprint's look-and-judge list. Its evidence line is needed before the spec can close, not before
 T9 merges.
 
 ## Found while building

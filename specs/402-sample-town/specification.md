@@ -1,7 +1,5 @@
 # S402: The sample town
 
-Status: Draft
-
 | | |
 |---|---|
 | Spec issue | #15 |

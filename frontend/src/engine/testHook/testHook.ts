@@ -1,0 +1,55 @@
+// The test hook (S301-AC8, plan decision 6 and 7). Loaded only by a dynamic import when MODE is not
+// "production", written inline at the call site so the bundler drops the chunk:
+// `if (import.meta.env.MODE !== "production") await import("./testHook")`.
+// Frozen, read-only, holds no fact. This is the only file that reads the failure flag.
+
+export interface HookSource {
+  ready(): boolean;
+  place: string;
+  stats(): { draws: number; triangles: number } | null;
+  position(): { x: number; z: number };
+  activeLoops(): number;
+}
+export interface Hook {
+  readonly ready: boolean;
+  readonly place: string;
+  stats(): { draws: number; triangles: number } | null;
+  position(): Readonly<{ x: number; z: number }> | null;
+  /** Null when the source gives no usable count, so a broken source never reads as a passing 0. */
+  activeLoops(): number | null;
+}
+
+const num = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
+
+export function buildHook(src: HookSource): Hook {
+  const hook: Hook = {
+    get ready() {
+      return src.ready() === true;
+    },
+    place: src.place,
+    stats() {
+      const s = src.stats();
+      return s && num(s.draws) && num(s.triangles) ? { draws: s.draws, triangles: s.triangles } : null;
+    },
+    position() {
+      const p = src.position();
+      return num(p.x) && num(p.z) ? Object.freeze({ x: p.x, z: p.z }) : null;
+    },
+    activeLoops() {
+      const n = src.activeLoops();
+      return num(n) && n >= 0 ? n : null;
+    },
+  };
+  return Object.freeze(hook);
+}
+
+/** Puts the hook on the window object once, non-writable and non-configurable. A second install throws. */
+export function installHook(target: object, hook: Hook): void {
+  if (Object.prototype.hasOwnProperty.call(target, "__mm")) throw new Error("the test hook is already installed");
+  Object.defineProperty(target, "__mm", { value: hook, writable: false, configurable: false, enumerable: false });
+}
+
+/** Reads `?mmFail=start` from a search string. Anything else is no failure. */
+export function readFailFlag(search: string): "start" | null {
+  return new URLSearchParams(search).get("mmFail") === "start" ? "start" : null;
+}

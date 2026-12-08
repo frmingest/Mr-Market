@@ -1,7 +1,5 @@
 # S101: Mr Market's cart at the gate, and the daily look
 
-Status: Draft
-
 | | |
 |---|---|
 | Spec issue | #N |

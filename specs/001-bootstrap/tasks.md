@@ -9,7 +9,7 @@ the task's own PR, and the line lists only criteria whose tests land in that PR,
 
 - [x] S001-T1 Make CI green and the page say hello (S001-AC3; pre-merge copies of S001-AC8, S001-AC16; touches the CI part of AC17, gitleaks and bundle scan, proved in S001-T2) · after: none · about 7 h, a deliberate exception (below) · world-builder
 - [x] S001-T2 Version address, Dockerfile without a key, Railway config (S001-AC9 unit, S001-AC17) · after: S001-T1 · 2.5 h · world-builder
-- [x] S001-T3 Read-only smoke after every merge (S001-AC8, S001-AC9, S001-AC10, S001-AC15, S001-AC16) · after: S001-T2 · 3 h · world-builder
+- [x] S001-T3 Read-only smoke after every merge (S001-AC18, S001-AC9, S001-AC10, S001-AC19, S001-AC16) · after: S001-T2 · 3 h · world-builder
 - [x] S001-T4 Gate tests and evidence (S001-AC1, S001-AC6, S001-AC7, S001-AC13, S001-AC14) · after: S001-T3 · 2 h · engine-builder
 
 What each task holds:
@@ -70,21 +70,21 @@ Each criterion is proved in exactly one place: one task, or evidence by Faiz for
 | S001-AC5 [manual] | evidence by Faiz, after S003 | manual | Faiz. `evidence.md`: "S001-AC5, date, Faiz: same output, 'CI passed' is the required check" | S003 |
 | S001-AC6 | S001-T4 | unit and CI "PR check" | `scripts/tests/test_s001_gate.py` | |
 | S001-AC7 | S001-T4 | unit, plus the CI PR check on T1's PR | `scripts/tests/test_pr_links.py` | T1 is that PR |
-| S001-AC8 | S001-T3 | e2e smoke | `frontend/e2e/smoke/smoke.spec.ts` | T1: `frontend/e2e/journeys/hello.spec.ts`, `frontend/src/App.test.tsx` |
+| S001-AC18 | S001-T3 | e2e smoke | `frontend/e2e/smoke/smoke.spec.ts` | T1: `frontend/e2e/journeys/login.spec.ts` |
 | S001-AC9 | S001-T3 | e2e smoke | `frontend/e2e/smoke/smoke.spec.ts` | T2: `frontend/src/version/commitVersion.test.ts` |
 | S001-AC10 | S001-T3 | unit contract | `scripts/tests/test_smoke_read_only.py` | |
 | S001-AC11 [manual] | evidence by Faiz, at `/verify` after S001-T3 | manual, evidence added at /verify | Faiz. `evidence.md`: "S001-AC11, date, Faiz, phone model: saw hello, load time judged" | |
 | S001-AC12 [manual] | evidence by Faiz, at `/verify` after S001-T3 | manual, evidence added at /verify | truth-checker in `/verify`. `evidence.md`: "S001-AC12, date, truth-checker: status words on the Spec issue match git and the smoke run" | |
 | S001-AC13 | S001-T4 | unit, applied by spec-checker | `scripts/tests/test_pr_links.py` | T1's PR is checked |
 | S001-AC14 | S001-T4 | unit, applied by spec-checker | `scripts/tests/test_pr_links.py` | T1's PR is checked |
-| S001-AC15 | S001-T3 | unit and e2e smoke | `scripts/tests/test_smoke_live.py` | |
-| S001-AC16 | S001-T3 | e2e smoke | `frontend/e2e/smoke/smoke.spec.ts` | T1: `frontend/e2e/journeys/hello.spec.ts` |
+| S001-AC19 | S001-T3 | unit and e2e smoke | `scripts/tests/test_smoke_live.py` | |
+| S001-AC16 | S001-T3 | e2e smoke | `frontend/e2e/smoke/smoke.spec.ts` | T1: `frontend/e2e/journeys/login.spec.ts` |
 | S001-AC17 | S001-T2 | CI (gitleaks, bundle scan) and unit | `scripts/tests/test_ci_config.py` (Dockerfile takes no key argument) | T1: gitleaks job and `scan_bundle.py` green. The scan passes although the Dockerfile still has `VITE_API_KEY`: CI builds without the Dockerfile, and the hello code reads no `VITE_*` value |
 
 The [manual] criteria (AC2, AC4, AC5, AC11, AC12) go on Sprint 0's look-and-judge list. `check_ac_coverage.py` counts a
-[manual] criterion as covered when any line of `evidence.md` names its ID. A missing line is an error only once the
-spec's Status is Done, and a warning while it is Implementing. A ticked task never fails on a manual criterion. So
-`evidence.md` must hold the AC11 and AC12 lines before the spec is marked Done, not before.
+[manual] criterion as covered when any line of `evidence.md` names its ID. A missing line is an error only when
+`/verify` runs the check with `--done S001` (D-061). A ticked task never fails on a manual criterion. So
+`evidence.md` must hold the AC11 and AC12 lines before the Spec issue closes as verified live, not before.
 
 ## Found while building
 

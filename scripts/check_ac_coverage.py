@@ -4,8 +4,8 @@
 Copy to `scripts/check_ac_coverage.py` in the new repo. Standard library only. Runs in about a second.
 
 What it reads
-- Specs: `specs/NNN-slug/spec.md` (or `specification.md`). A line near the top says `Status: Draft | Clarified |
-  Planned | Implementing | Done | Retired`.
+- Specs: `specs/NNN-slug/spec.md` (or `specification.md`). A spec file carries no status line (constitution rule 10,
+  D-061): status lives on the Spec issue.
 - Acceptance criteria: a line that STARTS with the ID, after an optional heading mark, list mark or bold:
       ### S003-AC2: Storm beat in two taps
       ### S003-AC5 [manual]: The yard reads as lemonade on a real phone
@@ -21,10 +21,11 @@ What fails (exit 1)
 - An AC ID defined twice, or whose number does not match its folder (S004-AC1 inside specs/003-...).
 - A test that names an AC ID no spec defines (a typo, or a criterion that was deleted: re-home or delete the test).
 - A ticked task whose automated ACs have no test.
-- A spec with Status Done that has an automated AC with no test, or a manual AC with no evidence line.
+- With `--done S001`: that spec has an automated AC with no test, or a manual AC with no evidence line. `/verify`
+  runs it before the Spec issue closes as "verified live".
 
-What warns (exit 0): a spec in Implementing with ACs not covered yet. The table goes to stdout and, with --summary,
-is appended to that file (in GitHub Actions pass "$GITHUB_STEP_SUMMARY").
+Without `--done`, a gap is only listed in the table. The table goes to stdout and, with --summary, is appended to
+that file (in GitHub Actions pass "$GITHUB_STEP_SUMMARY").
 """
 
 from __future__ import annotations
@@ -41,12 +42,10 @@ AC_DEF = re.compile(
 )
 # Not \b: in a pytest name (test_s003_ac2_...) the ID sits between underscores, which are word characters.
 AC_ANY = re.compile(r"(?<![A-Za-z0-9])S(\d{3})[-_]AC(\d+)(?![0-9])", re.IGNORECASE)
-STATUS = re.compile(r"^\s*(?:[-*]\s*)?(?:\*\*)?status(?:\*\*)?\s*:\s*(?:\*\*)?\s*([a-z]+)", re.IGNORECASE)
 TICKED_TASK = re.compile(r"^\s*[-*]\s*\[[xX]\]")
 COMMENT_LINE = re.compile(r"^\s*(#|//|/\*|\*)")
 SPEC_DIR = re.compile(r"^(\d{3})-")
 TEST_GLOBS = ("test_*.py", "*_test.py", "*.test.ts", "*.test.tsx", "*.spec.ts")
-STATUSES = {"draft", "clarified", "planned", "implementing", "done", "retired"}
 # scripts/tests is a root with no exemption: a test there counts, and a made-up ID there is reported like any other.
 DEFAULT_TEST_ROOTS = [Path("backend/tests"), Path("frontend/src"), Path("frontend/e2e"), Path("scripts/tests")]
 SKIP_DIRS = {"node_modules", ".venv", "venv", "dist", "build", "__pycache__", ".git"}
@@ -60,7 +59,6 @@ def norm(spec: str, ac: str) -> str:
 class Spec:
     number: str
     folder: Path
-    status: str = "draft"
     auto: list[str] = field(default_factory=list)
     manual: list[str] = field(default_factory=list)
     evidence: set[str] = field(default_factory=set)
@@ -86,11 +84,6 @@ def load_specs(specs_root: Path, errors: list[str]) -> dict[str, Spec]:
             continue
         spec = Spec(number=m.group(1), folder=folder)
         lines = read(files[0])
-        for line in lines[:40]:
-            s = STATUS.match(line)
-            if s and s.group(1).lower() in STATUSES:
-                spec.status = s.group(1).lower()
-                break
         for i, line in enumerate(lines, 1):
             d = AC_DEF.match(line)
             if not d:
@@ -139,7 +132,7 @@ def load_tests(files: list[Path]) -> dict[str, set[str]]:
     return covered
 
 
-def check(specs_root: Path, roots: list[Path]) -> tuple[list[str], list[str], list[str]]:
+def check(specs_root: Path, roots: list[Path], done: frozenset[str] = frozenset()) -> tuple[list[str], list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
     specs = load_specs(specs_root, errors)
@@ -149,7 +142,7 @@ def check(specs_root: Path, roots: list[Path]) -> tuple[list[str], list[str], li
     for ac in sorted(set(covered) - defined):
         errors.append(f"{ac} is named in {', '.join(sorted(covered[ac]))} but no spec defines it")
 
-    rows = ["| Spec | Status | Automated ACs with a test | Manual ACs with evidence | Missing |", "|---|---|---|---|---|"]
+    rows = ["| Spec | Automated ACs with a test | Manual ACs with evidence | Missing |", "|---|---|---|---|"]
     for number, spec in sorted(specs.items()):
         missing_auto = [ac for ac in spec.auto if ac not in covered]
         missing_manual = [ac for ac in spec.manual if ac not in spec.evidence]
@@ -157,12 +150,10 @@ def check(specs_root: Path, roots: list[Path]) -> tuple[list[str], list[str], li
             gaps = [ac for ac in acs if ac in spec.auto and ac not in covered]
             if gaps:
                 errors.append(f"task '{task}' is ticked but {', '.join(gaps)} has no test")
-        if spec.status == "done" and (missing_auto or missing_manual):
-            errors.append(f"spec {number} is Done but {', '.join(missing_auto + missing_manual)} is not covered")
-        elif spec.status == "implementing" and (missing_auto or missing_manual):
-            warnings.append(f"spec {number} (Implementing) still misses {', '.join(missing_auto + missing_manual)}")
+        if number in done and (missing_auto or missing_manual):
+            errors.append(f"spec {number} is checked as done but {', '.join(missing_auto + missing_manual)} is not covered")
         rows.append(
-            f"| {spec.folder.name} | {spec.status} | {len(spec.auto) - len(missing_auto)} of {len(spec.auto)} "
+            f"| {spec.folder.name} | {len(spec.auto) - len(missing_auto)} of {len(spec.auto)} "
             f"| {len(spec.manual) - len(missing_manual)} of {len(spec.manual)} | {', '.join(missing_auto + missing_manual) or 'none'} |"
         )
     return errors, warnings, rows
@@ -173,9 +164,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--specs", default="specs", type=Path)
     parser.add_argument("--tests", nargs="*", type=Path, default=DEFAULT_TEST_ROOTS)
     parser.add_argument("--summary", type=Path, help="append the markdown table here (GitHub step summary)")
+    parser.add_argument("--done", nargs="*", default=[], metavar="SNNN",
+                        help="specs that must be fully covered (S001); /verify passes the spec it closes")
     args = parser.parse_args(argv)
 
-    errors, warnings, rows = check(args.specs, args.tests)
+    done = frozenset(d.upper().removeprefix("S") for d in args.done)
+    unknown = sorted(done - {SPEC_DIR.match(p.name).group(1) for p in args.specs.glob("*") if SPEC_DIR.match(p.name)})
+    errors, warnings, rows = check(args.specs, args.tests, done)
+    errors += [f"--done S{u}: no spec folder specs/{u}-<slug>/" for u in unknown]
     lines = ["### Acceptance criteria coverage", "", *rows, ""]
     lines += [f"- ERROR: {e}" for e in errors] + [f"- warning: {w}" for w in warnings]
     text = "\n".join(lines) + "\n"

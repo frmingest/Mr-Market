@@ -20,6 +20,8 @@ frontend/dist/
 frontend/test-results/
 frontend/playwright-report/
 frontend/perf/out/
+# Signed-in cookie jar from the Playwright setup project (S601-AC11): never committed, never uploaded
+frontend/playwright/.auth/
 
 # Throw-away files (constitution: never commit these)
 *.tmp.*
