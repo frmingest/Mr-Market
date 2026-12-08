@@ -40,7 +40,7 @@ Each task writes its failing `S901-ACn` tests first, then the code. "Faiz clicks
   - `ci.yml` version comments name the root `Dockerfile` (Faiz clicks).
   - Railway, before merge: Faiz deploys this branch to a Railway test environment as the new single service (Postgres `DATABASE_URL`, `SESSION_SECRET`, `OWNER_PASSPHRASE_HASH`) and the smoke passes there.
   - Railway, right after merge: Faiz repoints production (root, config path, Postgres, the two settings). The live smoke is red from merge until he repoints. Say so in the PR.
-- [ ] S901-T9 Bundle scan finds credentials (S901-AC8) · after: S901-T6 · 2 h · #N · Faiz clicks
+- [x] S901-T9 Bundle scan finds credentials (S901-AC8) · after: S901-T6 · 2 h · #43 · Faiz clicks
   - Scan every file in `dist`, any suffix: `login.html`, `version.json`, any `.map`. Sourcemaps stay off.
   - New searches: scrypt hash shape; a `VITE_` name (any case) with KEY, SECRET, TOKEN or PASS; each credential setting name; the `E2E_OWNER_PASSPHRASE` value, never printed, and "skipped" (never "pass") when absent. One unit test per search.
   - `ci.yml` passes the secret to the scan step.

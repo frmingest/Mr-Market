@@ -11,12 +11,16 @@ Fails (exit 1) on
 - any name in `--forbid` (for example OWNER_PASSPHRASE, DATABASE_URL, SESSION_SECRET);
 - an absolute http(s) URL whose host is not on the allow list. Built in: localhost, 127.0.0.1 and the XML namespace
   hosts every bundle carries. More hosts go in `--allow-hosts FILE` (one per line, `# reason` after it, a reason is required).
-Text files only (js, css, html, json, svg, map, txt).
+Every file in dist is scanned, whatever its suffix (login.html, version.json, any .map). Hosts are read from text files only.
+S901-AC8 searches, all case-checked on every file: a scrypt hash shape; a VITE_ name (any case) holding KEY, SECRET, TOKEN or
+PASS; each credential setting name; and the value of E2E_OWNER_PASSPHRASE when the environment holds it ("skipped" when
+absent, never "pass"). Output names the file and the search, never the matched text or the passphrase.
 """
 
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 from pathlib import Path
@@ -29,8 +33,12 @@ SECRETS = {
     "Slack token": re.compile(r"\bxox[abprs]-[A-Za-z0-9\-]{10,}"),
     "private key block": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
     "database URL with password": re.compile(r"\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis)://[^\s:/@'\"]+:[^\s@'\"]+@"),
+    "scrypt hash": re.compile(r"scrypt\$\d+\$\d+\$\d+\$[0-9a-fA-F]+\$[0-9a-fA-F]+"),
+    "credential build-time variable": re.compile(r"VITE_[A-Z0-9_]*(?:KEY|SECRET|TOKEN|PASS)", re.IGNORECASE),
     "JWT": re.compile(r"\beyJ[A-Za-z0-9_\-]{10,}\.eyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}"),
 }
+CREDENTIAL_NAMES = ["OWNER_PASSPHRASE", "OWNER_PASSPHRASE_HASH", "SESSION_SECRET", "DATABASE_URL", "TEST_OWNER_PASSPHRASE", "E2E_OWNER_PASSPHRASE"]
+PASSPHRASE_ENV = "E2E_OWNER_PASSPHRASE"
 URL = re.compile(r"https?://([A-Za-z0-9.\-]+)(?::\d+)?", re.IGNORECASE)
 BUILT_IN_HOSTS = {"localhost", "127.0.0.1", "0.0.0.0", "www.w3.org", "w3.org"}
 TEXT = {".js", ".mjs", ".css", ".html", ".json", ".svg", ".map", ".txt", ".webmanifest"}
@@ -49,15 +57,17 @@ def load_hosts(text: str) -> tuple[set[str], list[str]]:
     return hosts, missing
 
 
-def scan_text(text: str, allowed: set[str], forbid: list[str]) -> list[str]:
+def scan_text(text: str, allowed: set[str], forbid: list[str], passphrase: str = "", hosts: bool = True) -> list[str]:
     found = []
+    if passphrase and passphrase in text:
+        found.append("the E2E owner passphrase value")
     for label, pat in SECRETS.items():
         if pat.search(text):
             found.append(f"secret-shaped string: {label}")
     for name in forbid:
         if name in text:
             found.append(f"forbidden name: {name}")
-    for host in sorted({h.lower().rstrip(".") for h in URL.findall(text)}):
+    for host in sorted({h.lower().rstrip(".") for h in URL.findall(text)} if hosts else ()):
         if host not in allowed and not any(host.endswith("." + a) for a in allowed):
             found.append(f"third-party host: {host}")
     return found
@@ -67,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("dist", type=Path, nargs="?", default=Path("frontend/dist"))
     ap.add_argument("--allow-hosts", type=Path, default=Path("docs/compliance/allowed-hosts.txt"))
-    ap.add_argument("--forbid", nargs="*", default=["OWNER_PASSPHRASE", "DATABASE_URL", "SESSION_SECRET"])
+    ap.add_argument("--forbid", nargs="*", default=CREDENTIAL_NAMES)
     args = ap.parse_args(argv)
     if not args.dist.is_dir():
         print(f"::error::{args.dist} does not exist: build first")
@@ -80,13 +90,17 @@ def main(argv: list[str] | None = None) -> int:
             print(f"::error::{args.allow_hosts}: host without a written reason: {m}")
         if missing:
             return 1
+    passphrase = os.environ.get(PASSPHRASE_ENV, "")
     bad = n = 0
     for f in sorted(args.dist.rglob("*")):
-        if f.is_file() and f.suffix in TEXT:
+        if f.is_file():
             n += 1
-            for finding in scan_text(f.read_text(encoding="utf-8", errors="replace"), allowed, args.forbid):
+            text = f.read_text(encoding="utf-8", errors="replace")
+            for finding in scan_text(text, allowed, args.forbid, passphrase, hosts=f.suffix in TEXT):
                 bad += 1
                 print(f"::error file={f}::{finding}")
+    if not passphrase:
+        print(f"Bundle scan: the {PASSPHRASE_ENV} search was skipped ({PASSPHRASE_ENV} is not set here).")
     print(f"Bundle scan: {n} file(s), {bad} finding(s).")
     return 1 if bad else 0
 
