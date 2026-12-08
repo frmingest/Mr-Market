@@ -45,6 +45,13 @@ def draw(place: str, n: int, budget: int) -> dict:
     }
 
 
+def tris(place: str, n: int, budget: int) -> dict:
+    return {
+        "type": "triangles",
+        "description": f"{place}: {n} of {budget} (headless count)",
+    }
+
+
 def taps(task: str, n: int, limit: int) -> dict:
     return {"type": "taps", "description": f"{task}: {n} (limit {limit})"}
 
@@ -67,6 +74,35 @@ class RunSummary(unittest.TestCase):
         )
         self.assertIn("| courtyard | 90 | 150 |", text)
         self.assertIn("| holding-land | 0 | 120 |", text)  # a measured zero is a zero
+
+    def test_s301_ac5_triangles_line_beside_draws(self) -> None:
+        text = self.out(
+            report(
+                [
+                    mk(
+                        "a",
+                        1,
+                        ann=[
+                            draw("practice-yard desktop", 19, 150),
+                            tris("practice-yard desktop", 2500, 200000),
+                            tris("practice-yard phone", 1600, 100000),
+                        ],
+                    )
+                ]
+            )
+        )
+        self.assertIn("| practice-yard desktop | 19 | 150 |", text)
+        tri = text.split("### Triangles per place")[1].split("###")[0]
+        self.assertIn("| practice-yard desktop | 2500 | 200000 |", tri)
+        self.assertIn("| practice-yard phone | 1600 | 100000 |", tri)
+
+    def test_s301_ac5_no_triangle_annotation_says_not_measured(self) -> None:
+        text = self.out(report([mk("a", 1, ann=[draw("courtyard", 9, 150)])]))
+        tri = text.split("### Triangles per place")[1].split("###")[0]
+        self.assertIn(NOT_MEASURED, tri)
+        self.assertNotIn("| 0 |", tri)
+        stale = render(report([mk("a", 1, ann=[tris("x", 5, 9)])], start=OLD), now=NOW, max_age_hours=3)
+        self.assertNotIn("| x |", stale)
 
     def test_s601_ac7_taps_against_limit(self) -> None:
         text = self.out(
@@ -128,13 +164,13 @@ class RunSummary(unittest.TestCase):
             [mk("a", 9, ann=[draw("courtyard", 90, 150), taps("x", 1, 2)])], start=OLD
         )
         text = self.out(old)
-        self.assertEqual(text.count(NOT_MEASURED), 3)
+        self.assertEqual(text.count(NOT_MEASURED), 4)
         self.assertNotIn("courtyard", text)
         self.assertNotIn("9 s", text)
         no_time = {
             "suites": report([mk("a", 9)])["suites"]
         }  # no start time: cannot say it is this run's
-        self.assertEqual(self.out(no_time).count(NOT_MEASURED), 3)
+        self.assertEqual(self.out(no_time).count(NOT_MEASURED), 4)
 
     def test_s601_ac7_cli_writes_summary_and_missing_file_is_not_measured(self) -> None:
         with tempfile.TemporaryDirectory() as d:
@@ -146,7 +182,7 @@ class RunSummary(unittest.TestCase):
             out.unlink()
             gone = Path(d) / "none.json"
             self.assertEqual(main([str(gone), "--summary", str(out), "--now", NOW]), 0)
-            self.assertEqual(out.read_text().count(NOT_MEASURED), 3)
+            self.assertEqual(out.read_text().count(NOT_MEASURED), 4)
 
 
 class WorldP95(unittest.TestCase):
