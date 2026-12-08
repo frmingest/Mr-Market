@@ -24,8 +24,8 @@ SPEC = """# S001 spec
 | 1 | 2026-12-03 | First version | | #3 |
 | 2 | 2026-12-10 | Reworded AC8 | AC8 retired, AC18 added | #20 |
 """
-TASKS_TICKED = "- [x] S001-T1 Make CI green (S001-AC3)\n- [x] S001-T3 Smoke (S001-AC8)\n- [ ] S001-T4 Gate tests\n"
-TASKS_OPEN = "- [x] S001-T1 Make CI green (S001-AC3)\n- [ ] S001-T3 Smoke (S001-AC8)\n- [ ] S001-T4 Gate tests\n"
+TASKS_TICKED = "- [x] S001-T1 Make CI green (S001-AC3)\n- [x] S001-T3 Smoke (S001-AC4)\n- [ ] S001-T4 Gate tests\n"
+TASKS_OPEN = "- [x] S001-T1 Make CI green (S001-AC3)\n- [ ] S001-T3 Smoke (S001-AC4)\n- [ ] S001-T4 Gate tests\n"
 
 
 def body(spec: str = "S001, rev 2", task: str = "S001-T3") -> str:
