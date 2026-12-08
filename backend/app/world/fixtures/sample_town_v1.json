@@ -1,0 +1,979 @@
+{
+  "version": "sample_town_v1",
+  "provenance": "Made up for this game: no real company, holding, price or statement. Names and tickers come from docs/compliance/made-up-names.txt. Amounts are in COIN, a made-up code that is not a real currency.",
+  "as_of": "2026-12-01",
+  "places_later": {
+    "book_of_wisdom": "Pages open once you have read your first company."
+  },
+  "companies": [
+    {
+      "id": "bmiw",
+      "name": "Brackenmoor Ironworks",
+      "ticker": "BMIW",
+      "sector": "Industrials",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": {
+          "value": "-500",
+          "currency": "COIN"
+        },
+        "ebitda": {
+          "value": "800",
+          "currency": "COIN"
+        },
+        "interest_cover": "9",
+        "no_interest_paid": false,
+        "equity": null,
+        "total_assets": null
+      },
+      "position": {
+        "quantity": "24",
+        "price": "100",
+        "currency": "COIN",
+        "price_date": "2026-12-01"
+      },
+      "worth_range": {
+        "low": "120.0",
+        "middle": "150.0",
+        "high": "180.0",
+        "currency": "COIN",
+        "as_of": "2026-10-15"
+      }
+    },
+    {
+      "id": "qfml",
+      "name": "Quillfeather Mills",
+      "ticker": "QFML",
+      "sector": "Consumer Staples",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": {
+          "value": "700",
+          "currency": "COIN"
+        },
+        "ebitda": {
+          "value": "800",
+          "currency": "COIN"
+        },
+        "interest_cover": "8",
+        "no_interest_paid": false,
+        "equity": null,
+        "total_assets": null
+      },
+      "position": {
+        "quantity": "38",
+        "price": "50",
+        "currency": "COIN",
+        "price_date": "2026-11-30"
+      },
+      "worth_range": {
+        "low": "45.0",
+        "middle": "60.0",
+        "high": "75.0",
+        "currency": "COIN",
+        "as_of": "2026-10-15"
+      }
+    },
+    {
+      "id": "thdy",
+      "name": "Tallow Hollow Dairy",
+      "ticker": "THDY",
+      "sector": "Consumer Staples",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": {
+          "value": "1800",
+          "currency": "COIN"
+        },
+        "ebitda": {
+          "value": "1000",
+          "currency": "COIN"
+        },
+        "interest_cover": "6",
+        "no_interest_paid": false,
+        "equity": null,
+        "total_assets": null
+      },
+      "position": {
+        "quantity": "30",
+        "price": "40",
+        "currency": "COIN",
+        "price_date": "2026-11-29"
+      },
+      "worth_range": {
+        "low": "28.0",
+        "middle": "36.0",
+        "high": "48.0",
+        "currency": "COIN",
+        "as_of": "2026-10-15"
+      }
+    },
+    {
+      "id": "emfn",
+      "name": "Ember Fen Power",
+      "ticker": "EMFN",
+      "sector": "Utilities",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": {
+          "value": "3000",
+          "currency": "COIN"
+        },
+        "ebitda": {
+          "value": "1000",
+          "currency": "COIN"
+        },
+        "interest_cover": "5",
+        "no_interest_paid": false,
+        "equity": null,
+        "total_assets": null
+      },
+      "position": {
+        "quantity": "50",
+        "price": "20",
+        "currency": "COIN",
+        "price_date": "2026-11-29"
+      },
+      "worth_range": {
+        "low": "10.0",
+        "middle": "14.0",
+        "high": "18.0",
+        "currency": "COIN",
+        "as_of": "2026-10-15"
+      }
+    },
+    {
+      "id": "lksl",
+      "name": "Larkspur Lanterns",
+      "ticker": "LKSL",
+      "sector": "Consumer Discretionary",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": {
+          "value": "1500",
+          "currency": "COIN"
+        },
+        "ebitda": {
+          "value": "1000",
+          "currency": "COIN"
+        },
+        "interest_cover": "2",
+        "no_interest_paid": false,
+        "equity": null,
+        "total_assets": null
+      },
+      "position": {
+        "quantity": "30",
+        "price": "30",
+        "currency": "COIN",
+        "price_date": "2026-11-28"
+      },
+      "worth_range": null
+    },
+    {
+      "id": "msgs",
+      "name": "Mossgate Shipping",
+      "ticker": "MSGS",
+      "sector": "Industrials",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": {
+          "value": "5000",
+          "currency": "COIN"
+        },
+        "ebitda": {
+          "value": "1000",
+          "currency": "COIN"
+        },
+        "interest_cover": "5",
+        "no_interest_paid": false,
+        "equity": null,
+        "total_assets": null
+      },
+      "position": {
+        "quantity": "40",
+        "price": "20",
+        "currency": "COIN",
+        "price_date": "2026-11-30"
+      },
+      "worth_range": {
+        "low": "14.0",
+        "middle": "18.0",
+        "high": "24.0",
+        "currency": "COIN",
+        "as_of": "2026-10-15"
+      }
+    },
+    {
+      "id": "nwlm",
+      "name": "Northwick Looms",
+      "ticker": "NWLM",
+      "sector": "Consumer Discretionary",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": {
+          "value": "700",
+          "currency": "COIN"
+        },
+        "ebitda": {
+          "value": "800",
+          "currency": "COIN"
+        },
+        "interest_cover": "8",
+        "no_interest_paid": false,
+        "equity": null,
+        "total_assets": null
+      },
+      "position": {
+        "quantity": "70",
+        "price": "10",
+        "currency": "COIN",
+        "price_date": "2026-11-27"
+      },
+      "worth_range": {
+        "low": "9.0",
+        "middle": "12.0",
+        "high": "15.0",
+        "currency": "COIN",
+        "as_of": "2026-10-15"
+      }
+    },
+    {
+      "id": "pbbp",
+      "name": "Pebblebrook Paper",
+      "ticker": "PBBP",
+      "sector": "Materials",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": {
+          "value": "1800",
+          "currency": "COIN"
+        },
+        "ebitda": {
+          "value": "1000",
+          "currency": "COIN"
+        },
+        "interest_cover": "6",
+        "no_interest_paid": false,
+        "equity": null,
+        "total_assets": null
+      },
+      "position": {
+        "quantity": "30",
+        "price": "20",
+        "currency": "COIN",
+        "price_date": "2026-12-01"
+      },
+      "worth_range": null
+    },
+    {
+      "id": "cnbf",
+      "name": "Cinder Bay Foundry",
+      "ticker": "CNBF",
+      "sector": "Materials",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": {
+          "value": "900",
+          "currency": "COIN"
+        },
+        "ebitda": {
+          "value": "-100",
+          "currency": "COIN"
+        },
+        "interest_cover": "5",
+        "no_interest_paid": false,
+        "equity": null,
+        "total_assets": null
+      },
+      "position": {
+        "quantity": "10",
+        "price": "50",
+        "currency": "COIN",
+        "price_date": "2026-11-26"
+      },
+      "worth_range": {
+        "low": "60.0",
+        "middle": "75.0",
+        "high": "90.0",
+        "currency": "COIN",
+        "as_of": "2026-10-15"
+      }
+    },
+    {
+      "id": "hzwb",
+      "name": "Hazelwren Bakery",
+      "ticker": "HZWB",
+      "sector": "Consumer Staples",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": {
+          "value": "600",
+          "currency": "COIN"
+        },
+        "ebitda": {
+          "value": "1000",
+          "currency": "COIN"
+        },
+        "interest_cover": null,
+        "no_interest_paid": true,
+        "equity": null,
+        "total_assets": null
+      },
+      "position": {
+        "quantity": "45",
+        "price": "10",
+        "currency": "COIN",
+        "price_date": "2026-11-30"
+      },
+      "worth_range": {
+        "low": "7.0",
+        "middle": "9.0",
+        "high": "12.0",
+        "currency": "COIN",
+        "as_of": "2026-10-15"
+      }
+    },
+    {
+      "id": "wmcb",
+      "name": "Windmere Cables",
+      "ticker": "WMCB",
+      "sector": "Industrials",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": {
+          "value": "800",
+          "currency": "COIN"
+        },
+        "ebitda": {
+          "value": "1000",
+          "currency": "COIN"
+        },
+        "interest_cover": "1.5",
+        "no_interest_paid": false,
+        "equity": null,
+        "total_assets": null
+      },
+      "position": {
+        "quantity": "20",
+        "price": "20",
+        "currency": "COIN",
+        "price_date": "2026-11-29"
+      },
+      "worth_range": {
+        "low": "18.0",
+        "middle": "24.0",
+        "high": "30.0",
+        "currency": "COIN",
+        "as_of": "2026-10-15"
+      }
+    },
+    {
+      "id": "rvhm",
+      "name": "Ravenhollow Mutual",
+      "ticker": "RVHM",
+      "sector": "Financials",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": null,
+        "ebitda": null,
+        "interest_cover": null,
+        "no_interest_paid": false,
+        "equity": {
+          "value": "1200",
+          "currency": "COIN"
+        },
+        "total_assets": {
+          "value": "10000",
+          "currency": "COIN"
+        }
+      },
+      "position": {
+        "quantity": "35",
+        "price": "10",
+        "currency": "COIN",
+        "price_date": "2026-11-28"
+      },
+      "worth_range": {
+        "low": "7.0",
+        "middle": "9.0",
+        "high": "12.0",
+        "currency": "COIN",
+        "as_of": "2026-10-15"
+      }
+    },
+    {
+      "id": "mrbs",
+      "name": "Marrowby Savings",
+      "ticker": "MRBS",
+      "sector": "Financials",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": null,
+        "ebitda": null,
+        "interest_cover": null,
+        "no_interest_paid": false,
+        "equity": {
+          "value": "800",
+          "currency": "COIN"
+        },
+        "total_assets": {
+          "value": "10000",
+          "currency": "COIN"
+        }
+      },
+      "position": {
+        "quantity": "32",
+        "price": "10",
+        "currency": "COIN",
+        "price_date": "2026-12-01"
+      },
+      "worth_range": {
+        "low": "5.0",
+        "middle": "7.0",
+        "high": "9.0",
+        "currency": "COIN",
+        "as_of": "2026-10-15"
+      }
+    },
+    {
+      "id": "fwki",
+      "name": "Fernwick Insurance",
+      "ticker": "FWKI",
+      "sector": "Financials",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": null,
+        "ebitda": null,
+        "interest_cover": null,
+        "no_interest_paid": false,
+        "equity": {
+          "value": "600",
+          "currency": "COIN"
+        },
+        "total_assets": {
+          "value": "10000",
+          "currency": "COIN"
+        }
+      },
+      "position": {
+        "quantity": "25",
+        "price": "10",
+        "currency": "COIN",
+        "price_date": "2026-11-30"
+      },
+      "worth_range": {
+        "low": "9.0",
+        "middle": "12.0",
+        "high": "15.0",
+        "currency": "COIN",
+        "as_of": "2026-10-15"
+      }
+    },
+    {
+      "id": "okst",
+      "name": "Oakenshield Timber",
+      "ticker": "OKST",
+      "sector": "Materials",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": {
+          "value": "700",
+          "currency": "COIN"
+        },
+        "ebitda": {
+          "value": "800",
+          "currency": "COIN"
+        },
+        "interest_cover": "8",
+        "no_interest_paid": false,
+        "equity": null,
+        "total_assets": null
+      },
+      "position": {
+        "quantity": "10",
+        "price": "20",
+        "currency": "COIN",
+        "price_date": "2026-11-29"
+      },
+      "worth_range": null
+    },
+    {
+      "id": "dlqf",
+      "name": "Dunlin Quay Freight",
+      "ticker": "DLQF",
+      "sector": "Industrials",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": {
+          "value": "3000",
+          "currency": "COIN"
+        },
+        "ebitda": {
+          "value": "1000",
+          "currency": "COIN"
+        },
+        "interest_cover": "5",
+        "no_interest_paid": false,
+        "equity": null,
+        "total_assets": null
+      },
+      "position": {
+        "quantity": "15",
+        "price": "10",
+        "currency": "COIN",
+        "price_date": "2026-11-30"
+      },
+      "worth_range": {
+        "low": "12.0",
+        "middle": "15.0",
+        "high": "18.0",
+        "currency": "COIN",
+        "as_of": "2026-10-15"
+      }
+    },
+    {
+      "id": "pip",
+      "name": "Pip's Lemonade",
+      "ticker": "PIP",
+      "sector": "Consumer Staples",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": {
+          "value": "700",
+          "currency": "COIN"
+        },
+        "ebitda": {
+          "value": "800",
+          "currency": "COIN"
+        },
+        "interest_cover": "8",
+        "no_interest_paid": false,
+        "equity": null,
+        "total_assets": null
+      },
+      "position": {
+        "quantity": "20",
+        "price": "5",
+        "currency": "COIN",
+        "price_date": "2026-12-01"
+      },
+      "worth_range": {
+        "low": "3.5",
+        "middle": "4.5",
+        "high": "6.0",
+        "currency": "COIN",
+        "as_of": "2026-10-15"
+      }
+    },
+    {
+      "id": "spfs",
+      "name": "Sparrowfield Seeds",
+      "ticker": "SPFS",
+      "sector": "Consumer Staples",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": {
+          "value": "-500",
+          "currency": "COIN"
+        },
+        "ebitda": {
+          "value": "800",
+          "currency": "COIN"
+        },
+        "interest_cover": "9",
+        "no_interest_paid": false,
+        "equity": null,
+        "total_assets": null
+      },
+      "position": {
+        "quantity": "40",
+        "price": "2",
+        "currency": "COIN",
+        "price_date": "2026-11-28"
+      },
+      "worth_range": {
+        "low": "1.0",
+        "middle": "1.4",
+        "high": "1.8",
+        "currency": "COIN",
+        "as_of": "2026-10-15"
+      }
+    },
+    {
+      "id": "bchm",
+      "name": "Bramblecote Homes",
+      "ticker": "BCHM",
+      "sector": "Financials",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": null,
+        "ebitda": null,
+        "interest_cover": null,
+        "no_interest_paid": false,
+        "equity": {
+          "value": "300",
+          "currency": "COIN"
+        },
+        "total_assets": {
+          "value": "10000",
+          "currency": "COIN"
+        }
+      },
+      "position": {
+        "quantity": "6",
+        "price": "10",
+        "currency": "COIN",
+        "price_date": "2026-11-29"
+      },
+      "worth_range": {
+        "low": "9.0",
+        "middle": "12.0",
+        "high": "15.0",
+        "currency": "COIN",
+        "as_of": "2026-10-15"
+      }
+    },
+    {
+      "id": "tnkg",
+      "name": "Tinkerton Gears",
+      "ticker": "TNKG",
+      "sector": "Industrials",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": {
+          "value": "1800",
+          "currency": "COIN"
+        },
+        "ebitda": {
+          "value": "1000",
+          "currency": "COIN"
+        },
+        "interest_cover": "6",
+        "no_interest_paid": false,
+        "equity": null,
+        "total_assets": null
+      },
+      "position": {
+        "quantity": "10",
+        "price": "4",
+        "currency": "COIN",
+        "price_date": "2026-11-27"
+      },
+      "worth_range": null
+    },
+    {
+      "id": "wstg",
+      "name": "Wisteria Glassworks",
+      "ticker": "WSTG",
+      "sector": "Diversified Fund",
+      "instrument_type": "equity_etf",
+      "statement": null,
+      "position": {
+        "quantity": "10",
+        "price": "50",
+        "currency": "COIN",
+        "price_date": "2026-11-30"
+      },
+      "worth_range": {
+        "low": "35.0",
+        "middle": "45.0",
+        "high": "60.0",
+        "currency": "COIN",
+        "as_of": "2026-10-15"
+      }
+    },
+    {
+      "id": "hgrl",
+      "name": "Harrowgate Rail",
+      "ticker": "HGRL",
+      "sector": "Diversified Fund",
+      "instrument_type": "equity_fund",
+      "statement": null,
+      "position": {
+        "quantity": "10",
+        "price": "30",
+        "currency": "COIN",
+        "price_date": "2026-11-29"
+      },
+      "worth_range": null
+    },
+    {
+      "id": "lmbl",
+      "name": "Lumenbrook Lamps",
+      "ticker": "LMBL",
+      "sector": "Consumer Discretionary",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": {
+          "value": "700",
+          "currency": "COIN"
+        },
+        "ebitda": {
+          "value": "800",
+          "currency": "COIN"
+        },
+        "interest_cover": "8",
+        "no_interest_paid": false,
+        "equity": null,
+        "total_assets": null
+      },
+      "position": {
+        "quantity": "10",
+        "price": "30",
+        "currency": "COIN",
+        "price_date": "2026-11-22"
+      },
+      "worth_range": {
+        "low": "21.0",
+        "middle": "27.0",
+        "high": "36.0",
+        "currency": "COIN",
+        "as_of": "2026-10-15"
+      }
+    },
+    {
+      "id": "cbfs",
+      "name": "Cobbleford Stores",
+      "ticker": "CBFS",
+      "sector": "Consumer Discretionary",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": {
+          "value": "1800",
+          "currency": "COIN"
+        },
+        "ebitda": {
+          "value": "1000",
+          "currency": "COIN"
+        },
+        "interest_cover": "6",
+        "no_interest_paid": false,
+        "equity": null,
+        "total_assets": null
+      },
+      "position": {
+        "quantity": "10",
+        "price": "20",
+        "currency": "COIN",
+        "price_date": "2026-11-19"
+      },
+      "worth_range": {
+        "low": "18.0",
+        "middle": "24.0",
+        "high": "30.0",
+        "currency": "COIN",
+        "as_of": "2026-10-15"
+      }
+    },
+    {
+      "id": "gcfs",
+      "name": "Gullcrest Fisheries",
+      "ticker": "GCFS",
+      "sector": "Consumer Staples",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": {
+          "value": "3000",
+          "currency": "COIN"
+        },
+        "ebitda": {
+          "value": "1000",
+          "currency": "COIN"
+        },
+        "interest_cover": "5",
+        "no_interest_paid": false,
+        "equity": null,
+        "total_assets": null
+      },
+      "position": {
+        "quantity": "10",
+        "price": "10",
+        "currency": "COIN",
+        "price_date": "2026-11-24"
+      },
+      "worth_range": null
+    },
+    {
+      "id": "ambc",
+      "name": "Almondsbury Candles",
+      "ticker": "AMBC",
+      "sector": "Consumer Discretionary",
+      "instrument_type": "stock",
+      "statement": null,
+      "position": {
+        "quantity": "10",
+        "price": "10",
+        "currency": "COIN",
+        "price_date": "2026-11-30"
+      },
+      "worth_range": {
+        "low": "7.0",
+        "middle": "9.0",
+        "high": "12.0",
+        "currency": "COIN",
+        "as_of": "2026-10-15"
+      }
+    },
+    {
+      "id": "pwty",
+      "name": "Pennywhistle Toys",
+      "ticker": "PWTY",
+      "sector": "Consumer Discretionary",
+      "instrument_type": "stock",
+      "statement": null,
+      "position": {
+        "quantity": "10",
+        "price": "10",
+        "currency": "COIN",
+        "price_date": "2026-11-29"
+      },
+      "worth_range": null
+    },
+    {
+      "id": "kbks",
+      "name": "Kettlebrook Soups",
+      "ticker": "KBKS",
+      "sector": "Consumer Staples",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": {
+          "value": "700",
+          "currency": "COIN"
+        },
+        "ebitda": {
+          "value": "800",
+          "currency": "COIN"
+        },
+        "interest_cover": "8",
+        "no_interest_paid": false,
+        "equity": null,
+        "total_assets": null
+      },
+      "position": {
+        "quantity": "10",
+        "price": null,
+        "currency": "COIN",
+        "price_date": null
+      },
+      "worth_range": {
+        "low": "9.0",
+        "middle": "12.0",
+        "high": "15.0",
+        "currency": "COIN",
+        "as_of": "2026-10-15"
+      }
+    },
+    {
+      "id": "yrdw",
+      "name": "Yarrowdale Wool",
+      "ticker": "YRDW",
+      "sector": null,
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": {
+          "value": "1800",
+          "currency": "COIN"
+        },
+        "ebitda": {
+          "value": "1000",
+          "currency": "COIN"
+        },
+        "interest_cover": "6",
+        "no_interest_paid": false,
+        "equity": null,
+        "total_assets": null
+      },
+      "position": {
+        "quantity": "10",
+        "price": null,
+        "currency": "COIN",
+        "price_date": null
+      },
+      "worth_range": null
+    },
+    {
+      "id": "pltp",
+      "name": "Plumtree Pharmacy",
+      "ticker": "PLTP",
+      "sector": "Health Care",
+      "instrument_type": "stock",
+      "statement": {
+        "as_of": "2026-11-20",
+        "currency": "COIN",
+        "net_debt": {
+          "value": "2000",
+          "currency": "COIN"
+        },
+        "ebitda": null,
+        "interest_cover": null,
+        "no_interest_paid": false,
+        "equity": null,
+        "total_assets": null
+      },
+      "position": {
+        "quantity": "10",
+        "price": null,
+        "currency": "COIN",
+        "price_date": null
+      },
+      "worth_range": {
+        "low": "9.0",
+        "middle": "12.0",
+        "high": "15.0",
+        "currency": "COIN",
+        "as_of": "2026-10-15"
+      }
+    }
+  ]
+}

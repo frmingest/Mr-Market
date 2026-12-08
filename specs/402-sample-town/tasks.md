@@ -8,7 +8,7 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
 criterion it proves. A box is ticked in the task's own PR, and the line lists only criteria whose tests land in that PR.
 "Faiz clicks" marks an edit to `.claude/` or CI that needs his approval in the session.
 
-- [ ] S402-T1 Made-up name list, town file, input models and reader (S402-AC3) · after: none · 3 h · engine-builder
+- [x] S402-T1 Made-up name list, town file, input models and reader (S402-AC3) · after: none · 3 h · engine-builder · #100
 - [ ] S402-T2 Sample mode serves the town through S401's build (S402-AC1, S402-AC2; AC4 without moods) · after: S402-T1, S401-T5 · 3 h · engine-builder
 - [ ] S402-T3 Sample writes refused, signed out sees nothing, real tables untouched (S402-AC6, S402-AC7, S402-AC9) · after: S402-T2, S401-T5 · 3 h · engine-builder
 - [ ] S402-T4 One generated browser copy, checked in CI (S402-AC5) · after: S402-T2 · 2 h · engine-builder

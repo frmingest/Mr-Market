@@ -1,0 +1,42 @@
+# made-up-names.txt: the only company names and tickers the sample town and its tests may use (S402-AC3, ET-12, ET-13).
+# Format: Name|TICKER per line. Blank lines and lines starting with # are ignored.
+# Tickers are 2 to 6 capital letters, no dot. A ticker with a dot is shaped like a listed ticker and is refused.
+# Owner: the Compliance and Security Officer. Every name and ticker is checked by hand against real brands and
+# real listings before it is added; there is no deny list to check against by machine. A change needs that review.
+# The list must hold at least 30 names, plus Pip's Lemonade.
+
+Pip's Lemonade|PIP
+Brackenmoor Ironworks|BMIW
+Quillfeather Mills|QFML
+Tallow Hollow Dairy|THDY
+Ember Fen Power|EMFN
+Larkspur Lanterns|LKSL
+Mossgate Shipping|MSGS
+Northwick Looms|NWLM
+Pebblebrook Paper|PBBP
+Cinder Bay Foundry|CNBF
+Hazelwren Bakery|HZWB
+Windmere Cables|WMCB
+Saltmarsh Brewing|SMBW
+Thistledown Textiles|TDTX
+Ravenhollow Mutual|RVHM
+Copperkettle Pots|CKTP
+Marrowby Savings|MRBS
+Fernwick Insurance|FWKI
+Oakenshield Timber|OKST
+Dunlin Quay Freight|DLQF
+Sparrowfield Seeds|SPFS
+Bramblecote Homes|BCHM
+Tinkerton Gears|TNKG
+Wisteria Glassworks|WSTG
+Harrowgate Rail|HGRL
+Lumenbrook Lamps|LMBL
+Cobbleford Stores|CBFS
+Gullcrest Fisheries|GCFS
+Almondsbury Candles|AMBC
+Pennywhistle Toys|PWTY
+Kettlebrook Soups|KBKS
+Yarrowdale Wool|YRDW
+Plumtree Pharmacy|PLTP
+Redwater Mining|RDWM
+Stonebarrow Cement|SBCM
