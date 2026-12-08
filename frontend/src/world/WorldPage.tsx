@@ -3,9 +3,11 @@
 // that is a fact. Under 300 lines (3D standard rule 40).
 import { Canvas } from "@react-three/fiber";
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { readFrameStats } from "../engine/perf/frameStats";
 import { newStartPolicy, type StartPolicy } from "../engine/start/startPolicy";
 import { chooseTier, tierSettings } from "../engine/tier/tier";
 import { shellWords } from "../data/words/shell";
+import { DevOverlay } from "../hud/DevOverlay";
 import { PlainViewButton } from "../hud/PlainViewButton";
 import { nextView, type View } from "../hud/plainViewLogic";
 import { TouchStick } from "../hud/TouchStick";
@@ -19,6 +21,8 @@ import { PerfProbe } from "./PerfProbe";
 import { WorldLabel } from "./WorldLabel";
 import { YardScene } from "./YardScene";
 import "./world.css";
+
+const readStats = () => readFrameStats(shared.frameStats);
 
 function webglSupported(): boolean {
   try {
@@ -110,6 +114,7 @@ export default function WorldPage() {
     <>
       {view === "plain" || open === "plain" ? <PlainPage /> : yard}
       {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} /> : null}
+      <DevOverlay read={readStats} plain={view === "plain" || open === "plain"} />
       <LiveName name={yardWords.name} />
     </>
   );

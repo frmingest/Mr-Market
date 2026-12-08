@@ -42,7 +42,7 @@ for the two allowed hosts. Each task writes its failing tests first, named `S301
 - [ ] S301-T9 CI counts the yard's draws and triangles (S301-AC5) · after: T6, T7 · 3 h · #N
   - First test: `S301-AC5: practice-yard desktop draws and triangles` (scene test, fails above `blockAbove`).
   - Scene test annotations (`practice-yard desktop: 19 of 150 (headless count)`), phone at 390 px, fails above `blockAbove`; e2e-report `triangles` line (Faiz's click if in `ci.yml`).
-- [ ] S301-T10 Developer view on P and `?debug` (S301-AC12) · after: T5, T6 · 2 h · #N
+- [x] S301-T10 Developer view on P and `?debug` (S301-AC12) · after: T5, T6 · 2 h · #54
   - `hud/DevOverlay.tsx` reads `frameStats` 4 times a second; shows "?" before the first frame and in the Plain view; labels from `data/words/shell.ts`.
 - [ ] S301-T11 Real-device numbers in evidence (S301-AC9) · after: T9, T10, deploy · 1 h · #N
   - Faiz's GPU count against headless (within 5 %) and the one-hour phone check go in `evidence.md`.
