@@ -8,7 +8,7 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
 criterion it proves. A box is ticked in the task's own PR, and the line lists only criteria whose tests land in that PR.
 "Faiz clicks" marks an edit to `.claude/` or CI that needs his approval in the session.
 
-- [ ] S401-T1 Wall and size rules, frozen as one version (S401-AC11, S401-AC12) · after: none · 4 h · engine-builder · Faiz clicks
+- [x] S401-T1 Wall and size rules, frozen as one version (S401-AC11, S401-AC12) · after: none · 4 h · engine-builder · Faiz clicks · #20
 - [ ] S401-T2 World schema, input reader, places and the tag (S401-AC7, S401-AC8) · after: S401-T1, S402-T1 · 3 h · engine-builder
 - [ ] S401-T3 World built from inputs, with fog (first half of S401-AC3; same-body half of S401-AC4) · after: S401-T2 · 3 h · engine-builder
 - [ ] S401-T4 Tables, migration and the fact gatherer (setup, no criterion) · after: S401-T3 · 3 h · engine-builder
