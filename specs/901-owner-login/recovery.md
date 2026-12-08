@@ -11,7 +11,7 @@ The server tags every session and every failed try with a short code made from `
 - **Old sessions end.** Each gets 401 and the login screen. The rows stay in `owner_sessions`, but no row with the
   old tag works again.
 - **Failure counts clear.** Rows in `login_failures` with the old tag stop counting at once, for one caller and for
-  all callers. They are pruned within 24 hours. This is how you leave a 20-try global lockout.
+  all callers. Rows older than 24 hours are removed at the next failed try. This is how you leave a 20-try global lockout.
 - **The old passphrase fails** like any wrong one. That try is counted under the new tag.
 - **The new passphrase signs in**, once its own limits allow it.
 
@@ -38,7 +38,7 @@ Never set `TEST_OWNER_PASSPHRASE` or `SAMPLE_MODE` in production. The server ref
    | Variable | Value |
    |---|---|
    | `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` |
-   | `SESSION_SECRET` | 32 or more characters; make one with `openssl rand -hex 32` |
+   | `SESSION_SECRET` | only if not set already (changing it ends every session): 32 or more characters, from `openssl rand -hex 32` |
    | `OWNER_PASSPHRASE_HASH` | the new line from step 1 |
    | `APP_ENV` | `production` |
 
@@ -60,4 +60,6 @@ S901-AC11 is checked on the Railway test environment, never on production. Faiz 
 fills in `evidence.md` (date, test address, result). Nothing is filled in for him.
 
 To start the check, sign in on the test address first, so there is an older session to see ended in 4.3. For 4.4,
-make five wrong tries from one device, then follow the steps.
+make wrong tries from one device up to the per-caller limit (5 by default), then follow the steps. The test
+environment has its own Railway variables, separate from production; set `APP_ENV=production` there too, so the
+start-up refusal in step 3 is real.

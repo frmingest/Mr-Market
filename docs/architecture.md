@@ -20,7 +20,7 @@ flowchart LR
 
   subgraph RAILWAY["Railway, one region"]
     A["app<br/>FastAPI: serves the built game, /version and /api; migrates on start"]
-    J["jobs<br/>same image, cron: run-due"]
+    J["jobs (planned, not set up yet)<br/>same image, cron: run-due"]
     P[("Postgres 16")]
   end
 
@@ -210,7 +210,7 @@ end and a summary, and fails without stopping the others.
 | Service | Image | Start |
 |---|---|---|
 | app (game and api) | root `Dockerfile` (Node builds the game, Python runs it); `railway.json`, health `/ready` | `docker/backend-entrypoint.sh`: `alembic upgrade head`, then uvicorn |
-| jobs | root `Dockerfile` (same image) | `python -m app.jobs run-due` (never migrates) |
+| jobs (planned, not set up in Railway yet) | root `Dockerfile` (same image) | `python -m app.jobs run-due` (never migrates) |
 | Postgres 16 | Railway | Same region as api and jobs |
 
 A merge to `main` deploys. Railway service settings live in the repo as config files (format not checked).
