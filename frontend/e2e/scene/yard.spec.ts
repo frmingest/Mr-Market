@@ -19,6 +19,7 @@ test.beforeEach(() => {
 async function countAndJudge(page: import("@playwright/test").Page, info: import("@playwright/test").TestInfo, tier: Tier) {
   await page.goto("/");
   await worldReady(page);
+  await expect(page.locator("canvas"), "the page chose the tier being counted").toHaveAttribute("data-tier", tier);
   await expect.poll(async () => (await drawStats(page))?.draws ?? 0, { message: "the yard has drawn" }).toBeGreaterThan(0);
   const stats = await drawStats(page);
   expect(stats, "the hook knows the numbers; unknown is never a pass").not.toBeNull();
