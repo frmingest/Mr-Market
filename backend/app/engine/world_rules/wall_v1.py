@@ -90,17 +90,21 @@ def shown_figure(top: D, bottom: D, scale: D, edges: tuple[D, ...]) -> str:
     """top / bottom * scale, rounded for a reason line.
 
     Two decimals; a figure that would round onto an edge it is not on gets
-    more decimals until it differs. Display only: no comparison reads this.
+    more decimals until it differs. Zero is an edge too: a figure that is not
+    zero never shows as 0. Display only: no comparison reads this.
     """
     true_value = Fraction(top) * Fraction(scale) / Fraction(bottom)
     on_edge = any(true_value == Fraction(e * scale) for e in edges)
     value = _DISPLAY.divide(_DISPLAY.multiply(top, scale), bottom)
+    nonzero = true_value != 0
     shown = value
     for places in range(2, _MAX_PLACES + 1):
         shown = _DISPLAY.quantize(value, D((0, (1,), -places)))
+        if nonzero and shown == 0:
+            continue
         if on_edge or all(shown != e * scale for e in edges):
-            break
-    return plain(shown)
+            return plain(shown)
+    return plain(value) if nonzero and shown == 0 else plain(shown)
 
 
 def _unsurveyed(reason: str) -> WallResult:

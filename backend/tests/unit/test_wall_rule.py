@@ -351,3 +351,10 @@ def test_s401_ac11_no_float_in_the_rule_files():
                 isinstance(node, ast.Constant) and isinstance(node.value, float)
             ), path
             assert not (isinstance(node, ast.Name) and node.id == "float"), path
+
+
+def test_s401_ac11_tiny_nonzero_figure_never_shows_zero():
+    result = wall_for(debt("0.00001", "100"))
+    assert result.reason.startswith("net debt is 0.0000")
+    assert "is 0x" not in result.reason
+    assert result.tier == "granite"

@@ -129,9 +129,10 @@ def size_companies(companies: list[CompanyInput], max_age_days: int) -> SizingRe
         for pos in company.positions:
             value, why_not, stale = _step1(pos, max_age_days)
             if value is None:
-                why = why or why_not
-                if stale:
-                    stale_ids.add(company.company_id)
+                if why is None:  # the first reason is the one shown
+                    why = why_not
+                    if stale:
+                        stale_ids.add(company.company_id)
             else:
                 priced.append((pos, value))
         if why is not None:
@@ -198,7 +199,9 @@ def _finish(
 def _note(unpriced: int, stale: int, total: int) -> str | None:
     if unpriced == 0:
         return None
-    line = f"{unpriced} of {total} companies have no usable price"
+    noun = "company" if total == 1 else "companies"
+    verb = "has" if unpriced == 1 else "have"
+    line = f"{unpriced} of {total} {noun} {verb} no usable price"
     if stale:
         line += f", {stale} because the price is stale"
     return line

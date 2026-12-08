@@ -325,3 +325,28 @@ def test_s401_ac12_no_float():
                 isinstance(node, ast.Constant) and isinstance(node.value, float)
             ), path
             assert not (isinstance(node, ast.Name) and node.id == "float"), path
+
+
+def test_s401_ac12_note_counts_stale_only_when_shown_reason_is_stale():
+    result = size_companies(
+        [co("a", pos("100")), co("mixed", pos(None), pos("100", age=6))], LIMIT
+    )
+    assert result.sizes["mixed"].reason == "no price stored"
+    assert result.stale == 0
+    assert result.note == "1 of 2 companies has no usable price"
+
+
+def test_s401_ac12_note_grammar_for_one_company():
+    result = size_companies([co("a", pos(None))], LIMIT)
+    assert result.note == "1 of 1 company has no usable price"
+    result = size_companies([co("a", pos(age=9))], LIMIT)
+    assert result.note == (
+        "1 of 1 company has no usable price, 1 because the price is stale"
+    )
+
+
+def test_s401_ac12_tiny_nonzero_share_never_shows_zero_percent():
+    _, reason = size_class(Fraction(1, 10**30))
+    assert reason.startswith("share of the priced total is 0.0")
+    assert "is 0%" not in reason
+    assert size_class(Fraction(0))[1].startswith("share of the priced total is 0%")
