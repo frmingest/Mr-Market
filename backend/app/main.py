@@ -1,6 +1,6 @@
 """The app (S901-T3): `create_app(settings, clock)`. The world router (S401-T5) is added here.
 
-Order, outermost first: the 500 handler (Starlette's ServerErrorMiddleware), safe headers, timing, the session gate, routing.
+Order, outermost first: the 500 handler (Starlette's ServerErrorMiddleware), safe headers, timing, the session gate, the sample write guard (S402-T3), routing.
 No CORS: nothing allows another origin.
 """
 
@@ -26,6 +26,7 @@ from app.config.auth_settings import AuthSettings
 from app.timing import TimingMiddleware
 from app.web import pages
 from app.web.headers import SECURITY_HEADERS, SecurityHeaders
+from app.world.sample_guard import SampleWriteGuard
 
 log = logging.getLogger(__name__)
 
@@ -82,6 +83,7 @@ def create_app(
     application.include_router(world_api.router)
     application.include_router(pages.build_router(dist))
     application.add_exception_handler(404, pages.not_found_handler(dist))
+    application.add_middleware(SampleWriteGuard, enabled=cfg.sample_mode)
     application.add_middleware(
         SessionGate,
         cfg=cfg,

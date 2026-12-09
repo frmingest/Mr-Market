@@ -5,17 +5,12 @@ Made-up names only (the town file is S402's). Seeding runs before the watcher is
 
 from __future__ import annotations
 
-import re
 from datetime import UTC, datetime
 from decimal import Decimal
-from typing import Self
 
-from sqlalchemy import event
-from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.models.world_facts import (
-    WORLD_TABLES,
     Account,
     Company,
     FinancialFact,
@@ -25,9 +20,9 @@ from app.models.world_facts import (
     WorthRange,
 )
 from app.world.sample_town import SampleTown, load_sample_town
+from tests.statement_watch import StatementWatcher
 
 STAMP = datetime(2026, 12, 1, 9, 0, tzinfo=UTC)
-_WRITE = re.compile(r"^\s*(INSERT|UPDATE|DELETE)\b", re.IGNORECASE)
 
 
 def seed_town(factory: sessionmaker[Session]) -> SampleTown:
@@ -115,29 +110,5 @@ def _m(money: object) -> tuple[Decimal | None, str | None]:
     return money.value, money.currency  # type: ignore[attr-defined]
 
 
-class WorldWriteWatcher:
-    """Fails (and records) any INSERT, UPDATE or DELETE that names a world table.
-
-    S901's session bookkeeping writes the sessions table, which is not a world table, so it passes.
-    """
-
-    def __init__(self, engine: Engine) -> None:
-        self.engine = engine
-        self.hits: list[str] = []
-        self.statements = 0
-        self._words = re.compile(
-            r"\b(" + "|".join(WORLD_TABLES) + r")\b", re.IGNORECASE
-        )
-
-    def _before(self, conn, cursor, statement, parameters, context, many):  # type: ignore[no-untyped-def]
-        self.statements += 1
-        if _WRITE.match(statement) and self._words.search(statement):
-            self.hits.append(statement.split("(")[0].strip())
-            raise AssertionError("a world table was written on a read")
-
-    def __enter__(self) -> Self:
-        event.listen(self.engine, "before_cursor_execute", self._before)
-        return self
-
-    def __exit__(self, *_: object) -> None:
-        event.remove(self.engine, "before_cursor_execute", self._before)
+class WorldWriteWatcher(StatementWatcher):
+    """The write watcher S401-T5 first built; now `StatementWatcher` with `reads=False`."""
