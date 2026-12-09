@@ -15,23 +15,12 @@ from starlette.responses import Response
 from app.auth.gate import require_owner
 from app.schemas.world_v1 import WorldStateV1
 from app.world.build import build_world
-from app.world.etag import etag_for
+from app.world.etag import etag_for, matches
 from app.world.sources import WorldSource, get_world_source
 
 router = APIRouter()
 
 HEADERS = {"Cache-Control": "private, no-cache", "Vary": "Cookie"}
-
-
-def _matches(header: str | None, tag: str) -> bool:
-    """True when the client's `If-None-Match` lists this tag (weak marks ignored) or is `*`."""
-    if not header:
-        return False
-    for part in header.split(","):
-        candidate = part.strip().removeprefix("W/")
-        if candidate == "*" or candidate == tag:
-            return True
-    return False
 
 
 @router.get("/api/world", response_model=WorldStateV1)
@@ -43,7 +32,7 @@ def get_world(
     state = build_world(source.inputs())
     tag = etag_for(state)
     headers = {**HEADERS, "ETag": tag}
-    if _matches(request.headers.get("if-none-match"), tag):
+    if matches(request.headers.get("if-none-match"), tag):
         return Response(status_code=304, headers=headers)
     body = json.dumps(state.model_dump(mode="json"), ensure_ascii=False)
     return Response(body, media_type="application/json", headers=headers)

@@ -71,7 +71,8 @@ sequenceDiagram
   `Cache-Control: private, no-cache`, `Vary: Cookie`; 304 with no body when `If-None-Match` lists the tag; 401 with no
   body and no tag when signed out (never 304). The route only reads: no outside call, no write to a world table.
 - The gatherer runs a fixed handful of queries (held, companies, prices, statements, ranges), never one per company.
-  A test measures the whole request: 7 queries and about 3 KB gzipped for the 30-tower test town.
+  A test measures the whole request and asserts at most 15 queries and 150 KB gzipped. In one local SQLite run
+  the AC5 test printed 7 queries and about 3 KB for the 30-tower test town.
 - Detail stays out of `/world`: tower detail, siege what-if, practice outcomes, records.
 - Every write answers with the new world `version`. The client then asks `/world` once.
 - Budgets: p95 300 ms server time, 15 queries at most, 150 KB gzipped for 30 towers. A test checks the query cap.

@@ -90,6 +90,26 @@ def signed_in(client: TestClient, cfg, factory) -> TestClient:  # type: ignore[n
     return client
 
 
+def test_s401_ac1_real_seam_gives_200(
+    cfg,
+    factory: sessionmaker[Session],
+    monkeypatch: pytest.MonkeyPatch,  # type: ignore[no-untyped-def]
+) -> None:
+    """No dependency override: the real `get_world_source` runs, with its clock pinned."""
+    real = RealSource
+    monkeypatch.setattr(
+        "app.world.sources.RealSource", lambda db: real(db, today=lambda: TOWN_DAY)
+    )
+    application = create_app(cfg, lambda: NOW, db_factory=factory)
+    assert get_world_source not in application.dependency_overrides
+    with TestClient(application, base_url="https://testserver") as c:
+        with factory() as db:
+            c.cookies.set(COOKIE, make_session(db, cfg, now=NOW))
+        r = c.get("/api/world")
+    assert r.status_code == 200
+    assert len(r.json()["towers"]) == 30
+
+
 def test_s401_ac1_one_answer_holds_every_key(signed_in: TestClient) -> None:
     r = signed_in.get("/api/world")
     assert r.status_code == 200
@@ -122,6 +142,7 @@ def test_s401_ac5_no_outside_call_no_world_write_within_budget(
         r = signed_in.get("/api/world")
     assert r.status_code == 200
     assert watch.hits == []
+    assert watch.statements > 0, "the watcher saw no statements: no listener"
     queries = int(r.headers["x-db-queries"])
     assert 1 <= queries <= 15, queries
     assert len(gzip.compress(r.content)) <= 150 * 1024

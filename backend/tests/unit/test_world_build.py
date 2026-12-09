@@ -10,7 +10,7 @@ from pydantic import ValidationError
 
 from app.schemas.world_v1 import Fact, MoneyFact, Place, RangeFact, WorldStateV1
 from app.world.build import build_world
-from app.world.etag import etag_for
+from app.world.etag import etag_for, matches
 from app.world.inputs import WorldInputs, read_sample_inputs
 from app.world.mood_stub import MOOD_PENDING
 from app.world.places_v1 import PLACE_IDS, build_places
@@ -374,3 +374,16 @@ def test_s401_ac4_same_inputs_same_body_and_etag() -> None:
     assert etag_for(a) == etag_for(b)
     other = build_world(inputs(company("aa", price="11")), max_age_days=LIMIT)
     assert etag_for(other) != etag_for(build_world(inputs(company("aa"))))
+
+
+def test_s401_ac6_matches_reads_if_none_match() -> None:
+    tag = '"w1-' + "ab" * 16 + '"'
+    assert matches(tag, tag)
+    assert not matches(None, tag)
+    assert not matches("", tag)
+    assert not matches("garbage", tag)
+    assert not matches('"w1-other"', tag)
+    assert matches(f"W/{tag}", tag)
+    assert matches(f'"x", W/"y", {tag}', tag)
+    assert matches("*", tag)
+    assert matches(f'"x" ,  {tag}  ', tag)

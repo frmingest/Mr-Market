@@ -34,6 +34,8 @@ def seed_town(factory: sessionmaker[Session]) -> SampleTown:
     """Store the 30-company sample town as rows (one account, one snapshot)."""
     town = load_sample_town()
     with factory() as s:
+        # COIN is 4 letters and the currency column is String(3). SQLite does not
+        # enforce the length; loading this town into Postgres needs S402 to resolve it.
         acct = Account(name="Made-up account", cash=Decimal(0), currency="COIN")
         s.add(acct)
         s.flush()
