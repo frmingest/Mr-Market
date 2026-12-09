@@ -266,21 +266,24 @@ jobs:
         # test allows no switch-off flag outside the nightly visual report).
         # The cookie lives in this step only: masked, never printed. Shard 1 only. S601's nightly job takes this over.
         if: matrix.shard == 1
-        timeout-minutes: 2
+        timeout-minutes: 3
         env:
           E2E_OWNER_PASSPHRASE: ${{ secrets.E2E_OWNER_PASSPHRASE }}
         working-directory: backend
         run: |
           timing() {
+            set -o pipefail
             printf '{"passphrase":"%s"}' "$E2E_OWNER_PASSPHRASE" > /tmp/login.json
-            curl -s -o /dev/null -D /tmp/login.headers -H 'Content-Type: application/json' --data @/tmp/login.json http://127.0.0.1:8000/api/auth/login
+            curl -s --max-time 10 -o /dev/null -D /tmp/login.headers -H 'Content-Type: application/json' --data @/tmp/login.json http://127.0.0.1:8000/api/auth/login
             WORLD_COOKIE="$(grep -i '^set-cookie:' /tmp/login.headers | head -n 1 | sed 's/^[^:]*: *//; s/;.*//' | tr -d '\r')"
             rm -f /tmp/login.json /tmp/login.headers
+            [ -n "$WORLD_COOKIE" ] || return 1
             echo "::add-mask::$WORLD_COOKIE"
             export WORLD_COOKIE
-            { echo "### /api/world server time (S401-AC10)"; python -m scripts.time_world http://127.0.0.1:8000 --requests 100; } | tee -a "$GITHUB_STEP_SUMMARY"
+            { echo "### /api/world server time (S401-AC10)"; timeout 90 python -m scripts.time_world http://127.0.0.1:8000 --requests 100; } | tee -a "$GITHUB_STEP_SUMMARY"
           }
-          timing || echo "::warning::The /api/world timing did not finish; this step only reports"
+          timing || echo "::warning::The /api/world timing reported a failure or did not finish; this step only reports"
+          exit 0
       - name: Playwright (scene, no-webgl, journeys, phone, selftest)
         # The step timeout is below the job's, so a hang fails this named step and the report below still uploads.
         # (Aladdin's cancelled E2E runs uploaded nothing, so nobody could see which test was slow.)

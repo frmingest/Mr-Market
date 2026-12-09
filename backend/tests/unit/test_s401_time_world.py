@@ -104,3 +104,23 @@ def test_s401_ac10_missing_cookie_is_refused(monkeypatch, capsys):
         time_world.main(["http://127.0.0.1:9"])
     assert stop.value.code == 2
     assert "WORLD_COOKIE" in capsys.readouterr().err
+
+
+def test_s401_ac10_source_line_says_server_timing(monkeypatch, capsys):
+    server, _ = _serve(server_timing="total;dur=12")
+    monkeypatch.setenv("WORLD_COOKIE", COOKIE)
+    code = time_world.main([f"http://127.0.0.1:{server.server_port}", "-n", "4"])
+    server.shutdown()
+    text = capsys.readouterr().out
+    assert code == 0
+    assert "source: server-timing 4 of 4" in text
+
+
+def test_s401_ac10_source_line_says_round_trip(monkeypatch, capsys):
+    server, _ = _serve()
+    monkeypatch.setenv("WORLD_COOKIE", COOKIE)
+    code = time_world.main([f"http://127.0.0.1:{server.server_port}", "-n", "4"])
+    server.shutdown()
+    text = capsys.readouterr().out
+    assert code == 0
+    assert "source: round trip 0 of 4" in text

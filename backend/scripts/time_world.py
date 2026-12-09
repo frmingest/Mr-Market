@@ -39,12 +39,15 @@ def parse_server_timing(header: str | None) -> float | None:
 
 
 def time_requests(
-    url: str, cookie: str, count: int, timeout: float = 10.0
-) -> tuple[list[float], int]:
-    """Return (milliseconds of each good answer, number of failed requests). Nothing from the body is kept."""
+    url: str, cookie: str, count: int, timeout: float = 5.0
+) -> tuple[list[float], int, int]:
+    """Return (milliseconds of each good answer, failed requests, how many times came from Server-Timing).
+
+    Nothing from the body is kept."""
     request = urllib.request.Request(url, headers={"Cookie": cookie})
     times: list[float] = []
     failed = 0
+    from_server = 0
     for _ in range(count):
         start = time.perf_counter()
         try:
@@ -64,8 +67,10 @@ def time_requests(
             failed += 1
             continue
         measured = parse_server_timing(header)
+        if measured is not None:
+            from_server += 1
         times.append(measured if measured is not None else elapsed)
-    return times, failed
+    return times, failed, from_server
 
 
 def _ms(value: float | None) -> str:
@@ -87,11 +92,18 @@ def main(argv: list[str] | None = None) -> int:
     if args.requests < 1:
         print("--requests must be at least 1", file=sys.stderr)
         raise SystemExit(2)
-    times, failed = time_requests(
+    times, failed, from_server = time_requests(
         args.base_url.rstrip("/") + PATH, cookie, args.requests
     )
     print(f"requests: {args.requests}")
     print(f"failed: {failed}")
+    if from_server == len(times):
+        kind = "server-timing"
+    elif from_server == 0:
+        kind = "round trip"
+    else:
+        kind = "mixed (server-timing and round trip)"
+    print(f"source: {kind} {from_server} of {len(times)}")
     print(f"p50_ms: {_ms(percentile(times, 50))}")
     print(f"p95_ms: {_ms(percentile(times, 95))}")
     return 1 if failed else 0
