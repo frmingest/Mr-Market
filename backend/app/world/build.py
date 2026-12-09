@@ -2,8 +2,8 @@
 
 No clock, no database, no network. Prices age to `inputs.judged_on`, never to now.
 Wall and size come from the frozen rule files; this module only turns their answers
-into sourced facts. Mood is not built here: S401-T3 adds the fog paths and the mood
-stub, S401-T8 the real rule. Until then every mood is fog with the stub's reason.
+into sourced facts. Mood is the stub's (Masked, with its reason) until S401-T8 brings
+S501's rule; the price-age limit is `price_age_stub`'s until then too.
 """
 
 from __future__ import annotations
@@ -30,14 +30,13 @@ from app.schemas.world_v1 import (
     WorldStateV1,
 )
 from app.world.inputs import WorldInputs
+from app.world.mood_stub import MOOD_RULES_VERSION, stub_mood
 from app.world.places_v1 import build_places
+from app.world.price_age_stub import PRICE_AGE_LIMIT_DAYS
 from app.world.sample_town import CompanyIn, MoneyIn, StatementIn
 
 FUTURE_PRICE = "price date is after the as-of day"
 EMPTY_NOTE = "No holdings are stored yet, so there are no towers."
-MOOD_PENDING = (
-    "Mr Market's mood rule is not built yet"  # T3's stub text; T8 replaces it
-)
 WORLD_RULES = world_rules_v1.__name__.rsplit(".", maxsplit=1)[-1]
 
 
@@ -115,10 +114,20 @@ def _size_fact(
     )
 
 
-def _price_fact(company: CompanyIn, source: str, future: bool) -> MoneyFact:
+def _stale(company: CompanyIn, judged_on: date, max_age_days: int) -> bool:
+    """A stored price date more than `max_age_days` before the judged day."""
+    date_ = company.position.price_date
+    return date_ is not None and (judged_on - date_).days > max_age_days
+
+
+def _price_fact(
+    company: CompanyIn, source: str, future: bool, stale_reason: str | None
+) -> MoneyFact:
     pos = company.position
     if future:
         return MoneyFact(amount=None, reason=FUTURE_PRICE)
+    if stale_reason is not None and pos.price is not None:
+        return MoneyFact(amount=None, reason=stale_reason)
     if pos.price is None:
         return MoneyFact(amount=None, reason="no price stored")
     if pos.price_date is None:
@@ -148,17 +157,26 @@ def _range_fact(company: CompanyIn, source: str) -> RangeFact:
 
 
 def _tower(
-    company: CompanyIn, sizes: SizingResult, source: str, judged_on: date
+    company: CompanyIn,
+    sizes: SizingResult,
+    source: str,
+    judged_on: date,
+    max_age_days: int,
 ) -> Tower:
     future = _price_after(company, judged_on)
+    stale_reason = (
+        f"price is older than {max_age_days} days"
+        if _stale(company, judged_on, max_age_days)
+        else None
+    )
     return Tower(
         id=company.id,
         name=company.name,
         size=_size_fact(company, sizes.sizes[company.id], source, future),
         wall=_wall_fact(company, wall_for(_wall_inputs(company)), source),
-        mood=Fact(value="masked", reason=MOOD_PENDING),
+        mood=stub_mood(),
         worth_range=_range_fact(company, source),
-        price=_price_fact(company, source, future),
+        price=_price_fact(company, source, future, stale_reason),
     )
 
 
@@ -194,15 +212,20 @@ def _newest(towers: list[Tower]) -> date | None:
     return max(dates) if dates else None
 
 
-def build_world(inputs: WorldInputs, *, max_age_days: int) -> WorldStateV1:
+def build_world(
+    inputs: WorldInputs, *, max_age_days: int = PRICE_AGE_LIMIT_DAYS
+) -> WorldStateV1:
     """Assemble places, towers and the note. `max_age_days` is S501's price-age limit."""
     companies = inputs.companies
     sizes = size_companies(
         [_size_input(c, inputs.judged_on) for c in companies], max_age_days
     )
-    towers = [_tower(c, sizes, inputs.source, inputs.judged_on) for c in companies]
+    towers = [
+        _tower(c, sizes, inputs.source, inputs.judged_on, max_age_days)
+        for c in companies
+    ]
     return WorldStateV1(
-        rules_version=RulesVersion(world_rules=WORLD_RULES, mood=None),
+        rules_version=RulesVersion(world_rules=WORLD_RULES, mood=MOOD_RULES_VERSION),
         as_of=_newest(towers),
         mode=inputs.mode,
         places=build_places(inputs.places_later),

@@ -1,4 +1,4 @@
-"""S401-AC7 and S401-AC8: the world is built from stored facts only. Made-up data."""
+"""S401-AC3, AC4, AC7 and AC8: the world is built from stored facts only. Made-up data."""
 
 from __future__ import annotations
 
@@ -12,7 +12,9 @@ from app.schemas.world_v1 import Fact, MoneyFact, Place, RangeFact, WorldStateV1
 from app.world.build import build_world
 from app.world.etag import etag_for
 from app.world.inputs import WorldInputs, read_sample_inputs
+from app.world.mood_stub import MOOD_PENDING
 from app.world.places_v1 import PLACE_IDS, build_places
+from app.world.price_age_stub import PRICE_AGE_LIMIT_DAYS
 from app.world.sample_town import CompanyIn, PositionIn, StatementIn, WorthRangeIn
 
 LIMIT = 5
@@ -279,3 +281,96 @@ def test_s401_ac7_price_dated_after_the_judged_day_is_not_fresh() -> None:
     assert future.price.amount is None
     assert future.price.reason == "price date is after the as-of day"
     assert state.towers[0].size.value != "unknown"
+
+
+def fogged(*odd: CompanyIn) -> tuple[WorldStateV1, list[Any]]:
+    """Two healthy companies, so the odd ones are judged on their own fog."""
+    state = build_world(inputs(company("aa"), company("bb"), *odd), max_age_days=LIMIT)
+    return state, state.towers[2:]
+
+
+def test_s401_ac3_fog_case_no_worth_range() -> None:
+    """S401-AC3: no worth range gives a Masked range with a reason, no number."""
+    _, (tower,) = fogged(company("cc", worth=False))
+    assert tower.worth_range.is_fog() and tower.worth_range.reason
+    assert tower.worth_range.low is None and tower.worth_range.high is None
+    assert tower.mood.value == "masked" and tower.mood.reason == MOOD_PENDING
+    assert tower.size.is_known() and tower.price.amount == "10"
+
+
+def test_s401_ac3_fog_case_stale_price() -> None:
+    """S401-AC3: a stale price: price and size are fog with a reason. Asleep is T8's."""
+    _, (tower,) = fogged(company("cc", price_date=date(2026, 11, 20)))
+    assert tower.price.amount is None
+    assert tower.price.reason == "price is older than 5 days"
+    assert tower.size.value == "unknown"
+    assert tower.size.reason == "price is older than 5 days"
+    assert not tower.worth_range.is_fog()
+
+
+def test_s401_ac3_fog_case_stale_price_and_no_worth_range() -> None:
+    """S401-AC3: both at once: each fog keeps its own reason."""
+    _, (tower,) = fogged(company("cc", price_date=date(2026, 11, 20), worth=False))
+    assert tower.price.amount is None and tower.price.reason
+    assert tower.size.value == "unknown" and tower.size.reason
+    assert tower.worth_range.is_fog() and tower.worth_range.reason
+    assert tower.worth_range.reason != tower.price.reason
+
+
+def test_s401_ac3_fog_case_no_statement() -> None:
+    """S401-AC3: no statement: wall unsurveyed and size unknown, with reasons."""
+    _, (tower,) = fogged(company("cc", statement=False))
+    assert tower.wall.value == "unsurveyed" and tower.wall.reason
+    assert tower.wall.source is None
+    assert tower.size.value == "unknown"
+    assert tower.size.reason == "no statement stored"
+    assert tower.price.amount == "10"  # the price itself is stored and fresh
+
+
+def test_s401_ac3_fog_case_no_price() -> None:
+    """S401-AC3: no price: price and size unknown, never zero."""
+    _, (tower,) = fogged(company("cc", price=None, price_date=None))
+    assert tower.price.amount is None and tower.price.reason == "no price stored"
+    assert tower.size.value == "unknown" and tower.size.reason == "no price stored"
+    assert '"0"' not in tower.model_dump_json()
+
+
+def test_s401_ac3_fog_case_stale_price_asleep_left_to_t8() -> None:
+    """S401-AC3: until S501's rule, a stale price still has the stub's Masked mood."""
+    _, (tower,) = fogged(company("cc", price_date=date(2026, 11, 20)))
+    assert tower.mood.value == "masked" and tower.mood.reason == MOOD_PENDING
+
+
+def test_s401_ac3_six_day_price_unpriced() -> None:
+    """S401-AC3: a price 6 days old is over the 5-day limit; 5 days is still priced."""
+    assert PRICE_AGE_LIMIT_DAYS == 5
+    town = inputs(
+        company("aa"),
+        company("bb"),
+        company("cc", price_date=date(2026, 11, 25)),  # 6 days
+        company("dd", price_date=date(2026, 11, 26)),  # 5 days
+    )
+    state = build_world(town)  # the limit comes from the stub
+    six, five = state.towers[2], state.towers[3]
+    assert six.size.value == "unknown" and six.price.amount is None
+    assert six.size.reason == "price is older than 5 days"
+    assert five.size.is_known() and five.price.amount == "10"
+    assert state.note.endswith("price is older than 5 days.")
+
+
+def test_s401_ac3_mood_stub_is_masked_and_version_null() -> None:
+    """S401-AC3: the mood stub says why, and names no rule version."""
+    state = build_world(inputs(company("aa")))
+    assert state.rules_version.mood is None
+    assert state.towers[0].mood.reason == "Mr Market's mood rule is not built yet"
+
+
+def test_s401_ac4_same_inputs_same_body_and_etag() -> None:
+    """S401-AC4: the same inputs and rule versions give the same body and tag."""
+    town = read_sample_inputs()
+    a = build_world(town, max_age_days=LIMIT)
+    b = build_world(read_sample_inputs(), max_age_days=LIMIT)
+    assert a.model_dump_json() == b.model_dump_json()
+    assert etag_for(a) == etag_for(b)
+    other = build_world(inputs(company("aa", price="11")), max_age_days=LIMIT)
+    assert etag_for(other) != etag_for(build_world(inputs(company("aa"))))
