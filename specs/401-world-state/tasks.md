@@ -10,7 +10,7 @@ criterion it proves. A box is ticked in the task's own PR, and the line lists on
 
 - [x] S401-T1 Wall and size rules, frozen as one version (S401-AC11, S401-AC12) · after: none · 4 h · engine-builder · Faiz clicks · #20
 - [x] S401-T2 World schema, input reader, places and the tag (S401-AC7, S401-AC8) · after: S401-T1, S402-T1 · 3 h · engine-builder · #21
-- [ ] S401-T3 World built from inputs, with fog (first half of S401-AC3; same-body half of S401-AC4) · after: S401-T2 · 3 h · engine-builder
+- [x] S401-T3 World built from inputs, with fog (first half of S401-AC3; same-body half of S401-AC4) · after: S401-T2 · 3 h · engine-builder · #22
 - [ ] S401-T4 Tables, migration and the fact gatherer (setup, no criterion) · after: S401-T3 · 3 h · engine-builder
 - [ ] S401-T5 The world address, closed when signed out (S401-AC1, S401-AC5, S401-AC6, S401-AC9) · after: S401-T4, S402-T1, S901's session dependency · 3 h · engine-builder
 - [ ] S401-T6 Fixed contract and generated browser types (S401-AC2) · after: S401-T5 · 3 h · engine-builder · Faiz clicks
