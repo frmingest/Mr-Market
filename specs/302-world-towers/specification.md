@@ -5,7 +5,7 @@
 | Spec issue | #96 |
 | Area | 3D |
 | Roadmap sprint | Sprint 1 |
-| Written by | main session, from #96 (S301 is at its 1,500-word limit, so this is S301's second spec, not an edit) |
+| Written by | main session, from #96; S301 is at its word limit, so its rev 2 only points here |
 
 ## In plain words
 
@@ -24,7 +24,7 @@ up, "Practice" shows the whole time, so Faiz never mistakes the sample town for 
 | Word | Meaning |
 |---|---|
 | World answer | S401's one response: mode, as-of, note and one tower per company (size, wall, mood, reasons) |
-| Tower | One simple shape per company in the yard; nothing a model file brings |
+| Tower | One simple shape per company in the yard |
 | Size step | S401's size class: great, medium, small, tiny, or unknown |
 | Wall look | One plain look per S401 wall state: basalt, granite, brick, timber, rotted, unsurveyed, not applicable |
 | Fog | The look of an unknown: a grey haze over the tower, never a guessed height or wall |
@@ -37,6 +37,8 @@ up, "Practice" shows the whole time, so Faiz never mistakes the sample town for 
 - **When** the yard opens
 - **Then** the hook reports N towers drawn and still holds no fact (S301-AC8); the yard's ground, walls, boxes and
   figure are unchanged
+- **And** above 32 towers, the yard draws the first 32 in the answer's order and one plain line says how many more
+  are in the Plain view
 - Test level: e2e
 
 ### S302-AC2 (US1): size is height, in order
@@ -44,22 +46,24 @@ up, "Practice" shows the whole time, so Faiz never mistakes the sample town for 
 - **Given** towers at each size step
 - **When** they are drawn
 - **Then** great is taller than medium, medium than small, small than tiny; equal steps are equal heights; no
-  height is computed from an amount in the browser (S401-AC4's lint holds)
+  height is computed from an amount in the browser (S401-AC4's lint, from S401-T7)
 - Test level: unit
 
 ### S302-AC3 (US1): wall looks are told apart
 
 - **Given** one tower per wall state
 - **When** they are drawn
-- **Then** each state has its own look, and no two states share one; colours come from the game's tokens
+- **Then** unsurveyed looks like fog (AC4); every other state has its own look, no two alike; colours come from the
+  game's tokens
 - Test level: unit
 
 ### S302-AC4 (US1): unknown is fog, never a default
 
 - **Given** a tower whose size is unknown, or whose wall is unsurveyed
 - **When** it is drawn
-- **Then** it stands in fog at one fixed fog height, not tiny and not the shortest step; its reason shows when the
-  player stands within 2 m of it
+- **Then** it stands in fog at 3 m, a fixed height that is neither tiny nor the shortest step; its reason shows when
+  the figure is within 2 m of the tower's edge. A stale price reaches the browser as an unknown size with its reason
+  (S401-AC3), so it is fog too
 - Test level: unit
 
 ### S302-AC5 (US2): Practice while made up
@@ -69,12 +73,13 @@ up, "Practice" shows the whole time, so Faiz never mistakes the sample town for 
 - **Then** "Practice" is on screen at all times and the canvas name says it; with mode `real` it never shows
 - Test level: e2e (both modes)
 
-### S302-AC6 (US1): the world answer fails
+### S302-AC6 (US1): waiting for, or losing, the world answer
 
-- **Given** the answer fails, times out, or the session ends
+- **Given** the answer is pending, fails, takes over 10 s, or the session ends
 - **When** the yard opens
-- **Then** the yard still opens with no towers and one plain line, "The town could not be fetched"; a re-try runs
-  once; an ended session goes to sign-in (S901); no tower from an older answer is drawn
+- **Then** while pending, the figure walks and no tower or "Practice" shows; a failure or timeout retries once, then
+  the yard and the Plain view show one plain line, "The town could not be fetched"; an ended session goes to sign-in
+  (S901); no tower from an older answer is drawn
 - Test level: e2e
 
 ### S302-AC7 (US1): empty town
@@ -97,15 +102,15 @@ up, "Practice" shows the whole time, so Faiz never mistakes the sample town for 
 
 - **Given** the sample town in the yard
 - **When** the scene test counts (S301-AC5)
-- **Then** draws and triangles stay inside the yard's budget for each tier; 30 towers do not cost 30 times one tower
+- **Then** draws are 40 or fewer on desktop and 25 or fewer on phone, and triangles stay inside the yard's budget
 - Test level: headless 3D
 
 ### S302-AC10 [manual] (US1): it reads as a town
 
 - **Given** the sample town drawn on the deployed app
 - **When** Faiz walks it on his phone
-- **Then** he can tell sizes apart, wall states apart and fog from a tower, and "Practice" never leaves the screen;
-  this is the look S402-AC8 needs
+- **Then** he can tell sizes apart, wall states apart and fog from a tower, and "Practice" never leaves the screen
+  (S402-AC8)
 - Who looks: Faiz at look-and-judge
 
 ## States that are easy to forget
@@ -128,8 +133,8 @@ up, "Practice" shows the whole time, so Faiz never mistakes the sample town for 
 
 ## Dependencies
 
-- **S401**: the world address (S401-T5) and its generated types (S401-T6). Tasks here wait on both.
-- **S402**: the sample town and mode `sample`. **S901**: the session. **S601**: the demo stack.
+- **S401**: the world address (S401-T5, #112) and its generated types (S401-T6, #114); S401-T7's lint guards AC2.
+- **S402**: the sample town, mode `sample` and its browser copy (S402-T4). **S901**: the session. **S601**: the demo stack.
 - **S301**: rev 2 adds S302's towers to the yard's word line and points its Plain view at S302-AC8.
 
 ## Checks every spec answers
@@ -158,17 +163,13 @@ up, "Practice" shows the whole time, so Faiz never mistakes the sample town for 
 - Lands, doors or moving between places (Sprint 4 and S2xx).
 - Models, textures, sound; names floating over every tower.
 
-## Questions for you
-
-1. Where do the towers stand? Recommended: in the yard, on the open ground past the two boxes, until Sprint 4's
-   lands replace them. The other way is a new "town" place, which needs a decision against D-001's four places.
-2. Is fog a fixed-height grey haze? Recommended: yes, so unknown never looks like a size.
-
 ## Clarifications log
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
 | 1 | 2026-12-09 | Revise S301 or a second spec? | Second spec: S301 is at 1,498 of 1,500 words | main session | all |
+| 2 | 2026-12-09 | Where do the towers stand? | In the yard, past the two boxes, until Sprint 4's lands; a town place would need a decision against D-001 | Faiz, decision card in the project thread | AC1, words |
+| 3 | 2026-12-09 | Is fog a fixed-height grey haze? | Yes, 3 m, so unknown never looks like a size | open: Faiz confirms at spec PR | AC4 |
 
 ## Revisions
 

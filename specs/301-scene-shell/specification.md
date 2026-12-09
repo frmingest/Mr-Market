@@ -83,7 +83,7 @@ After sign-in, Faiz walks the practice yard. CI stops heavy places; without 3D, 
 
 - **Given** WebGL off, or a forced error before ready on two starts
 - **When** the game page opens
-- **Then** the Plain page shows "Practice yard" and "Nothing here yet", with no console error
+- **Then** the Plain page shows "Practice yard" and "Nothing here yet" (towers: S302-AC8), with no console error
 - **And** the canvas names the place and how to move; a polite live region says the name once
 - **And** with labels off (rule 50) the name plate hides; the canvas still names the place
 - **And** under reduced motion active loops are 0 and no fade runs; no audio context is created
@@ -93,7 +93,7 @@ After sign-in, Faiz walks the practice yard. CI stops heavy places; without 3D, 
 
 - **Given** any player in the yard
 - **When** they press V (or tap the visible "Plain view" button), then do it again
-- **Then** the Plain view opens ("Practice yard", "Nothing here yet"), then the yard returns; both input paths tested; one control in both views (rule 37; player-experience rule 32)
+- **Then** the Plain view opens ("Practice yard", "Nothing here yet"; towers: S302-AC8), then the yard returns; both input paths tested; one control in both views (rule 37; player-experience rule 32)
 - Test level: e2e (desktop and phone)
 
 ### S301-AC8 (US4): the test hook
@@ -121,7 +121,7 @@ After sign-in, Faiz walks the practice yard. CI stops heavy places; without 3D, 
 
 | State | Covered by |
 |---|---|
-| Empty; unknown; return visit | AC1, AC7, AC11: no facts, nothing stored |
+| Empty; unknown; return visit | AC1, AC7, AC11; facts: S302 |
 | Error; reduced motion; screen reader; labels off | AC7 |
 | Phone, portrait | 390 x 844, landscape untested: AC2, AC3, AC5, AC9 |
 
@@ -143,7 +143,7 @@ After sign-in, Faiz walks the practice yard. CI stops heavy places; without 3D, 
 
 | Field | Answer |
 |---|---|
-| Visual verb + scene | Arrive and walk: an empty yard |
+| Visual verb + scene | Arrive and walk: the yard |
 | Real fact shown visually | None yet |
 | Identity score target (0 to 3) | 0: a shell (clarification 4) |
 | Main task and taps from a cold load | Walk: 0 taps after sign-in |
@@ -153,22 +153,22 @@ After sign-in, Faiz walks the practice yard. CI stops heavy places; without 3D, 
 ## Out of scope
 
 - Drawing S402's sample town: S302.
-- Asking for the world state; moves between places; WebGL lost mid-session.
-- The yard's look and practice (Sprint 2); model, sound or picture files.
+- Moves between places; WebGL lost mid-session.
+- The yard's look and practice (Sprint 2); model, sound, picture files.
 
 ## Clarifications log
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-06 | Reference phone? | D-027: "your own phone"; project chat says iPhone 17 Pro | Faiz, at merge | AC9 |
-| 2 | 2026-12-06 | Book: panel or room? | A panel; no 3D budget | Faiz, at merge | AC4 |
-| 3 | 2026-12-06 | Walking here? | Yes; Sprint 1 walks | Faiz, at merge | AC2, AC10 |
-| 4 | 2026-12-06 | Shell below ladder 2 in Sprint 1? | Yes; Sprint 2's yard reaches 2 | Faiz, at merge | Game page |
-| 5 | 2026-12-06 | Yard size, speed, step up, live developer view, keys? | 40 m; 4 m/s; 10 s under 25 ms; yes; Plain view V; P exempt from player-experience rule 14, like `?debug` | Faiz, at merge | Words, AC3, AC11, AC12 |
+| 1 | 2026-12-06 | Reference phone? | D-027: "your own phone"; project chat says iPhone 17 Pro | open: Faiz confirms at spec PR | AC9 |
+| 2 | 2026-12-06 | Book: panel or room? | A panel; no 3D budget | open: Faiz confirms at spec PR | AC4 |
+| 3 | 2026-12-06 | Walking here? | Yes; Sprint 1 walks | open: Faiz confirms at spec PR | AC2, AC10 |
+| 4 | 2026-12-06 | Shell below ladder 2 in Sprint 1? | Yes; Sprint 2's yard reaches 2 | open: Faiz confirms at spec PR | Game page |
+| 5 | 2026-12-06 | Yard size, speed, step up, live developer view, keys? | 40 m; 4 m/s; 10 s under 25 ms; yes; Plain view V; P exempt from player-experience rule 14, like `?debug` | open: Faiz confirms at spec PR | Words, AC3, AC11, AC12 |
 
 ## Revisions
 
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-06 | First version, clarify included | AC1 to AC12 added | the spec PR |
-| 2 | 2026-12-09 | Yard holds S302's towers; Plain view with towers: S302-AC8 | none | the S302 spec PR |
+| 2 | 2026-12-09 | Pointers to S302 | none | S302's |
