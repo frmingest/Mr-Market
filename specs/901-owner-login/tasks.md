@@ -47,10 +47,10 @@ Each task writes its failing `S901-ACn` tests first, then the code. "Faiz clicks
 - [x] S901-T10 Recovery steps and docs (S901-AC11, retired in rev 2) · after: S901-T8 · 2 h · #44 · Railway
   - `recovery.md`: new hash with `make_hash`, set it in Railway, redeploy; what to check.
   - `docs/architecture.md` nginx lines follow plan decision 2; `data-map.md`: owner login becomes a setting, two rows added; `third-party-register.md` Railway row adds session token and caller hashes.
-  - Rev 2: no Railway run; Faiz dropped it on 2026-12-09.
+  - Rev 2 retires the Railway run; see S901-AC12.
 - [ ] S901-T11 New hash lets the owner back in (S901-AC12) · after: S901-T10 · 1 h · engine-builder
-  - `backend/tests/api/test_s901_recovery.py`: two app instances on one database; sign in and fail on the first, then the second (new hash) checks each part of AC12. A test-only change if the code already holds.
-  - `recovery.md` and `evidence.md` drop the Railway check.
+  - `backend/tests/api/test_s901_recovery.py`: two app instances on one database. On the first, sign in, then fail until 429 (the lockout case). The second, on a new hash, shows each Then part, one test each: new passphrase signs in, old fails like a wrong one, the older session gets 401, no 429.
+  - Expected to be test-only; if a part fails, the fix is in this task.
 
 ## Cross-spec
 

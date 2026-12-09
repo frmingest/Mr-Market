@@ -120,7 +120,6 @@ Only Faiz opens Mr Market, with a passphrase. Signed out, all but a short open l
 - Rule 9 and section 5; D-026. No outside login service: a new vendor (rule 7) seeing every visit.
 - S401 needs the shared session check (S401-AC1, AC9); its bookkeeping is the only write a world read may cause (S401-AC5).
 - The version address stays public (S001-AC9).
-- S001 rev 2 retires S001-AC8 and AC15 for AC18 and AC19.
 - S402 revision: its sample-mode write refusal must except sign-in and sign-out.
 
 ## Checks every spec answers
@@ -145,7 +144,7 @@ Only Faiz opens Mr Market, with a passphrase. Signed out, all but a short open l
 | 2 | 2026-12-06 | Session length? | 30 days cap, 7 days idle | Faiz, spec PR merge | AC6 |
 | 3 | 2026-12-06 | How do CI and the demo stack sign in? | Browser stack: test passphrase, sample mode; API tests: sessions in code | Faiz, spec PR merge | AC4, AC7, AC8 |
 | 4 | 2026-12-06 | A login bypass switch? | None | Faiz, spec PR merge | AC7 |
-| 5 | 2026-12-06 | Spec-checker rounds 1-2 gaps? | In the criteria | Faiz, chat: "global limit is fine"; rest open | AC1-3, AC5, AC6, AC8, AC11 |
+| 5 | 2026-12-06 | Spec-checker rounds 1-2 gaps? | In the criteria | Faiz, chat: "global limit is fine"; rest open | AC1-3, AC5, AC6, AC8, AC11 (now AC12) |
 | 6 | 2026-12-06 | S001-AC8 bars a login root | S001 rev 2: AC8, AC15 retired; AC18, AC19 | Faiz, spec PR merge | S001 |
 
 ## Revisions
@@ -153,4 +152,4 @@ Only Faiz opens Mr Market, with a passphrase. Signed out, all but a short open l
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-06 | First version; carries S001 rev 2 | AC1 to AC11 | the spec PR |
-| 2 | 2026-12-09 | Railway recovery run dropped (Faiz); API test instead | AC11 retired; AC12 added | rev 2 PR |
+| 2 | 2026-12-09 | Railway recovery run dropped (Faiz, chat 2026-12-09); API test instead. #32 merge closed clarifications 2-4, 6 | AC11 retired; AC12 added | rev 2 PR |

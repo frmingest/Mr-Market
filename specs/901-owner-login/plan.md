@@ -105,7 +105,7 @@ API: TestClient on `https://testserver`, SQLite, fake clock, low-cost hash, sess
 | S901-AC8 | CI; unit | one `test_s901_ac8_*` per search, `..._absent_value_prints_skipped` |
 | S901-AC9 | API; e2e | `test_s901_ac9_headers_200_401_404_405_422_500`, `..._no_cors`; "S901-AC9 other origin refused" |
 | S901-AC10 | API | `test_s901_ac10_no_secret_in_logs_rows_errors` |
-| S901-AC12 | API | `test_s901_ac12_new_hash_lets_owner_in` (AC11 retired, rev 2) |
+| S901-AC12 | API | one `test_s901_ac12_*` per Then part (AC11 retired, rev 2) |
 | S001-AC18, AC19 | smoke; unit | renamed in S901-T8 |
 
 ## Reviewers
