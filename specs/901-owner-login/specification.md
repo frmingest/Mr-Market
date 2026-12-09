@@ -56,23 +56,23 @@ Only Faiz opens Mr Market, with a passphrase. Signed out, all but a short open l
 
 ### S901-AC5 (US3): guessing is slowed
 
-- **Given** 5 failures from one caller or 20 from all within 15 minutes (working answer, clarification 5)
+- **Given** 5 failures from one caller or 20 from all within 15 minutes (clarification 5)
 - **When** another login arrives
-- **Then** 429, even for the right passphrase, until the window passes; a success never resets the all-caller count. The screen shows the server's retry time, no countdown. In an all-caller lockout, recovery (AC11) is the way in. Limits are settings. Caller: client address per the host's trusted proxy (plan names it)
+- **Then** 429, even for the right passphrase, until the window passes; a success never resets the all-caller count. The screen shows the server's retry time, no countdown. In an all-caller lockout, a new hash (AC12) is the way in. Limits are settings. Caller: client address per the host's trusted proxy (plan names it)
 - Checked by: API with a fake clock.
 
 ### S901-AC6 (US3): sessions end
 
-- **Given** a session signed out, 30 days past sign-in, or 7 days unused (working answer, clarification 2)
+- **Given** a session signed out, 30 days past sign-in, or 7 days unused (clarification 2)
 - **When** a request arrives with its cookie
 - **Then** 401 and the login screen, even mid-use; signing in reopens the world, maybe not the same spot. Idle counts from last use; the cap from sign-in, never extended: 29d 23h 59m passes, 30d 1m fails; 6d 23h idle passes, 7d 1m idle fails. Within both, a return visit goes straight to the world. Sign-out deletes the server's session, not just the cookie. Limits are settings
 - Checked by: API with a fake clock; e2e.
 
 ### S901-AC7 (US1): CI signs in like the owner
 
-- **Given** the test passphrase (working answer, clarification 3)
+- **Given** the test passphrase (clarification 3)
 - **When** it is submitted with production mode off
-- **Then** it signs in only with sample mode on; otherwise it fails like a wrong passphrase. API tests make sessions in code, either mode; browser tests sign in with it. No setting skips login (working answer, clarification 4)
+- **Then** it signs in only with sample mode on; otherwise it fails like a wrong passphrase. API tests make sessions in code, either mode; browser tests sign in with it. No setting skips login (clarification 4)
 - Checked by: API, sample mode on and off (production on: AC4).
 
 ### S901-AC8 (US4): no secret in the bundle
@@ -96,12 +96,14 @@ Only Faiz opens Mr Market, with a passphrase. Signed out, all but a short open l
 - **Then** only a slow, salted passphrase hash, a hash per session token and keyed caller hashes are stored; no log line or error page holds the passphrase, a cookie value or the session secret
 - Checked by: API, capturing logs and stored rows.
 
-### S901-AC11 [manual] (US1): the owner gets back in
+### S901-AC11 (US1): retired in rev 2, replaced by AC12
 
-- **Given** a forgotten passphrase, on a test deployment
-- **When** the owner follows the plan's recovery steps
-- **Then** failure counts clear, the new passphrase signs in, the old one fails like a wrong one, and every older session gets 401
-- Who looks: Faiz, once; he records the date and test address in this folder's evidence.
+### S901-AC12 (US1): a new hash lets the owner back in
+
+- **Given** a forgotten passphrase or a lockout
+- **When** the server starts on a new passphrase hash
+- **Then** the new passphrase signs in; the old fails like a wrong one; older sessions get 401; old-hash failures stop counting
+- Checked by: API, two app instances, one database.
 
 ## States that are easy to forget
 
@@ -118,7 +120,6 @@ Only Faiz opens Mr Market, with a passphrase. Signed out, all but a short open l
 - Rule 9 and section 5; D-026. No outside login service: a new vendor (rule 7) seeing every visit.
 - S401 needs the shared session check (S401-AC1, AC9); its bookkeeping is the only write a world read may cause (S401-AC5).
 - The version address stays public (S001-AC9).
-- S901's tasks renumber and update tests of retired S001-AC8 and AC15 to AC18 and AC19; S601's coverage check learns retired IDs.
 - S402 revision: its sample-mode write refusal must except sign-in and sign-out.
 
 ## Checks every spec answers
@@ -140,14 +141,15 @@ Only Faiz opens Mr Market, with a passphrase. Signed out, all but a short open l
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
 | 1 | 2026-12-06 | Passphrase or passkey first? | Passphrase, HttpOnly cookie | D-026 | AC1 |
-| 2 | 2026-12-06 | Session length? | 30 days cap, 7 days idle | open: Faiz confirms at spec PR | AC6 |
-| 3 | 2026-12-06 | How do CI and the demo stack sign in? | Browser stack: test passphrase, sample mode; API tests: sessions in code | open: Faiz confirms at spec PR | AC4, AC7, AC8 |
-| 4 | 2026-12-06 | A login bypass switch? | None | open: Faiz confirms at spec PR | AC7 |
-| 5 | 2026-12-06 | Spec-checker rounds 1-2 gaps? | In the criteria | Faiz, chat: "global limit is fine"; rest open | AC1-3, AC5, AC6, AC8, AC11 |
-| 6 | 2026-12-06 | S001-AC8 bars a login root | S001 rev 2: AC8, AC15 retired; AC18, AC19 | open: Faiz confirms at spec PR | S001 |
+| 2 | 2026-12-06 | Session length? | 30 days cap, 7 days idle | Faiz, spec PR merge | AC6 |
+| 3 | 2026-12-06 | How do CI and the demo stack sign in? | Browser stack: test passphrase, sample mode; API tests: sessions in code | Faiz, spec PR merge | AC4, AC7, AC8 |
+| 4 | 2026-12-06 | A login bypass switch? | None | Faiz, spec PR merge | AC7 |
+| 5 | 2026-12-06 | Spec-checker rounds 1-2 gaps? | In the criteria | Faiz, chat: "global limit is fine"; rest open | AC1-3, AC5, AC6, AC8, AC11 (now AC12) |
+| 6 | 2026-12-06 | S001-AC8 bars a login root | S001 rev 2: AC8, AC15 retired; AC18, AC19 | Faiz, spec PR merge | S001 |
 
 ## Revisions
 
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-06 | First version; carries S001 rev 2 | AC1 to AC11 | the spec PR |
+| 2 | 2026-12-09 | Railway recovery run dropped (Faiz, chat 2026-12-09); API test instead. #32 merge closed clarifications 2-4, 6 | AC11 retired; AC12 added | rev 2 PR |

@@ -1,4 +1,4 @@
-# Recovery: getting back in (S901-AC11)
+# Recovery: getting back in (S901-AC12)
 
 Use this when you forgot the passphrase, or a lockout blocks you. The way back is one new hash in Railway and a
 redeploy. No database command. No code change.
@@ -54,12 +54,7 @@ Never set `TEST_OWNER_PASSPHRASE` or `SAMPLE_MODE` in production. The server ref
 
 5. **Forget the old passphrase and the old hash.** Delete any copy of either.
 
-## Run this on the test environment first
+## How it is checked
 
-S901-AC11 is checked on the Railway test environment, never on production. Faiz runs steps 1 to 4 there, then
-fills in `evidence.md` (date, test address, result). Nothing is filled in for him.
-
-To start the check, sign in on the test address first, so there is an older session to see ended in 4.3. For 4.4,
-make wrong tries from one device up to the per-caller limit (5 by default), then follow the steps. The test
-environment has its own Railway variables, separate from production; set `APP_ENV=production` there too, so the
-start-up refusal in step 3 is real.
+S901-AC12 is checked by an API test: two app instances on one database, the second on a new hash (S901-T11).
+No Railway test run is needed (spec rev 2).
