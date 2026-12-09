@@ -1,0 +1,144 @@
+"""S402-AC3: the sample town is made up. Each check has a broken copy that must fail."""
+
+from __future__ import annotations
+
+import copy
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+import pytest
+from pydantic import ValidationError
+
+from app.world import sample_check
+from app.world.sample_town import SampleTown, load_sample_town
+
+ROOT = Path(__file__).resolve().parents[3]
+LIST_FILE = ROOT / "docs" / "compliance" / "made-up-names.txt"
+TOWN_FILE = ROOT / "backend" / "app" / "world" / "fixtures" / "sample_town_v1.json"
+
+
+def town() -> dict[str, Any]:
+    data: dict[str, Any] = json.loads(TOWN_FILE.read_text(encoding="utf-8"))
+    return data
+
+
+def entries() -> list[tuple[str, str]]:
+    return sample_check.parse_name_list(LIST_FILE.read_text(encoding="utf-8"))
+
+
+def test_s402_ac3_names_and_tickers_on_list() -> None:
+    assert sample_check.check_names(town(), entries()) == []
+    bad_name = copy.deepcopy(town())
+    bad_name["companies"][0]["name"] = "Not On The List Ltd"
+    assert sample_check.check_names(bad_name, entries())
+    bad_ticker = copy.deepcopy(town())
+    bad_ticker["companies"][1]["ticker"] = "ZZZZ"
+    assert sample_check.check_names(bad_ticker, entries())
+    swapped = copy.deepcopy(town())
+    a, b = swapped["companies"][0], swapped["companies"][1]
+    a["ticker"], b["ticker"] = b["ticker"], a["ticker"]
+    assert sample_check.check_names(swapped, entries())  # pair must match
+
+
+def test_s402_ac3_list_has_30_plus_pip() -> None:
+    assert sample_check.check_list(entries()) == []
+    names = [n for n, _ in entries()]
+    assert "Pip's Lemonade" in names
+    assert ("Pip's Lemonade", "PIP") in entries()
+    assert sample_check.check_list([e for e in entries() if e[1] != "PIP"])
+    others = [e for e in entries() if e[1] != "PIP"]
+    assert sample_check.check_list(others[:29] + [("Pip's Lemonade", "PIP")])
+    assert sample_check.check_list(entries() + [("Dotted Co", "DOT.AB")])
+    assert sample_check.check_list(entries() + [("Short Co", "A")])
+    assert sample_check.check_list(entries() + [("Low Co", "abc")])
+
+
+def test_s402_ac3_no_exchange_ticker_shape() -> None:
+    assert sample_check.check_no_exchange_ticker(town()) == []
+    for planted in ("ABCD.OL", "AB.L", "XYZ.US"):
+        bad = copy.deepcopy(town())
+        bad["companies"][2]["name"] = f"Plain Co {planted}"
+        assert sample_check.check_no_exchange_ticker(bad), planted
+    deep = copy.deepcopy(town())
+    deep["places_later"]["book_of_wisdom"] = "see ABC.OL"
+    assert sample_check.check_no_exchange_ticker(deep)
+
+
+def test_s402_ac3_every_amount_coin_no_real_currency() -> None:
+    assert sample_check.check_currency(town()) == []
+    for path in ("position", "worth_range"):
+        bad = copy.deepcopy(town())
+        bad["companies"][0][path]["currency"] = "NOK"
+        assert sample_check.check_currency(bad), path
+    missing = copy.deepcopy(town())
+    del missing["companies"][0]["worth_range"]["currency"]
+    assert sample_check.check_currency(missing)
+    stmt = copy.deepcopy(town())
+    stmt["companies"][0]["statement"]["net_debt"]["currency"] = "USD"
+    assert sample_check.check_currency(stmt)
+    for token in ("NOK 5", "5 kr", "$5", "€5", "EUR", "USD"):
+        bad = copy.deepcopy(town())
+        bad["companies"][3]["position"]["price"] = token
+        assert sample_check.check_currency(bad), token
+    # A word that only contains "kr" is not a hit.
+    ok = copy.deepcopy(town())
+    ok["provenance"] = "Made up. Brackenmoor and Kraken are plain words."
+    assert sample_check.check_currency(ok) == []
+
+
+def test_s402_ac3_asof_is_newest_fact() -> None:
+    assert sample_check.check_asof(town()) == []
+    later = copy.deepcopy(town())
+    later["as_of"] = "2026-12-02"
+    assert sample_check.check_asof(later)
+    earlier = copy.deepcopy(town())
+    earlier["as_of"] = "2026-11-30"
+    assert sample_check.check_asof(earlier)
+    newer_fact = copy.deepcopy(town())
+    newer_fact["companies"][5]["statement"]["as_of"] = "2026-12-05"
+    assert sample_check.check_asof(newer_fact)
+    none = copy.deepcopy(town())
+    del none["as_of"]
+    assert sample_check.check_asof(none)
+
+
+def test_s402_ac3_file_loads_and_passes_every_check() -> None:
+    loaded = load_sample_town()
+    assert isinstance(loaded, SampleTown)
+    assert len(loaded.companies) == 30
+    assert sample_check.check_all(town(), entries()) == []
+
+
+def test_s402_ac3_reader_refuses_a_broken_file() -> None:
+    bad = town()
+    bad["surprise"] = 1
+    with pytest.raises(ValidationError):
+        SampleTown.model_validate(bad)
+    no_provenance = town()
+    del no_provenance["provenance"]
+    with pytest.raises(ValidationError):
+        SampleTown.model_validate(no_provenance)
+    number = town()
+    number["companies"][0]["position"]["price"] = 100.5  # amounts are strings
+    with pytest.raises(ValidationError):
+        SampleTown.model_validate(number)
+    nan = town()
+    nan["companies"][0]["position"]["price"] = "NaN"
+    with pytest.raises(ValidationError):
+        SampleTown.model_validate(nan)
+    dup = town()
+    dup["companies"][1]["id"] = dup["companies"][0]["id"]
+    with pytest.raises(ValidationError):
+        SampleTown.model_validate(dup)
+    no_later = town()
+    no_later["places_later"] = {}
+    with pytest.raises(ValidationError):
+        SampleTown.model_validate(no_later)
+
+
+def test_s402_ac3_list_file_lines_are_plain() -> None:
+    for line in LIST_FILE.read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.startswith("#"):
+            assert re.fullmatch(r"[^|]+\|[A-Z]{2,6}", line), line

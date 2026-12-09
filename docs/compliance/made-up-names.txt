@@ -1,0 +1,43 @@
+# made-up-names.txt: the only company names and tickers the sample town and its tests may use (S402-AC3, ET-12, ET-13).
+# Format: Name|TICKER per line. Blank lines and lines starting with # are ignored.
+# Tickers are 2 to 6 capital letters, no dot. A ticker with a dot is shaped like a listed ticker and is refused.
+# Owner: the Compliance and Security Officer. Every name and ticker is checked by hand against real brands and
+# real listings before it is added; there is no deny list to check against by machine. A change needs that review.
+# The list must hold at least 30 names, plus Pip's Lemonade.
+# House style: made-up tickers use six letters, which few real exchanges list; PIP is fixed by specs 101 and 402.
+
+Pip's Lemonade|PIP
+Brackenmoor Ironworks|BRACIR
+Quillfeather Mills|QUILMI
+Tallow Hollow Dairy|TALLDA
+Ember Fen Power|EMBEPO
+Larkspur Lanterns|LARKLA
+Mossgate Shipping|MOSSSH
+Northwick Looms|NORTLO
+Pebblebrook Paper|PEBBPA
+Cinder Bay Foundry|CINDFO
+Hazelwren Bakery|HAZEBA
+Windmoor Cables|WINDCA
+Saltmarsh Brewing|SALTBR
+Thistledown Textiles|THISTE
+Ravenhollow Mutual|RAVEMU
+Copperkettle Pots|COPPPO
+Marrowby Savings|MARRSA
+Fernwick Insurance|FERNIN
+Oakenshield Timber|OAKETI
+Dunlin Quay Freight|DUNLFR
+Sparrowfield Seeds|SPARSE
+Bramblecote Homes|BRAMHO
+Tinkerton Gears|TINKGE
+Wisteria Glassworks|WISTGL
+Harrowgate Rail|HARRRA
+Lumenbrook Lamps|LUMELA
+Cobbleford Stores|COBBST
+Gullcrest Fisheries|GULLFI
+Almondsbury Candles|ALMOCA
+Pennywhistle Toys|PENNTO
+Kettlebrook Soups|KETTSO
+Yarrowdale Wool|YARRWO
+Plumtree Pharmacy|PLUMPH
+Redwater Mining|REDWMI
+Stonebarrow Cement|STONCE
