@@ -95,6 +95,8 @@ jobs:
           NEWSWEB_FILING_PROVIDER: none
           LLM_FALLBACK_PROVIDER: none
         run: pytest -q --durations=15
+      - name: The published contract is current (S401-AC2)
+        run: python -m scripts.export_openapi --check
       - name: The demo world the browser tests use matches what the backend serves
         # One fixture world feeds both the demo stack (CI) and the mocked API (laptops without Postgres).
         # Architect's command (docs/architecture.md section 7): also fails on a real ticker in the fixture.
@@ -152,6 +154,8 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - name: The generated types match the committed contract (S401-AC2)
+        run: npm run gen:types && git diff --exit-code -- src/api/types.gen.ts
       - run: npx tsc --noEmit -p .
       - run: npm run lint
       - name: Vitest (pure logic and HUD markup)

@@ -1,0 +1,57 @@
+"""Write or check `contract/openapi.json`, the fixed shape of the world answer (S401-AC2).
+
+    python -m scripts.export_openapi           write the file
+    python -m scripts.export_openapi --check   exit 1 if the file is not what the code gives now
+
+The document holds the world route only, built from its own router: no settings, no database, no secret is read.
+Keys are sorted and the text ends with one newline, so the same code always gives the same bytes.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from fastapi import FastAPI
+
+from app.api import world as world_api
+
+CONTRACT = Path(__file__).resolve().parents[2] / "contract" / "openapi.json"
+
+
+def build_contract() -> str:
+    application = FastAPI(title="Mr Market world", version="1")
+    application.include_router(world_api.router)
+    return (
+        json.dumps(application.openapi(), indent=2, sort_keys=True, ensure_ascii=False)
+        + "\n"
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--check", action="store_true", help="fail if the committed file is stale"
+    )
+    args = parser.parse_args(argv)
+    text = build_contract()
+    if args.check:
+        have = CONTRACT.read_text(encoding="utf-8") if CONTRACT.is_file() else None
+        if have != text:
+            print(
+                "contract/openapi.json is stale: run `python -m scripts.export_openapi` in backend/ and commit it",
+                file=sys.stderr,
+            )
+            return 1
+        print("contract/openapi.json is current")
+        return 0
+    CONTRACT.parent.mkdir(parents=True, exist_ok=True)
+    CONTRACT.write_text(text, encoding="utf-8")
+    print(f"wrote {CONTRACT}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
