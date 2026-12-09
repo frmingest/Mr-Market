@@ -261,6 +261,23 @@ jobs:
             sleep 2
           done
           echo "::error::The stack did not come up"; tail -n 40 /tmp/backend.log 2>/dev/null || true; exit 1
+      - name: Server time of /api/world (S401-AC10, report only, never a gate)
+        # Reports count, p50 and p95 in the run summary. continue-on-error: a slow or failed run never turns CI red.
+        # The cookie lives in this step only: masked, never printed. Shard 1 only. S601's nightly job takes this over.
+        if: matrix.shard == 1
+        continue-on-error: true
+        timeout-minutes: 2
+        env:
+          E2E_OWNER_PASSPHRASE: ${{ secrets.E2E_OWNER_PASSPHRASE }}
+        working-directory: backend
+        run: |
+          printf '{"passphrase":"%s"}' "$E2E_OWNER_PASSPHRASE" > /tmp/login.json
+          curl -s -o /dev/null -D /tmp/login.headers -H 'Content-Type: application/json' --data @/tmp/login.json http://127.0.0.1:8000/api/auth/login
+          WORLD_COOKIE="$(grep -i '^set-cookie:' /tmp/login.headers | head -n 1 | sed 's/^[^:]*: *//; s/;.*//' | tr -d '\r')"
+          rm -f /tmp/login.json /tmp/login.headers
+          echo "::add-mask::$WORLD_COOKIE"
+          export WORLD_COOKIE
+          { echo "### /api/world server time (S401-AC10)"; python -m scripts.time_world http://127.0.0.1:8000 --requests 100; } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Playwright (scene, no-webgl, journeys, phone, selftest)
         # The step timeout is below the job's, so a hang fails this named step and the report below still uploads.
         # (Aladdin's cancelled E2E runs uploaded nothing, so nobody could see which test was slow.)

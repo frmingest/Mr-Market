@@ -16,7 +16,7 @@ criterion it proves. A box is ticked in the task's own PR, and the line lists on
 - [x] S401-T6 Fixed contract and generated browser types (S401-AC2) · after: S401-T5 · 3 h · engine-builder · Faiz clicks · #25
 - [ ] S401-T7 Lint that keeps rules out of the browser (S401-AC4) · after: S401-T6 · 2 h · world-builder
 - [ ] S401-T8 Real mood and price-age limit from S501 (S401-AC3) · after: S401-T3, S402-T4, S501's mood and limit · 2 h · engine-builder
-- [ ] S401-T9 Server timing script and its CI step (S401-AC10 tooling) · after: S401-T6 · 1.5 h · engine-builder · Faiz clicks
+- [x] S401-T9 Server timing script and its CI step (S401-AC10 tooling) · after: S401-T6 · 1.5 h · engine-builder · Faiz clicks · #28
 
 Blocked lines:
 
