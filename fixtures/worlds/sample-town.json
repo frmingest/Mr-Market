@@ -1,0 +1,1179 @@
+{
+  "/world": {
+    "as_of": "2026-12-01",
+    "mode": "sample",
+    "note": "8 of 30 companies have no size yet: price is older than 5 days (3), no statement stored (2), no price stored (3).",
+    "places": [
+      {
+        "id": "practice_yard",
+        "name": "The practice yard",
+        "reason": null,
+        "state": "open"
+      },
+      {
+        "id": "courtyard",
+        "name": "The courtyard",
+        "reason": null,
+        "state": "open"
+      },
+      {
+        "id": "holding_lands",
+        "name": "Your lands",
+        "reason": null,
+        "state": "open"
+      },
+      {
+        "id": "book_of_wisdom",
+        "name": "The Book of Wisdom",
+        "reason": "Pages open once you have read your first company.",
+        "state": "later"
+      }
+    ],
+    "rules_version": {
+      "mood": null,
+      "world_rules": "world_rules_v1"
+    },
+    "towers": [
+      {
+        "id": "bmiw",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Brackenmoor Ironworks",
+        "price": {
+          "amount": "100",
+          "as_of": "2026-12-01",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": "2026-12-01",
+          "reason": "share of the priced total is 18.18% (great: 15% or more)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "great"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "net debt is below zero: cash covers all debt",
+          "source": "sample_town_v1: statement",
+          "value": "basalt"
+        },
+        "worth_range": {
+          "as_of": "2026-10-15",
+          "currency": "COIN",
+          "high": "180.0",
+          "low": "120.0",
+          "middle": "150.0",
+          "reason": null,
+          "source": "sample_town_v1: worth range"
+        }
+      },
+      {
+        "id": "qfml",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Quillfeather Mills",
+        "price": {
+          "amount": "50",
+          "as_of": "2026-11-30",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": "2026-11-30",
+          "reason": "share of the priced total is 14.39% (medium: 7% or more)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "medium"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "net debt is 0.88x EBITDA (granite: up to 1x); interest cover is 8x (3x or more)",
+          "source": "sample_town_v1: statement",
+          "value": "granite"
+        },
+        "worth_range": {
+          "as_of": "2026-10-15",
+          "currency": "COIN",
+          "high": "75.0",
+          "low": "45.0",
+          "middle": "60.0",
+          "reason": null,
+          "source": "sample_town_v1: worth range"
+        }
+      },
+      {
+        "id": "thdy",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Tallow Hollow Dairy",
+        "price": {
+          "amount": "40",
+          "as_of": "2026-11-29",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": "2026-11-29",
+          "reason": "share of the priced total is 9.09% (medium: 7% or more)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "medium"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "net debt is 1.8x EBITDA (brick: up to 2.5x); interest cover is 6x (3x or more)",
+          "source": "sample_town_v1: statement",
+          "value": "brick"
+        },
+        "worth_range": {
+          "as_of": "2026-10-15",
+          "currency": "COIN",
+          "high": "48.0",
+          "low": "28.0",
+          "middle": "36.0",
+          "reason": null,
+          "source": "sample_town_v1: worth range"
+        }
+      },
+      {
+        "id": "emfn",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Ember Fen Power",
+        "price": {
+          "amount": "20",
+          "as_of": "2026-11-29",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": "2026-11-29",
+          "reason": "share of the priced total is 7.58% (medium: 7% or more)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "medium"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "net debt is 3x EBITDA (timber: up to 4x); interest cover is 5x (3x or more)",
+          "source": "sample_town_v1: statement",
+          "value": "timber"
+        },
+        "worth_range": {
+          "as_of": "2026-10-15",
+          "currency": "COIN",
+          "high": "18.0",
+          "low": "10.0",
+          "middle": "14.0",
+          "reason": null,
+          "source": "sample_town_v1: worth range"
+        }
+      },
+      {
+        "id": "lksl",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Larkspur Lanterns",
+        "price": {
+          "amount": "30",
+          "as_of": "2026-11-28",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": "2026-11-28",
+          "reason": "share of the priced total is 6.82% (small: 3% or more)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "small"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "net debt is 1.5x EBITDA (brick: up to 2.5x); interest cover is 2x, under 3x, so one tier down (timber)",
+          "source": "sample_town_v1: statement",
+          "value": "timber"
+        },
+        "worth_range": {
+          "as_of": null,
+          "currency": null,
+          "high": null,
+          "low": null,
+          "middle": null,
+          "reason": "no worth range stored",
+          "source": null
+        }
+      },
+      {
+        "id": "msgs",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Mossgate Shipping",
+        "price": {
+          "amount": "20",
+          "as_of": "2026-11-30",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": "2026-11-30",
+          "reason": "share of the priced total is 6.06% (small: 3% or more)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "small"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "net debt is 5x EBITDA (rotted: above 4x); interest cover is 5x (3x or more)",
+          "source": "sample_town_v1: statement",
+          "value": "rotted"
+        },
+        "worth_range": {
+          "as_of": "2026-10-15",
+          "currency": "COIN",
+          "high": "24.0",
+          "low": "14.0",
+          "middle": "18.0",
+          "reason": null,
+          "source": "sample_town_v1: worth range"
+        }
+      },
+      {
+        "id": "nwlm",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Northwick Looms",
+        "price": {
+          "amount": "10",
+          "as_of": "2026-11-27",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": "2026-11-27",
+          "reason": "share of the priced total is 5.3% (small: 3% or more)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "small"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "net debt is 0.88x EBITDA (granite: up to 1x); interest cover is 8x (3x or more)",
+          "source": "sample_town_v1: statement",
+          "value": "granite"
+        },
+        "worth_range": {
+          "as_of": "2026-10-15",
+          "currency": "COIN",
+          "high": "15.0",
+          "low": "9.0",
+          "middle": "12.0",
+          "reason": null,
+          "source": "sample_town_v1: worth range"
+        }
+      },
+      {
+        "id": "pbbp",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Pebblebrook Paper",
+        "price": {
+          "amount": "20",
+          "as_of": "2026-12-01",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": "2026-12-01",
+          "reason": "share of the priced total is 4.55% (small: 3% or more)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "small"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "net debt is 1.8x EBITDA (brick: up to 2.5x); interest cover is 6x (3x or more)",
+          "source": "sample_town_v1: statement",
+          "value": "brick"
+        },
+        "worth_range": {
+          "as_of": null,
+          "currency": null,
+          "high": null,
+          "low": null,
+          "middle": null,
+          "reason": "no worth range stored",
+          "source": null
+        }
+      },
+      {
+        "id": "cnbf",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Cinder Bay Foundry",
+        "price": {
+          "amount": "50",
+          "as_of": "2026-11-26",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": "2026-11-26",
+          "reason": "share of the priced total is 3.79% (small: 3% or more)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "small"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "net debt is above zero and EBITDA is zero or below (rotted)",
+          "source": "sample_town_v1: statement",
+          "value": "rotted"
+        },
+        "worth_range": {
+          "as_of": "2026-10-15",
+          "currency": "COIN",
+          "high": "90.0",
+          "low": "60.0",
+          "middle": "75.0",
+          "reason": null,
+          "source": "sample_town_v1: worth range"
+        }
+      },
+      {
+        "id": "hzwb",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Hazelwren Bakery",
+        "price": {
+          "amount": "10",
+          "as_of": "2026-11-30",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": "2026-11-30",
+          "reason": "share of the priced total is 3.41% (small: 3% or more)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "small"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "net debt is 0.6x EBITDA (granite: up to 1x); no interest paid, so no drop for cover",
+          "source": "sample_town_v1: statement",
+          "value": "granite"
+        },
+        "worth_range": {
+          "as_of": "2026-10-15",
+          "currency": "COIN",
+          "high": "12.0",
+          "low": "7.0",
+          "middle": "9.0",
+          "reason": null,
+          "source": "sample_town_v1: worth range"
+        }
+      },
+      {
+        "id": "wmcb",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Windmoor Cables",
+        "price": {
+          "amount": "20",
+          "as_of": "2026-11-29",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": "2026-11-29",
+          "reason": "share of the priced total is 3.03% (small: 3% or more)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "small"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "net debt is 0.8x EBITDA (granite: up to 1x); interest cover is 1.5x, under 3x, so one tier down (brick)",
+          "source": "sample_town_v1: statement",
+          "value": "brick"
+        },
+        "worth_range": {
+          "as_of": "2026-10-15",
+          "currency": "COIN",
+          "high": "30.0",
+          "low": "18.0",
+          "middle": "24.0",
+          "reason": null,
+          "source": "sample_town_v1: worth range"
+        }
+      },
+      {
+        "id": "rvhm",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Ravenhollow Mutual",
+        "price": {
+          "amount": "10",
+          "as_of": "2026-11-28",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": "2026-11-28",
+          "reason": "share of the priced total is 2.65% (tiny: under 3%)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "tiny"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "equity is 12% of assets (granite: 10% or more)",
+          "source": "sample_town_v1: statement",
+          "value": "granite"
+        },
+        "worth_range": {
+          "as_of": "2026-10-15",
+          "currency": "COIN",
+          "high": "12.0",
+          "low": "7.0",
+          "middle": "9.0",
+          "reason": null,
+          "source": "sample_town_v1: worth range"
+        }
+      },
+      {
+        "id": "mrbs",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Marrowby Savings",
+        "price": {
+          "amount": "10",
+          "as_of": "2026-12-01",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": "2026-12-01",
+          "reason": "share of the priced total is 2.42% (tiny: under 3%)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "tiny"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "equity is 8% of assets (brick: 7% or more)",
+          "source": "sample_town_v1: statement",
+          "value": "brick"
+        },
+        "worth_range": {
+          "as_of": "2026-10-15",
+          "currency": "COIN",
+          "high": "9.0",
+          "low": "5.0",
+          "middle": "7.0",
+          "reason": null,
+          "source": "sample_town_v1: worth range"
+        }
+      },
+      {
+        "id": "fwki",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Fernwick Insurance",
+        "price": {
+          "amount": "10",
+          "as_of": "2026-11-30",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": "2026-11-30",
+          "reason": "share of the priced total is 1.89% (tiny: under 3%)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "tiny"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "equity is 6% of assets (timber: 5% or more)",
+          "source": "sample_town_v1: statement",
+          "value": "timber"
+        },
+        "worth_range": {
+          "as_of": "2026-10-15",
+          "currency": "COIN",
+          "high": "15.0",
+          "low": "9.0",
+          "middle": "12.0",
+          "reason": null,
+          "source": "sample_town_v1: worth range"
+        }
+      },
+      {
+        "id": "okst",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Oakenshield Timber",
+        "price": {
+          "amount": "20",
+          "as_of": "2026-11-29",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": "2026-11-29",
+          "reason": "share of the priced total is 1.52% (tiny: under 3%)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "tiny"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "net debt is 0.88x EBITDA (granite: up to 1x); interest cover is 8x (3x or more)",
+          "source": "sample_town_v1: statement",
+          "value": "granite"
+        },
+        "worth_range": {
+          "as_of": null,
+          "currency": null,
+          "high": null,
+          "low": null,
+          "middle": null,
+          "reason": "no worth range stored",
+          "source": null
+        }
+      },
+      {
+        "id": "dlqf",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Dunlin Quay Freight",
+        "price": {
+          "amount": "10",
+          "as_of": "2026-11-30",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": "2026-11-30",
+          "reason": "share of the priced total is 1.14% (tiny: under 3%)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "tiny"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "net debt is 3x EBITDA (timber: up to 4x); interest cover is 5x (3x or more)",
+          "source": "sample_town_v1: statement",
+          "value": "timber"
+        },
+        "worth_range": {
+          "as_of": "2026-10-15",
+          "currency": "COIN",
+          "high": "18.0",
+          "low": "12.0",
+          "middle": "15.0",
+          "reason": null,
+          "source": "sample_town_v1: worth range"
+        }
+      },
+      {
+        "id": "pip",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Pip's Lemonade",
+        "price": {
+          "amount": "5",
+          "as_of": "2026-12-01",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": "2026-12-01",
+          "reason": "share of the priced total is 0.76% (tiny: under 3%)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "tiny"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "net debt is 0.88x EBITDA (granite: up to 1x); interest cover is 8x (3x or more)",
+          "source": "sample_town_v1: statement",
+          "value": "granite"
+        },
+        "worth_range": {
+          "as_of": "2026-10-15",
+          "currency": "COIN",
+          "high": "6.0",
+          "low": "3.5",
+          "middle": "4.5",
+          "reason": null,
+          "source": "sample_town_v1: worth range"
+        }
+      },
+      {
+        "id": "spfs",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Sparrowfield Seeds",
+        "price": {
+          "amount": "2",
+          "as_of": "2026-11-28",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": "2026-11-28",
+          "reason": "share of the priced total is 0.61% (tiny: under 3%)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "tiny"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "net debt is below zero: cash covers all debt",
+          "source": "sample_town_v1: statement",
+          "value": "basalt"
+        },
+        "worth_range": {
+          "as_of": "2026-10-15",
+          "currency": "COIN",
+          "high": "1.8",
+          "low": "1.0",
+          "middle": "1.4",
+          "reason": null,
+          "source": "sample_town_v1: worth range"
+        }
+      },
+      {
+        "id": "bchm",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Bramblecote Homes",
+        "price": {
+          "amount": "10",
+          "as_of": "2026-11-29",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": "2026-11-29",
+          "reason": "share of the priced total is 0.45% (tiny: under 3%)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "tiny"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "equity is 3% of assets (rotted: under 5%)",
+          "source": "sample_town_v1: statement",
+          "value": "rotted"
+        },
+        "worth_range": {
+          "as_of": "2026-10-15",
+          "currency": "COIN",
+          "high": "15.0",
+          "low": "9.0",
+          "middle": "12.0",
+          "reason": null,
+          "source": "sample_town_v1: worth range"
+        }
+      },
+      {
+        "id": "tnkg",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Tinkerton Gears",
+        "price": {
+          "amount": "4",
+          "as_of": "2026-11-27",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": "2026-11-27",
+          "reason": "share of the priced total is 0.3% (tiny: under 3%)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "tiny"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "net debt is 1.8x EBITDA (brick: up to 2.5x); interest cover is 6x (3x or more)",
+          "source": "sample_town_v1: statement",
+          "value": "brick"
+        },
+        "worth_range": {
+          "as_of": null,
+          "currency": null,
+          "high": null,
+          "low": null,
+          "middle": null,
+          "reason": "no worth range stored",
+          "source": null
+        }
+      },
+      {
+        "id": "wstg",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Wisteria Glassworks",
+        "price": {
+          "amount": "50",
+          "as_of": "2026-11-30",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": "2026-11-30",
+          "reason": "share of the priced total is 3.79% (small: 3% or more)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "small"
+        },
+        "wall": {
+          "as_of": null,
+          "reason": "fund: no balance sheet of its own",
+          "source": null,
+          "value": "not_applicable"
+        },
+        "worth_range": {
+          "as_of": "2026-10-15",
+          "currency": "COIN",
+          "high": "60.0",
+          "low": "35.0",
+          "middle": "45.0",
+          "reason": null,
+          "source": "sample_town_v1: worth range"
+        }
+      },
+      {
+        "id": "hgrl",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Harrowgate Rail",
+        "price": {
+          "amount": "30",
+          "as_of": "2026-11-29",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": "2026-11-29",
+          "reason": "share of the priced total is 2.27% (tiny: under 3%)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "tiny"
+        },
+        "wall": {
+          "as_of": null,
+          "reason": "fund: no balance sheet of its own",
+          "source": null,
+          "value": "not_applicable"
+        },
+        "worth_range": {
+          "as_of": null,
+          "currency": null,
+          "high": null,
+          "low": null,
+          "middle": null,
+          "reason": "no worth range stored",
+          "source": null
+        }
+      },
+      {
+        "id": "lmbl",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Lumenbrook Lamps",
+        "price": {
+          "amount": null,
+          "as_of": null,
+          "currency": null,
+          "reason": "price is older than 5 days",
+          "source": null
+        },
+        "size": {
+          "as_of": null,
+          "reason": "price is older than 5 days",
+          "source": null,
+          "value": "unknown"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "net debt is 0.88x EBITDA (granite: up to 1x); interest cover is 8x (3x or more)",
+          "source": "sample_town_v1: statement",
+          "value": "granite"
+        },
+        "worth_range": {
+          "as_of": "2026-10-15",
+          "currency": "COIN",
+          "high": "36.0",
+          "low": "21.0",
+          "middle": "27.0",
+          "reason": null,
+          "source": "sample_town_v1: worth range"
+        }
+      },
+      {
+        "id": "cbfs",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Cobbleford Stores",
+        "price": {
+          "amount": null,
+          "as_of": null,
+          "currency": null,
+          "reason": "price is older than 5 days",
+          "source": null
+        },
+        "size": {
+          "as_of": null,
+          "reason": "price is older than 5 days",
+          "source": null,
+          "value": "unknown"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "net debt is 1.8x EBITDA (brick: up to 2.5x); interest cover is 6x (3x or more)",
+          "source": "sample_town_v1: statement",
+          "value": "brick"
+        },
+        "worth_range": {
+          "as_of": "2026-10-15",
+          "currency": "COIN",
+          "high": "30.0",
+          "low": "18.0",
+          "middle": "24.0",
+          "reason": null,
+          "source": "sample_town_v1: worth range"
+        }
+      },
+      {
+        "id": "gcfs",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Gullcrest Fisheries",
+        "price": {
+          "amount": null,
+          "as_of": null,
+          "currency": null,
+          "reason": "price is older than 5 days",
+          "source": null
+        },
+        "size": {
+          "as_of": null,
+          "reason": "price is older than 5 days",
+          "source": null,
+          "value": "unknown"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "net debt is 3x EBITDA (timber: up to 4x); interest cover is 5x (3x or more)",
+          "source": "sample_town_v1: statement",
+          "value": "timber"
+        },
+        "worth_range": {
+          "as_of": null,
+          "currency": null,
+          "high": null,
+          "low": null,
+          "middle": null,
+          "reason": "no worth range stored",
+          "source": null
+        }
+      },
+      {
+        "id": "ambc",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Almondsbury Candles",
+        "price": {
+          "amount": "10",
+          "as_of": "2026-11-30",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": null,
+          "reason": "no statement stored",
+          "source": null,
+          "value": "unknown"
+        },
+        "wall": {
+          "as_of": null,
+          "reason": "net debt not stored",
+          "source": null,
+          "value": "unsurveyed"
+        },
+        "worth_range": {
+          "as_of": "2026-10-15",
+          "currency": "COIN",
+          "high": "12.0",
+          "low": "7.0",
+          "middle": "9.0",
+          "reason": null,
+          "source": "sample_town_v1: worth range"
+        }
+      },
+      {
+        "id": "pwty",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Pennywhistle Toys",
+        "price": {
+          "amount": "10",
+          "as_of": "2026-11-29",
+          "currency": "COIN",
+          "reason": null,
+          "source": "sample_town_v1: price"
+        },
+        "size": {
+          "as_of": null,
+          "reason": "no statement stored",
+          "source": null,
+          "value": "unknown"
+        },
+        "wall": {
+          "as_of": null,
+          "reason": "net debt not stored",
+          "source": null,
+          "value": "unsurveyed"
+        },
+        "worth_range": {
+          "as_of": null,
+          "currency": null,
+          "high": null,
+          "low": null,
+          "middle": null,
+          "reason": "no worth range stored",
+          "source": null
+        }
+      },
+      {
+        "id": "kbks",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Kettlebrook Soups",
+        "price": {
+          "amount": null,
+          "as_of": null,
+          "currency": null,
+          "reason": "no price stored",
+          "source": null
+        },
+        "size": {
+          "as_of": null,
+          "reason": "no price stored",
+          "source": null,
+          "value": "unknown"
+        },
+        "wall": {
+          "as_of": "2026-11-20",
+          "reason": "net debt is 0.88x EBITDA (granite: up to 1x); interest cover is 8x (3x or more)",
+          "source": "sample_town_v1: statement",
+          "value": "granite"
+        },
+        "worth_range": {
+          "as_of": "2026-10-15",
+          "currency": "COIN",
+          "high": "15.0",
+          "low": "9.0",
+          "middle": "12.0",
+          "reason": null,
+          "source": "sample_town_v1: worth range"
+        }
+      },
+      {
+        "id": "yrdw",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Yarrowdale Wool",
+        "price": {
+          "amount": null,
+          "as_of": null,
+          "currency": null,
+          "reason": "no price stored",
+          "source": null
+        },
+        "size": {
+          "as_of": null,
+          "reason": "no price stored",
+          "source": null,
+          "value": "unknown"
+        },
+        "wall": {
+          "as_of": null,
+          "reason": "sector not stored",
+          "source": null,
+          "value": "unsurveyed"
+        },
+        "worth_range": {
+          "as_of": null,
+          "currency": null,
+          "high": null,
+          "low": null,
+          "middle": null,
+          "reason": "no worth range stored",
+          "source": null
+        }
+      },
+      {
+        "id": "pltp",
+        "mood": {
+          "as_of": null,
+          "reason": "Mr Market's mood rule is not built yet",
+          "source": null,
+          "value": "masked"
+        },
+        "name": "Plumtree Pharmacy",
+        "price": {
+          "amount": null,
+          "as_of": null,
+          "currency": null,
+          "reason": "no price stored",
+          "source": null
+        },
+        "size": {
+          "as_of": null,
+          "reason": "no price stored",
+          "source": null,
+          "value": "unknown"
+        },
+        "wall": {
+          "as_of": null,
+          "reason": "EBITDA not stored",
+          "source": null,
+          "value": "unsurveyed"
+        },
+        "worth_range": {
+          "as_of": "2026-10-15",
+          "currency": "COIN",
+          "high": "15.0",
+          "low": "9.0",
+          "middle": "12.0",
+          "reason": null,
+          "source": "sample_town_v1: worth range"
+        }
+      }
+    ]
+  }
+}

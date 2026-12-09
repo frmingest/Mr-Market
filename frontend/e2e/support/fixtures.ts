@@ -114,7 +114,7 @@ export async function seedSave(page: Page, key: string, save: unknown): Promise<
  * wrote their own copy of such a stub (frontend/e2e/_play573.tmp.spec.ts and _playhall573.tmp.spec.ts carry the same map).
  * The backend CI job checks that this file equals what the backend's demo mode serves. FILL: path and world name.
  */
-const WORLD_FILE = new URL(`../../../fixtures/worlds/${process.env.MM_WORLD ?? "pips-lemonade"}.json`, import.meta.url);
+const WORLD_FILE = new URL(`../../../fixtures/worlds/${process.env.MM_WORLD ?? "sample-town"}.json`, import.meta.url);
 
 export const test = base.extend<{ problems: string[]; taps: Taps; fakeApi: void }>({
   fakeApi: [
