@@ -6,6 +6,7 @@ Quantities across accounts add exactly (Decimal). The statement's as-of is its o
 is the lines' own when they all agree, else the company's (each money line keeps its own currency).
 `no_interest_paid` is True only when its stored value is exactly 1. Absent, NULL or any other value means
 "not asserted" and gives False, the non-flattering default (StatementIn has no unknown state for it).
+It runs a fixed handful of queries (held, companies, prices, statements, ranges), never one per company (S401-AC5).
 Every "latest" pick is deterministic: the tables refuse a duplicate (company, date) and the order has a stable tie-break.
 """
 
@@ -71,22 +72,25 @@ def _held(session: Session) -> dict[object, Decimal]:
     return dict(totals)
 
 
-def _latest_price(session: Session, company_id: object) -> PricePoint | None:
-    return session.scalars(
-        select(PricePoint)
-        .where(PricePoint.company_id == company_id)
-        .order_by(PricePoint.as_of.desc(), PricePoint.id)
-        .limit(1)
-    ).first()
-
-
-def _statement(session: Session, company: Company) -> StatementIn | None:
-    newest: dict[str, FinancialFact] = {}
-    for fact in session.scalars(
-        select(FinancialFact)
-        .where(FinancialFact.company_id == company.id)
-        .order_by(FinancialFact.as_of.desc(), FinancialFact.id)
+def _newest_by_company(
+    session: Session, model: Any, ids: list[object]
+) -> dict[object, list[Any]]:
+    """Every row of `model` for these companies, newest first, in one query (never one per company)."""
+    rows: dict[object, list[Any]] = defaultdict(list)
+    if not ids:
+        return rows
+    for row in session.scalars(
+        select(model)
+        .where(model.company_id.in_(ids))
+        .order_by(model.company_id, model.as_of.desc(), model.id)
     ):
+        rows[row.company_id].append(row)
+    return rows
+
+
+def _statement(company: Company, facts: list[FinancialFact]) -> StatementIn | None:
+    newest: dict[str, FinancialFact] = {}
+    for fact in facts:  # newest first
         newest.setdefault(fact.kind, fact)
     if not newest:
         return None
@@ -116,15 +120,10 @@ def _statement(session: Session, company: Company) -> StatementIn | None:
     )
 
 
-def _worth(session: Session, company_id: object) -> WorthRangeIn | None:
-    w = session.scalars(
-        select(WorthRange)
-        .where(WorthRange.company_id == company_id)
-        .order_by(WorthRange.as_of.desc(), WorthRange.id)
-        .limit(1)
-    ).first()
-    if w is None:
+def _worth(rows: list[WorthRange]) -> WorthRangeIn | None:
+    if not rows:
         return None
+    w = rows[0]  # newest first
     return WorthRangeIn(
         low=_plain(w.low),
         middle=_plain(w.middle),
@@ -138,10 +137,14 @@ def gather_inputs(session: Session, today: date) -> WorldInputs:
     """Stored rows in, the same `WorldInputs` the sample reader gives. Selects only."""
     held = _held(session)
     companies: list[CompanyIn] = []
+    ids = list(held)
+    prices = _newest_by_company(session, PricePoint, ids)
+    facts = _newest_by_company(session, FinancialFact, ids)
+    worths = _newest_by_company(session, WorthRange, ids)
     for company in session.scalars(select(Company).order_by(Company.name, Company.id)):
         if company.id not in held:
             continue
-        price = _latest_price(session, company.id)
+        price = prices[company.id][0] if prices.get(company.id) else None
         companies.append(
             CompanyIn(
                 id=str(company.id),
@@ -149,14 +152,14 @@ def gather_inputs(session: Session, today: date) -> WorldInputs:
                 ticker=company.ticker,
                 sector=company.sector,
                 instrument_type=company.instrument_type,
-                statement=_statement(session, company),
+                statement=_statement(company, facts.get(company.id, [])),
                 position=PositionIn(
                     quantity=_plain(held[company.id]),
                     price=_plain(price.value) if price else None,
                     currency=price.currency if price else company.currency,
                     price_date=price.as_of if price else None,
                 ),
-                worth_range=_worth(session, company.id),
+                worth_range=_worth(worths.get(company.id, [])),
             )
         )
     return WorldInputs(

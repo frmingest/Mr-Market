@@ -52,8 +52,9 @@ sequenceDiagram
   participant ENG as engine (pure code)
   participant DB as Postgres
 
-  UI->>API: GET /api/world (cookie)
-  API->>SRC: pick the source once: real or sample
+  UI->>API: GET /api/world (cookie, optional If-None-Match)
+  Note over API: session gate: 401 before any build, never 304
+  API->>SRC: get_world_source picks the source once: real (sample only with SAMPLE_MODE, S402)
   SRC->>DB: gather stored facts (capped queries)
   SRC-->>API: WorldInputs
   API->>ENG: build_world(inputs, rule tables v1)
@@ -66,6 +67,11 @@ sequenceDiagram
   (size, wall, moat, land, thesis flag, freshness, each with source and date), vault, standing, today's watch,
   places (open or later), notes for fog. Unknown is `null` with a reason, never a default.
 - `world.gather()` reads the database. `world.build()` is pure and holds every rule. Both sources feed the same build.
+- `GET /api/world` (`api/world.py`, S401-T5): 200 with `WorldStateV1` and `ETag` (`"w1-"` plus 32 hex of the body),
+  `Cache-Control: private, no-cache`, `Vary: Cookie`; 304 with no body when `If-None-Match` lists the tag; 401 with no
+  body and no tag when signed out (never 304). The route only reads: no outside call, no write to a world table.
+- The gatherer runs a fixed handful of queries (held, companies, prices, statements, ranges), never one per company.
+  A test measures the whole request: 7 queries and about 3 KB gzipped for the 30-tower test town.
 - Detail stays out of `/world`: tower detail, siege what-if, practice outcomes, records.
 - Every write answers with the new world `version`. The client then asks `/world` once.
 - Budgets: p95 300 ms server time, 15 queries at most, 150 KB gzipped for 30 towers. A test checks the query cap.
@@ -75,10 +81,10 @@ sequenceDiagram
 ```
 backend/
   app/
-    main.py, timing.py
-    api/        health, auth, world, records, desk (M2: brain)
+    main.py, timing.py     (TimingMiddleware: Server-Timing and X-DB-Queries headers only)
+    api/        health, auth, world (S401-T5), records, desk (M2: brain)
     auth/       owner session
-    world/      gather.py, build.py, sources.py, siege.py, land.py, practice.py, fixtures/sample_town_v1.json
+    world/      gather.py, build.py, sources.py (get_world_source seam), etag.py, siege.py, land.py, practice.py, fixtures/sample_town_v1.json
     engine/     pure maths: calculations, metrics, valuation/
     rules/      every threshold, one versioned package (world_rules_v1, valuation_v1, mood_v1, standing_v1, rewards_v1);
                 export_contract.py writes contract/rules_v1.json
@@ -131,6 +137,7 @@ erDiagram
 | Group | Tables | Tier |
 |---|---|---|
 | Owner | `sessions`, `player_progress` | M0, M1 |
+| World facts (S401-T4) | `companies`, `accounts`, `position_snapshots`, `positions`, `price_points`, `financial_facts`, `worth_ranges`: the seven `WORLD_TABLES`. `GET /api/world` only reads them; a test watcher fails any write that names one (S901's session bookkeeping is excluded) | M1 |
 | Holdings | `companies` (ticker, exchange, name, sector, instrument type, currency), `accounts` (name and cash, no account number), `position_snapshots` (file hash, not the file), `positions` (**quantity only**: no cost basis, acquired date or notes; value is price times quantity, computed in code; settled with Compliance, round 2) | M1 |
 | Facts | `price_points`, `fx_points`, `share_counts`, `splits`, `rate_points`, `filings` (source URL, hash), `financial_facts` | M1 |
 | Records | `journal_entries`, `forecasts` (append-only), `tripwires`, `tripwire_checks`, `storm_drills`, `watchlist_items`, `catalogue_tickers` | M1 |
@@ -173,7 +180,9 @@ A delete needs `confirm=true`. A test compares this table with the app's routes.
 | Sample town | Planned (S402-T2): any non-production server with `SAMPLE_MODE=true`; production already refuses to start with it (S901-AC4) | `world/fixtures/sample_town_v1.json`: made-up companies only, no real tickers | Planned (S402-T3): refused by one guard on the write routers |
 | Test stack | CI and local, `APP_ENV=test` | Throw-away Postgres seeded from the same fixture | Allowed (throw-away) |
 
-The sample town is a different `WorldSource`. The real gather code never runs for it.
+The sample town is a different `WorldSource`, chosen only by `get_world_source` when `SAMPLE_MODE` is on (S402-T2; until
+then the seam gives the real source only). The real gather code never runs for it. Tests store the same 30 made-up
+companies as rows and call the real source with sample mode off.
 
 **One fixture world (QA Lead handoff).** `world/fixtures/sample_town_v1.json` is the only fixture. Demo mode serves it through
 `SampleSource`; CI and the browser tests load it too. `python -m scripts.check_fixtures --check` builds the world from
@@ -253,8 +262,8 @@ generated from the api's OpenAPI. CI fails when the file is stale.
 | 3. Rule tables, prompts and LLM schemas are versioned files | `engine/tables/*_vN.py`, `prompts/`; frames and runs store versions |
 | 4. The blind pass never sees the player's why | M2: `brain/blind_pass.py` takes no notes argument |
 | 5. Outside text is data | Hardened XML parser; prompts frame evidence as data; text renders as text |
-| Reads never fetch | A test fails if a GET route reaches a provider |
-| Closed by default | Startup check on auth settings |
+| Reads never fetch | `test_world_api.py` (S401-AC5): sockets blocked, no `app.providers` import on the world path, no world-table write, at most 15 queries, at most 150 KB gzipped |
+| Closed by default | Startup check on auth settings; the session gate answers 401 (never 304) for `/api/world` signed out (S401-AC9) |
 
 ## 14. Build order
 
