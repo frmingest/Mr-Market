@@ -20,3 +20,14 @@ def etag_for(state: WorldStateV1) -> str:
     )
     digest = hashlib.sha256(body.encode("utf-8")).hexdigest()[:32]
     return f'"{PREFIX}{digest}"'
+
+
+def matches(header: str | None, tag: str) -> bool:
+    """True when the client's `If-None-Match` lists this tag (weak marks ignored) or is `*`."""
+    if not header:
+        return False
+    for part in header.split(","):
+        candidate = part.strip().removeprefix("W/")
+        if candidate == "*" or candidate == tag:
+            return True
+    return False

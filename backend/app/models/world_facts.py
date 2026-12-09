@@ -17,7 +17,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.models.base import Base
 from app.models.types import GUID
 
-# The AC5 watcher (planned in S401-T5, not built yet) is meant to fail a write that names one of these.
+# The AC5 watcher (tests/integration/world_town.py) fails a write that names one of these.
 WORLD_TABLES: tuple[str, ...] = (
     "companies",
     "accounts",

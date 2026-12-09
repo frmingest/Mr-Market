@@ -1,4 +1,4 @@
-"""The app (S901-T3): `create_app(settings, clock)`. Routers from later tasks (S401-T5) are added here.
+"""The app (S901-T3): `create_app(settings, clock)`. The world router (S401-T5) is added here.
 
 Order, outermost first: the 500 handler (Starlette's ServerErrorMiddleware), safe headers, timing, the session gate, routing.
 No CORS: nothing allows another origin.
@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from starlette.responses import JSONResponse
 
 from app.api import auth as auth_api
+from app.api import world as world_api
 from app.api.health import build_router, commit_name
 from app.auth.gate import NO_STORE, SessionGate
 from app.auth.startup_check import enforce_auth_settings
@@ -70,12 +71,14 @@ def create_app(
     application = FastAPI(
         docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json"
     )
+    application.state.db_factory = db_factory
     dist = Path(cfg.frontend_dist_dir)
     application.add_exception_handler(RequestValidationError, _invalid)  # type: ignore[arg-type]
     application.add_exception_handler(Exception, _server_error)
     application.include_router(build_router(db_factory, commit_name()))
     now = clock or _now
     application.include_router(auth_api.build_router(cfg, now, db_factory))
+    application.include_router(world_api.router)
     application.include_router(pages.build_router(dist))
     application.add_exception_handler(404, pages.not_found_handler(dist))
     application.add_middleware(
