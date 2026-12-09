@@ -142,3 +142,88 @@ def test_s402_ac3_list_file_lines_are_plain() -> None:
     for line in LIST_FILE.read_text(encoding="utf-8").splitlines():
         if line.strip() and not line.startswith("#"):
             assert re.fullmatch(r"[^|]+\|[A-Z]{2,6}", line), line
+
+
+# ---- S402-AC4: every case is in the town, judged by S401's rules (no moods: S402-T5) ----
+
+
+def judged() -> Any:
+    from app.world.build import build_world
+    from app.world.inputs import read_sample_inputs
+
+    return build_world(read_sample_inputs())
+
+
+def test_s402_ac4_thirty_towers_pip_half_priced() -> None:
+    towers = judged().towers
+    assert len(towers) == 30
+    assert "Pip's Lemonade" in {t.name for t in towers}
+    assert sum(1 for t in towers if t.price.amount is not None) >= 15
+
+
+def test_s402_ac4_every_wall_bank_cover_drop() -> None:
+    towers = judged().towers
+    walls = {t.wall.value for t in towers}
+    assert walls >= {
+        "basalt",
+        "granite",
+        "brick",
+        "timber",
+        "rotted",
+        "unsurveyed",
+        "not_applicable",
+    }
+    assert any(
+        "equity is" in (t.wall.reason or "") for t in towers
+    )  # a bank, judged on equity
+    assert any(
+        "one tier down" in (t.wall.reason or "") for t in towers
+    )  # weak cover drops a tier
+
+
+def test_s402_ac4_every_size_class() -> None:
+    assert {t.size.value for t in judged().towers} >= {
+        "great",
+        "medium",
+        "small",
+        "tiny",
+        "unknown",
+    }
+
+
+def test_s402_ac4_each_fog_case() -> None:
+    towers = judged().towers
+    no_range = [t for t in towers if t.worth_range.is_fog()]
+    stale = [t for t in towers if t.price.reason == "price is older than 5 days"]
+    no_statement = [t for t in towers if t.wall.value == "unsurveyed"]
+    no_price = [t for t in towers if t.price.reason == "no price stored"]
+    assert no_range and stale and no_statement and no_price
+    assert any(t in no_range for t in stale)  # stale and no range together
+    for t in no_range + stale + no_statement + no_price:
+        assert t.worth_range.reason or t.price.reason or t.wall.reason
+    assert any(t.size.value == "unknown" and t.size.reason for t in towers)
+
+
+def test_s402_ac4_place_later_with_reason() -> None:
+    later = [p for p in judged().places if p.state == "later"]
+    assert later
+    assert all(p.reason for p in later)
+
+
+def test_s402_ac4_stale_from_asof_not_clock(monkeypatch: pytest.MonkeyPatch) -> None:
+    import datetime as dt
+
+    from app.world.inputs import read_sample_inputs
+
+    class Later(dt.date):
+        @classmethod
+        def today(cls) -> Later:
+            return cls(2031, 1, 1)
+
+    inputs = read_sample_inputs()
+    assert inputs.judged_on == load_sample_town().as_of
+    monkeypatch.setattr(dt, "date", Later)
+    state = judged()
+    assert state.as_of == inputs.judged_on
+    assert any(t.price.reason == "price is older than 5 days" for t in state.towers)
+    assert sum(1 for t in state.towers if t.price.amount is not None) >= 15
