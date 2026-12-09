@@ -1,0 +1,175 @@
+"""The pure build: stored inputs in, one `WorldStateV1` out (S401, plan decision 4).
+
+No clock, no database, no network. Prices age to `inputs.judged_on`, never to now.
+Wall and size come from the frozen rule files; this module only turns their answers
+into sourced facts. Mood is not built here: S401-T3 adds the fog paths and the mood
+stub, S401-T8 the real rule. Until then every mood is fog with the stub's reason.
+"""
+
+from __future__ import annotations
+
+from datetime import date
+from decimal import Decimal
+
+from app.engine.instrument_types import INSTRUMENT_TYPES, STOCK
+from app.engine.tables import world_rules_v1
+from app.engine.world_rules.size_v1 import (
+    CompanyInput,
+    PositionInput,
+    SizeResult,
+    SizingResult,
+    size_companies,
+)
+from app.engine.world_rules.wall_v1 import Figure, WallInputs, WallResult, wall_for
+from app.schemas.world_v1 import (
+    Fact,
+    MoneyFact,
+    RangeFact,
+    RulesVersion,
+    Tower,
+    WorldStateV1,
+)
+from app.world.inputs import WorldInputs
+from app.world.places_v1 import build_places
+from app.world.sample_town import CompanyIn, MoneyIn, StatementIn
+
+EMPTY_NOTE = "No holdings are stored yet, so there are no towers."
+MOOD_PENDING = (
+    "Mr Market's mood rule is not built yet"  # T3's stub text; T8 replaces it
+)
+WORLD_RULES = world_rules_v1.__name__.rsplit(".", maxsplit=1)[-1]
+
+
+def _text(value: Decimal) -> str:
+    return format(value, "f")
+
+
+def _figure(money: MoneyIn | None) -> Figure:
+    return Figure() if money is None else Figure(money.value, money.currency)
+
+
+def _wall_inputs(company: CompanyIn) -> WallInputs:
+    s: StatementIn | None = company.statement
+    if s is None:
+        return WallInputs(company.instrument_type, company.sector)
+    return WallInputs(
+        instrument_type=company.instrument_type,
+        sector=company.sector,
+        net_debt=_figure(s.net_debt),
+        ebitda=_figure(s.ebitda),
+        interest_cover=s.interest_cover,
+        no_interest_paid=s.no_interest_paid,
+        equity=_figure(s.equity),
+        total_assets=_figure(s.total_assets),
+    )
+
+
+def _size_input(company: CompanyIn, judged_on: date) -> CompanyInput:
+    pos = company.position
+    age = None if pos.price_date is None else (judged_on - pos.price_date).days
+    kind = company.instrument_type
+    return CompanyInput(
+        company_id=company.id,
+        is_fund=kind in INSTRUMENT_TYPES and kind != STOCK,
+        statement_currency=company.statement.currency if company.statement else None,
+        positions=(PositionInput(pos.quantity, pos.price, pos.currency, age),),
+    )
+
+
+def _wall_fact(company: CompanyIn, result: WallResult, source: str) -> Fact:
+    if result.tier in ("unsurveyed", "not_applicable"):
+        return Fact(value=result.tier, reason=result.reason)
+    statement = company.statement
+    return Fact(
+        value=result.tier,
+        reason=result.reason,
+        source=f"{source}: statement",
+        as_of=statement.as_of if statement else None,
+    )
+
+
+def _size_fact(company: CompanyIn, result: SizeResult, source: str) -> Fact:
+    if result.size == "unknown":
+        return Fact(value="unknown", reason=result.reason)
+    return Fact(
+        value=result.size,
+        reason=result.reason,
+        source=f"{source}: price and quantity",
+        as_of=company.position.price_date,
+    )
+
+
+def _price_fact(company: CompanyIn, source: str) -> MoneyFact:
+    pos = company.position
+    if pos.price is None:
+        return MoneyFact(amount=None, reason="no price stored")
+    if pos.price_date is None:
+        return MoneyFact(amount=None, reason="price date not stored")
+    return MoneyFact(
+        amount=_text(pos.price),
+        currency=pos.currency,
+        source=f"{source}: price",
+        as_of=pos.price_date,
+    )
+
+
+def _range_fact(company: CompanyIn, source: str) -> RangeFact:
+    worth = company.worth_range
+    if worth is None:
+        return RangeFact(
+            low=None, middle=None, high=None, reason="no worth range stored"
+        )
+    return RangeFact(
+        low=_text(worth.low),
+        middle=_text(worth.middle),
+        high=_text(worth.high),
+        currency=worth.currency,
+        source=f"{source}: worth range",
+        as_of=worth.as_of,
+    )
+
+
+def _tower(company: CompanyIn, sizes: SizingResult, source: str) -> Tower:
+    return Tower(
+        id=company.id,
+        name=company.name,
+        size=_size_fact(company, sizes.sizes[company.id], source),
+        wall=_wall_fact(company, wall_for(_wall_inputs(company)), source),
+        mood=Fact(value="masked", reason=MOOD_PENDING),
+        worth_range=_range_fact(company, source),
+        price=_price_fact(company, source),
+    )
+
+
+def _note(sizes: SizingResult, count: int) -> str:
+    if sizes.note is not None:
+        return sizes.note
+    noun = "company has" if count == 1 else "companies have"
+    return f"All {count} {noun} a usable price."
+
+
+def _newest(towers: list[Tower]) -> date | None:
+    dates = [
+        fact.as_of
+        for tower in towers
+        for fact in (tower.size, tower.wall, tower.mood, tower.worth_range, tower.price)
+        if fact.as_of is not None
+    ]
+    return max(dates) if dates else None
+
+
+def build_world(inputs: WorldInputs, *, max_age_days: int) -> WorldStateV1:
+    """Assemble places, towers and the note. `max_age_days` is S501's price-age limit."""
+    companies = inputs.companies
+    sizes = size_companies(
+        [_size_input(c, inputs.judged_on) for c in companies], max_age_days
+    )
+    towers = [_tower(c, sizes, inputs.source) for c in companies]
+    return WorldStateV1(
+        rules_version=RulesVersion(world_rules=WORLD_RULES, mood=None),
+        as_of=_newest(towers),
+        mode=inputs.mode,
+        places=build_places(inputs.places_later),
+        towers=towers,
+        note=_note(sizes, len(companies)) if companies else EMPTY_NOTE,
+    )
