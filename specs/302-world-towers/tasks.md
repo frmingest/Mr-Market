@@ -12,9 +12,9 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
   - Tests: heights in order, equal words equal heights, distinct looks, unsurveyed and stale-reason towers are fog at 3 m, rows clear of the north box, colliders, 2 m from the edge, overflow count past 32.
 - [ ] S302-T2 Fetch the world once, retry once (S302-AC6 unit) · after: none (S401-T6 merged) · 2 h · world-builder · #N
   - `api/world.ts` typed by `types.gen.ts`; pure `world/worldLoad.ts` (pending, ready, failed, signedOut; 10 s timeout; one retry; 401 reloads).
-- [ ] S302-T3 Towers stand in the yard (S302-AC1, S302-AC6 e2e yard half, S302-AC7) · after: T1, T2, S402-T4 · 3 h · world-builder · #N
-  - `world/Towers.tsx` (instanced, plan decision 4), tower colliders in the mover, hook `towerCount()`, the failed and overflow lines.
-  - e2e routes `/api/world` to `fixtures/worlds/sample-town.json` (plan decision 11); real stack for AC7; aborted route for AC6.
+- [ ] S302-T3 Towers stand in the yard (S302-AC1, S302-AC6 e2e yard half, S302-AC7) · after: T1, T2, S402-T4 (S401-T5 merged) · 3 h · world-builder · #N
+  - `world/Towers.tsx` (instanced, plan decision 4), tower colliders in the mover, hook `towerCount()`, the failed and overflow lines and their words in `data/words/shell.ts`.
+  - e2e routes `/api/world` to `fixtures/worlds/sample-town.json` (plan decision 11); real stack for AC7; aborted route for AC6; a 33-tower answer built in the test from the sample town for the overflow line; the 10 s timeout stays unit-only.
 - [ ] S302-T4 Practice and the reason line (S302-AC5 yard half, S302-AC4 reason line) · after: T3 · 2 h · world-builder · #N
   - `hud/PracticeBadge.tsx`, `hud/TowerReason.tsx`, canvas name, words in `data/words/shell.ts` and the snapshot.
 - [ ] S302-T5 Towers in the Plain view (S302-AC8, S302-AC5 Plain half, S302-AC6 Plain half) · after: T2, T4 · 2 h · world-builder · #N

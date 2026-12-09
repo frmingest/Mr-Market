@@ -35,7 +35,7 @@ up, "Practice" shows the whole time, so Faiz never mistakes the sample town for 
 
 - **Given** the signed-in demo stack and a world answer with N towers (the sample town: 30)
 - **When** the yard opens
-- **Then** the hook reports N towers drawn and still holds no fact (S301-AC8); the yard's ground, walls, boxes and
+- **Then** the hook reports N towers drawn and still holds no fact (a count is not one; S301-AC8); the yard's ground, walls, boxes and
   figure are unchanged
 - **And** above 32 towers, the yard draws the first 32 in the answer's order and one plain line says how many more
   are in the Plain view
@@ -95,7 +95,7 @@ up, "Practice" shows the whole time, so Faiz never mistakes the sample town for 
 - **When** the Plain view opens (S301-AC11) or WebGL is off (S301-AC7)
 - **Then** one line per tower: company, size step, wall and its reason, in the answer's order; unknowns say
   "unknown" with the reason; "Practice" heads the list in sample mode; with no towers, S301's "Nothing here yet"
-  stays (S301-AC7, AC11 run on the empty test town)
+  stays, with the answer's note
 - Test level: e2e
 
 ### S302-AC9 (US1): within budget
@@ -170,6 +170,7 @@ up, "Practice" shows the whole time, so Faiz never mistakes the sample town for 
 | 1 | 2026-12-09 | Revise S301 or a second spec? | Second spec: S301 is at 1,498 of 1,500 words | main session | all |
 | 2 | 2026-12-09 | Where do the towers stand? | In the yard, past the two boxes, until Sprint 4's lands; a town place would need a decision against D-001 | Faiz, decision card in the project thread | AC1, words |
 | 3 | 2026-12-09 | Is fog a fixed-height grey haze? | Yes, 3 m, so unknown never looks like a size | open: Faiz confirms at spec PR | AC4 |
+| 4 | 2026-12-09 | Known size, unsurveyed wall? | Fog wins; the Plain view still says the size | open: Faiz confirms at spec PR | AC2, AC4 |
 
 ## Revisions
 
