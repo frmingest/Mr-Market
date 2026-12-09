@@ -72,6 +72,7 @@ def create_app(
         docs_url="/api/docs", redoc_url=None, openapi_url="/api/openapi.json"
     )
     application.state.db_factory = db_factory
+    application.state.cfg = cfg
     dist = Path(cfg.frontend_dist_dir)
     application.add_exception_handler(RequestValidationError, _invalid)  # type: ignore[arg-type]
     application.add_exception_handler(Exception, _server_error)
