@@ -33,6 +33,7 @@ from app.world.inputs import WorldInputs
 from app.world.places_v1 import build_places
 from app.world.sample_town import CompanyIn, MoneyIn, StatementIn
 
+FUTURE_PRICE = "price date is after the as-of day"
 EMPTY_NOTE = "No holdings are stored yet, so there are no towers."
 MOOD_PENDING = (
     "Mr Market's mood rule is not built yet"  # T3's stub text; T8 replaces it
@@ -64,8 +65,19 @@ def _wall_inputs(company: CompanyIn) -> WallInputs:
     )
 
 
+def _price_after(company: CompanyIn, judged_on: date) -> bool:
+    date_ = company.position.price_date
+    return date_ is not None and date_ > judged_on
+
+
 def _size_input(company: CompanyIn, judged_on: date) -> CompanyInput:
+    """The price age is the only number made outside the rules: a plain date difference.
+
+    A price dated after the judged day is not fresh: it goes to the rule as unpriced.
+    """
     pos = company.position
+    if _price_after(company, judged_on):
+        pos = pos.model_copy(update={"price": None, "price_date": None})
     age = None if pos.price_date is None else (judged_on - pos.price_date).days
     kind = company.instrument_type
     return CompanyInput(
@@ -88,7 +100,11 @@ def _wall_fact(company: CompanyIn, result: WallResult, source: str) -> Fact:
     )
 
 
-def _size_fact(company: CompanyIn, result: SizeResult, source: str) -> Fact:
+def _size_fact(
+    company: CompanyIn, result: SizeResult, source: str, future: bool
+) -> Fact:
+    if future:
+        return Fact(value="unknown", reason=FUTURE_PRICE)
     if result.size == "unknown":
         return Fact(value="unknown", reason=result.reason)
     return Fact(
@@ -99,8 +115,10 @@ def _size_fact(company: CompanyIn, result: SizeResult, source: str) -> Fact:
     )
 
 
-def _price_fact(company: CompanyIn, source: str) -> MoneyFact:
+def _price_fact(company: CompanyIn, source: str, future: bool) -> MoneyFact:
     pos = company.position
+    if future:
+        return MoneyFact(amount=None, reason=FUTURE_PRICE)
     if pos.price is None:
         return MoneyFact(amount=None, reason="no price stored")
     if pos.price_date is None:
@@ -129,23 +147,41 @@ def _range_fact(company: CompanyIn, source: str) -> RangeFact:
     )
 
 
-def _tower(company: CompanyIn, sizes: SizingResult, source: str) -> Tower:
+def _tower(
+    company: CompanyIn, sizes: SizingResult, source: str, judged_on: date
+) -> Tower:
+    future = _price_after(company, judged_on)
     return Tower(
         id=company.id,
         name=company.name,
-        size=_size_fact(company, sizes.sizes[company.id], source),
+        size=_size_fact(company, sizes.sizes[company.id], source, future),
         wall=_wall_fact(company, wall_for(_wall_inputs(company)), source),
         mood=Fact(value="masked", reason=MOOD_PENDING),
         worth_range=_range_fact(company, source),
-        price=_price_fact(company, source),
+        price=_price_fact(company, source, future),
     )
 
 
-def _note(sizes: SizingResult, count: int) -> str:
-    if sizes.note is not None:
-        return sizes.note
-    noun = "company has" if count == 1 else "companies have"
-    return f"All {count} {noun} a usable price."
+def _note(towers: list[Tower]) -> str:
+    """Built from the towers' own size facts, so it cannot say more than they do."""
+    count = len(towers)
+    reasons: dict[str, int] = {}
+    for tower in towers:
+        if tower.size.value == "unknown":
+            reason = tower.size.reason or "no reason stored"
+            reasons[reason] = reasons.get(reason, 0) + 1
+    unknown = sum(reasons.values())
+    if unknown == 0:
+        if count == 1:
+            return "The company has a size."
+        return f"All {count} companies have a size."
+    noun = "company" if count == 1 else "companies"
+    verb = "has" if unknown == 1 else "have"
+    line = f"{unknown} of {count} {noun} {verb} no size yet"
+    if len(reasons) == 1:
+        return f"{line}: {next(iter(reasons))}."
+    parts = ", ".join(f"{reason} ({n})" for reason, n in reasons.items())
+    return f"{line}: {parts}."
 
 
 def _newest(towers: list[Tower]) -> date | None:
@@ -164,12 +200,12 @@ def build_world(inputs: WorldInputs, *, max_age_days: int) -> WorldStateV1:
     sizes = size_companies(
         [_size_input(c, inputs.judged_on) for c in companies], max_age_days
     )
-    towers = [_tower(c, sizes, inputs.source) for c in companies]
+    towers = [_tower(c, sizes, inputs.source, inputs.judged_on) for c in companies]
     return WorldStateV1(
         rules_version=RulesVersion(world_rules=WORLD_RULES, mood=None),
         as_of=_newest(towers),
         mode=inputs.mode,
         places=build_places(inputs.places_later),
         towers=towers,
-        note=_note(sizes, len(companies)) if companies else EMPTY_NOTE,
+        note=_note(towers) if companies else EMPTY_NOTE,
     )

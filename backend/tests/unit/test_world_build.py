@@ -222,3 +222,60 @@ def test_s401_ac8_empty_town_has_note() -> None:
     assert state.note and "no holdings" in state.note.lower()
     assert [p.id for p in state.places] == list(PLACE_IDS)
     assert etag_for(state).startswith('"w1-')
+
+
+def test_s401_ac8_note_never_claims_a_price_when_currencies_mix() -> None:
+    other = company("bb").model_copy(
+        update={
+            "position": PositionIn.model_validate(
+                {
+                    "quantity": "2",
+                    "price": "10",
+                    "currency": "SHELL",
+                    "price_date": "2026-11-30",
+                }
+            )
+        }
+    )
+    state = build_world(inputs(company("aa"), other), max_age_days=LIMIT)
+    assert all(t.size.value == "unknown" for t in state.towers)
+    assert state.note == "2 of 2 companies have no size yet: exchange rates come later."
+
+
+def test_s401_ac8_note_counts_by_each_towers_own_reason() -> None:
+    state = build_world(
+        inputs(
+            company("aa"),
+            company("bb"),
+            company("cc"),
+            company("dd"),
+            company("ee", price=None),
+            company("ff", statement=False),
+            company("gg", price_date=date(2026, 11, 1)),
+        ),
+        max_age_days=LIMIT,
+    )
+    assert state.note == (
+        "3 of 7 companies have no size yet: no price stored (1), "
+        "no statement stored (1), price is older than 5 days (1)."
+    )
+
+
+def test_s401_ac8_note_when_every_company_has_a_size() -> None:
+    state = build_world(inputs(company("aa"), company("bb")), max_age_days=LIMIT)
+    assert state.note == "All 2 companies have a size."
+    one = build_world(inputs(company("aa")), max_age_days=LIMIT)
+    assert one.note == "The company has a size."
+
+
+def test_s401_ac7_price_dated_after_the_judged_day_is_not_fresh() -> None:
+    state = build_world(
+        inputs(company("aa"), company("bb", price_date=date(2026, 12, 3))),
+        max_age_days=LIMIT,
+    )
+    future = state.towers[1]
+    assert future.size.value == "unknown"
+    assert future.size.reason == "price date is after the as-of day"
+    assert future.price.amount is None
+    assert future.price.reason == "price date is after the as-of day"
+    assert state.towers[0].size.value != "unknown"
