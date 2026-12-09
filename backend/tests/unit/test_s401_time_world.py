@@ -96,6 +96,7 @@ def test_s401_ac10_unreachable_server_hides_cookie(monkeypatch, capsys):
     assert code == 1
     assert "fake-cookie-value" not in text
     assert "p95_ms: unknown" in text
+    assert "source: no good answers 0 of 0" in text
 
 
 def test_s401_ac10_missing_cookie_is_refused(monkeypatch, capsys):

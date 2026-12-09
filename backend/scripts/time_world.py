@@ -97,7 +97,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     print(f"requests: {args.requests}")
     print(f"failed: {failed}")
-    if from_server == len(times):
+    if not times:
+        kind = "no good answers"
+    elif from_server == len(times):
         kind = "server-timing"
     elif from_server == 0:
         kind = "round trip"
