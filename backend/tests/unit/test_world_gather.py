@@ -7,10 +7,11 @@ from __future__ import annotations
 
 import socket
 from datetime import UTC, date, datetime
-from decimal import Decimal
+from decimal import Decimal, localcontext
 
 import pytest
 from sqlalchemy import create_engine, event
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
@@ -295,3 +296,108 @@ def test_gather_only_selects(session: Session) -> None:
     )
     gather_inputs(session, TODAY)
     assert seen and set(seen) == {"SELECT"}
+
+
+def _fact(
+    c: Company,
+    kind: str,
+    value: str | None,
+    currency: str | None,
+    as_of=date(2026, 9, 30),
+):
+    return FinancialFact(
+        company_id=c.id,
+        kind=kind,
+        as_of=as_of,
+        value=None if value is None else Decimal(value),
+        currency=currency,
+        source="made-up",
+    )
+
+
+@pytest.mark.parametrize("stored", ["0", "0.5", "2", None])
+def test_no_interest_paid_only_true_for_exactly_one(session: Session, stored) -> None:
+    c = add_company(session)
+    hold(session, c, "1")
+    session.add(_fact(c, "no_interest_paid", stored, None))
+    session.flush()
+    s = gather_inputs(session, TODAY).companies[0].statement
+    assert s is not None and s.no_interest_paid is False
+
+
+# SQLite keeps Numeric as a float, so the test uses a float-exact value; Postgres is exact.
+def test_plain_ignores_ambient_decimal_precision(session: Session) -> None:
+    c = add_company(session)
+    hold(session, c, "12345678901234.5")
+    session.flush()
+    with localcontext() as ctx:
+        ctx.prec = 10
+        got = gather_inputs(session, TODAY).companies[0].position.quantity
+    assert got == Decimal("12345678901234.5")
+
+
+def test_mixed_statement_currencies_use_company_currency_lines_keep_own(
+    session: Session,
+) -> None:
+    c = add_company(session)  # company currency NOK
+    hold(session, c, "1")
+    session.add_all([_fact(c, "net_debt", "5", "EUR"), _fact(c, "ebitda", "7", "USD")])
+    session.flush()
+    s = gather_inputs(session, TODAY).companies[0].statement
+    assert s is not None and s.currency == "NOK"
+    assert s.net_debt is not None and s.net_debt.currency == "EUR"
+    assert s.ebitda is not None and s.ebitda.currency == "USD"
+
+
+def test_duplicate_price_date_is_refused(session: Session) -> None:
+    c = add_company(session)
+    for _ in range(2):
+        session.add(
+            PricePoint(
+                company_id=c.id,
+                as_of=date(2026, 9, 1),
+                value=Decimal(1),
+                currency="NOK",
+                source="m",
+            )
+        )
+    with pytest.raises(IntegrityError):
+        session.flush()
+
+
+def test_duplicate_worth_date_is_refused(session: Session) -> None:
+    c = add_company(session)
+    for _ in range(2):
+        session.add(
+            WorthRange(
+                company_id=c.id,
+                as_of=date(2026, 9, 1),
+                low=Decimal(1),
+                middle=Decimal(2),
+                high=Decimal(3),
+                currency="NOK",
+                source="m",
+                rule_version="v1",
+            )
+        )
+    with pytest.raises(IntegrityError):
+        session.flush()
+
+
+def test_duplicate_fact_kind_date_is_refused_but_other_kind_is_fine(
+    session: Session,
+) -> None:
+    c = add_company(session)
+    session.add_all([_fact(c, "net_debt", "1", "NOK"), _fact(c, "ebitda", "1", "NOK")])
+    session.flush()
+    session.add(_fact(c, "net_debt", "2", "NOK"))
+    with pytest.raises(IntegrityError):
+        session.flush()
+
+
+def test_duplicate_snapshot_time_is_refused(session: Session) -> None:
+    c = add_company(session)
+    acct = hold(session, c, "1")
+    session.add(PositionSnapshot(account_id=acct.id, taken_at=STAMP, file_hash="1" * 8))
+    with pytest.raises(IntegrityError):
+        session.flush()

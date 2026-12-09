@@ -53,6 +53,9 @@ def upgrade() -> None:
         sa.Column("account_id", GUID(), sa.ForeignKey("accounts.id"), nullable=False),
         sa.Column("taken_at", sa.DateTime(timezone=True), nullable=False),
         sa.Column("file_hash", sa.String(64), nullable=False),
+        sa.UniqueConstraint(
+            "account_id", "taken_at", name="uq_position_snapshots_account_taken"
+        ),
     )
     op.create_table(
         "positions",
@@ -71,9 +74,7 @@ def upgrade() -> None:
         sa.Column("value", MONEY, nullable=False),
         sa.Column("currency", sa.String(3), nullable=False),
         sa.Column("source", sa.String(100), nullable=False),
-    )
-    op.create_index(
-        "ix_price_points_company_as_of", "price_points", ["company_id", "as_of"]
+        sa.UniqueConstraint("company_id", "as_of", name="uq_price_points_company_as_of"),
     )
     op.create_table(
         "financial_facts",
@@ -84,11 +85,9 @@ def upgrade() -> None:
         sa.Column("value", MONEY),
         sa.Column("currency", sa.String(3)),
         sa.Column("source", sa.String(100), nullable=False),
-    )
-    op.create_index(
-        "ix_financial_facts_company_kind",
-        "financial_facts",
-        ["company_id", "kind", "as_of"],
+        sa.UniqueConstraint(
+            "company_id", "kind", "as_of", name="uq_financial_facts_company_kind_as_of"
+        ),
     )
     op.create_table(
         "worth_ranges",
@@ -101,18 +100,13 @@ def upgrade() -> None:
         sa.Column("currency", sa.String(3), nullable=False),
         sa.Column("source", sa.String(100), nullable=False),
         sa.Column("rule_version", sa.String(30), nullable=False),
-    )
-    op.create_index(
-        "ix_worth_ranges_company_as_of", "worth_ranges", ["company_id", "as_of"]
+        sa.UniqueConstraint("company_id", "as_of", name="uq_worth_ranges_company_as_of"),
     )
 
 
 def downgrade() -> None:
-    op.drop_index("ix_worth_ranges_company_as_of", table_name="worth_ranges")
     op.drop_table("worth_ranges")
-    op.drop_index("ix_financial_facts_company_kind", table_name="financial_facts")
     op.drop_table("financial_facts")
-    op.drop_index("ix_price_points_company_as_of", table_name="price_points")
     op.drop_table("price_points")
     op.drop_table("positions")
     op.drop_table("position_snapshots")

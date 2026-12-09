@@ -3,14 +3,17 @@
 `gather_inputs` only selects. It has no clock (the day is an argument), makes no outside call and turns a
 NULL into "unknown" (None), never 0. A company shows up only if the newest snapshot of some account holds it.
 Quantities across accounts add exactly (Decimal). The statement's as-of is its oldest line's; its currency
-is the lines' own when they all agree, else the company's.
+is the lines' own when they all agree, else the company's (each money line keeps its own currency).
+`no_interest_paid` is True only when its stored value is exactly 1. Absent, NULL or any other value means
+"not asserted" and gives False, the non-flattering default (StatementIn has no unknown state for it).
+Every "latest" pick is deterministic: the tables refuse a duplicate (company, date) and the order has a stable tie-break.
 """
 
 from __future__ import annotations
 
 from collections import defaultdict
 from datetime import date
-from decimal import Decimal
+from decimal import Context, Decimal
 from typing import Any
 
 from sqlalchemy import select
@@ -37,9 +40,14 @@ SOURCE = "stored facts"
 _MONEY_KINDS = ("net_debt", "ebitda", "equity", "total_assets")
 
 
+_PLAIN_CONTEXT = Context(
+    prec=40
+)  # not the ambient context: a low ambient precision must not round
+
+
 def _plain(value: Decimal) -> Any:
     """The input models take amounts as strings (typed Decimal; their validator parses). Drop the column's trailing zeros (9.3500000000 -> 9.35)."""
-    return format(value.normalize(), "f")
+    return format(value.normalize(_PLAIN_CONTEXT), "f")
 
 
 def _held(session: Session) -> dict[object, Decimal]:
@@ -57,7 +65,9 @@ def _held(session: Session) -> dict[object, Decimal]:
         for pos in session.scalars(
             select(Position).where(Position.snapshot_id.in_(list(newest.values())))
         ):
-            totals[pos.company_id] += pos.quantity
+            totals[pos.company_id] = _PLAIN_CONTEXT.add(
+                totals[pos.company_id], pos.quantity
+            )
     return dict(totals)
 
 
@@ -65,7 +75,7 @@ def _latest_price(session: Session, company_id: object) -> PricePoint | None:
     return session.scalars(
         select(PricePoint)
         .where(PricePoint.company_id == company_id)
-        .order_by(PricePoint.as_of.desc())
+        .order_by(PricePoint.as_of.desc(), PricePoint.id)
         .limit(1)
     ).first()
 
@@ -75,7 +85,7 @@ def _statement(session: Session, company: Company) -> StatementIn | None:
     for fact in session.scalars(
         select(FinancialFact)
         .where(FinancialFact.company_id == company.id)
-        .order_by(FinancialFact.as_of.desc())
+        .order_by(FinancialFact.as_of.desc(), FinancialFact.id)
     ):
         newest.setdefault(fact.kind, fact)
     if not newest:
@@ -99,7 +109,8 @@ def _statement(session: Session, company: Company) -> StatementIn | None:
         interest_cover=_plain(cover.value)
         if cover and cover.value is not None
         else None,
-        no_interest_paid=bool(no_interest and no_interest.value),
+        # only a stored 1 asserts it; absent, NULL or any other value is "not asserted" (False)
+        no_interest_paid=no_interest is not None and no_interest.value == 1,
         equity=money("equity"),
         total_assets=money("total_assets"),
     )
@@ -109,7 +120,7 @@ def _worth(session: Session, company_id: object) -> WorthRangeIn | None:
     w = session.scalars(
         select(WorthRange)
         .where(WorthRange.company_id == company_id)
-        .order_by(WorthRange.as_of.desc())
+        .order_by(WorthRange.as_of.desc(), WorthRange.id)
         .limit(1)
     ).first()
     if w is None:

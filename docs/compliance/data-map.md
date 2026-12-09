@@ -13,10 +13,7 @@ Owner of the data and of this file: Faiz. Not legal advice.
 
 | Field | Table | Class | Needed by the game | Keep in v1 | Retention |
 |---|---|---|---|---|---|
-| ticker, name, sector, currency | `holdings` | financial, personal | yes | yes | until the owner deletes |
-| weight % | `positions` | financial | yes | yes | until deleted |
 | market value | computed, not stored as a column unless a spec says so | financial | yes (size of buildings) | derived from quantity and price | n/a |
-| last price and date | `prices` | public market data | yes | yes | UNKNOWN - owner: Faiz (suggest thin old rows) |
 | quantity (shares held) | `positions` | financial | yes: the backend multiplies it by today's price to get the value (Rule 1: arithmetic in code). Settled with the Architect's table list, round 2 | yes | until deleted |
 | cost basis, acquired date, position notes | none | financial, private | no. Gain or loss invites trading talk and the game shows none | **not stored in v1.** A spec must name the need first | n/a |
 | cash per account | `accounts` | financial | yes (if a cash room exists) | yes | until deleted |

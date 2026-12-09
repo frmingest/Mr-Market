@@ -11,13 +11,13 @@ import uuid
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import Date, DateTime, ForeignKey, Index, Numeric, String
+from sqlalchemy import Date, DateTime, ForeignKey, Numeric, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
 from app.models.types import GUID
 
-# The AC5 watcher fails a write that names one of these (S401-T5).
+# The AC5 watcher (planned in S401-T5, not built yet) is meant to fail a write that names one of these.
 WORLD_TABLES: tuple[str, ...] = (
     "companies",
     "accounts",
@@ -65,6 +65,11 @@ class Account(Base):
 
 class PositionSnapshot(Base):
     __tablename__ = "position_snapshots"
+    __table_args__ = (
+        UniqueConstraint(
+            "account_id", "taken_at", name="uq_position_snapshots_account_taken"
+        ),
+    )
 
     id: Mapped[uuid.UUID] = _id()
     account_id: Mapped[uuid.UUID] = mapped_column(
@@ -89,7 +94,9 @@ class Position(Base):
 
 class PricePoint(Base):
     __tablename__ = "price_points"
-    __table_args__ = (Index("ix_price_points_company_as_of", "company_id", "as_of"),)
+    __table_args__ = (
+        UniqueConstraint("company_id", "as_of", name="uq_price_points_company_as_of"),
+    )
 
     id: Mapped[uuid.UUID] = _id()
     company_id: Mapped[uuid.UUID] = _company_fk()
@@ -105,7 +112,9 @@ class FinancialFact(Base):
 
     __tablename__ = "financial_facts"
     __table_args__ = (
-        Index("ix_financial_facts_company_kind", "company_id", "kind", "as_of"),
+        UniqueConstraint(
+            "company_id", "kind", "as_of", name="uq_financial_facts_company_kind_as_of"
+        ),
     )
 
     id: Mapped[uuid.UUID] = _id()
@@ -119,7 +128,9 @@ class FinancialFact(Base):
 
 class WorthRange(Base):
     __tablename__ = "worth_ranges"
-    __table_args__ = (Index("ix_worth_ranges_company_as_of", "company_id", "as_of"),)
+    __table_args__ = (
+        UniqueConstraint("company_id", "as_of", name="uq_worth_ranges_company_as_of"),
+    )
 
     id: Mapped[uuid.UUID] = _id()
     company_id: Mapped[uuid.UUID] = _company_fk()
