@@ -109,10 +109,10 @@ export async function seedSave(page: Page, key: string, save: unknown): Promise<
 
 /**
  * MM_FAKE_API=1: answer /api/** from a fixture world file instead of the demo stack, for a laptop with no Postgres.
- * The file maps a path to its JSON body: { "/game/state": { ... }, "/settings/demo-mode": { "demo_mode": true } }.
+ * The file maps a path to its JSON body: { "/world": { ... } }; check_fixtures --write generates it from the sample town.
  * Any write gets 403, as demo mode does; an unknown path gets 404 and is reported. Aladdin's throw-away play specs each
  * wrote their own copy of such a stub (frontend/e2e/_play573.tmp.spec.ts and _playhall573.tmp.spec.ts carry the same map).
- * The backend CI job checks that this file equals what the backend's demo mode serves. FILL: path and world name.
+ * The backend CI job checks that this file equals what the backend's sample mode serves.
  */
 const WORLD_FILE = new URL(`../../../fixtures/worlds/${process.env.MM_WORLD ?? "sample-town"}.json`, import.meta.url);
 

@@ -84,8 +84,9 @@ CI is the gate; the hook is a help.
 ## 5. The demo world
 
 - One fixture world per scenario in `fixtures/worlds/` (for example `sample-town.json`): made-up companies, no real
-  data. The backend demo mode serves it in CI; `MM_FAKE_API=1` serves the same file from Playwright on a laptop without
-  Postgres. The backend job runs `python -m scripts.check_fixtures --check`, which checks that both agree and that the fixture holds no real ticker.
+  data. Sample mode (`SAMPLE_MODE=true`) serves the same town from the backend; `MM_FAKE_API=1` serves the file from
+  Playwright on a laptop without Postgres. The backend CI job runs `python -m scripts.check_fixtures --check`: it checks
+  the town inputs against the made-up names list, then that the file equals the server's answer.
 - Demo mode refuses every write with 403. `e2e/setup/stack.setup.ts` checks the stack is healthy, migrated and in demo
   mode before any browser test runs. Never point `E2E_API_URL` at a deployed backend.
 
