@@ -1,6 +1,6 @@
 # S901 tasks: Owner login, closed by default
 
-Spec: `specs/901-owner-login/specification.md`, rev 1. Plan: `specs/901-owner-login/plan.md`.
+Spec: `specs/901-owner-login/specification.md`, rev 2. Plan: `specs/901-owner-login/plan.md`.
 
 ## Tasks
 
@@ -44,10 +44,13 @@ Each task writes its failing `S901-ACn` tests first, then the code. "Faiz clicks
   - Scan every file in `dist`, any suffix: `login.html`, `version.json`, any `.map`. Sourcemaps stay off.
   - New searches: scrypt hash shape; a `VITE_` name (any case) with KEY, SECRET, TOKEN or PASS; each credential setting name; the `E2E_OWNER_PASSPHRASE` value, never printed, and "skipped" (never "pass") when absent. One unit test per search.
   - `ci.yml` passes the secret to the scan step.
-- [ ] S901-T10 Recovery steps and docs (S901-AC11) · after: S901-T8 · 2 h · #44 · Railway
+- [x] S901-T10 Recovery steps and docs (S901-AC11, retired in rev 2) · after: S901-T8 · 2 h · #44 · Railway
   - `recovery.md`: new hash with `make_hash`, set it in Railway, redeploy; what to check.
   - `docs/architecture.md` nginx lines follow plan decision 2; `data-map.md`: owner login becomes a setting, two rows added; `third-party-register.md` Railway row adds session token and caller hashes.
-  - Faiz runs the steps on the Railway test environment and records the date and test address in `evidence.md`.
+  - Rev 2 retires the Railway run; see S901-AC12.
+- [x] S901-T11 New hash lets the owner back in (S901-AC12) · after: S901-T10 · 1 h · engine-builder · #110
+  - `backend/tests/api/test_s901_recovery.py`: two app instances on one database. On the first, sign in, then fail until 429 (the lockout case). The second, on a new hash, shows each Then part, one test each: new passphrase signs in, old fails like a wrong one, the older session gets 401, old-hash failures no longer count (no 429).
+  - Expected to be test-only; if a part fails, the fix is in this task.
 
 ## Cross-spec
 
@@ -71,7 +74,8 @@ Each task writes its failing `S901-ACn` tests first, then the code. "Faiz clicks
 | S901-AC8 | S901-T9 | unit; CI |
 | S901-AC9 | S901-T4, S901-T7 | API; e2e |
 | S901-AC10 | S901-T5 | API |
-| S901-AC11 | S901-T10 | manual |
+| S901-AC11 | retired in rev 2 | none |
+| S901-AC12 | S901-T11 | API |
 | S001-AC18 | S901-T8 | smoke |
 | S001-AC19 | S901-T8 | unit |
 
