@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MOVER_RADIUS } from "../engine/move/mover";
 import { yardPlan } from "../places/practice-yard/plan";
 import { yardBoxes } from "./colliders";
 import { nearestTower, edgeDistance } from "./nearestTower";
@@ -50,12 +51,13 @@ describe("tower layout", () => {
       for (let j = i + 1; j < l.boxes.length; j++) expect(overlaps(l.boxes[i]!, l.boxes[j]!)).toBe(false);
   });
 
-  it("the figure (0.35 m radius) fits between towers and is not on a tower at spawn", () => {
+  it("the figure (0.35 m radius) passes between any two towers with 0.3 m to spare, and spawns clear", () => {
     const l = towerLayout(town(32, 1));
     const xs = [...new Set(l.placed.map((p) => p.x))].sort((a, b) => a - b);
     const zs = [...new Set(l.placed.map((p) => p.z))].sort((a, b) => a - b);
-    expect(xs[1]! - xs[0]! - FOG_FOOTPRINT).toBeGreaterThanOrEqual(0.7);
-    expect(zs[1]! - zs[0]! - FOG_FOOTPRINT).toBeGreaterThanOrEqual(0.7);
+    const need = 2 * MOVER_RADIUS + 0.3;
+    expect(xs[1]! - xs[0]! - FOG_FOOTPRINT).toBeGreaterThanOrEqual(need - 1e-9);
+    expect(zs[1]! - zs[0]! - FOG_FOOTPRINT).toBeGreaterThanOrEqual(need - 1e-9);
     for (const b of l.boxes) expect(yardPlan.spawn.z).toBeGreaterThan(b.maxZ);
   });
 

@@ -7,13 +7,13 @@ export const colours = {
   figure: "#e8d9b5",
   outline: "#2b2a28",
   // S302: one look per known wall state, and fog for any unknown (plan decision 3).
-  wallBasalt: "#3d4047",
-  wallGranite: "#9a9fa6",
-  wallBrick: "#a5523a",
-  wallTimber: "#b8894f",
-  wallRotted: "#5e6b3a",
-  wallNotApplicable: "#e6e1d3",
-  fog: "#bfc4c9",
+  wallBasalt: "#2f3238",
+  wallGranite: "#8a9099",
+  wallBrick: "#b5452c",
+  wallTimber: "#d9a05b",
+  wallRotted: "#3f3520",
+  wallNotApplicable: "#6f8fb3",
+  fog: "#f2f4f6",
 } as const;
 
 export type ColourToken = keyof typeof colours;

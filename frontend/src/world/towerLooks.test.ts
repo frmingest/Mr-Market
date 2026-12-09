@@ -40,6 +40,15 @@ describe("tower looks", () => {
     expect(new Set(hexes).size).toBe(7);
   });
 
+  it("S302-AC3: rotted is far darker than brick, so colour-blind players still tell them apart", () => {
+    expect(contrast(colours.wallBrick, colours.wallRotted)).toBeGreaterThanOrEqual(2);
+  });
+
+  it("S302-AC4: fog stands out from the ground and from every wall look", () => {
+    expect(contrast(colours.fog, colours.ground)).toBeGreaterThanOrEqual(1.5);
+    for (const t of Object.values(WALL_LOOKS)) expect(contrast(colours.fog, colours[t])).toBeGreaterThanOrEqual(1.5);
+  });
+
   it("S302-AC4: an unknown size is fog at 3 m, never tiny or the shortest step", () => {
     const look = towerLook(tower(null, "granite", { size: "no price" }));
     expect(look.fog).toBe(true);
@@ -81,3 +90,16 @@ describe("tower looks", () => {
     expect(towerLook(tower("small", "timber"))).toEqual({ fog: false, look: "wallTimber", height: 2.5, reason: null });
   });
 });
+
+/** WCAG contrast ratio between two six-digit hex colours. */
+function contrast(a: string, b: string): number {
+  const lum = (hex: string) => {
+    const [r, g, bl] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * bl!;
+  };
+  const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+  return (x! + 0.05) / (y! + 0.05);
+}
