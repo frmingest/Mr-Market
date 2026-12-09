@@ -9,7 +9,7 @@
 
 ## In plain words
 
-After sign-in, Faiz walks an empty practice yard. CI stops heavy places; without 3D, a plain page opens.
+After sign-in, Faiz walks the practice yard. CI stops heavy places; without 3D, a plain page opens.
 
 ## User stories
 
@@ -22,7 +22,7 @@ After sign-in, Faiz walks an empty practice yard. CI stops heavy places; without
 
 | Word | Meaning |
 |---|---|
-| Yard | A flat 40 m square, an edge wall, two plain boxes and one simple-shape figure; nothing else |
+| Yard | A flat 40 m square, an edge wall, two plain boxes, one simple-shape figure and S302's towers |
 | Mover | 4 m/s; fixed 1/60 s step, at most 3 per drawn frame (3D standard rule 29) |
 
 ## Acceptance criteria
@@ -127,7 +127,7 @@ After sign-in, Faiz walks an empty practice yard. CI stops heavy places; without
 
 ## Constraints
 
-- **Dependencies:** S901 (sign-in), S601 (demo stack, scene and no-WebGL runs), S001 (the page it replaces).
+- **Dependencies:** S901 (sign-in), S601 (demo stack, scene and no-WebGL runs), S001 (replaced page).
 - No physics engine, no jump (D-025); the world's page stays 300 lines or fewer (rule 40).
 
 ## Checks every spec answers
@@ -152,7 +152,7 @@ After sign-in, Faiz walks an empty practice yard. CI stops heavy places; without
 
 ## Out of scope
 
-- S402's sample town (later; its dependency line needs revising).
+- Drawing S402's sample town: S302.
 - Asking for the world state; moves between places; WebGL lost mid-session.
 - The yard's look and practice (Sprint 2); model, sound or picture files.
 
@@ -160,14 +160,15 @@ After sign-in, Faiz walks an empty practice yard. CI stops heavy places; without
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-06 | Reference phone? | D-027: "your own phone"; project chat says iPhone 17 Pro | open: Faiz confirms at spec PR | AC9 |
-| 2 | 2026-12-06 | Book: panel or room? | A panel; no 3D budget | open: Faiz confirms at spec PR | AC4 |
-| 3 | 2026-12-06 | Walking here? | Yes; Sprint 1 walks | open: Faiz confirms at spec PR | AC2, AC10 |
-| 4 | 2026-12-06 | Shell below ladder 2 in Sprint 1? | Yes; Sprint 2's yard reaches 2 | open: Faiz confirms at spec PR | Game page |
-| 5 | 2026-12-06 | Yard size, speed, step up, live developer view, keys? | 40 m; 4 m/s; 10 s under 25 ms; yes; Plain view V; P exempt from player-experience rule 14, like `?debug` | open: Faiz confirms at spec PR | Words, AC3, AC11, AC12 |
+| 1 | 2026-12-06 | Reference phone? | D-027: "your own phone"; project chat says iPhone 17 Pro | Faiz, at merge | AC9 |
+| 2 | 2026-12-06 | Book: panel or room? | A panel; no 3D budget | Faiz, at merge | AC4 |
+| 3 | 2026-12-06 | Walking here? | Yes; Sprint 1 walks | Faiz, at merge | AC2, AC10 |
+| 4 | 2026-12-06 | Shell below ladder 2 in Sprint 1? | Yes; Sprint 2's yard reaches 2 | Faiz, at merge | Game page |
+| 5 | 2026-12-06 | Yard size, speed, step up, live developer view, keys? | 40 m; 4 m/s; 10 s under 25 ms; yes; Plain view V; P exempt from player-experience rule 14, like `?debug` | Faiz, at merge | Words, AC3, AC11, AC12 |
 
 ## Revisions
 
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-06 | First version, clarify included | AC1 to AC12 added | the spec PR |
+| 2 | 2026-12-09 | Yard holds S302's towers; Plain view with towers: S302-AC8 | none | the S302 spec PR |

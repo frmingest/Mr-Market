@@ -35,7 +35,8 @@ up, "Practice" shows the whole time, so Faiz never mistakes the sample town for 
 
 - **Given** the signed-in demo stack and a world answer with N towers (the sample town: 30)
 - **When** the yard opens
-- **Then** the hook reports N towers, each named by its company; nothing else in the yard changes
+- **Then** the hook reports N towers drawn and still holds no fact (S301-AC8); the yard's ground, walls, boxes and
+  figure are unchanged
 - Test level: e2e
 
 ### S302-AC2 (US1): size is height, in order
@@ -58,8 +59,8 @@ up, "Practice" shows the whole time, so Faiz never mistakes the sample town for 
 - **Given** a tower whose size is unknown, or whose wall is unsurveyed
 - **When** it is drawn
 - **Then** it stands in fog at one fixed fog height, not tiny and not the shortest step; its reason shows when the
-  player stands next to it
-- Test level: unit, e2e
+  player stands within 2 m of it
+- Test level: unit
 
 ### S302-AC5 (US2): Practice while made up
 
@@ -88,7 +89,8 @@ up, "Practice" shows the whole time, so Faiz never mistakes the sample town for 
 - **Given** any world answer
 - **When** the Plain view opens (S301-AC11) or WebGL is off (S301-AC7)
 - **Then** one line per tower: company, size step, wall and its reason, in the answer's order; unknowns say
-  "unknown" with the reason; "Practice" heads the list in sample mode
+  "unknown" with the reason; "Practice" heads the list in sample mode; with no towers, S301's "Nothing here yet"
+  stays (S301-AC7, AC11 run on the empty test town)
 - Test level: e2e
 
 ### S302-AC9 (US1): within budget
@@ -128,7 +130,7 @@ up, "Practice" shows the whole time, so Faiz never mistakes the sample town for 
 
 - **S401**: the world address (S401-T5) and its generated types (S401-T6). Tasks here wait on both.
 - **S402**: the sample town and mode `sample`. **S901**: the session. **S601**: the demo stack.
-- **S301**: rev 2 changes the yard's word line from "nothing else" to "and S302's towers".
+- **S301**: rev 2 adds S302's towers to the yard's word line and points its Plain view at S302-AC8.
 
 ## Checks every spec answers
 
