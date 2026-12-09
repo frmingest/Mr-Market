@@ -52,7 +52,9 @@ def test_s901_ac6_migration_up_down_up_with_rows(cfg: Config) -> None:
                 "VALUES ('0123456789abcdef0123456789abcdef', '2026-12-01 12:00:00', 'c', 't')"
             )
         )
-    command.downgrade(cfg, "-1")
+    command.downgrade(
+        cfg, "0000"
+    )  # past later migrations, which do not touch these tables
     assert not NEW & tables(url)
     command.upgrade(cfg, "head")
     assert NEW <= tables(url)

@@ -11,7 +11,7 @@ Owner of the data and of this file: Faiz. Not legal advice.
 
 ## 2. What is stored
 
-| Field | Table (planned) | Class | Needed by the game | Keep in v1 | Retention |
+| Field | Table | Class | Needed by the game | Keep in v1 | Retention |
 |---|---|---|---|---|---|
 | ticker, name, sector, currency | `holdings` | financial, personal | yes | yes | until the owner deletes |
 | weight % | `positions` | financial | yes | yes | until deleted |
@@ -28,9 +28,18 @@ Owner of the data and of this file: Faiz. Not legal advice.
 | owner login: passphrase hash | none: a setting (`OWNER_PASSPHRASE_HASH`, in Railway, not in the database) | credential | yes | yes | until Faiz changes it (`specs/901-owner-login/recovery.md`) |
 | owner session: keyed hash of the cookie token, passphrase tag, created and last-used times | `owner_sessions` | credential | yes | yes | until sign-out, 30 days after sign-in, 7 days unused, or the passphrase hash or `SESSION_SECRET` changes (the row stays, but no longer works) |
 | failed login: keyed hash of the caller address, time, passphrase tag | `login_failures` | personal (an address, hashed) | yes (the guessing limit) | yes | 24 hours, then removed at the next failed login |
+| company: name, ticker, exchange, sector, instrument type, currency | `companies` | financial, personal (what Faiz owns) | yes | yes | until deleted |
+| account label and cash | `accounts` | financial, personal | yes | yes, no account number | until deleted |
+| position snapshot: account, time taken, hash of the import file | `position_snapshots` | financial | yes | yes, the hash only, never the file | until deleted |
+| quantity held, per snapshot | `positions` (`Numeric`) | financial | yes | yes | until deleted |
+| price point: value, currency, date, source | `price_points` (`Numeric`) | public market data | yes | yes | UNKNOWN - owner: Faiz |
+| statement line (net debt, EBITDA, interest cover, equity, total assets): value, currency, date, source; NULL means unknown | `financial_facts` (`Numeric`) | public filings | yes | yes | until deleted |
+| worth range: low, middle, high, currency, date, source, rule version | `worth_ranges` (`Numeric`) | derived | yes | yes | until deleted |
 | game state (rooms opened, settings) | `game_state` | low | yes | yes | until deleted |
 
 Today's Aladdin tables for comparison (opened 2026-12-02): `backend/app/models/holding.py`, `portfolio.py`, `account.py` (has `account_number`), `document.py`, `llm_prompt_log.py` (30 days retention default, `backend/app/config/settings.py:71`).
+
+S401-T4 (migration `0002`) adds the seven world tables above. No real rows are written outside tests; the gatherer (`backend/app/world/gather.py`) only reads, and makes no outside call. The earlier planned rows (`holdings`, `prices`) are replaced by `companies` and `price_points`. Weight % is not stored; the build derives it.
 
 ## 3. What leaves the app
 
