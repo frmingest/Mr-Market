@@ -1,0 +1,32 @@
+// Which tower the figure stands next to (S302-AC4, plan decision 8). Pure, no three.
+// Distance is from the figure's spot to the tower's square edge, not its centre.
+import type { PlacedTower } from "./towerLayout";
+
+export const REACH = 2;
+
+/** Distance from a point to a square of side `side` centred on (cx, cz); 0 inside it. */
+export function edgeDistance(x: number, z: number, cx: number, cz: number, side: number): number {
+  const h = side / 2;
+  const dx = Math.max(Math.abs(x - cx) - h, 0);
+  const dz = Math.max(Math.abs(z - cz) - h, 0);
+  return Math.hypot(dx, dz);
+}
+
+/** The closest tower within `reach` metres of its edge, or null. Ties go to the first in the answer's order. */
+export function nearestTower(
+  pos: { readonly x: number; readonly z: number },
+  placed: readonly PlacedTower[],
+  reach: number = REACH,
+): PlacedTower | null {
+  if (!Number.isFinite(pos.x) || !Number.isFinite(pos.z)) return null;
+  let best: PlacedTower | null = null;
+  let bestD = Infinity;
+  for (const t of placed) {
+    const d = edgeDistance(pos.x, pos.z, t.x, t.z, t.side);
+    if (d <= reach && d < bestD) {
+      best = t;
+      bestD = d;
+    }
+  }
+  return best;
+}
