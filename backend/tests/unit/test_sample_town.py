@@ -154,6 +154,10 @@ def judged() -> Any:
     return build_world(read_sample_inputs())
 
 
+PRICED = 24
+STALE = 3
+
+
 def test_s402_ac4_thirty_towers_pip_half_priced() -> None:
     towers = judged().towers
     assert len(towers) == 30
@@ -174,7 +178,7 @@ def test_s402_ac4_every_wall_bank_cover_drop() -> None:
         "not_applicable",
     }
     assert any(
-        "equity is" in (t.wall.reason or "") for t in towers
+        "of assets" in (t.wall.reason or "") for t in towers
     )  # a bank, judged on equity
     assert any(
         "one tier down" in (t.wall.reason or "") for t in towers
@@ -198,6 +202,7 @@ def test_s402_ac4_each_fog_case() -> None:
     no_statement = [t for t in towers if t.wall.value == "unsurveyed"]
     no_price = [t for t in towers if t.price.reason == "no price stored"]
     assert no_range and stale and no_statement and no_price
+    assert len(no_statement) == 4
     assert any(t in no_range for t in stale)  # stale and no range together
     for t in no_range + stale + no_statement + no_price:
         assert t.worth_range.reason or t.price.reason or t.wall.reason
@@ -213,6 +218,8 @@ def test_s402_ac4_place_later_with_reason() -> None:
 def test_s402_ac4_stale_from_asof_not_clock(monkeypatch: pytest.MonkeyPatch) -> None:
     import datetime as dt
 
+    import app.world.build as build_mod
+    import app.world.inputs as inputs_mod
     from app.world.inputs import read_sample_inputs
 
     class Later(dt.date):
@@ -222,8 +229,13 @@ def test_s402_ac4_stale_from_asof_not_clock(monkeypatch: pytest.MonkeyPatch) -> 
 
     inputs = read_sample_inputs()
     assert inputs.judged_on == load_sample_town().as_of
-    monkeypatch.setattr(dt, "date", Later)
+    # the names build.py and inputs.py actually use: a clock read there would see 2031
+    monkeypatch.setattr(build_mod, "date", Later)
+    monkeypatch.setattr(inputs_mod, "date", Later)
     state = judged()
     assert state.as_of == inputs.judged_on
-    assert any(t.price.reason == "price is older than 5 days" for t in state.towers)
-    assert sum(1 for t in state.towers if t.price.amount is not None) >= 15
+    assert sum(1 for t in state.towers if t.price.amount is not None) == PRICED
+    assert (
+        sum(1 for t in state.towers if t.price.reason == "price is older than 5 days")
+        == STALE
+    )

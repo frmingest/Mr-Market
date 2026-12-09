@@ -100,15 +100,17 @@ def test_s402_ac1_sample_answer_shape_mode_asof_places(
     assert "etag" in r.headers
 
 
-def test_s402_ac1_sample_answer_note_is_computed(sample_client: TestClient) -> None:
+def test_s402_ac1_sample_answer_note_matches_expected_note(
+    sample_client: TestClient,
+) -> None:
     body = sample_client.get("/api/world").json()
     assert body["note"] == EXPECTED_NOTE_V1
     again = sample_client.get("/api/world")
     assert again.json() == body  # the same town every time, whatever the request clock
 
 
-def test_s402_ac1_sample_answer_reads_no_stored_row(
-    sample_client: TestClient, factory: sessionmaker[Session]
+def test_s402_ac1_sample_answer_serves_thirty_towers_from_file(
+    sample_client: TestClient,
 ) -> None:
     """The stores hold no town, and the answer still has thirty towers: it came from the file."""
     assert len(sample_client.get("/api/world").json()["towers"]) == 30
