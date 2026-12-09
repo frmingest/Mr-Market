@@ -24,10 +24,10 @@ Undo: revert S901-T8, point Railway back at `frontend/`, `alembic downgrade -1`.
 | 1 | S901 creates `backend/app/main.py` (`create_app(settings, clock)`), `TimingMiddleware` without `Timing-Allow-Origin`; S401-T5 adds its router | S401 first | S401-T5 waits on S901 | 8 |
 | 2 | **Proposed.** One service: FastAPI serves the Vite build, `/version`, pages and `/api`. Root `Dockerfile` (Node build, Python runtime) and `railway.json` replace the frontend and backend ones. Replaces S001 plan decision 1 | nginx plus api | Headers and open list in one place pytest walks | 9 |
 | 3 | Server picks the page: a session gets `index.html` (world shell), else `login.html` (200, `no-store`, `Vary: Cookie`) | SPA asks `/api/auth/me` | S001-AC18: only its files and `/version` | 2, 9 |
-| 4 | Table `owner_sessions` (id, `token_hash`, `passphrase_tag`, `created_at`, `last_used_at`). Token `secrets.token_urlsafe(32)`, stored as HMAC-SHA256 (`SESSION_SECRET`). Cookie `__Host-mm_session`: HttpOnly, Secure, SameSite=Strict, Path=/, no Domain, Max-Age 30 days. Lookup rejects a row with another tag. `last_used_at` written at most once a minute | Signed cookie | AC6 sign-out; AC11 | 9 |
+| 4 | Table `owner_sessions` (id, `token_hash`, `passphrase_tag`, `created_at`, `last_used_at`). Token `secrets.token_urlsafe(32)`, stored as HMAC-SHA256 (`SESSION_SECRET`). Cookie `__Host-mm_session`: HttpOnly, Secure, SameSite=Strict, Path=/, no Domain, Max-Age 30 days. Lookup rejects a row with another tag. `last_used_at` written at most once a minute | Signed cookie | AC6 sign-out; AC12 | 9 |
 | 5 | Stdlib `hashlib.scrypt`, `scrypt$n$r$p$salt$hash`, `maxmem` 160 MiB. Production floor: n at least 2^17, r=8, p 1 to 4 (p adds time), salt 16 bytes. Runs in a threadpool; always hashes, even when empty; constant-time compare. Only production startup enforces it | argon2-cffi (new library), bcrypt | Slow and salted, no dependency | 7, 9 |
 | 6 | Failures in table `login_failures` (`at`, `caller_hash` = HMAC of the address, `passphrase_tag`), pruned after 24 h. A process lock serialises logins: one hash at a time. The 429 check returns before hashing; a 429 is not counted | Memory | Every merge redeploys (D-051) | 9 |
-| 7 | `passphrase_tag` = 16 hex of HMAC(`SESSION_SECRET`, `OWNER_PASSPHRASE_HASH`); rows with another tag do not count. Recovery (AC11): new hash in Railway, redeploy | A reset command | Clears counts and sessions at once | 9 |
+| 7 | `passphrase_tag` = 16 hex of HMAC(`SESSION_SECRET`, `OWNER_PASSPHRASE_HASH`); rows with another tag do not count. Recovery (AC12): new hash in Railway, redeploy | A reset command | Clears counts and sessions at once | 9 |
 | 8 | Caller = `X-Forwarded-For` entry `TRUSTED_PROXY_HOPS` from the right (default 1, Railway's edge). Missing or short: the peer, one shared bucket (fails closed). IPv6 by /64 | uvicorn proxy headers | Left entries are forgeable | 9 |
 | 9 | One ASGI `SessionGate`, before routing, sorts open, page or guarded (`auth/open_routes.py`). Guarded, no session: 401 `{"detail":"Sign in first"}`, `no-store`, never 404 or 304 | Router dependency | A dependency never runs for unknown paths | 9 |
 | 10 | Page: GET or HEAD outside `/api` whose `Accept` names `text/html`; `*/*` or none is not a page (401). Static: a normalised path to an existing file inside `dist/assets/`; escapes are guarded. `/assets/` chunks and world words stay public: no owner data | `index.html` for all | AC2: unknown non-pages get 401 | 9 |
@@ -85,7 +85,7 @@ No 3D: draw calls and phone tier unchanged. Login adds about 3 kB gzip (estimate
 
 - First: none. No new library. S402's write guard excepts login and logout.
 - Faiz sets CI secret `E2E_OWNER_PASSPHRASE` once; server setting `TEST_OWNER_PASSPHRASE` comes from it.
-- Railway: S901-T8 lists the steps; AC11 reuses its test environment.
+- Railway: S901-T8 lists the steps.
 - S901-T4 edits only the pre-merge e2e job, not `nightly`. S601 adds a `nightly-server` job reusing its server-start commands; whichever lands second rebases.
 - Cross-spec waits: `tasks.md`.
 
@@ -105,7 +105,7 @@ API: TestClient on `https://testserver`, SQLite, fake clock, low-cost hash, sess
 | S901-AC8 | CI; unit | one `test_s901_ac8_*` per search, `..._absent_value_prints_skipped` |
 | S901-AC9 | API; e2e | `test_s901_ac9_headers_200_401_404_405_422_500`, `..._no_cors`; "S901-AC9 other origin refused" |
 | S901-AC10 | API | `test_s901_ac10_no_secret_in_logs_rows_errors` |
-| S901-AC11 | manual | Faiz follows `recovery.md`, records it in `evidence.md` |
+| S901-AC12 | API | `test_s901_ac12_new_hash_lets_owner_in` (AC11 retired, rev 2) |
 | S001-AC18, AC19 | smoke; unit | renamed in S901-T8 |
 
 ## Reviewers
