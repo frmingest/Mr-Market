@@ -21,7 +21,10 @@ export default tseslint.config(
 );
 
 // S401-AC4: the server judges. world/ and plain/ (minus the practice yard, S501-AC8) hold no rule edges:
-// no comparison on, and no number made from, amount, low, middle or high; no import of the rules files.
+// Barred where amount, low, middle or high appear inside the expression: any comparison (< <= > >= === == !== !=),
+// arithmetic (+ - * / % **), unary + or -, Number(), parseFloat(), parseInt() and any Math.* call. Also barred:
+// importing the rules files. Allowed: showing the value as text, passing it as a prop, comparing other values.
+// Not caught: aliasing (const a = w.amount; a > 1) and indirect access. The lint is a tripwire; the server stays the judge.
 // A later config replaces the boundary imports rule, so plain/ repeats its boundary patterns here.
 function worldJudging(files, boundaryPatterns) {
   const names = "/^(amount|low|middle|high)$/";
@@ -34,7 +37,11 @@ function worldJudging(files, boundaryPatterns) {
       "no-restricted-syntax": [
         "error",
         { selector: `BinaryExpression[operator=/^(<|<=|>|>=)$/]:has(${named})`, message: msg },
-        { selector: `CallExpression[callee.name=/^(Number|parseFloat)$/]:has(${named})`, message: msg },
+        { selector: `BinaryExpression[operator=/^(===|==|!==|!=)$/]:has(${named})`, message: msg },
+        { selector: `BinaryExpression[operator=/^(\\+|-|\\*|\\/|%|\\*\\*)$/]:has(${named})`, message: msg },
+        { selector: `UnaryExpression[operator=/^(\\+|-)$/]:has(${named})`, message: msg },
+        { selector: `CallExpression[callee.name=/^(Number|parseFloat|parseInt)$/]:has(${named})`, message: msg },
+        { selector: `CallExpression[callee.object.name="Math"]:has(${named})`, message: msg },
       ],
       "no-restricted-imports": ["error", {
         patterns: [

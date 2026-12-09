@@ -22,6 +22,27 @@ describe("S401-AC4: rules stay out of the browser", () => {
     expect(await lint("export const ok = (a: number, b: number) => a < b && String(a);", "src/world/x.ts")).toHaveLength(0);
   });
 
+  it("S401-AC4: lint refuses equality, arithmetic, unary, parseInt and Math on the names", async () => {
+    const bad = [
+      "w.amount === 0", "w.amount == 0", "w.low !== 1", "w.high != 1",
+      "w.amount + 1", "w.amount - 1", "w.middle * 2", "w.low / 2", "w.high % 2", "w.amount ** 2",
+      "2 + w.amount", "+w.amount", "-w.low",
+      "parseInt(w.high)", "Math.round(w.amount)", "Math.max(w.low, 1)", "Math.floor(w.middle)",
+    ];
+    for (const file of ["src/world/x.ts", "src/plain/x.ts"]) {
+      for (const expr of bad) {
+        const code = `export const a = (w: { amount: number; low: number; middle: number; high: number }) => ${expr};`;
+        expect(await lint(code, file), `${file}: ${expr}`).toHaveLength(1);
+      }
+    }
+  });
+
+  it("S401-AC4: lint allows plain compares, text rendering and props", async () => {
+    expect(await lint("export const a = (x: number, y: number) => x === y || x + y > 0 || Math.max(x, y);", "src/world/x.ts")).toHaveLength(0);
+    expect(await lint("export const a = (w: { amount: string }) => <b>{w.amount}</b>;", "src/world/x.tsx")).toHaveLength(0);
+    expect(await lint("export const a = (w: { amount: string }) => <Tag value={w.amount} />;", "src/plain/x.tsx")).toHaveLength(0);
+  });
+
   it("S401-AC4: lint refuses a rules import", async () => {
     expect(await lint('import r from "../contract/rules_v1";\nexport default r;', "src/world/x.ts")).toHaveLength(1);
     expect(await lint('import r from "../world_rules";\nexport default r;', "src/plain/x.ts")).toHaveLength(1);
