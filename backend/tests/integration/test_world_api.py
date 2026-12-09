@@ -268,3 +268,113 @@ def test_s401_ac9_world_not_on_open_list() -> None:
         open_routes.classify("GET", "/api/world", "text/html", assets_dir=None)
         == "guarded"
     )
+
+
+# ---- S401-AC2: the fixed shape ----------------------------------------------------------------
+
+
+def _resolve(doc: dict, node: dict) -> dict:  # type: ignore[type-arg]
+    while "$ref" in node:
+        target = doc
+        for part in node["$ref"].removeprefix("#/").split("/"):
+            target = target[part]
+        node = target
+    return node
+
+
+def _violations(doc: dict, node: dict, value: object, at: str = "$") -> list[str]:  # type: ignore[type-arg]
+    """A small JSON-schema reader for what pydantic writes: no new dependency."""
+    node = _resolve(doc, node)
+    if "anyOf" in node:
+        tries = [_violations(doc, n, value, at) for n in node["anyOf"]]
+        return [] if any(not t for t in tries) else [f"{at}: matches no alternative"]
+    if "const" in node and value != node["const"]:
+        return [f"{at}: not {node['const']!r}"]
+    if "enum" in node and value not in node["enum"]:
+        return [f"{at}: {value!r} not in enum"]
+    kind = node.get("type")
+    if kind == "null":
+        return [] if value is None else [f"{at}: want null"]
+    if kind == "object":
+        if not isinstance(value, dict):
+            return [f"{at}: want object"]
+        props = node.get("properties", {})
+        out = [f"{at}.{k}: missing" for k in node.get("required", []) if k not in value]
+        if node.get("additionalProperties") is False:
+            out += [f"{at}.{k}: extra key" for k in value if k not in props]
+        for k, v in value.items():
+            if k in props:
+                out += _violations(doc, props[k], v, f"{at}.{k}")
+        return out
+    if kind == "array":
+        if not isinstance(value, list):
+            return [f"{at}: want array"]
+        return [
+            m
+            for i, v in enumerate(value)
+            for m in _violations(doc, node.get("items", {}), v, f"{at}[{i}]")
+        ]
+    wanted = {
+        "string": str,
+        "integer": int,
+        "boolean": bool,
+        "number": (int, float),
+    }.get(kind or "")
+    if wanted is not None and (
+        not isinstance(value, wanted) or (kind != "boolean" and isinstance(value, bool))
+    ):
+        return [f"{at}: want {kind}"]
+    return []
+
+
+def _contract() -> dict:  # type: ignore[type-arg]
+    import json
+
+    from scripts.export_openapi import CONTRACT
+
+    return json.loads(CONTRACT.read_text(encoding="utf-8"))  # type: ignore[no-any-return]
+
+
+def test_s401_ac2_response_matches_schema(signed_in: TestClient) -> None:
+    doc = _contract()
+    schema = doc["paths"]["/api/world"]["get"]["responses"]["200"]["content"][
+        "application/json"
+    ]["schema"]
+    r = signed_in.get("/api/world")
+    assert r.status_code == 200
+    assert _violations(doc, schema, r.json()) == []
+
+
+def test_s401_ac2_checker_catches_a_changed_shape(signed_in: TestClient) -> None:
+    doc = _contract()
+    schema = doc["paths"]["/api/world"]["get"]["responses"]["200"]["content"][
+        "application/json"
+    ]["schema"]
+    body = signed_in.get("/api/world").json()
+    body["surprise"] = 1
+    del body["note"]
+    body["towers"][0]["size"] = 5
+    found = _violations(doc, schema, body)
+    assert "$.surprise: extra key" in found
+    assert "$.note: missing" in found
+    assert any(m.startswith("$.towers[0].size") for m in found)
+
+
+def test_s401_ac2_openapi_is_current() -> None:
+    from scripts.export_openapi import CONTRACT, build_contract
+
+    assert CONTRACT.read_text(encoding="utf-8") == build_contract()
+    assert build_contract() == build_contract()
+
+
+def test_s401_ac2_check_flag_fails_on_stale_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from scripts import export_openapi
+
+    stale = tmp_path / "openapi.json"
+    stale.write_text("{}\n", encoding="utf-8")
+    monkeypatch.setattr(export_openapi, "CONTRACT", stale)
+    assert export_openapi.main(["--check"]) == 1
+    assert export_openapi.main([]) == 0
+    assert export_openapi.main(["--check"]) == 0

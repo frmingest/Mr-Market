@@ -9,7 +9,7 @@
 
 ## In plain words
 
-After sign-in, Faiz walks an empty practice yard. CI stops heavy places; without 3D, a plain page opens.
+After sign-in, Faiz walks the practice yard. CI stops heavy places; without 3D, a plain page opens.
 
 ## User stories
 
@@ -22,7 +22,7 @@ After sign-in, Faiz walks an empty practice yard. CI stops heavy places; without
 
 | Word | Meaning |
 |---|---|
-| Yard | A flat 40 m square, an edge wall, two plain boxes and one simple-shape figure; nothing else |
+| Yard | A flat 40 m square, an edge wall, two plain boxes, one simple-shape figure and S302's towers |
 | Mover | 4 m/s; fixed 1/60 s step, at most 3 per drawn frame (3D standard rule 29) |
 
 ## Acceptance criteria
@@ -83,7 +83,7 @@ After sign-in, Faiz walks an empty practice yard. CI stops heavy places; without
 
 - **Given** WebGL off, or a forced error before ready on two starts
 - **When** the game page opens
-- **Then** the Plain page shows "Practice yard" and "Nothing here yet", with no console error
+- **Then** the Plain page shows "Practice yard" and "Nothing here yet" (towers: S302-AC8), with no console error
 - **And** the canvas names the place and how to move; a polite live region says the name once
 - **And** with labels off (rule 50) the name plate hides; the canvas still names the place
 - **And** under reduced motion active loops are 0 and no fade runs; no audio context is created
@@ -93,7 +93,7 @@ After sign-in, Faiz walks an empty practice yard. CI stops heavy places; without
 
 - **Given** any player in the yard
 - **When** they press V (or tap the visible "Plain view" button), then do it again
-- **Then** the Plain view opens ("Practice yard", "Nothing here yet"), then the yard returns; both input paths tested; one control in both views (rule 37; player-experience rule 32)
+- **Then** the Plain view opens ("Practice yard", "Nothing here yet"; towers: S302-AC8), then the yard returns; both input paths tested; one control in both views (rule 37; player-experience rule 32)
 - Test level: e2e (desktop and phone)
 
 ### S301-AC8 (US4): the test hook
@@ -121,13 +121,13 @@ After sign-in, Faiz walks an empty practice yard. CI stops heavy places; without
 
 | State | Covered by |
 |---|---|
-| Empty; unknown; return visit | AC1, AC7, AC11: no facts, nothing stored |
+| Empty; unknown; return visit | AC1, AC7, AC11; facts: S302 |
 | Error; reduced motion; screen reader; labels off | AC7 |
 | Phone, portrait | 390 x 844, landscape untested: AC2, AC3, AC5, AC9 |
 
 ## Constraints
 
-- **Dependencies:** S901 (sign-in), S601 (demo stack, scene and no-WebGL runs), S001 (the page it replaces).
+- **Dependencies:** S901 (sign-in), S601 (demo stack, scene and no-WebGL runs), S001 (replaced page).
 - No physics engine, no jump (D-025); the world's page stays 300 lines or fewer (rule 40).
 
 ## Checks every spec answers
@@ -143,7 +143,7 @@ After sign-in, Faiz walks an empty practice yard. CI stops heavy places; without
 
 | Field | Answer |
 |---|---|
-| Visual verb + scene | Arrive and walk: an empty yard |
+| Visual verb + scene | Arrive and walk: the yard |
 | Real fact shown visually | None yet |
 | Identity score target (0 to 3) | 0: a shell (clarification 4) |
 | Main task and taps from a cold load | Walk: 0 taps after sign-in |
@@ -152,9 +152,9 @@ After sign-in, Faiz walks an empty practice yard. CI stops heavy places; without
 
 ## Out of scope
 
-- S402's sample town (later; its dependency line needs revising).
-- Asking for the world state; moves between places; WebGL lost mid-session.
-- The yard's look and practice (Sprint 2); model, sound or picture files.
+- Drawing S402's sample town: S302.
+- Moves between places; WebGL lost mid-session.
+- The yard's look and practice (Sprint 2); model, sound, picture files.
 
 ## Clarifications log
 
@@ -171,3 +171,4 @@ After sign-in, Faiz walks an empty practice yard. CI stops heavy places; without
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-06 | First version, clarify included | AC1 to AC12 added | the spec PR |
+| 2 | 2026-12-09 | Pointers to S302 | none | S302's |
