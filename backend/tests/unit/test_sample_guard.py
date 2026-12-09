@@ -36,6 +36,8 @@ def test_s402_ac7_refuses_write_table() -> None:
             assert not refuses_write(method, path, False), (method, path)
         assert not refuses_write(method.lower(), "/api/auth/login", True)
         assert refuses_write(method.lower(), "/api/holdings", True)
+        # Plan decision 4: exempt paths match after normalising; the case-sensitive router then 404s or redirects.
+        assert not refuses_write(method, "/API/Auth/Login/", True)
 
 
 def test_s402_ac7_reads_pass_in_sample_mode() -> None:
