@@ -9,9 +9,9 @@
 
 ## In plain words
 
-After sign-in, the yard asks the server for the one world answer (S401) and draws one simple tower per company:
-its height says its size, its wall says its wall, and unknowns stand in fog. When the answer says the town is made
-up, "Practice" shows the whole time, so Faiz never mistakes the sample town for his holdings.
+After sign-in, the yard draws one simple tower per company from the world answer (S401): height says size,
+colour says wall, unknowns stand in fog. When the town is made up, "Practice" stays on screen, so Faiz never
+mistakes the sample town for his holdings.
 
 ## User stories
 
@@ -122,7 +122,7 @@ up, "Practice" shows the whole time, so Faiz never mistakes the sample town for 
 | Error or offline; signed out | AC6 |
 | First visit and return visit | AC1 (S401-AC6's 304 draws the same towers) |
 | Phone, portrait | AC5, AC9, AC10 |
-| Reduced motion | No tower moves; fog does not drift (S301-AC7) |
+| Reduced motion | Nothing moves (S301-AC7) |
 | Screen reader | AC5, AC8 |
 
 ## Constraints
@@ -142,7 +142,7 @@ up, "Practice" shows the whole time, so Faiz never mistakes the sample town for 
 | Check | Answer |
 |---|---|
 | **Nudge check.** | No: towers show what is held, never a price move, a timer or a reward |
-| **Data check.** | Shows names, size steps, walls and reasons from the world answer; stores and sends nothing new; no new library |
+| **Data check.** | Shows the answer's names, size steps, walls and reasons; stores and sends nothing; no new library |
 | **Truth check.** | Every look comes from the answer's tested classes; unknown is fog with its reason |
 | **Name check.** | Names come from the made-up name list in sample mode; "Practice" passes the banned-word lint. No art |
 
@@ -161,7 +161,7 @@ up, "Practice" shows the whole time, so Faiz never mistakes the sample town for 
 
 - Mood, worth range and price on the tower (S101 and later specs).
 - Lands, doors or moving between places (Sprint 4 and S2xx).
-- Models, textures, sound; names floating over every tower.
+- Models, textures, sound; name plates on towers.
 
 ## Clarifications log
 
