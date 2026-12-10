@@ -15,7 +15,7 @@ which agents cannot edit: Faiz adds it in the task PR. No task edits `ci.yml`.
   - Tests first in `backend/tests/unit/test_mood_rule.py`: every AC2 and AC17 to AC20 name in the plan's test plan, Pip's range 8, 10, 12 `COIN`, today 2026-12-01, the AST scans for clock calls and floats.
   - Freeze lines: `tables/mood_v1.py` and `world_rules/mood_v1.py`.
   - If it runs past 4 h, split: T1a the table and its tests (part of AC20's currency cases), T1b the rule. Both land before S401-T8.
-- [ ] S501-T2 Which mood changes count, frozen alone; server words check (S501-AC23, S501-AC24 server half) · after: S501-T1 · 1.5 h · engine-builder · Faiz clicks · #N
+- [x] S501-T2 Which mood changes count, frozen alone; server words check (S501-AC23, S501-AC24 server half) · after: S501-T1 · 1.5 h · engine-builder · Faiz clicks · #132
   - `backend/app/engine/world_rules/mood_change_v1.py`: `counts_as_change(last, today) -> bool` (plan decision 7).
   - Tests: `test_s501_ac23_thirty_six_pairs_six_count` in `backend/tests/unit/test_mood_change.py`; `test_s501_ac24_values_and_reasons_no_banned_word` in `backend/tests/unit/test_mood_words.py` (every reason the rule can give, N = 6 and 181, via `scripts/check_words.py` and the ET-9 pattern).
   - Freeze line: `world_rules/mood_change_v1.py`.
