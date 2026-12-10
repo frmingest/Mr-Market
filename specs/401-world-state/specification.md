@@ -53,7 +53,7 @@ Aladdin's tested rules as v1, with a provenance line (rules 3, 9). Each wall's r
 
 - **Given** the same inputs and rule versions
 - **When** the state is built twice
-- **Then** bodies and ETags match; a lint bars src/world and src/plain from rule thresholds and amount comparisons (practice yard: S501-AC8)
+- **Then** bodies and ETags match; a lint bars src/world and src/plain from rule thresholds and amount comparisons (practice yard: S102)
 - Checked by: unit, lint.
 
 ### S401-AC5 (US1, US4): reads never fetch, within budget
@@ -160,3 +160,4 @@ Aladdin's tested rules as v1, with a provenance line (rules 3, 9). Each wall's r
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-03 | First version, split at Clarify; plan-gate revisions | AC1 to AC12 (rest to S402); AC1, 4 to 7, 9, 11, 12 revised | the spec PR |
+| 2 | 2026-12-10 | References to retired S501 criteria point at live ones (AC4: practice yard is S102) | none | the S501 spec PR |

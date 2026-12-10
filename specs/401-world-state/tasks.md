@@ -15,7 +15,7 @@ criterion it proves. A box is ticked in the task's own PR, and the line lists on
 - [x] S401-T5 The world address, closed when signed out (S401-AC1, S401-AC5, S401-AC6, S401-AC9) · after: S401-T4, S402-T1, S901's session dependency · 3 h · engine-builder · #24
 - [x] S401-T6 Fixed contract and generated browser types (S401-AC2) · after: S401-T5 · 3 h · engine-builder · Faiz clicks · #25
 - [x] S401-T7 Lint that keeps rules out of the browser (S401-AC4) · after: S401-T6 · 2 h · world-builder · #26
-- [ ] S401-T8 Real mood and price-age limit from S501 (S401-AC3) · after: S401-T3, S402-T4, S501's mood and limit · 2 h · engine-builder
+- [ ] S401-T8 Real mood and price-age limit from S501 (S401-AC3) · after: S401-T3, S402-T4, S501-T1 · 2 h · engine-builder
 - [x] S401-T9 Server timing script and its CI step (S401-AC10 tooling) · after: S401-T6 · 1.5 h · engine-builder · Faiz clicks · #28
 
 Blocked lines:
@@ -63,10 +63,10 @@ What each task holds:
   contract" in `types.gen.test.ts`. Faiz clicks: `.github/workflows/ci.yml` gains `export_openapi --check` and
   `gen:types` with `git diff --exit-code`.
 - **S401-T7.** Edit `frontend/eslint.config.js` as the plan's table says. Tests first, in
-  `frontend/src/lint/worldLint.test.ts`: the four "S401-AC4: ..." cases. The practice yard (S501-AC8) has no folder
+  `frontend/src/lint/worldLint.test.ts`: the four "S401-AC4: ..." cases. The practice yard (S102) has no folder
   until S305; the ignore follows that name, and the "skips the practice yard" test uses it.
 - **S401-T8.** Replace the mood stub with S501's mood rule and `price_age_stub.py` with S501's limit; set
-  `rules_version.mood`. Add the Asleep fog cases to `test_world_build.py` first, which completes AC3. If S501's limit is
+  `rules_version.mood`. Add the Asleep fog cases to a new `test_world_asleep.py` first, which completes AC3. If S501's limit is
   not 5 days, the six-day test changes in this PR.
 - **S401-T9.** Add `backend/scripts/time_world.py` (stdlib GETs, cookie from `WORLD_COOKIE`, never printed; prints count,
   p50, p95) and its unit test first, which checks no cookie or amount reaches the output. Faiz clicks: a reporting-only
@@ -81,7 +81,7 @@ One task closes each criterion; named parts land earlier. AC10 is closed by Faiz
 |---|---|---|---|---|
 | S401-AC1 | S401-T5 | API | `backend/tests/integration/test_world_api.py` | |
 | S401-AC2 | S401-T6 | API and Vitest | `test_world_api.py`; `frontend/src/api/types.gen.test.ts` | |
-| S401-AC3 | S401-T8 | unit | `backend/tests/unit/test_world_build.py` | T3: first half (three fog cases in full, stale-price fog, six-day price); T8: Asleep |
+| S401-AC3 | S401-T8 | unit | `backend/tests/unit/test_world_build.py`, `test_world_asleep.py` (T8) | T3: first half (three fog cases in full, stale-price fog, six-day price); T8: Asleep |
 | S401-AC4 | S401-T7 | lint unit | `frontend/src/lint/worldLint.test.ts` | T3: same inputs, same body and ETag |
 | S401-AC5 | S401-T5 | API | `test_world_api.py` (15 queries, 150 KB gzip, normal CI) | |
 | S401-AC6 | S401-T5 | API | `test_world_api.py` | |

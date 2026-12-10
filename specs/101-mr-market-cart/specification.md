@@ -20,7 +20,7 @@ Mr Market stands at your gate with a cart and a chalk slate. His face shows one 
 
 ## Acceptance criteria
 
-The zone cut-offs, the mood bands, the "Masked" and "Asleep" rules, and the staleness days are defined by **S501**. This spec never restates them. A test here reads the S501 rule contract; it does not copy numbers.
+The zone cut-offs, the mood bands, the "Masked" and "Asleep" rules, and the staleness days are defined by **S501**. This spec never restates them. A test here reads the S501 rule contract; it does not copy numbers. A **stored frame** is one night's saved copy of every tower's facts and mood; storing it is out of scope here.
 
 ### S101-AC1 (US1): the cart shows the mood S501 gives
 
@@ -141,6 +141,34 @@ The zone cut-offs, the mood bands, the "Masked" and "Asleep" rules, and the stal
 - **Then** the first answer is close to "a man who shouts prices; you don't have to listen", and the second is no
 - Who looks: the playtester
 
+### S101-AC18 (US1): he waits to be visited
+
+- **Given** the owner is away from the game, or stands at the cart for one minute
+- **When** time passes or a new price is stored
+- **Then** no notification, badge, count, timer or "today only" appears anywhere, and the mood and price on screen change only on a reload or a new world answer, never live
+- Test level: e2e
+
+### S101-AC19 (US3): listed by name
+
+- **Given** several towers with different moods
+- **When** any list of them is shown
+- **Then** it is in name order, and no sort, filter or count is by mood or room
+- Test level: unit
+
+### S101-AC20 (US3): no celebration on a price event
+
+- **Given** a tower whose mood differs between two stored frames
+- **When** the cart updates
+- **Then** no cheer, confetti, sound or reward fires, and no code reads a later price to score an earlier answer
+- Test level: unit (no celebration); static lint check (no later price read to score an earlier answer)
+
+### S101-AC21 [manual] (US4): six looks in greyscale
+
+- **Given** Gloomy, Glum, Cheery, Giddy, Masked and Asleep on a phone in portrait
+- **When** the playtester views them in greyscale
+- **Then** each of the six is told apart by its pose or prop alone
+- Who looks: the playtester at look-and-judge
+
 ## States that are easy to forget
 
 | State | Covered by |
@@ -148,8 +176,8 @@ The zone cut-offs, the mood bands, the "Masked" and "Asleep" rules, and the stal
 | Empty (no towers) | Empty cart, "No towers to price yet": S101-AC4 with zero towers (the import screen is out of scope) |
 | Unknown data | S101-AC2, AC3, AC11 |
 | Error or offline | S101-AC15 |
-| First visit and return visit | S101-AC8: with no earlier frame the card does not open and the cart simply shows his mood |
-| Phone, portrait | S101-AC6, AC7 |
+| First visit and return visit | S101-AC8: with no earlier frame the card does not open and the cart simply shows his mood; S101-AC18 |
+| Phone, portrait | S101-AC6, AC7, AC21 |
 | Reduced motion | S101-AC16 |
 | Screen reader | S101-AC16 |
 
@@ -195,9 +223,11 @@ The zone cut-offs, the mood bands, the "Masked" and "Asleep" rules, and the stal
 | 2 | | Is the price-move line shown at all, even in the Plain view? (README decision 5) | Recommended (R19, D-G5): Plain view only, always paired with the worth-move line | open | AC9 |
 | 3 | | Does a chosen answer on the card write a dated journal line? Economy says yes; the Game Director's gate writes nothing | Recommended (R20): yes, one dated journal line and no reward; closing the card writes nothing | open | |
 | 4 | | Whose answer choices: the Game Director's or Economy's? | Recommended (R22): the Game Director's set, where "Can't tell yet" counts as right; S501 aligns | open | |
+| 5 | 2026-12-10 | S501 is over its word budget; which of its cart rules belong here? | S501-AC10, AC11, AC13, AC14, AC15 become AC18 to AC21; S501-AC12 was already AC9; S501-AC16's Practice board is S102's. "Stored frame" is defined here once. Which mood changes count: S501-AC23 (row 1 stays open for Faiz) | sources: S501 rev 2, spec-writing skill | AC18 to AC21 |
 
 ## Revisions
 
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | | First version | | #N |
+| 2 | 2026-12-10 | Cart quiet rules moved in from S501; "stored frame" defined | Added AC18 to AC21 | the S501 spec PR |

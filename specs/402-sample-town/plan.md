@@ -72,7 +72,7 @@ Aladdin paths checked with `ls` at `7ced1af`.
 ## Dependencies
 
 - S402-T1 needs nothing. Later tasks need S401-T3 (build), S401-T5 (route, seam, write watcher).
-- **S501-AC3** needs a follow-up revision that accepts `COIN`, and **S401-T8** must bring S501's moods. Until both land, every sample tower is Masked.
+- **S501-AC20** accepts `COIN`; **S401-T8** must bring S501's moods into the build. Until S401-T8 lands, every sample tower is Masked.
 - **S301** needs a follow-up revision: a criterion that draws S401's towers and shows Practice when mode is `sample`.
 - New libraries: none. Settings: none new.
 
@@ -94,7 +94,7 @@ API tests reuse S901's `TestClient`, SQLite, `make_settings(sample_mode=True)` a
 
 ## Tasks (for `tasks.md`)
 
-T1 name list, town file, input models, data-map line, section 7 fix (AC3; 3 h). T2 sample source, seam, AC4 without moods (AC1, AC2; 3 h; after S401-T5). T3 guard, route-walk helper, `reads=True` watcher (AC6, AC7, AC9; 3 h; after T2, S401-T5 and S901-T3). T4 `check_fixtures`, generated file, `fixtures.ts` default (AC5; 2 h; after T2). T5 moods, freeze line (AC4; 1.5 h; after S401-T8, S501-AC3 revision, T4).
+T1 name list, town file, input models, data-map line, section 7 fix (AC3; 3 h). T2 sample source, seam, AC4 without moods (AC1, AC2; 3 h; after S401-T5). T3 guard, route-walk helper, `reads=True` watcher (AC6, AC7, AC9; 3 h; after T2, S401-T5 and S901-T3). T4 `check_fixtures`, generated file, `fixtures.ts` default (AC5; 2 h; after T2). T5 moods, freeze line (AC4; 1.5 h; after S401-T8, T4).
 
 ## Reviewers this plan needs
 
@@ -107,7 +107,7 @@ Revert task PRs, newest first. No migration.
 ## Risks and open questions
 
 - **AC8 waits for S301.** It cannot be judged until the S301 revision (Dependencies) is built.
-- **COIN.** Until the S501-AC3 revision and S401-T8 land, the six-moods test fails by design.
+- **COIN.** S501-AC20 accepts `COIN`. Until S401-T8 lands, the six-moods test fails by design.
 - **Freeze order.** T5 freezes after T4 generated the browser file. Any town fix in T5 must rerun `--write` first.
 - S401-T8 must run `--write`, or `--check` turns CI red.
 - If S901's gate treats `//api/holdings` as a page, signed out gets the login page, not 401. That is an S901 finding.
