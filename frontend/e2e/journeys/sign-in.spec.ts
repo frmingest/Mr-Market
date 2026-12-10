@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import type { APIRequestContext, BrowserContext, Page } from "@playwright/test";
 import { loginWords } from "../../src/data/words/login";
 import { FAKE_API } from "../../playwright.auth";
-import { expect, test } from "../support/fixtures";
+import { expect, test, towerCount, worldReady } from "../support/fixtures";
 
 /**
  * Sign-in, sign-out and one origin (S901-AC1, S901-AC3, S901-AC6, S901-AC9), in the browser, on the gated demo stack.
@@ -213,6 +213,10 @@ test("S901-AC6: a session ended on the server shows the login screen mid-use, an
   await signInByCode(context);
   await page.goto("/");
   await expectWorld(page);
+  // The yard asks for the world once (S302-T3). Let that answer land first, so it cannot race the session ending below:
+  // a late 401 there reloads the page on its own and writes a console error the guard rejects.
+  await worldReady(page);
+  await expect.poll(() => towerCount(page), { message: "the world answer has arrived" }).not.toBeNull();
 
   // End the session from a second client: the browser keeps its cookie, so only the server's side has ended.
   const other = await otherClient(context, baseURL ?? "", (o) => playwright.request.newContext(o));
@@ -221,9 +225,8 @@ test("S901-AC6: a session ended on the server shows the login screen mid-use, an
   expect(await sessionCookies(context), "the browser still holds the old cookie").toHaveLength(1);
 
   expect((await page.request.get("/api/auth/me")).status(), "the next world request is refused").toBe(401);
-  // The app makes no world request yet that could hit a 401 mid-use: the in-page switch to the login screen waits for the
-  // first world request (S401). Until then a reload is the next request the page makes. The 30-day and 7-day expiry rules are
-  // covered by the API tests with a fake clock, not here.
+  // The yard asks for the world only when it opens, so the next request the page makes is this reload. The 30-day and
+  // 7-day expiry rules are covered by the API tests with a fake clock, not here.
   await page.reload();
   await expect(field(page)).toBeVisible();
   await expect(page.getByRole("button", { name: loginWords.signOut })).toHaveCount(0);
