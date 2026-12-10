@@ -12,13 +12,13 @@ criterion it proves. A box is ticked in the task's own PR, and the line lists on
 - [x] S402-T2 Sample mode serves the town through S401's build (S402-AC1, S402-AC2; AC4 without moods) · after: S402-T1, S401-T5 · 3 h · engine-builder · #101
 - [x] S402-T3 Sample writes refused, signed out sees nothing, real tables untouched (S402-AC6, S402-AC7, S402-AC9) · after: S402-T2, S401-T5 · 3 h · engine-builder · #102
 - [x] S402-T4 One generated browser copy, checked in CI (S402-AC5) · after: S402-T2 · 2 h · engine-builder · #103
-- [ ] S402-T5 Six moods in the town, then the town file frozen (S402-AC4) · after: S402-T4, S401-T8, the S501-AC3 revision · 1.5 h · engine-builder · Faiz clicks
+- [ ] S402-T5 Six moods in the town, then the town file frozen (S402-AC4) · after: S402-T4, S401-T8 · 1.5 h · engine-builder · Faiz clicks
 
 Blocked lines:
 
 - S401-T2 and S401-T5 wait for S402-T1. Do T1 first; it needs nothing.
 - T2 and T3 wait for S401-T5 (the world route, the `get_world_source` seam and the write watcher).
-- T5 waits for the S501-AC3 revision (moods accept `COIN`) and S401-T8 (S501's moods in the build). Until both land,
+- T5 waits for S401-T8 (S501's moods in the build; S501-AC20 accepts `COIN`). Until S401-T8 lands,
   every sample tower is Masked and the six-moods test fails by design; it is not skipped or stubbed.
 - AC8 waits for an S301 follow-up revision: a criterion that draws S401's towers and shows Practice when mode is
   `sample`. AC8 is judged once that criterion is built, not by a task here.

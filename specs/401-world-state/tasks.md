@@ -63,7 +63,7 @@ What each task holds:
   contract" in `types.gen.test.ts`. Faiz clicks: `.github/workflows/ci.yml` gains `export_openapi --check` and
   `gen:types` with `git diff --exit-code`.
 - **S401-T7.** Edit `frontend/eslint.config.js` as the plan's table says. Tests first, in
-  `frontend/src/lint/worldLint.test.ts`: the four "S401-AC4: ..." cases. The practice yard (S501-AC8) has no folder
+  `frontend/src/lint/worldLint.test.ts`: the four "S401-AC4: ..." cases. The practice yard (S102) has no folder
   until S305; the ignore follows that name, and the "skips the practice yard" test uses it.
 - **S401-T8.** Replace the mood stub with S501's mood rule and `price_age_stub.py` with S501's limit; set
   `rules_version.mood`. Add the Asleep fog cases to `test_world_build.py` first, which completes AC3. If S501's limit is

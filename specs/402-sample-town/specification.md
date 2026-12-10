@@ -51,7 +51,7 @@ The world can run on a sample town of 30 made-up companies, Pip's Lemonade among
 
 - **Given** the sample town, judged by S401's rules
 - **When** the fixture check counts it
-- **Then** exactly 30 towers, Pip's Lemonade among them, at least 15 priced, and at least one of each: S501's six moods; every wall state (basalt, granite, brick, timber, rotted, unsurveyed, not applicable); a bank; a wall dropped a tier by weak interest cover; every size class (great, medium, small, tiny, unknown); each fog case in S401-AC3; an S401 place "later" with a reason. Stale counts from the written as-of (S501-AC4, 5 days), not the request clock
+- **Then** exactly 30 towers, Pip's Lemonade among them, at least 15 priced, and at least one of each: S501's six moods; every wall state (basalt, granite, brick, timber, rotted, unsurveyed, not applicable); a bank; a wall dropped a tier by weak interest cover; every size class (great, medium, small, tiny, unknown); each fog case in S401-AC3; an S401 place "later" with a reason. Stale counts from the written as-of (S501-AC19, 5 days), not the request clock
 - Checked by: unit.
 
 ### S402-AC5 (US2): one sample town everywhere
@@ -107,8 +107,8 @@ The world can run on a sample town of 30 made-up companies, Pip's Lemonade among
 ## Dependencies
 
 - **S401**: answer shape, rules, ETag check; its real-mode tests load this town as rows.
-- **S501**: moods, price-age limit (S501-AC4). **S901**: session, route walk, start guard (AC4).
-- **S301**, **S501** need revisions: an S301 criterion, needed before AC8, draws S401's towers and shows Practice when mode is `sample` (ET-12); S501-AC3 accepts `COIN`, so moods, not Masked.
+- **S501**: moods, price-age limit (S501-AC19). **S901**: session, route walk, start guard (AC4).
+- **S301** needs a revision: a criterion, needed before AC8, draws S401's towers and shows Practice when mode is `sample` (ET-12). S501-AC20 accepts `COIN`, so moods, not Masked.
 - **S601**: runs the CI contract layer; S402 delivers AC5's comparison.
 
 ## Checks every spec answers
@@ -136,7 +136,7 @@ Rows 4 to 8: Faiz said "you decide"; the main session decided.
 | 2 | 2026-12-06 | Split from S401? | Faiz agreed: its own spec | Faiz | all; old S401-AC3, 4, 5, 11, 12, 14 are AC3, AC5, AC6, AC7, AC8, AC4 |
 | 3 | 2026-12-06 | Which made-up list; who owns it? | A list in the compliance folder, owned by the Compliance and Security Officer (D-009, D-031) | spec-writer | AC3 |
 | 4 | 2026-12-08 | Refused writes; signed out? | Owner-fact writes and deletes from S901's route walk, session routes exempt, 401 before 403; signed out gets 401, never 304 | main session | AC7, AC9 added |
-| 5 | 2026-12-08 | Price age; currency? | Stale is measured from the written as-of by S501-AC4's limit (5 days); made-up `COIN`, mixed currency stays in S401 | main session | AC3, AC4 |
+| 5 | 2026-12-08 | Price age; currency? | Stale is measured from the written as-of by S501's price-age limit (S501-AC19, 5 days); made-up `COIN`, mixed currency stays in S401 | main session | AC3, AC4 |
 | 6 | 2026-12-08 | Smaller choices? | 30 names plus Pip's Lemonade; server builder is the source; watcher is a statement hook; S301 shows Practice, S901-AC4 guards; at least half priced | main session | AC1 to AC6 |
 | 7 | 2026-12-08 | Plan gate | Town holds inputs only; only login, logout exempt; COIN not ISO 4217; S301, S501 revisions | main session | AC1, AC3, AC7, AC8 |
 | 8 | 2026-12-08 | Places: from S401 or the town? | S401's list (D-001's four); the town holds only later reasons, at least one | main session | AC1, AC4 |
@@ -150,3 +150,4 @@ None open.
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-06 | First version, split from S401; Clarify answers applied | AC1 to AC9 | the spec PR |
+| 2 | 2026-12-10 | References to retired S501 criteria point at live ones: price age S501-AC19, `COIN` S501-AC20 | none | the S501 spec PR |

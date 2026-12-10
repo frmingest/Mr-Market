@@ -9,7 +9,7 @@
 
 ## In plain words
 
-Mr Market's price is placed against a low, middle and high worth, and he shows one of four moods. No usable worth guess: Masked. No fresh price: Asleep. Plain code decides, and nothing nudges a trade.
+Mr Market's price is placed against a low, middle and high worth, and he shows one of four moods. No usable worth guess: Masked. No fresh price: Asleep. Plain code decides; nothing nudges a trade.
 
 ## User stories
 
@@ -26,12 +26,12 @@ Inputs: the stored worth range and price, each with currency and date, and today
 3. Range currency empty or not accepted. Masked: "Worth currency unknown".
 4. Low above middle, or middle above high. Masked: "Worth guesses are not low to high".
 5. Range dated after today, or over 180 days old. Masked: "Worth guess dated after today" or "Worth guess is N days old".
-6. A price is stored with an empty, unaccepted or different currency. Masked: "Price currency unknown" or "Price and worth are in different currencies".
+6. A price amount is present, with an empty, unaccepted or different currency. Masked: "Price currency unknown" or "Price and worth are in different currencies".
 7. No price; not a number, zero or below; or dated after today. Asleep: "No price yet" or "Price dated after today".
 8. Price over 5 days old. Asleep: "Price is N days old".
 9. Otherwise: below low Gloomy; below middle Glum; up to and including high Cheery; above high Giddy.
 
-The six looks. A screen reader says the mood, then the line. Pip's practice range: 8, 10, 12 coins.
+The six looks. A screen reader says the mood, then the reason if any, else the line. Pip's practice range: 8, 10, 12 coins.
 
 | Mood value | Label | Spoken line | Pip |
 |---|---|---|---|
@@ -50,7 +50,7 @@ Made-up numbers; retired criteria: Revisions.
 
 - **Given** a range of low 8, middle 10, high 12
 - **When** the price is 7.99, 8, 9.99, 10, 11.99, 12 and 12.01
-- **Then** the moods are Gloomy, Glum, Glum, Cheery, Cheery, Cheery and Giddy. Low and middle belong to the band above them; high belongs to Cheery
+- **Then** the moods are Gloomy, Glum, Glum, Cheery, Cheery, Cheery and Giddy
 - Checked by: unit
 
 ### S501-AC17 (US1): equal edges
@@ -62,7 +62,7 @@ Made-up numbers; retired criteria: Revisions.
 
 ### S501-AC18 (US2): the first fog row wins
 
-- **Given** rows 1 to 8 alone and in every possible pair, Pip's inputs otherwise sound
+- **Given** rows 1 to 8 alone and in every pair that can occur (row 6 needs a price amount), Pip's inputs otherwise sound
 - **When** the mood is asked for
 - **Then** the lowest applying row decides mood and reason; never one of the four moods
 - Checked by: unit
@@ -76,16 +76,16 @@ Made-up numbers; retired criteria: Revisions.
 
 ### S501-AC20 (US2): bad numbers and currencies are fog; no rounding
 
-- **Given** null, empty, not-a-number, zero, minus one in low, middle, high, price; range 11, 10, 12; both in COIN, both in NOK; a range in "XYZ" or none; a USD price on a NOK range; a price of 9.9999999 on Pip's range
+- **Given** null, empty, not-a-number, zero, minus one in low, middle, high, price; range 11, 10, 12; both in COIN, both in NOK; a range in "XYZ" or none; a USD price on a NOK range; no price and an empty price currency; 9.9999999 on Pip's range
 - **When** the mood is asked for
-- **Then** a bad range value: row 2; a bad price: row 7; 11, 10, 12: row 4; COIN and NOK: a mood; "XYZ" and none: row 3; USD on NOK: row 6; 9.9999999: Glum
+- **Then** a bad range value: row 2; a bad price: row 7; 11, 10, 12: row 4; COIN and NOK: a mood; "XYZ" and none: row 3; USD on NOK: row 6; no price, empty currency: row 7; 9.9999999: Glum
 - Checked by: unit
 
 ### S501-AC21 (US1): version and date on every mood
 
 - **Given** S401's test town
 - **When** its world answer is read
-- **Then** each mood is one of the six values; the four moods carry a source and, as as-of, the older input date; Masked and Asleep carry a reason; rule version `mood_v1`
+- **Then** each mood is one of the six values; the four moods carry, as source, the stored price's and range's own source fields (S401-AC7) and, as as-of, the older input date; Masked and Asleep carry a reason; rule version `mood_v1`
 - Checked by: API (S401's world answer)
 
 ### S501-AC22 (US1): edges in one place
@@ -155,4 +155,4 @@ Made-up numbers; retired criteria: Revisions.
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-03 | First version | | seed |
-| 2 | 2026-12-10 | Clarify | Retired AC1 (worth-range spec); AC3 to AC9 (AC17 to AC24); AC10, 11, 13, 14, 15 (S101-AC18 to AC21); AC12 (S101-AC9); AC16 (S102). Added AC17 to AC24 | the spec PR |
+| 2 | 2026-12-10 | Clarify | AC1, AC3 to AC16 retired; see AC17 to AC24 and S101-AC18 to AC21 (not one-to-one). Added AC17 to AC24 | the spec PR |

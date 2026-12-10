@@ -160,7 +160,7 @@ The zone cut-offs, the mood bands, the "Masked" and "Asleep" rules, and the stal
 - **Given** a tower whose mood differs between two stored frames
 - **When** the cart updates
 - **Then** no cheer, confetti, sound or reward fires, and no code reads a later price to score an earlier answer
-- Test level: unit
+- Test level: unit (no celebration); static lint check (no later price read to score an earlier answer)
 
 ### S101-AC21 [manual] (US4): six looks in greyscale
 

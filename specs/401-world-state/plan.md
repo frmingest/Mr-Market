@@ -26,7 +26,7 @@ Undo: revert the task PRs; one migration down removes the new, empty tables.
 | 5 | Currency as the spec says: two price currencies make every size unknown; a price off its statement currency leaves that position, so its company, unpriced; mixed statement figures leave the wall unsurveyed | An FX table | No FX rule yet | 2 |
 | 6 | `openapi-typescript` (dev only, sends nothing) writes `frontend/src/api/types.gen.ts` from committed `contract/openapi.json`; T6 adds its `docs/compliance/third-party-register.md` row after the Compliance and Security Officer checks the licence | Hand-written types | No runtime bytes | 7 |
 | 7 | S401 owns the `get_world_source` seam, real source only; S402 adds `SAMPLE_MODE` (default off) | Session toggle | Faiz, S402 clarification 1 | 9 |
-| 8 | Until S501, T3's `backend/app/world/price_age_stub.py` fixes `PRICE_AGE_LIMIT_DAYS = 5` (S501-AC4); T8 replaces it with S501's limit | No limit until S501 | A stale price is never counted as priced | 2 |
+| 8 | Until S501, T3's `backend/app/world/price_age_stub.py` fixes `PRICE_AGE_LIMIT_DAYS = 5` (S501-AC19); T8 replaces it with S501's limit | No limit until S501 | A stale price is never counted as priced | 2 |
 
 Proposed `specs/decisions.md` rows: 2, 4, 5, 6.
 
