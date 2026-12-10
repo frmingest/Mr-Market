@@ -2,191 +2,157 @@
 
 | | |
 |---|---|
-| Spec issue | #N |
+| Spec issue | #97 |
 | Area | economy |
-| Roadmap sprint | Sprint N |
-| Written by | Economy Lead (seed spec) |
+| Roadmap sprint | Sprint 2; S401-T8 and S402-T5 wait for it |
+| Written by | Economy Lead; spec-writer |
 
 ## In plain words
 
-The owner writes or gets a low, middle and high worth for a company. Mr Market's price is placed against that range, and he shows one of four moods. With no range he is Masked. With an old price he is Asleep. The range never looks at today's price. Nothing pushes the owner to trade.
+Mr Market's price is placed against a low, middle and high worth, and he shows one of four moods. No usable worth guess: Masked. No fresh price: Asleep. Plain code decides, and nothing nudges a trade.
 
 ## User stories
 
-- **S501-US1.** As the owner, I want Mr Market's mood to be where his price sits against my worth range, so that I learn to ignore the price until I know the worth.
-- **S501-US2.** As the owner, I want unknown or old numbers to show as fog or sleep, so that I am never told something calm that nobody knows.
-- **S501-US3.** As the owner, I want the cart to stay quiet, so that it never turns into a signal to trade or a habit loop.
+- **S501-US1.** As the owner, I want his mood to place his price against my worth range, so that I learn price is not worth.
+- **S501-US2.** As the owner, I want unknown or old numbers shown as fog or sleep, so that nothing calm is made up.
+- **S501-US3.** As the owner, I want his mood to stay a quiet fact, so that it never signals a trade.
+
+## Mood rule (v1)
+
+Inputs: the stored worth range and price, each with currency and date, and today, passed in. No clock. Amounts are exact decimals. Ages are whole calendar days; a limit of N allows N. Edges, limits and currencies (ISO 4217, plus COIN for practice) live in one rule table, `mood_v1`. The first row that applies decides:
+
+1. No range, or withheld by the range guard. Masked: "No worth guess yet".
+2. Low, middle or high missing, not a number, zero or below. Masked: "Worth guess not usable".
+3. Range currency empty or not accepted. Masked: "Worth currency unknown".
+4. Low above middle, or middle above high. Masked: "Worth guesses are not low to high".
+5. Range dated after today, or over 180 days old. Masked: "Worth guess dated after today" or "Worth guess is N days old".
+6. A price is stored with an empty, unaccepted or different currency. Masked: "Price currency unknown" or "Price and worth are in different currencies".
+7. No price; not a number, zero or below; or dated after today. Asleep: "No price yet" or "Price dated after today".
+8. Price over 5 days old. Asleep: "Price is N days old".
+9. Otherwise: below low Gloomy; below middle Glum; up to and including high Cheery; above high Giddy.
+
+The six looks. A screen reader says the mood, then the line. Pip's practice range: 8, 10, 12 coins.
+
+| Mood value | Label | Spoken line | Pip |
+|---|---|---|---|
+| gloomy | "Lots of room" | "Price under your low guess." | 7 |
+| glum | "Some room" | "Price between low and middle." | 9 |
+| cheery | "No room" | "Price between middle and high." | 11 |
+| giddy | "Too dear" | "Price over your high guess." | 13 |
+| masked | "No worth guess yet" | "No worth guess yet." | no range |
+| asleep | "Back soon" | "No fresh price." | 6 days old |
 
 ## Acceptance criteria
 
-All numbers below are made up. "Pip" is the practice company. Worth is per share, in one named currency.
-
-### S501-AC1 (US1): the range does not read the price
-
-- **Given** a company with the same filings and settings
-- **When** the range is computed once with price 8 and once with price 20
-- **Then** the low, middle and high worth are identical
-- Test level: unit
+Made-up numbers; retired criteria: Revisions.
 
 ### S501-AC2 (US1): the four moods at the edges
 
 - **Given** a range of low 8, middle 10, high 12
 - **When** the price is 7.99, 8, 9.99, 10, 11.99, 12 and 12.01
 - **Then** the moods are Gloomy, Glum, Glum, Cheery, Cheery, Cheery and Giddy. Low and middle belong to the band above them; high belongs to Cheery
-- Test level: unit
+- Checked by: unit
 
-### S501-AC3 (US2): no range is Masked
+### S501-AC17 (US1): equal edges
 
-- **Given** a company with no range, a withheld range (implausible value), a missing or unknown currency, or a range older than 180 days
+- **Given** ranges 10, 10, 12; 8, 10, 10; 10, 10, 10
+- **When** the price is 9.99, 10, 10.01
+- **Then** Gloomy, Cheery, Cheery; Glum, Cheery, Giddy; Gloomy, Cheery, Giddy
+- Checked by: unit
+
+### S501-AC18 (US2): the first fog row wins
+
+- **Given** rows 1 to 8 alone and in every possible pair, Pip's inputs otherwise sound
 - **When** the mood is asked for
-- **Then** it is Masked, with the reason in words ("No worth guess yet: ..."), and no mood is calculated
-- Test level: unit
+- **Then** the lowest applying row decides mood and reason; never one of the four moods
+- Checked by: unit
 
-### S501-AC4 (US2): an old price is Asleep
+### S501-AC19 (US2): age edges, today passed in
 
-- **Given** a range exists and the price is 5 days old or less
-- **When** the price becomes older than 5 days
-- **Then** the mood is Asleep, the old price is greyed with its date, and no Gloomy, Glum, Cheery or Giddy shows
-- Test level: unit
+- **Given** Pip's range and price, today passed in
+- **When** the price is 5 or 6 days old, or dated tomorrow; the range is 180 or 181 days old, or dated tomorrow
+- **Then** a mood; Asleep, "Price is 6 days old"; Asleep; a mood; Masked; Masked. Same inputs, same answer, whatever the clock
+- Checked by: unit
 
-### S501-AC5 (US2): Masked wins over Asleep
+### S501-AC20 (US2): bad numbers and currencies are fog; no rounding
 
-- **Given** no range and an old price
+- **Given** null, empty, not-a-number, zero, minus one in low, middle, high, price; range 11, 10, 12; both in COIN, both in NOK; a range in "XYZ" or none; a USD price on a NOK range; a price of 9.9999999 on Pip's range
 - **When** the mood is asked for
-- **Then** it is Masked
-- Test level: unit
+- **Then** a bad range value: row 2; a bad price: row 7; 11, 10, 12: row 4; COIN and NOK: a mood; "XYZ" and none: row 3; USD on NOK: row 6; 9.9999999: Glum
+- Checked by: unit
 
-### S501-AC6 (US2): null, NaN and empty are fog
+### S501-AC21 (US1): version and date on every mood
 
-- **Given** a price or a range value that is null, NaN, zero, negative or missing
-- **When** the mood is asked for
-- **Then** it is Masked or Asleep, never a mood, and never a default-calm state
-- Test level: unit
+- **Given** S401's test town
+- **When** its world answer is read
+- **Then** each mood is one of the six values; the four moods carry a source and, as as-of, the older input date; Masked and Asleep carry a reason; rule version `mood_v1`
+- Checked by: API (S401's world answer)
 
-### S501-AC7 (US1): every output has a version and a date
+### S501-AC22 (US1): edges in one place
 
-- **Given** any mood answer
-- **When** it is returned
-- **Then** it carries the rule version, the range's as-of date, the price's date and the currency
-- Test level: API
+- **Given** the mood rule table
+- **When** the client contract is generated
+- **Then** edges, limits and currencies exist only there; a contract test fails if the client types lack a mood value or the version; the frontend shows the given mood and compares no amount (S401-AC4's lint)
+- Checked by: unit, lint
 
-### S501-AC8 (US1): thresholds live in one place
+### S501-AC23 (US3): which mood changes count
 
-- **Given** the mood thresholds in the backend rule file
-- **When** the contract is generated and the frontend and practice yard read it
-- **Then** both sides pass the same edge tests, and a changed threshold on one side fails a test
-- Test level: unit (both sides)
+- **Given** all 36 pairs of moods: the owner's last look, then today
+- **When** asked if the change counts for S101's "What changed?" card
+- **Then** only if both are one of the four moods, they differ, and today's is Gloomy or Giddy: 6 pairs
+- Checked by: unit
 
-### S501-AC9 (US3): no trading words or controls
+### S501-AC24 (US3): no trading words
 
-- **Given** every string and control on the cart and weigh card
-- **When** the words check runs
-- **Then** none says buy, sell, order, trade, target, "buy zone", "deal" or "bargain", and there is no broker link
-- Test level: unit (words check)
-
-### S501-AC10 (US3): nothing pushes
-
-- **Given** the owner has not walked to the cart
-- **When** any time passes or a price changes
-- **Then** no notification, badge, count, streak, daily reward, timer or "today only" appears anywhere
-- Test level: e2e
-
-### S501-AC11 (US3): no ranking by mood
-
-- **Given** several holdings with different moods
-- **When** the cart lists them
-- **Then** they are listed by name, and no sort, filter or count is by mood or margin of safety
-- Test level: unit
-
-### S501-AC12 (US3): a price change never stands alone
-
-- **Given** his price moved since the last stored frame
-- **When** the cart shows the move
-- **Then** the move appears only beside "Your worth moved Y%" for the same period, or the line is hidden
-- Test level: unit
-
-### S501-AC13 (US3): no celebration on a price event
-
-- **Given** the mood crosses into Gloomy, Cheery or Giddy
-- **When** the cart updates
-- **Then** no cheer, confetti, sound or reward fires, and no code reads a later price to score an earlier act
-- Test level: unit
-
-### S501-AC14 (US1): no real-time chase
-
-- **Given** the owner is at the cart
-- **When** one minute passes
-- **Then** the mood and price do not change on screen; they change only on a stored update or a reload
-- Test level: e2e
-
-### S501-AC15 [manual] (US1): shape before colour
-
-- **Given** the four moods, Masked and Asleep
-- **When** a player views the cart in greyscale
-- **Then** each of the six can be told apart by its pose or prop
-- Who looks: the playtester, at look-and-judge
-
-### S501-AC16 (US2): practice is labelled
-
-- **Given** Pip's practice quotes
-- **When** the cart shows them
-- **Then** a "Practice" board is visible, only coins are used, and the same mood rule and contract run
-- Test level: e2e
+- **Given** the six mood values, labels, spoken lines and reasons
+- **When** the banned-words check and ET-9's word test run
+- **Then** neither finds a hit
+- Checked by: unit
 
 ## States that are easy to forget
 
 | State | Covered by |
 |---|---|
-| Empty (no holdings) | Out of scope: the cart is absent |
-| Unknown data (fog, never a made-up number) | S501-AC3, AC5, AC6 |
-| Error or offline | S501-AC3: Masked with "Couldn't reach the market today", never calm |
-| First visit and return visit | S501-AC10, AC14 |
-| Phone, portrait | S501-AC15 |
-| Reduced motion | not applicable: moods are poses, no required motion |
-| Screen reader | S501-AC9 (words) and AC15: each mood has a spoken line with price and range, no trading words |
+| Empty | S401-AC8 |
+| Unknown data | AC18 to AC20 |
+| Error or offline | S101-AC15 |
+| First and return visit | AC23 |
+| Phone, reduced motion | not applicable: no screen |
+| Screen reader | the six looks; AC24 |
 
 ## Constraints
 
-- Constitution rules on deterministic maps, unknown as fog, and no Buy or Sell (`economy-and-truth.md` ET-1, ET-2, ET-3, ET-4, ET-5, ET-7, ET-9, ET-14, ET-15, ET-16).
-- Plain view shows price and date, the three worths and the valuation date.
+- Rules 1, 2, 3, 6; ET-1 to ET-7, ET-9, ET-10, ET-12, ET-15, ET-18.
 
 ## Checks every spec answers
 
 | Check | Answer |
 |---|---|
-| **Nudge check.** Does this make the owner more likely to trade, check more often, or act on a price move? | No, by AC9 to AC14: no push, no habit loop, no ranking, no celebration. |
-| **Data check.** What real data does it show, store or send? | Prices and the owner's own range, for the owner only. No new vendor or library. One stored frame per day for the mood |
-| **Truth check.** Does every number come from tested code, never from an LLM? Does unknown stay unknown? | Yes: deterministic code (R10, no LLM in v1); AC3 to AC6 |
-| **Name check.** Any new name or art? | Names Gloomy, Glum, Cheery, Giddy, Masked, Asleep come from the Game Director (R13). Checked against real brands before art |
-
-**Game page fields**
-
-| Field | Answer |
-|---|---|
-| Visual verb + scene | Weigh. Mr Market's cart by the gate, a worth post beside it |
-| Real fact shown visually | Where the price sits against the worth range |
-| Identity score target (0 to 3) | 3 |
-| Main task and taps from a cold load | Weigh his offer: 1 tap |
-| Plain view | Yes, see Constraints |
-| Key labels in game voice | "Lots of room", "Some room", "No room", "Too dear", "No worth guess yet", "Back soon" |
+| **Nudge check** | No: a pure fact; changes count only into Gloomy or Giddy (AC23); cart quiet: S101. Owner's-mind test: pass |
+| **Data check** | Reads stored price and range; stores and sends nothing; nothing new |
+| **Truth check** | Yes: AC18 to AC21; no LLM |
+| **Name check** | Game Director's names (R13); no new art |
 
 ## Out of scope
 
-- How the worth range is computed (its own economy spec, with owner earnings and guards).
-- The "what changed" answer card and rewards (Game Director and Economy follow-up specs).
-- The returns-record ring (D-E-moat).
-- A player-written range (v1.1).
+- Computing the worth range, its guard, ET-15's test.
+- The cart and card (S101); the practice yard (S102).
+- Exchange rates; a player-written range (v1.1).
 
 ## Clarifications log
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | | Exact edge: is a price equal to the middle value Glum or Cheery? | Cheery | | AC2 |
-| 2 | | The practice example quote for Giddy: 12.5 or 13 against a high guess of 12? | Recommended (R23): 13. Edge values belong in the edge test (AC2), not in the example | open | |
-| 3 | | When does the "What changed?" card open: any mood change, or only a crossing into Gloomy or Giddy? | Recommended (R21): only the crossing | open | |
+| 1 | 2026-12-10 | Price equal to middle? | Cheery | sources: ET mood rules | AC2 |
+| 2 | 2026-12-10 | Giddy practice price? | 13 (R23) | recommended, Claude; Faiz to confirm in spec PR | six looks |
+| 3 | 2026-12-10 | Which changes open "What changed?"? | Only into Gloomy or Giddy (R21) | recommended, Claude; Faiz to confirm in spec PR | AC23 |
+| 4 | 2026-12-10 | Clock, ages, numbers, edges, home, output | The mood rule; a reason reworded (ET-9) | sources: ET, #97, S401, S402 | AC17 to AC22 |
+| 5 | 2026-12-10 | Mixed currencies? No price? Labels? | Masked; Asleep, "No price yet"; the six looks | recommended, Claude; Faiz to confirm in spec PR | AC20, six looks |
+| 6 | 2026-12-10 | Over 1,500 words; AC1 untestable here | Cart rules to S101; AC1 to the worth-range spec | sources: spec-writing skill, ET-15 | AC1, AC9 to AC16 |
 
 ## Revisions
 
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
-| 1 | 2026-12-03 | First version | | #N |
+| 1 | 2026-12-03 | First version | | seed |
+| 2 | 2026-12-10 | Clarify | Retired AC1 (worth-range spec); AC3 to AC9 (AC17 to AC24); AC10, 11, 13, 14, 15 (S101-AC18 to AC21); AC12 (S101-AC9); AC16 (S102). Added AC17 to AC24 | the spec PR |
