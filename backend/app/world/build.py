@@ -2,8 +2,8 @@
 
 No clock, no database, no network. Prices age to `inputs.judged_on`, never to now.
 Wall and size come from the frozen rule files; this module only turns their answers
-into sourced facts. Mood is the stub's (Masked, with its reason) until S401-T8 brings
-S501's rule; the price-age limit is `price_age_stub`'s until then too.
+into sourced facts. Mood is S501's frozen rule (`mood_v1`), judged on `inputs.judged_on`;
+the price-age limit is that rule's table's.
 """
 
 from __future__ import annotations
@@ -12,7 +12,9 @@ from datetime import date
 from decimal import Decimal
 
 from app.engine.instrument_types import INSTRUMENT_TYPES, STOCK
+from app.engine.tables import mood_v1 as mood_table
 from app.engine.tables import world_rules_v1
+from app.engine.world_rules.mood_v1 import MoodInputs, PriceInput, RangeInput, mood_for
 from app.engine.world_rules.size_v1 import (
     CompanyInput,
     PositionInput,
@@ -30,9 +32,7 @@ from app.schemas.world_v1 import (
     WorldStateV1,
 )
 from app.world.inputs import WorldInputs
-from app.world.mood_stub import MOOD_RULES_VERSION, stub_mood
 from app.world.places_v1 import build_places
-from app.world.price_age_stub import PRICE_AGE_LIMIT_DAYS
 from app.world.sample_town import CompanyIn, MoneyIn, StatementIn
 
 FUTURE_PRICE = "price date is after the as-of day"
@@ -156,6 +156,27 @@ def _range_fact(company: CompanyIn, source: str) -> RangeFact:
     )
 
 
+def _mood_fact(company: CompanyIn, source: str, judged_on: date) -> Fact:
+    """S501's rule on the stored range and price. Masked and Asleep are fog with the rule's reason."""
+    worth, pos = company.worth_range, company.position
+    rng = (
+        None
+        if worth is None
+        else RangeInput(
+            worth.low, worth.middle, worth.high, worth.currency, worth.as_of
+        )
+    )
+    price = PriceInput(pos.price, pos.currency, pos.price_date)
+    result = mood_for(MoodInputs(rng, price), judged_on)
+    if result.reason is not None:  # Masked and Asleep only
+        return Fact(value=result.mood, reason=result.reason)
+    return Fact(
+        value=result.mood,
+        source=f"{source}: worth range and price",
+        as_of=result.as_of,
+    )
+
+
 def _tower(
     company: CompanyIn,
     sizes: SizingResult,
@@ -174,7 +195,7 @@ def _tower(
         name=company.name,
         size=_size_fact(company, sizes.sizes[company.id], source, future),
         wall=_wall_fact(company, wall_for(_wall_inputs(company)), source),
-        mood=stub_mood(),
+        mood=_mood_fact(company, source, judged_on),
         worth_range=_range_fact(company, source),
         price=_price_fact(company, source, future, stale_reason),
     )
@@ -213,7 +234,7 @@ def _newest(towers: list[Tower]) -> date | None:
 
 
 def build_world(
-    inputs: WorldInputs, *, max_age_days: int = PRICE_AGE_LIMIT_DAYS
+    inputs: WorldInputs, *, max_age_days: int = mood_table.PRICE_AGE_LIMIT_DAYS
 ) -> WorldStateV1:
     """Assemble places, towers and the note. `max_age_days` is S501's price-age limit."""
     companies = inputs.companies
@@ -225,7 +246,9 @@ def build_world(
         for c in companies
     ]
     return WorldStateV1(
-        rules_version=RulesVersion(world_rules=WORLD_RULES, mood=MOOD_RULES_VERSION),
+        rules_version=RulesVersion(
+            world_rules=WORLD_RULES, mood=mood_table.MOOD_RULES_VERSION
+        ),
         as_of=_newest(towers),
         mode=inputs.mode,
         places=build_places(inputs.places_later),

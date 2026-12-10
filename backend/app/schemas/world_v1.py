@@ -4,8 +4,8 @@ Every fact is one of two honest forms and a validator refuses anything else
 (constitution rule 2):
 
 - known: a value, its `source` and its `as_of` (the stored date, never the request time);
-- fog: no value, or a fog word ("unknown", "unsurveyed", "not_applicable", "masked"),
-  with a plain `reason`.
+- fog: no value, or a fog word ("unknown", "unsurveyed", "not_applicable", "masked",
+  "asleep"), with a plain `reason`.
 
 A known fact may also carry a `reason` line (the wall's deciding number). Amounts are
 decimal strings, never floats. Models forbid extra keys.
@@ -19,7 +19,7 @@ from typing import Literal, Self
 from pydantic import BaseModel, ConfigDict, model_validator
 
 # Words a value may hold while the fact is still fog: they need a reason, not a source.
-FOG_WORDS = frozenset({"unknown", "unsurveyed", "not_applicable", "masked"})
+FOG_WORDS = frozenset({"unknown", "unsurveyed", "not_applicable", "masked", "asleep"})
 
 Mode = Literal["real", "sample"]
 
