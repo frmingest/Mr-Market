@@ -1,16 +1,19 @@
-// The practice yard drawn from its plan: ground, four walls, two boxes, the figure. Nothing else.
+// The practice yard drawn from its plan: ground, four walls, two boxes, the figure, and S302's towers.
 // Seven fixed meshes plus the figure's four: a draw each, no instancing needed at this size.
 import { useMemo } from "react";
 import { colours } from "../engine/look/gameTokens";
 import type { Tier } from "../engine/tier/tier";
 import { yardPlan } from "../places/practice-yard/plan";
 import { yardBoxes } from "./colliders";
+import type { TowerLayout } from "./towerLayout";
+import { Towers } from "./Towers";
 import { Walker } from "./Walker";
 
 const BOX_HEIGHT = 1.5;
 
-export function YardScene({ tier, shadowMapSize }: { tier: Tier; shadowMapSize: 0 | 1024 }) {
+export function YardScene({ tier, shadowMapSize, towers }: { tier: Tier; shadowMapSize: 0 | 1024; towers: TowerLayout }) {
   const boxes = useMemo(() => yardBoxes(yardPlan), []);
+  const walkBoxes = useMemo(() => [...boxes, ...towers.boxes], [boxes, towers]);
   const solid = boxes.length - 4; // the plan's own boxes come first; the four walls follow
   const sun = shadowMapSize > 0;
   return (
@@ -46,7 +49,8 @@ export function YardScene({ tier, shadowMapSize }: { tier: Tier; shadowMapSize: 
           </mesh>
         );
       })}
-      <Walker boxes={boxes} blobShadow={tier === "phone"} />
+      <Towers placed={towers.placed} shadows={tier === "desktop"} />
+      <Walker boxes={walkBoxes} blobShadow={tier === "phone"} />
     </>
   );
 }

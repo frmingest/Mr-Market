@@ -1,0 +1,51 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import type { WorldState } from "../api/world";
+import { townView } from "./townView";
+
+const sample: WorldState = JSON.parse(
+  readFileSync(new URL("../../../fixtures/worlds/sample-town.json", import.meta.url), "utf8"),
+)["/world"];
+
+const withTowers = (n: number): WorldState => ({
+  ...sample,
+  towers: Array.from({ length: n }, (_, i) => ({ ...sample.towers[i % sample.towers.length]!, id: `X${i}` })),
+});
+
+describe("town view", () => {
+  it("S302-AC1: the sample town draws 30 towers and needs no line", () => {
+    const v = townView({ kind: "ready", world: sample });
+    expect(v.towerCount).toBe(30);
+    expect(v.layout.placed).toHaveLength(30);
+    expect(v.line).toBeNull();
+  });
+
+  it("S302-AC1: past 32, 32 stand and one line says how many more are in the Plain view", () => {
+    const v = townView({ kind: "ready", world: withTowers(35) });
+    expect(v.towerCount).toBe(32);
+    expect(v.line).toBe("3 more in the Plain view");
+  });
+
+  it("S302-AC6: pending draws no tower, shows no line and no count yet", () => {
+    expect(townView({ kind: "pending" })).toMatchObject({ towerCount: null, line: null, practice: false });
+    expect(townView({ kind: "pending" }).layout.placed).toHaveLength(0);
+  });
+
+  it("S302-AC6: failed draws no tower and shows the plain line", () => {
+    const v = townView({ kind: "failed" });
+    expect(v.line).toBe("The town could not be fetched");
+    expect(v.towerCount).toBe(0);
+    expect(v.layout.placed).toHaveLength(0);
+  });
+
+  it("S302-AC7: an empty town shows the answer's note as the one line", () => {
+    const v = townView({ kind: "ready", world: { ...sample, mode: "real", towers: [], note: "No holdings are stored yet, so there are no towers." } });
+    expect(v.towerCount).toBe(0);
+    expect(v.line).toBe("No holdings are stored yet, so there are no towers.");
+  });
+
+  it("sample mode is marked practice; real mode is not", () => {
+    expect(townView({ kind: "ready", world: sample }).practice).toBe(true);
+    expect(townView({ kind: "ready", world: { ...sample, mode: "real" } }).practice).toBe(false);
+  });
+});

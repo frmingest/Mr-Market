@@ -18,6 +18,8 @@ import { canvasName } from "./accessLogic";
 import { installTestHook, resetShared, shared } from "./hookBridge";
 import { LiveName } from "./LiveName";
 import { PerfProbe } from "./PerfProbe";
+import { townView } from "./townView";
+import { useWorld } from "./useWorld";
 import { WorldLabel } from "./WorldLabel";
 import { YardScene } from "./YardScene";
 import "./world.css";
@@ -59,6 +61,11 @@ export default function WorldPage() {
   const [open, setOpen] = useState<View>("yard");
   const toggle = useCallback(() => setOpen(nextView), []);
   const forced = view === "world" && armed && open === "yard" && shared.failStart;
+  const load = useWorld();
+  const town = useMemo(() => townView(load), [load]);
+  useEffect(() => {
+    shared.towerCount = town.towerCount;
+  }, [town]);
 
   useEffect(() => {
     resetShared();
@@ -85,6 +92,11 @@ export default function WorldPage() {
     <main className="world">
       <WorldLabel name={yardWords.name} />
       <p className="world-hint">{shellWords.walkHint}</p>
+      {town.line ? (
+        <p className="world-town-line" data-testid="town-line">
+          {town.line}
+        </p>
+      ) : null}
       {armed && !shared.failStart ? (
         <StartGuard key={attempt} onFail={failed}>
           <Canvas
@@ -99,7 +111,7 @@ export default function WorldPage() {
             }}
             camera={{ fov: FOV, near: 0.1, far: 200, position: [0, 15, 12] }}
           >
-            <YardScene tier={tier} shadowMapSize={settings.shadowMapSize} />
+            <YardScene tier={tier} shadowMapSize={settings.shadowMapSize} towers={town.layout} />
             <CameraRig />
             <PerfProbe tier={tier} onStep={setStep} onReady={() => policy.current?.ready()} />
           </Canvas>
