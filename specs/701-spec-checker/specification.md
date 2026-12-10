@@ -154,4 +154,4 @@ fails "CI passed", so it never reaches Faiz's merge by accident.
 
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
-| 1 | 2026-12-10 | First version | AC1 to AC9 added | the spec PR |
+| 1 | 2026-12-10 | First version | AC1 to AC9 added | #148 |
