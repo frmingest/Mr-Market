@@ -3,4 +3,8 @@ export const shellWords = {
   plainView: "Plain view",
   walkHint: "Walk with the arrow keys or the stick.",
   overlay: { draws: "draw calls", triangles: "triangles", fps: "fps" },
+  // S302-AC6 and AC1: plain lines in the yard.
+  townFailed: "The town could not be fetched",
+  /** "{n}" is the number of towers past the yard's 32. */
+  townOverflow: "{n} more in the Plain view",
 } as const;

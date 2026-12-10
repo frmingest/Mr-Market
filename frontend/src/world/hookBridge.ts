@@ -20,6 +20,8 @@ export const shared = {
   /** True only when a test asked for a failed start (set by the gated hook module; always false in production). */
   failStart: false,
   loops: newLoopCounter(reducedMotion),
+  /** Towers drawn (S302-AC1): null before the world answer. */
+  towerCount: null as number | null,
 };
 
 /** A fresh visit to the yard: the figure at the spawn, no frame known yet. */
@@ -32,6 +34,7 @@ export function resetShared(): void {
   shared.stick.x = 0;
   shared.stick.z = 0;
   shared.frameStats.reset();
+  shared.towerCount = null;
 }
 
 /** Resolves once the hook is in place (at once in production), so the world starts after a test's failure flag is read. */
@@ -51,6 +54,7 @@ export function installTestHook(): Promise<void> {
         },
         position: () => ({ x: shared.mover.x, z: shared.mover.z }),
         activeLoops: () => shared.loops.count(),
+        towerCount: () => shared.towerCount,
       }),
     );
   });

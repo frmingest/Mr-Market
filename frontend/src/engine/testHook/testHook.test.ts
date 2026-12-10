@@ -7,6 +7,7 @@ const src = (over: Partial<HookSource> = {}): HookSource => ({
   stats: () => ({ draws: 19, triangles: 4200 }),
   position: () => ({ x: 1, z: 2 }),
   activeLoops: () => 0,
+  towerCount: () => 30,
   ...over,
 });
 
@@ -26,11 +27,11 @@ describe("testHook", () => {
     r = true;
     expect(h.ready).toBe(true);
   });
-  it("S301-AC8: the hook is frozen and refuses writes to all five keys", () => {
+  it("S301-AC8: the hook is frozen and refuses writes to all six keys (S302 plan decision 7 adds towerCount)", () => {
     const h = buildHook(src());
     expect(Object.isFrozen(h)).toBe(true);
-    expect(Object.keys(h).sort()).toEqual(["activeLoops", "place", "position", "ready", "stats"]);
-    for (const k of ["ready", "place", "stats", "position", "activeLoops"]) {
+    expect(Object.keys(h).sort()).toEqual(["activeLoops", "place", "position", "ready", "stats", "towerCount"]);
+    for (const k of ["ready", "place", "stats", "position", "activeLoops", "towerCount"]) {
       expect(() => {
         (h as unknown as Record<string, unknown>)[k] = 1;
       }).toThrow();
@@ -65,9 +66,15 @@ describe("testHook", () => {
     expect(buildHook(src({ activeLoops: () => -1 })).activeLoops()).toBeNull();
     expect(buildHook(src({ activeLoops: () => 2 })).activeLoops()).toBe(2);
   });
-  it("S301-AC8: holds no fact: only the five keys and numbers", () => {
+  it("S301-AC8: holds no fact: only the six keys and numbers", () => {
     const h = buildHook(src());
-    expect(JSON.stringify({ s: h.stats(), p: h.position(), l: h.activeLoops(), pl: h.place, r: h.ready })).not.toMatch(/holding|price|value|owner/i);
+    expect(JSON.stringify({ s: h.stats(), p: h.position(), l: h.activeLoops(), pl: h.place, r: h.ready, t: h.towerCount() })).not.toMatch(/holding|price|value|owner/i);
+  });
+  it("S302-AC1: the tower count is a whole number of towers or unknown (null)", () => {
+    expect(buildHook(src()).towerCount()).toBe(30);
+    expect(buildHook(src({ towerCount: () => null })).towerCount()).toBeNull();
+    expect(buildHook(src({ towerCount: () => 1.5 })).towerCount()).toBeNull();
+    expect(buildHook(src({ towerCount: () => -1 })).towerCount()).toBeNull();
   });
   it("S301-AC8: installs as window.__mm, not writable, not configurable, not replaceable", () => {
     const w = {} as Record<string, unknown>;

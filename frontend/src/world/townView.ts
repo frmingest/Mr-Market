@@ -1,0 +1,36 @@
+// What the yard shows for the world answer (S302-AC1, AC6, AC7). Pure, no three, no React.
+// The towers to draw, the one plain line under the yard (or none), and the count the test hook reports.
+import { shellWords } from "../data/words/shell";
+import { towerLayout, type TowerLayout } from "./towerLayout";
+import type { WorldLoad } from "./worldLoad";
+
+export interface TownView {
+  readonly layout: TowerLayout;
+  readonly line: string | null;
+  /** Towers drawn; null while the answer is pending. */
+  readonly towerCount: number | null;
+  /** True only when the answer says the town is made up (S302-AC5 uses it). */
+  readonly practice: boolean;
+}
+
+const NONE = towerLayout([]);
+
+export function townView(load: WorldLoad): TownView {
+  switch (load.kind) {
+    case "pending":
+    case "signedOut":
+      return { layout: NONE, line: null, towerCount: null, practice: false };
+    case "failed":
+      return { layout: NONE, line: shellWords.townFailed, towerCount: 0, practice: false };
+    case "ready": {
+      const layout = towerLayout(load.world.towers);
+      const line =
+        load.world.towers.length === 0
+          ? load.world.note
+          : layout.overflow > 0
+            ? shellWords.townOverflow.replace("{n}", String(layout.overflow))
+            : null;
+      return { layout, line, towerCount: layout.placed.length, practice: load.world.mode === "sample" };
+    }
+  }
+}

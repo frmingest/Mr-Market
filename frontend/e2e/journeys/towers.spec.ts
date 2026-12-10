@@ -1,0 +1,51 @@
+import { readFileSync } from "node:fs";
+import { FAKE_API } from "../../playwright.auth";
+import { drawStats, expect, test, towerCount } from "../support/fixtures";
+
+/**
+ * S302-AC1, AC6 and AC7: the world answer's towers in the yard. The demo stack runs in sample mode, so the plain
+ * cold load gets the 30-tower sample town. Other answers are routed in the browser (S302 plan decision 11). A failed
+ * answer is a body of the wrong shape, not a 5xx or an abort: either of those writes a console error the guard rejects.
+ */
+
+const sample = JSON.parse(readFileSync(new URL("../../../fixtures/worlds/sample-town.json", import.meta.url), "utf8"))["/world"];
+
+test.beforeEach(() => {
+  test.skip(FAKE_API, "no gated server, so no signed-in root");
+});
+
+async function serve(page: import("@playwright/test").Page, body: unknown) {
+  await page.route("**/api/world", (route) => route.fulfill({ json: body }));
+}
+
+test("S302-AC1: the hook counts 30 towers in the sample town", async ({ page }) => {
+  await page.goto("/");
+  await expect.poll(() => towerCount(page), { message: "the yard drew the sample town" }).toBe(30);
+  await expect.poll(async () => (await drawStats(page))?.draws ?? 0).toBeGreaterThan(0);
+  await expect(page.getByTestId("town-line")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Practice yard" })).toBeVisible();
+});
+
+test("S302-AC1: past 32 towers, 32 stand and one line points to the Plain view", async ({ page }) => {
+  const towers = Array.from({ length: 35 }, (_, i) => ({ ...sample.towers[i % sample.towers.length], id: `X${i}` }));
+  await serve(page, { ...sample, towers });
+  await page.goto("/");
+  await expect.poll(() => towerCount(page)).toBe(32);
+  await expect(page.getByTestId("town-line")).toHaveText("3 more in the Plain view");
+});
+
+test("S302-AC6: a failed answer leaves the yard with one plain line and no towers", async ({ page }) => {
+  await serve(page, { broken: true });
+  await page.goto("/");
+  await expect(page.getByTestId("town-line")).toHaveText("The town could not be fetched");
+  await expect.poll(() => towerCount(page)).toBe(0);
+  await expect.poll(async () => (await drawStats(page))?.draws ?? 0, { message: "the yard still opens" }).toBeGreaterThan(0);
+});
+
+test("S302-AC7: an empty town shows the answer's note as one plain line", async ({ page }) => {
+  const note = "No holdings are stored yet, so there are no towers.";
+  await serve(page, { ...sample, mode: "real", towers: [], note });
+  await page.goto("/");
+  await expect(page.getByTestId("town-line")).toHaveText(note);
+  await expect.poll(() => towerCount(page)).toBe(0);
+});

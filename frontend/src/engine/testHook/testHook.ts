@@ -9,6 +9,8 @@ export interface HookSource {
   stats(): { draws: number; triangles: number } | null;
   position(): { x: number; z: number };
   activeLoops(): number;
+  /** Towers drawn in the yard (S302-AC1, plan decision 7); null before the world answer. A count, never a fact. */
+  towerCount(): number | null;
 }
 export interface Hook {
   readonly ready: boolean;
@@ -17,6 +19,8 @@ export interface Hook {
   position(): Readonly<{ x: number; z: number }> | null;
   /** Null when the source gives no usable count, so a broken source never reads as a passing 0. */
   activeLoops(): number | null;
+  /** Null before the answer or when the source gives no usable count. */
+  towerCount(): number | null;
 }
 
 const num = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
@@ -38,6 +42,10 @@ export function buildHook(src: HookSource): Hook {
     activeLoops() {
       const n = src.activeLoops();
       return num(n) && n >= 0 ? n : null;
+    },
+    towerCount() {
+      const n = src.towerCount();
+      return num(n) && Number.isInteger(n) && n >= 0 ? n : null;
     },
   };
   return Object.freeze(hook);
