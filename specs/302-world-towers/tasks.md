@@ -16,7 +16,7 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
   - `world/Towers.tsx` (instanced, plan decision 4), tower colliders in the mover, hook `towerCount()`, the failed and overflow lines and their words in `data/words/shell.ts`.
   - e2e routes `/api/world` to `fixtures/worlds/sample-town.json` (plan decision 11); real stack for AC7; aborted route for AC6; a 33-tower answer built in the test from the sample town for the overflow line; the 10 s timeout stays unit-only.
 - [x] S302-T4 Practice and the reason line (S302-AC5 yard half, S302-AC4 reason line) · after: T3 · 2 h · world-builder · #123
-  - `hud/PracticeBadge.tsx`, `hud/TowerReason.tsx`, canvas name, words in `data/words/shell.ts` and the snapshot.
+  - `hud/PracticeBadge.tsx`, `world/TowerReason.tsx`, canvas name, words in `data/words/shell.ts` and the snapshot.
 - [ ] S302-T5 Towers in the Plain view (S302-AC8, S302-AC5 Plain half, S302-AC6 Plain half) · after: T2, T4 · 2 h · world-builder · #N
   - `plain/TownPlain.tsx` and its pure line builder; S301's "Nothing here yet" kept for no towers.
 - [ ] S302-T6 The scene test counts the sample town (S302-AC9) · after: T3 · 1.5 h · world-builder · #N

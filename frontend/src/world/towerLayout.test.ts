@@ -85,13 +85,15 @@ describe("nearest tower", () => {
     expect(nearestTower({ x: mid + 0.1, z: a!.z }, placed)?.id).toBe(b!.id);
   });
 
-  it("S302-AC4: next to a fog tower the reason line is its reason; next to a known tower or far away, none", () => {
+  it("S302-AC4: next to a fog tower the line names it and gives its reason; next to a known tower or far away, none", () => {
     const mixed = towerLayout(town(2, 2)).placed; // T0 fog, T1 known
     const [fogT, knownT] = mixed;
-    expect(fogReasonNear({ x: fogT!.x, z: fogT!.z + 1.5 }, mixed)).toBe("no price");
+    expect(fogReasonNear({ x: fogT!.x, z: fogT!.z + 1.5 }, mixed)).toBe("T0: no price");
     expect(fogReasonNear({ x: knownT!.x + 1.2, z: knownT!.z }, mixed)).toBeNull();
     expect(fogReasonNear({ x: 0, z: 10 }, mixed)).toBeNull();
     expect(fogReasonNear(null, mixed)).toBeNull();
+    const named = towerLayout([{ ...town(1, 1)[0]!, name: "Pip's Lemonade" }]).placed;
+    expect(fogReasonNear({ x: named[0]!.x, z: named[0]!.z + 1.5 }, named)).toBe("Pip's Lemonade: no price");
   });
 
   it("an unknown position finds no tower", () => {

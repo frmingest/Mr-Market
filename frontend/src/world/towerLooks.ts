@@ -23,6 +23,8 @@ export type TowerLookToken = (typeof WALL_LOOKS)[WallWord] | "fog";
 /** The two facts a look needs, as the world answer gives them. */
 export interface TowerFacts {
   readonly id: string;
+  /** The company's name, as the answer gives it; shown with a fog reason (S302-AC4). */
+  readonly name?: string;
   readonly size: { readonly value: string | null; readonly reason?: string | null };
   readonly wall: { readonly value: string | null; readonly reason?: string | null };
 }
