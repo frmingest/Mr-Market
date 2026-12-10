@@ -144,7 +144,7 @@ def test_s402_ac3_list_file_lines_are_plain() -> None:
             assert re.fullmatch(r"[^|]+\|[A-Z]{2,6}", line), line
 
 
-# ---- S402-AC4: every case is in the town, judged by S401's rules (no moods: S402-T5) ----
+# ---- S402-AC4: every case is in the town, judged by S401's rules ----
 
 
 def judged() -> Any:
@@ -183,6 +183,22 @@ def test_s402_ac4_every_wall_bank_cover_drop() -> None:
     assert any(
         "one tier down" in (t.wall.reason or "") for t in towers
     )  # weak cover drops a tier
+
+
+def test_s402_ac4_six_moods() -> None:
+    """S501's six moods, judged on the town's written as-of day (S401-T8 wires the rule)."""
+    from app.engine.tables.mood_v1 import MOOD_VALUES
+
+    state = judged()
+    assert state.rules_version.mood == "mood_v1"
+    moods = {t.mood.value for t in state.towers}
+    assert moods == set(MOOD_VALUES)
+    assert {"gloomy", "glum", "cheery", "giddy", "masked", "asleep"} <= moods
+    asleep = [t for t in state.towers if t.mood.value == "asleep"]
+    assert any(
+        (t.mood.reason or "").endswith("days old") for t in asleep
+    )  # a stale price
+    assert any(t.mood.reason == "No price yet" for t in asleep)
 
 
 def test_s402_ac4_every_size_class() -> None:
