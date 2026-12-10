@@ -7,7 +7,7 @@ Spec: `specs/302-world-towers/specification.md`, rev 1. Plan: `specs/302-world-t
 One task is one branch and one PR against `main`, in this order. Each starts with its failing test, named
 `S302-ACn: ...`. A box is ticked in the task's own PR. No task edits `ci.yml` or `.claude/`.
 
-- [ ] S302-T1 Tower layout, heights, looks and fog (S302-AC2, S302-AC3, S302-AC4 unit) · after: none · 3 h · world-builder · #N
+- [x] S302-T1 Tower layout, heights, looks and fog (S302-AC2, S302-AC3, S302-AC4 unit) · after: none · 3 h · world-builder · #120
   - `world/towerLooks.ts`, `world/towerLayout.ts`, `world/nearestTower.ts`, seven tokens in `engine/look/gameTokens.ts` (plan decisions 1 to 3, 5, 8).
   - Tests: heights in order, equal words equal heights, distinct looks, unsurveyed and stale-reason towers are fog at 3 m, rows clear of the north box, colliders, 2 m from the edge, overflow count past 32.
 - [ ] S302-T2 Fetch the world once, retry once (S302-AC6 unit) · after: none (S401-T6 merged) · 2 h · world-builder · #N
