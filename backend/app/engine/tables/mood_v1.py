@@ -5,13 +5,14 @@ decisions 1 and 2. Band sides and age limits are the spec's mood rule. The idea
 of a price zone comes from Aladdin's `_zone`
 (`reuse-parts/backend/app/engine/valuation/board.py`); it is rewritten, not copied.
 
-Currency list basis: ISO 4217 list one (active codes) as known to the builder at
-2026-12-10, typed in by hand. It is not checked against the published ISO 4217
-amendment: check it against that amendment before freeze. Post-2024 changes
+Currency list basis: ISO 4217 list one (active codes), typed in by hand on
+2026-12-10 and cross-checked that day against Debian iso-codes as shipped in
+pycountry 26.2.16: same codes, apart from COIN and the left-out ones below. The
+SIX-published amendment itself could not be fetched from here. Post-2024 changes
 applied: BGN removed (Bulgaria adopted the euro on 2026-01-01), HRK removed,
 XCG replaces ANG, ZWG replaces ZWL, SLE and VED present. Left out because nobody
 quotes a price in them: XXX, XTS, the metals XAU XAG XPT XPD, XDR, XBA to XBD,
-XSU, XUA and the fund codes BOV CLF COU MXV UYI UYW CHE CHW USN. COIN is the
+XSU, XUA, XAD (an accounting unit) and the fund codes BOV CLF COU MXV UYI UYW CHE CHW USN. COIN is the
 practice currency. CNH is not ISO 4217, so it is not accepted.
 
 Frozen as one rule version with `world_rules/mood_v1.py`. A change is
