@@ -9,7 +9,7 @@
 
 ## In plain words
 
-Mr Market's price is placed against a low, middle and high worth; he shows one of four moods. No usable worth guess: Masked. No fresh price: Asleep. Plain code decides; nothing nudges a trade.
+Mr Market's price, placed against low, middle and high worth, sets one of four moods. No usable worth guess: Masked. No fresh price: Asleep. Plain code decides; nothing nudges a trade.
 
 ## User stories
 
@@ -19,19 +19,19 @@ Mr Market's price is placed against a low, middle and high worth; he shows one o
 
 ## Mood rule (v1)
 
-Inputs: stored worth range and price, each with currency and date, and today, passed in. No clock. Amounts are exact decimals. Usable: finite, above zero. Empty currency: empty or all spaces. Ages are whole calendar days; a limit of N allows N. Edges, limits and currencies (ISO 4217, plus COIN for practice) live in one rule table, `mood_v1`. The first row that applies decides:
+Inputs: stored worth range and price, each with currency and date, and today, passed in. No clock. Usable: plain exact decimal, finite, above zero, within the rule table's size limit. Empty currency: empty or all spaces. Ages are whole calendar days; a limit of N allows N. Edges, limits and currencies (ISO 4217, plus COIN for practice) live in one rule table, `mood_v1`. The first row that applies decides:
 
 1. No range, or withheld by the range guard. Masked: "No worth guess yet".
 2. Low, middle or high missing or not usable. Masked: "Worth guess not usable".
 3. Range currency empty or not accepted. Masked: "Worth currency unknown".
 4. Low above middle, or middle above high. Masked: "Worth guesses are not low to high".
-5. Range dated after today, or over 180 days old. Masked: "Worth guess dated after today" or "Worth guess is N days old".
-6. A usable price amount with an empty, unaccepted or different currency. Masked: "Price currency unknown" or "Price and worth are in different currencies".
+5. Range undated, dated after today, or over 180 days old. Masked: "Worth guess date not stored", "Worth guess dated after today" or "Worth guess is N days old".
+6. A usable price with an empty, unaccepted or different currency. Masked: "Price currency unknown" or "Price and worth are in different currencies".
 7. No price, or not usable; no date; or dated after today. Asleep: "No price yet", "Price date not stored" or "Price dated after today".
 8. Price over 5 days old. Asleep: "Price is N days old".
 9. Otherwise: below low Gloomy; below middle Glum; up to and including high Cheery; above high Giddy.
 
-The six looks. A screen reader says the mood, then the reason if any, else the line. Pip's practice range: 8, 10, 12 coins.
+The six looks. A screen reader says the mood, then the reason, else the line. Pip's practice range: 8, 10, 12 coins.
 
 | Mood value | Label | Spoken line | Pip |
 |---|---|---|---|
@@ -69,30 +69,30 @@ Made-up numbers; retired criteria: Revisions.
 
 ### S501-AC19 (US2): age edges, today passed in
 
-- **Given** Pip's range and price, today passed in
-- **When** the price is 5 or 6 days old, undated, or dated tomorrow; the range is 180 or 181 days old, or dated tomorrow
-- **Then** a mood; Asleep, "Price is 6 days old"; Asleep, "Price date not stored"; Asleep; a mood; Masked; Masked. Same inputs, same answer, whatever the clock
+- **Given** Pip's range and price
+- **When** the price is 5 or 6 days old, undated, or dated tomorrow; the range is 180 or 181 days old, undated, or dated tomorrow
+- **Then** a mood; Asleep, "Price is 6 days old"; Asleep, "Price date not stored"; Asleep; a mood; Masked; Masked, "Worth guess date not stored"; Masked. Same inputs, same answer, whatever the clock
 - Checked by: unit
 
 ### S501-AC20 (US2): bad numbers and currencies are fog; no rounding
 
 - **Given** null, empty, not-a-number, zero, minus one in low, middle, high, price; range 11, 10, 12; both in COIN, both in NOK; a range in "XYZ" or none; a USD price of 9 or 0 on a NOK range; no price, empty currency; 9.9999999 on Pip's range
 - **When** asked
-- **Then** a bad range value: row 2; a bad price: row 7; 11, 10, 12: row 4; COIN and NOK: a mood; "XYZ" and none: row 3; 9 USD on NOK: row 6; 0 USD: row 7; no price, empty currency: row 7; 9.9999999: Glum
+- **Then** bad range value: row 2; bad price: row 7; 11, 10, 12: row 4; COIN and NOK: a mood; "XYZ" and none: row 3; 9 USD on NOK: row 6; 0 USD: row 7; no price, empty currency: row 7; 9.9999999: Glum
 - Checked by: unit
 
 ### S501-AC21 (US1): version and date on every mood
 
 - **Given** S401's test town
 - **When** its world answer is read
-- **Then** each is one of the six values; the four moods carry, as source, the stored price's and range's source fields (S401-AC7) and, as as-of, the older input date; Masked and Asleep carry a reason; rule version `mood_v1`
+- **Then** each is one of the six values; the four moods carry, as source, the price's and range's source fields (S401-AC7) and, as as-of, the older input date; Masked and Asleep carry a reason; rule version `mood_v1`
 - Checked by: API (S401's world answer)
 
 ### S501-AC22 (US1): edges in one place
 
 - **Given** the mood rule table
 - **When** the client contract is generated
-- **Then** edges, limits and currencies exist only there; a contract test fails if the client types lack a mood value or the version; the frontend shows the mood and compares no amount (S401-AC4's lint)
+- **Then** edges, limits and currencies exist only there; a contract test fails if the client types lack a mood value or the version; the frontend compares no amount (S401-AC4's lint)
 - Checked by: unit, lint
 
 ### S501-AC23 (US3): which mood changes count
