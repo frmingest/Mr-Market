@@ -8,13 +8,12 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
+from app.engine.tables.mood_v1 import PRICE_AGE_LIMIT_DAYS
 from app.schemas.world_v1 import Fact, MoneyFact, Place, RangeFact, WorldStateV1
 from app.world.build import build_world
 from app.world.etag import etag_for, matches
 from app.world.inputs import WorldInputs, read_sample_inputs
-from app.world.mood_stub import MOOD_PENDING
 from app.world.places_v1 import PLACE_IDS, build_places
-from app.world.price_age_stub import PRICE_AGE_LIMIT_DAYS
 from app.world.sample_town import CompanyIn, PositionIn, StatementIn, WorthRangeIn
 
 LIMIT = 5
@@ -197,12 +196,11 @@ def test_s401_ac7_places_are_d001_open_or_later_with_reason() -> None:
         Place(id="courtyard", name="Courtyard", state="open", reason="why")
 
 
-def test_s401_ac7_rules_versions_and_mood_stays_fog() -> None:
+def test_s401_ac7_rules_versions_name_both_rules() -> None:
     state = build_world(inputs(company()), max_age_days=LIMIT)
     assert state.rules_version.world_rules == "world_rules_v1"
-    assert state.rules_version.mood is None
+    assert state.rules_version.mood == "mood_v1"
     assert state.mode == "sample"
-    assert state.towers[0].mood.is_fog()
 
 
 def test_s401_ac7_etag_is_a_hash_of_the_body() -> None:
@@ -294,12 +292,12 @@ def test_s401_ac3_fog_case_no_worth_range() -> None:
     _, (tower,) = fogged(company("cc", worth=False))
     assert tower.worth_range.is_fog() and tower.worth_range.reason
     assert tower.worth_range.low is None and tower.worth_range.high is None
-    assert tower.mood.value == "masked" and tower.mood.reason == MOOD_PENDING
+    assert tower.mood.value == "masked" and tower.mood.reason
     assert tower.size.is_known() and tower.price.amount == "10"
 
 
 def test_s401_ac3_fog_case_stale_price() -> None:
-    """S401-AC3: a stale price: price and size are fog with a reason. Asleep is T8's."""
+    """S401-AC3: a stale price: price and size are fog with a reason (Asleep: test_world_asleep.py)."""
     _, (tower,) = fogged(company("cc", price_date=date(2026, 11, 20)))
     assert tower.price.amount is None
     assert tower.price.reason == "price is older than 5 days"
@@ -335,12 +333,6 @@ def test_s401_ac3_fog_case_no_price() -> None:
     assert '"0"' not in tower.model_dump_json()
 
 
-def test_s401_ac3_fog_case_stale_price_asleep_left_to_t8() -> None:
-    """S401-AC3: until S501's rule, a stale price still has the stub's Masked mood."""
-    _, (tower,) = fogged(company("cc", price_date=date(2026, 11, 20)))
-    assert tower.mood.value == "masked" and tower.mood.reason == MOOD_PENDING
-
-
 def test_s401_ac3_six_day_price_unpriced() -> None:
     """S401-AC3: a price 6 days old is over the 5-day limit; 5 days is still priced."""
     assert PRICE_AGE_LIMIT_DAYS == 5
@@ -350,19 +342,12 @@ def test_s401_ac3_six_day_price_unpriced() -> None:
         company("cc", price_date=date(2026, 11, 25)),  # 6 days
         company("dd", price_date=date(2026, 11, 26)),  # 5 days
     )
-    state = build_world(town)  # the limit comes from the stub
+    state = build_world(town)  # the limit comes from S501's table
     six, five = state.towers[2], state.towers[3]
     assert six.size.value == "unknown" and six.price.amount is None
     assert six.size.reason == "price is older than 5 days"
     assert five.size.is_known() and five.price.amount == "10"
     assert state.note.endswith("price is older than 5 days.")
-
-
-def test_s401_ac3_mood_stub_is_masked_and_version_null() -> None:
-    """S401-AC3: the mood stub says why, and names no rule version."""
-    state = build_world(inputs(company("aa")))
-    assert state.rules_version.mood is None
-    assert state.towers[0].mood.reason == "Mr Market's mood rule is not built yet"
 
 
 def test_s401_ac4_same_inputs_same_body_and_etag() -> None:

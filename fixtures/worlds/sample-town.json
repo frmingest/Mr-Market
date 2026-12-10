@@ -30,17 +30,17 @@
       }
     ],
     "rules_version": {
-      "mood": null,
+      "mood": "mood_v1",
       "world_rules": "world_rules_v1"
     },
     "towers": [
       {
         "id": "bmiw",
         "mood": {
-          "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
-          "source": null,
-          "value": "masked"
+          "as_of": "2026-10-15",
+          "reason": null,
+          "source": "sample_town_v1: worth range and price",
+          "value": "gloomy"
         },
         "name": "Brackenmoor Ironworks",
         "price": {
@@ -75,10 +75,10 @@
       {
         "id": "qfml",
         "mood": {
-          "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
-          "source": null,
-          "value": "masked"
+          "as_of": "2026-10-15",
+          "reason": null,
+          "source": "sample_town_v1: worth range and price",
+          "value": "glum"
         },
         "name": "Quillfeather Mills",
         "price": {
@@ -113,10 +113,10 @@
       {
         "id": "thdy",
         "mood": {
-          "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
-          "source": null,
-          "value": "masked"
+          "as_of": "2026-10-15",
+          "reason": null,
+          "source": "sample_town_v1: worth range and price",
+          "value": "cheery"
         },
         "name": "Tallow Hollow Dairy",
         "price": {
@@ -151,10 +151,10 @@
       {
         "id": "emfn",
         "mood": {
-          "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
-          "source": null,
-          "value": "masked"
+          "as_of": "2026-10-15",
+          "reason": null,
+          "source": "sample_town_v1: worth range and price",
+          "value": "giddy"
         },
         "name": "Ember Fen Power",
         "price": {
@@ -190,7 +190,7 @@
         "id": "lksl",
         "mood": {
           "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
+          "reason": "No worth guess yet",
           "source": null,
           "value": "masked"
         },
@@ -227,10 +227,10 @@
       {
         "id": "msgs",
         "mood": {
-          "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
-          "source": null,
-          "value": "masked"
+          "as_of": "2026-10-15",
+          "reason": null,
+          "source": "sample_town_v1: worth range and price",
+          "value": "cheery"
         },
         "name": "Mossgate Shipping",
         "price": {
@@ -265,10 +265,10 @@
       {
         "id": "nwlm",
         "mood": {
-          "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
-          "source": null,
-          "value": "masked"
+          "as_of": "2026-10-15",
+          "reason": null,
+          "source": "sample_town_v1: worth range and price",
+          "value": "glum"
         },
         "name": "Northwick Looms",
         "price": {
@@ -304,7 +304,7 @@
         "id": "pbbp",
         "mood": {
           "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
+          "reason": "No worth guess yet",
           "source": null,
           "value": "masked"
         },
@@ -341,10 +341,10 @@
       {
         "id": "cnbf",
         "mood": {
-          "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
-          "source": null,
-          "value": "masked"
+          "as_of": "2026-10-15",
+          "reason": null,
+          "source": "sample_town_v1: worth range and price",
+          "value": "gloomy"
         },
         "name": "Cinder Bay Foundry",
         "price": {
@@ -379,10 +379,10 @@
       {
         "id": "hzwb",
         "mood": {
-          "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
-          "source": null,
-          "value": "masked"
+          "as_of": "2026-10-15",
+          "reason": null,
+          "source": "sample_town_v1: worth range and price",
+          "value": "cheery"
         },
         "name": "Hazelwren Bakery",
         "price": {
@@ -417,10 +417,10 @@
       {
         "id": "wmcb",
         "mood": {
-          "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
-          "source": null,
-          "value": "masked"
+          "as_of": "2026-10-15",
+          "reason": null,
+          "source": "sample_town_v1: worth range and price",
+          "value": "glum"
         },
         "name": "Windmoor Cables",
         "price": {
@@ -455,10 +455,10 @@
       {
         "id": "rvhm",
         "mood": {
-          "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
-          "source": null,
-          "value": "masked"
+          "as_of": "2026-10-15",
+          "reason": null,
+          "source": "sample_town_v1: worth range and price",
+          "value": "cheery"
         },
         "name": "Ravenhollow Mutual",
         "price": {
@@ -493,10 +493,10 @@
       {
         "id": "mrbs",
         "mood": {
-          "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
-          "source": null,
-          "value": "masked"
+          "as_of": "2026-10-15",
+          "reason": null,
+          "source": "sample_town_v1: worth range and price",
+          "value": "giddy"
         },
         "name": "Marrowby Savings",
         "price": {
@@ -531,10 +531,10 @@
       {
         "id": "fwki",
         "mood": {
-          "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
-          "source": null,
-          "value": "masked"
+          "as_of": "2026-10-15",
+          "reason": null,
+          "source": "sample_town_v1: worth range and price",
+          "value": "glum"
         },
         "name": "Fernwick Insurance",
         "price": {
@@ -570,7 +570,7 @@
         "id": "okst",
         "mood": {
           "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
+          "reason": "No worth guess yet",
           "source": null,
           "value": "masked"
         },
@@ -607,10 +607,10 @@
       {
         "id": "dlqf",
         "mood": {
-          "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
-          "source": null,
-          "value": "masked"
+          "as_of": "2026-10-15",
+          "reason": null,
+          "source": "sample_town_v1: worth range and price",
+          "value": "gloomy"
         },
         "name": "Dunlin Quay Freight",
         "price": {
@@ -645,10 +645,10 @@
       {
         "id": "pip",
         "mood": {
-          "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
-          "source": null,
-          "value": "masked"
+          "as_of": "2026-10-15",
+          "reason": null,
+          "source": "sample_town_v1: worth range and price",
+          "value": "cheery"
         },
         "name": "Pip's Lemonade",
         "price": {
@@ -683,10 +683,10 @@
       {
         "id": "spfs",
         "mood": {
-          "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
-          "source": null,
-          "value": "masked"
+          "as_of": "2026-10-15",
+          "reason": null,
+          "source": "sample_town_v1: worth range and price",
+          "value": "giddy"
         },
         "name": "Sparrowfield Seeds",
         "price": {
@@ -721,10 +721,10 @@
       {
         "id": "bchm",
         "mood": {
-          "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
-          "source": null,
-          "value": "masked"
+          "as_of": "2026-10-15",
+          "reason": null,
+          "source": "sample_town_v1: worth range and price",
+          "value": "glum"
         },
         "name": "Bramblecote Homes",
         "price": {
@@ -760,7 +760,7 @@
         "id": "tnkg",
         "mood": {
           "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
+          "reason": "No worth guess yet",
           "source": null,
           "value": "masked"
         },
@@ -797,10 +797,10 @@
       {
         "id": "wstg",
         "mood": {
-          "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
-          "source": null,
-          "value": "masked"
+          "as_of": "2026-10-15",
+          "reason": null,
+          "source": "sample_town_v1: worth range and price",
+          "value": "cheery"
         },
         "name": "Wisteria Glassworks",
         "price": {
@@ -836,7 +836,7 @@
         "id": "hgrl",
         "mood": {
           "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
+          "reason": "No worth guess yet",
           "source": null,
           "value": "masked"
         },
@@ -874,9 +874,9 @@
         "id": "lmbl",
         "mood": {
           "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
+          "reason": "Price is 9 days old",
           "source": null,
-          "value": "masked"
+          "value": "asleep"
         },
         "name": "Lumenbrook Lamps",
         "price": {
@@ -912,9 +912,9 @@
         "id": "cbfs",
         "mood": {
           "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
+          "reason": "Price is 12 days old",
           "source": null,
-          "value": "masked"
+          "value": "asleep"
         },
         "name": "Cobbleford Stores",
         "price": {
@@ -950,7 +950,7 @@
         "id": "gcfs",
         "mood": {
           "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
+          "reason": "No worth guess yet",
           "source": null,
           "value": "masked"
         },
@@ -987,10 +987,10 @@
       {
         "id": "ambc",
         "mood": {
-          "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
-          "source": null,
-          "value": "masked"
+          "as_of": "2026-10-15",
+          "reason": null,
+          "source": "sample_town_v1: worth range and price",
+          "value": "cheery"
         },
         "name": "Almondsbury Candles",
         "price": {
@@ -1026,7 +1026,7 @@
         "id": "pwty",
         "mood": {
           "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
+          "reason": "No worth guess yet",
           "source": null,
           "value": "masked"
         },
@@ -1064,9 +1064,9 @@
         "id": "kbks",
         "mood": {
           "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
+          "reason": "No price yet",
           "source": null,
-          "value": "masked"
+          "value": "asleep"
         },
         "name": "Kettlebrook Soups",
         "price": {
@@ -1102,7 +1102,7 @@
         "id": "yrdw",
         "mood": {
           "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
+          "reason": "No worth guess yet",
           "source": null,
           "value": "masked"
         },
@@ -1140,9 +1140,9 @@
         "id": "pltp",
         "mood": {
           "as_of": null,
-          "reason": "Mr Market's mood rule is not built yet",
+          "reason": "No price yet",
           "source": null,
-          "value": "masked"
+          "value": "asleep"
         },
         "name": "Plumtree Pharmacy",
         "price": {
