@@ -18,8 +18,8 @@ blocks a good spec PR: the fix is a small PR to the script, and undoing it all i
 | # | Decision | Options weighed | Why this one | Constitution rule it touches |
 |---|---|---|---|---|
 | 1 | One script, `scripts/check_specs.py`, tests in `scripts/tests/test_check_specs.py` | A hook; a pytest plugin; a script | The hygiene job installs nothing; the other checks are scripts with `unittest` tests there | 7 (no new library), 8 |
-| 2 | Changed files = `git diff --name-only --diff-filter=d <merge-base>` against `--base` (default `origin/main`), limited to `specs/NNN-*/` | Every file; changed files | Four files are over budget today (clarification 1). Diffing the working tree against the merge base also catches uncommitted edits when run by hand | 10 |
-| 3 | `--all` judges every spec folder as if changed (for `/verify` and by hand); CI does not pass it | Always all | Same reason as 2 | 10 |
+| 2 | Changed files = `git diff --name-only --diff-filter=d <merge-base>` against `--base` (default `origin/main`), limited to `specs/NNN-*/` | Every file; changed files | Four files are over budget today (clarification 1). Diffing the working tree against the merge base also catches uncommitted edits to tracked files when run by hand (a new untracked file needs `git add` first) | 10 |
+| 3 | `--all` judges every spec folder as if changed (AC1's "unless the run asks for all files"; for `/verify` and by hand); CI does not pass it | Always all | Same reason as 2 | 10 |
 | 4 | The retired rule is imported from `check_ac_coverage.py` (`RETIRED_TITLE`), not copied | A copy | One rule, one place; both scripts run from `scripts/` so the import resolves | 11 |
 | 5 | Words are `len(text.split())`, the same count as `wc -w` | Words outside tables or comments | Every spec PR so far counted with `wc -w` (clarification 4) | 13 |
 | 6 | A status line is a line matching `^\s*(\|\s*)?\**Status\**\s*[:|]`, case-sensitive | Any word "status" | Prose may say "status lives on the board"; only a label is a status line | 10 |
@@ -59,11 +59,11 @@ temporary git repo with a `main` branch.
 | S701-AC4 | unit | "a missing section fails"; "an empty states answer fails"; "an empty checks answer fails"; "a spec issue without a number fails" | temp tree |
 | S701-AC5 | unit | "a live criterion with no task fails"; "the coverage table alone covers it"; "an unknown ID in a task fails"; "a duplicate task ID fails"; "13 tasks fail"; "tasks without a plan fail"; "a retired ID in a task passes" | temp tree |
 | S701-AC6 | unit | "a bad folder name fails"; "two folders with one number fail"; "a folder without a spec fails"; "a -v2 copy fails"; "_templates is skipped" | temp tree |
-| S701-AC7 | unit | "each failure line names path, line and fix"; "a pass prints the count and exits 0" | temp tree |
-| S701-AC8 | unit | "the summary has a row per folder"; "over budget and open rows are marked and exit 0" | temp tree |
+| S701-AC7 | unit | "each failure line names path, line and fix"; "an unreadable file fails with its path"; "a pass prints the count and exits 0" | temp tree |
+| S701-AC8 | unit | "the summary has a row per folder"; "'(over)' and 'N open' show and the run exits 0" | temp tree |
 | S701-AC9 | unit | "the hygiene job runs check_specs with origin/main and the summary" (in `test_ci_config.py`); "a missing base exits 2" | `ci.yml`; temp git repo |
 
-A last test runs the script over the real repo with `--base` set to the current commit, and expects exit 0 and
+A last test, "S701-AC6: the real repo passes", runs the script over the real repo with `--base` set to the current commit, and expects exit 0 and
 every folder in the summary.
 
 ## Reviewers this plan needs
@@ -79,4 +79,6 @@ Revert T3's `ci.yml` step; the script then runs only by hand. Nothing is stored,
 
 - A false failure blocks a good spec PR. The failure line names the rule, so a small fix PR to the script is quick.
 - The next revisions of S401 and S402 must trim about 25 words each, and S101's split must land under budget.
+- The checker runs from the PR's own copy, so a PR could weaken it. Faiz reads every change to the script, and
+  `constitution-auditor` flags a loosened rule.
 - A spec PR's own "Questions for you" section is allowed by AC4: it lists required sections, not a closed set.

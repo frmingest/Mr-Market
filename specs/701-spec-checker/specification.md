@@ -17,26 +17,17 @@ fails "CI passed", so it never reaches Faiz's merge by accident.
 
 - **S701-US1.** As the owner, I want a spec PR to fail when a spec breaks a rule a machine can check, so my review
   time goes to whether it is the right problem.
-- **S701-US2.** As a builder, I want each failure to name the file, line and fix, so I repair it in one pass.
+- **S701-US2.** As a builder, I want each failure to name file, line and fix, to repair it in one pass.
 - **S701-US3.** As the owner, I want every spec's size in each CI run, so I see which specs need a split.
-
-## Words used here
-
-| Word | Meaning |
-|---|---|
-| Changed file | A spec folder's file that differs from `main` in this PR (added or edited, not deleted) |
-| Live criterion | An acceptance criterion whose title does not start with "retired" (the coverage check's rule, S601) |
-| Word count | Words separated by spaces or line breaks, as `wc -w` counts them, over the whole file |
-| Task line | A ticked or unticked box in `tasks.md` whose text starts with a task ID (`S701-T1` or `T1`) |
 
 ## Acceptance criteria
 
 ### S701-AC1 (US1): word budget
 
-- **Given** a PR that changes a `specification.md` or a `plan.md`
+- **Given** a PR that adds or edits a `specification.md` or a `plan.md` (a deleted file is not judged)
 - **When** the spec checker runs
-- **Then** it fails if that file is over 1,500 words, and names the file, its count and the limit
-- **And** an unchanged file never fails for its size (the report shows it, AC8)
+- **Then** it fails if that file is over 1,500 words as `wc -w` counts them, naming the file, count and limit
+- **And** an unchanged file never fails for its size (the report shows it, AC8), unless the run asks for all files
 - Test level: unit
 
 ### S701-AC2 (US1): criteria have an ID and Given, When, Then
@@ -44,8 +35,8 @@ fails "CI passed", so it never reaches Faiz's merge by accident.
 - **Given** a PR that changes a `specification.md`
 - **When** the checker runs
 - **Then** it fails if a criterion heading's ID is not `SNNN-ACn` with the folder's number, if an ID appears in two
-  headings, or if a live criterion lacks a **Given**, a **When** or a **Then** line
-- **And** a retired criterion needs no Given, When or Then
+  headings, or if a criterion lacks lines starting `- **Given**`, `- **When**` and `- **Then**`
+- **And** a retired criterion (title starts with "retired", as in the coverage check) needs none
 - Test level: unit
 
 ### S701-AC3 (US1): no status line, no template leftovers
@@ -60,17 +51,18 @@ fails "CI passed", so it never reaches Faiz's merge by accident.
 
 - **Given** a PR that changes a `specification.md`
 - **When** the checker runs
-- **Then** it fails if one of the template's sections is missing (In plain words, User stories, Acceptance criteria,
-  States that are easy to forget, Checks every spec answers, Out of scope, Clarifications log, Revisions)
-- **And** it fails if a row of the states table or of the checks table has an empty answer, or if the "Spec issue"
-  row names no issue number
+- **Then** it fails if a template section is missing (In plain words, User stories, Acceptance criteria, States that
+  are easy to forget, Constraints, Checks every spec answers, Out of scope, Clarifications log, Revisions)
+- **And** it fails if a states or checks row has an answer that is empty or only spaces, or the "Spec issue" row
+  names no issue number
 - Test level: unit
 
 ### S701-AC5 (US1): every live criterion has a task
 
 - **Given** a PR that changes a `specification.md` or a `tasks.md` in a folder that has a `tasks.md`
 - **When** the checker runs
-- **Then** it fails if a live criterion appears in no task line and not in the AC coverage table, if a task line
+- **Then** it fails if a live criterion appears in no task line (a box followed by a task ID) and not in the AC
+  coverage table, if a task line
   names an ID the spec does not define, if two task lines share an ID, or if there are more than 12 task lines
 - **And** a `tasks.md` in a folder without a `plan.md` fails: the plan comes before the tasks
 - **And** a task line may name a retired criterion: finished work keeps its history
@@ -81,12 +73,14 @@ fails "CI passed", so it never reaches Faiz's merge by accident.
 - **Given** any PR or push to `main`
 - **When** the checker runs over the whole `specs/` folder
 - **Then** it fails if a folder other than `_templates` is not named `NNN-slug` in lower case, if two folders share
-  a number, if a folder has no `specification.md`, or if any file or folder name holds a copy suffix such as `-v2`
+  a number, if a folder has no `specification.md`, or if a name under `specs/` ends in `-vN` or `copy` before
+  its extension
+- **And** on a push to `main` nothing differs from `main`, so only this criterion judges
 - Test level: unit
 
 ### S701-AC7 (US2): each failure says where and what to do
 
-- **Given** any failure from AC1 to AC6
+- **Given** any failure from AC1 to AC6, or a spec file that cannot be read as text
 - **When** the checker prints it
 - **Then** it prints one line per failure (path, line where there is one, the rule broken and the fix) and exits
   non-zero
@@ -99,7 +93,8 @@ fails "CI passed", so it never reaches Faiz's merge by accident.
 - **When** it writes the run summary
 - **Then** the summary holds one row per spec folder: spec words, plan words, task lines and open rows in the
   Clarifications log (an "Answered by" cell that is empty or starts with "open")
-- **And** a file over budget and an open row are marked in the table, but the report alone never fails the run
+- **And** an over-budget cell reads its count then "(over)", an open count above 0 reads "N open", and the
+  report alone never fails the run
 - Test level: unit
 
 ### S701-AC9 (US1): it runs on every PR and every push to main
@@ -125,7 +120,7 @@ fails "CI passed", so it never reaches Faiz's merge by accident.
 ## Constraints
 
 - Rule 10: the report shows sizes, never a status. Rule 13: failure lines are plain sentences.
-- Standard library only, like the other hygiene scripts; under 2 seconds on this repo.
+- Standard library only, like the other hygiene scripts.
 - Form only. Whether a builder would have to guess stays the `spec-checker` agent's job.
 
 ## Checks every spec answers
@@ -141,7 +136,7 @@ fails "CI passed", so it never reaches Faiz's merge by accident.
 
 - Judging meaning, such as ambiguity or testability (the `spec-checker` agent).
 - The PR body and spec link (`check_pr.py`) and a test per criterion (`check_ac_coverage.py`).
-- Whether a plan's test plan names every criterion: merged plans write short IDs (`AC1`).
+- Whether a plan's test plan names every criterion: some plans write short IDs (`AC1`).
 - A local hook: editing `.claude/` needs Faiz's click.
 - Shrinking today's over-budget files (S101, S401 and S402 specs, S001 plan): each trims at its next revision.
 - Naming this check in constitution rule 11: a constitution PR.
@@ -152,7 +147,7 @@ fails "CI passed", so it never reaches Faiz's merge by accident.
 |---|---|---|---|---|---|
 | 1 | 2026-12-10 | Judge every spec, or only changed files? | Changed files: four files are over budget today and would fail every PR. The report shows all | main session; Faiz confirms by merge | AC1, AC8 |
 | 2 | 2026-12-10 | Does an open clarification fail? | No, report only: merged specs keep rows that Faiz's merge answers | main session; Faiz confirms by merge | AC8 |
-| 3 | 2026-12-10 | Run from the base branch, like the PR check? | No: the PR's copy, like the frozen-file check, so a task can extend it | main session | AC9 |
+| 3 | 2026-12-10 | Which copy runs, against which base? | The PR's copy, like the frozen-file check, comparing with `origin/main` | main session | AC9 |
 | 4 | 2026-12-10 | Count words how? | As `wc -w`, as every spec PR has | practice | AC1 |
 
 ## Revisions
