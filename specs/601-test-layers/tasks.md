@@ -24,7 +24,7 @@ Each task is one PR; its tests come first, named by criterion. "Faiz clicks" mea
 - [x] S601-T6 Red night opens or updates one issue (S601-AC15) · after: none · 2 h · Faiz clicks · #63
   `nightly_issue.py` and job `nightly-alert` (`needs: [nightly]` for now) per decision 9, with
   `test_s601_ac15_only_alert_job_has_issues_write`.
-- [ ] S601-T7 Sample-town comparison gates every run (S601-AC10) · after: none; waits: S402 spec PR merged (draft, Spec issue #15), then the S402 task that delivers `check_fixtures.py` · 1 h · Faiz clicks · #N
+- [x] S601-T7 Sample-town comparison gates every run (S601-AC10) · after: none; waits: S402 spec PR merged (draft, Spec issue #15), then the S402 task that delivers `check_fixtures.py` · 1 h · Faiz clicks · #64
   Drop its `if [ -f ]` guard and its `FILE_GUARDS` entry.
 - [x] S601-T8 Browser tests sign in through the real login (S601-AC11) · after: none; waits: S901-T1 (settings, `SAMPLE_MODE`), S901-T4 (e2e server step), S901-T5 (login, `/api/auth/me`) · 3 h · Faiz clicks; Faiz sets secret `E2E_OWNER_PASSPHRASE` once · #65
   Setup project per decision 10; add `frontend/playwright/.auth/` to `.gitignore`; remove the "NOT started" warning

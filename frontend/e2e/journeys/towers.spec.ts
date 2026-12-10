@@ -53,3 +53,42 @@ test("S302-AC7: an empty town shows the answer's note as one plain line", async 
   await expect(page.getByTestId("town-line")).toHaveText(note);
   await expect.poll(() => towerCount(page)).toBe(0);
 });
+
+test("S302-AC8: the Plain view lists every tower in order, unknowns with their reasons", async ({ page }) => {
+  await page.goto("/");
+  await worldReady(page);
+  await expect.poll(() => towerCount(page)).toBe(30);
+  await page.getByRole("button", { name: "Plain view" }).click();
+  const rows = page.getByTestId("town-plain").getByRole("listitem");
+  await expect(rows).toHaveCount(sample.towers.length);
+  const text = await rows.allTextContents();
+  sample.towers.forEach((t: { name: string; size: { value: string; reason: string }; wall: { value: string; reason: string } }, i: number) => {
+    expect(text[i], `row ${i} is ${t.name}`).toContain(t.name);
+    for (const f of [t.size, t.wall]) {
+      if (f.reason) expect(text[i]).toContain(f.reason);
+      if (f.value === "unknown" || f.value === "unsurveyed") expect(text[i]).toContain("unknown");
+    }
+  });
+  await expect(page.getByText("Nothing here yet")).toHaveCount(0);
+});
+
+test("S302-AC8: with no towers the Plain view keeps Nothing here yet and shows the answer's note", async ({ page }) => {
+  const note = "No holdings are stored yet, so there are no towers.";
+  await serve(page, { ...sample, mode: "real", towers: [], note });
+  await page.goto("/");
+  await worldReady(page);
+  await expect.poll(() => towerCount(page)).toBe(0);
+  await page.getByRole("button", { name: "Plain view" }).click();
+  await expect(page.getByText("Nothing here yet")).toBeVisible();
+  await expect(page.getByTestId("town-plain-line")).toHaveText(note);
+});
+
+test("S302-AC6: a failed answer shows the plain failed line in the Plain view", async ({ page }) => {
+  await serve(page, { broken: true });
+  await page.goto("/");
+  await worldReady(page);
+  await expect(page.getByTestId("town-line")).toHaveText("The town could not be fetched");
+  await page.getByRole("button", { name: "Plain view" }).click();
+  await expect(page.getByTestId("town-plain-line")).toHaveText("The town could not be fetched");
+  await expect(page.getByTestId("town-plain")).toHaveCount(0);
+});

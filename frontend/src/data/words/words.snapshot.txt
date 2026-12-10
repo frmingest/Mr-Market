@@ -8,6 +8,8 @@ data/words/shell.ts overlay.fps: fps
 data/words/shell.ts practice: Practice
 data/words/shell.ts townFailed: The town could not be fetched
 data/words/shell.ts townOverflow: {n} more in the Plain view
+data/words/shell.ts townLine: {name}. Size: {size}. Wall: {wall}.
+data/words/shell.ts townUnknown: unknown
 data/words/login.ts title: Sign in
 data/words/login.ts label: Passphrase
 data/words/login.ts submit: Open

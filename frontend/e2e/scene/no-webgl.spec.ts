@@ -12,14 +12,16 @@ test.beforeEach(() => {
   test.skip(FAKE_API, "no gated server, so no signed-in root");
 });
 
-async function expectPlainPage(page: Page): Promise<void> {
+/** `/plain` asks for no world answer, so S301's empty line stays; `/` asks once and lists the sample town (S302-AC8). */
+async function expectPlainPage(page: Page, listed = true): Promise<void> {
+  const here = listed ? page.getByTestId("town-plain") : page.getByText("Nothing here yet");
   await expect(page.getByRole("heading", { name: "Practice yard" })).toBeVisible();
-  await expect(page.getByText("Nothing here yet")).toBeVisible();
+  await expect(here).toBeVisible();
   await expect(page.locator("canvas"), "no 3D on the Plain page").toHaveCount(0);
   await expect(page.getByRole("button", { name: "Plain view" }), "no yard to return to, so no control").toHaveCount(0);
   await expect(page.getByRole("main")).toHaveCount(1);
   await page.keyboard.press("v");
-  await expect(page.getByText("Nothing here yet"), "V changes nothing without a yard").toBeVisible();
+  await expect(here, "V changes nothing without a yard").toBeVisible();
 }
 
 test("S301-AC7: WebGL off shows the Plain page", async ({ page }, info) => {
@@ -46,5 +48,5 @@ test("S301-AC7: WebGL refused by getContext shows the Plain page", async ({ page
 
 test("S301-AC7: /plain opens the Plain page directly", async ({ page }) => {
   await page.goto("/plain");
-  await expectPlainPage(page);
+  await expectPlainPage(page, false);
 });

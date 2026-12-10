@@ -29,7 +29,7 @@ test("S301-AC12: in the Plain view the lines show ?, and the yard brings numbers
   await taps.coldLoad("/?debug");
   await expect(value(page, "draws")).toHaveText(/^[1-9]\d*$/);
   await page.keyboard.press("v");
-  await expect(page.getByText("Nothing here yet")).toBeVisible();
+  await expect(page.getByTestId("town-plain"), "the Plain view lists the sample town (S302-AC8)").toBeVisible();
   for (const line of ["draws", "triangles", "fps"]) await expect(value(page, line)).toHaveText("?");
   await page.keyboard.press("v");
   await worldReady(page);
