@@ -1,7 +1,8 @@
-// The yard's Plain view: its name and what is in it, as words. It only draws what yardPlainLogic returns.
+// The yard's Plain view: its name and what is in it, as words. It only draws what the logic files return.
+import { TownPlain, type TownPlainProps } from "./TownPlain";
 import { plainRowsFor } from "./yardPlainLogic";
 
-export function YardPlain({ placeId = "practice-yard" }: { placeId?: string }) {
+export function YardPlain({ placeId = "practice-yard", town = null }: { placeId?: string; town?: TownPlainProps | null }) {
   const v = plainRowsFor(placeId);
   return (
     <>
@@ -13,7 +14,7 @@ export function YardPlain({ placeId = "practice-yard" }: { placeId?: string }) {
           ))}
         </ul>
       ) : null}
-      {v.emptyLine !== null ? <p>{v.emptyLine}</p> : null}
+      <TownPlain town={town} emptyLine={v.emptyLine} />
     </>
   );
 }

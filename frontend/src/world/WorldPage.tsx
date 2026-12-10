@@ -21,6 +21,7 @@ import { canvasName } from "./accessLogic";
 import { installTestHook, resetShared, shared } from "./hookBridge";
 import { LiveName } from "./LiveName";
 import { PerfProbe } from "./PerfProbe";
+import { townPlain } from "./townPlainLogic";
 import { townView } from "./townView";
 import { useWorld } from "./useWorld";
 import { WorldLabel } from "./WorldLabel";
@@ -67,6 +68,7 @@ export default function WorldPage() {
   const forced = view === "world" && armed && open === "yard" && shared.failStart;
   const load = useWorld();
   const town = useMemo(() => townView(load), [load]);
+  const plainTown = useMemo(() => townPlain(load), [load]);
   useEffect(() => {
     shared.towerCount = town.towerCount;
   }, [town]);
@@ -129,7 +131,7 @@ export default function WorldPage() {
   // One tree shape for every view, so the control keeps focus and the live region keeps its one announcement.
   return (
     <>
-      {view === "plain" || open === "plain" ? <PlainPage /> : yard}
+      {view === "plain" || open === "plain" ? <PlainPage town={plainTown} /> : yard}
       {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} /> : null}
       <PracticeBadge show={town.practice} />
       <DevOverlay read={readStats} plain={view === "plain" || open === "plain"} />
