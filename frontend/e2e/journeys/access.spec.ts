@@ -64,7 +64,7 @@ test.describe("reduced motion", () => {
     expect(await page.evaluate(() => (window as unknown as { __mm: { activeLoops(): number | null } }).__mm.activeLoops())).toBe(0);
     expect(await page.evaluate(() => document.getAnimations().length), "no CSS animation or transition runs").toBe(0);
     await page.keyboard.press("v");
-    await expect(page.getByText("Nothing here yet")).toBeVisible();
+    await expect(page.getByTestId("town-plain"), "the Plain view lists the sample town (S302-AC8)").toBeVisible();
     expect(await page.evaluate(() => document.getAnimations().length), "no fade into the Plain view").toBe(0);
     expect(await page.evaluate(() => (window as unknown as { audioMade: number }).audioMade), "no audio context was created").toBe(0);
   });
@@ -73,7 +73,7 @@ test.describe("reduced motion", () => {
 test("S301-AC7: two failed starts show the Plain page, with no console error", async ({ page }) => {
   await page.goto("/?mmFail=start");
   await expect(page.getByRole("heading", { name: "Practice yard" })).toBeVisible();
-  await expect(page.getByText("Nothing here yet")).toBeVisible();
+  await expect(page.getByTestId("town-plain"), "the Plain view lists the sample town (S302-AC8)").toBeVisible();
   await expect(page.locator("canvas")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Plain view" })).toHaveCount(0);
   await expect(page.getByTestId("live-region")).toHaveText("Practice yard");
@@ -90,7 +90,7 @@ test("S301-AC7: no CSP violation or console error under production headers", asy
   test.skip(!csp.includes("script-src 'self'") || !csp.includes("style-src 'self'"), "not run: the stack does not serve S901's CSP headers");
   await worldReady(page);
   await page.keyboard.press("v");
-  await expect(page.getByText("Nothing here yet")).toBeVisible();
+  await expect(page.getByTestId("town-plain"), "the Plain view lists the sample town (S302-AC8)").toBeVisible();
   await page.keyboard.press("v");
   await worldReady(page);
   expect(await page.evaluate(() => (window as unknown as { cspHits: string[] }).cspHits), "no securitypolicyviolation event").toEqual([]);
@@ -106,7 +106,7 @@ test("S301-AC11: V opens the Plain view and a second V returns to the yard", asy
 
   await page.keyboard.press("v");
   await expect(page.getByRole("heading", { name: "Practice yard" })).toBeVisible();
-  await expect(page.getByText("Nothing here yet")).toBeVisible();
+  await expect(page.getByTestId("town-plain"), "the Plain view lists the sample town (S302-AC8)").toBeVisible();
   await expect(page.locator("canvas"), "the yard is not drawn in the Plain view").toHaveCount(0);
   await expect(button, "the same one control, in the Plain view").toHaveCount(1);
   await expect(button).toHaveAttribute("aria-pressed", "true");
@@ -115,7 +115,7 @@ test("S301-AC11: V opens the Plain view and a second V returns to the yard", asy
   await page.keyboard.press("v");
   await worldReady(page);
   await expect(page.locator("canvas")).toHaveCount(1);
-  await expect(page.getByText("Nothing here yet")).toHaveCount(0);
+  await expect(page.getByTestId("town-plain")).toHaveCount(0);
   await expect(button).toHaveAttribute("aria-pressed", "false");
 });
 
@@ -124,7 +124,7 @@ test("S301-AC11: a click on Plain view opens it and a second click returns", asy
   await taps.coldLoad("/");
   const button = page.getByRole("button", { name: "Plain view" });
   await taps.click(button, "open the Plain view");
-  await expect(page.getByText("Nothing here yet")).toBeVisible();
+  await expect(page.getByTestId("town-plain"), "the Plain view lists the sample town (S302-AC8)").toBeVisible();
   await taps.click(button, "back to the yard");
   await worldReady(page);
   await expect(page.locator("canvas")).toHaveCount(1);
@@ -136,7 +136,7 @@ test("S301-AC11: the Plain view stays focused on its control, so the keyboard ke
   const button = page.getByRole("button", { name: "Plain view" });
   await button.focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByText("Nothing here yet")).toBeVisible();
+  await expect(page.getByTestId("town-plain"), "the Plain view lists the sample town (S302-AC8)").toBeVisible();
   await expect(button, "focus stays on the control after the switch").toBeFocused();
   await page.keyboard.press("Enter");
   await worldReady(page);
@@ -152,7 +152,7 @@ test("S301-AC11: tap twice @phone", async ({ page, taps, isMobile }) => {
   expect(box.height).toBeGreaterThanOrEqual(44);
   await taps.tap(button, "open the Plain view");
   await expect(page.getByRole("heading", { name: "Practice yard" })).toBeVisible();
-  await expect(page.getByText("Nothing here yet")).toBeVisible();
+  await expect(page.getByTestId("town-plain"), "the Plain view lists the sample town (S302-AC8)").toBeVisible();
   await expect(page.getByTestId("touch-stick"), "touch controls leave with the yard").toHaveCount(0);
   await taps.tap(button, "back to the yard");
   await worldReady(page);

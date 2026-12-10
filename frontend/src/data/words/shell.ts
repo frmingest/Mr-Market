@@ -9,4 +9,8 @@ export const shellWords = {
   townFailed: "The town could not be fetched",
   /** "{n}" is the number of towers past the yard's 32. */
   townOverflow: "{n} more in the Plain view",
+  // S302-AC8: one Plain-view line per tower. "{name}", "{size}" and "{wall}" are filled from the answer.
+  townLine: "{name}. Size: {size}. Wall: {wall}.",
+  /** A fact the answer does not know; the answer's reason follows in brackets. */
+  townUnknown: "unknown",
 } as const;
