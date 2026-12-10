@@ -35,7 +35,7 @@ Each task is one PR; its tests come first, named by criterion. "Faiz clicks" mea
   Job `nightly-server` per decision 6 (runner-local Postgres and server only); add it to `nightly-alert`'s `needs`.
   It reuses S901's pre-merge server-start commands; whichever lands second rebases.
   `world-timing.spec.ts` reads the header S401's plan names once it exists, else Playwright's measured duration.
-- [ ] S601-T10 First slow journey and the slow-step gate (S601-AC12, S601-AC14) · after: S601-T4, S601-T9; waits: S401-T5 · 3 h · Faiz clicks · #N
+- [x] S601-T10 First slow journey and the slow-step gate (S601-AC12, S601-AC14) · after: S601-T4, S601-T9; waits: S401-T5 · 3 h · Faiz clicks · #67
   `owner-session.spec.ts` and `slowGate.ts` per decision 8; the AC12 inner run is `slowGate.ts`'s test.
 - [ ] S601-T11 Five-run timing evidence (S601-AC4) · after: S601-T1 to S601-T10 · 1 h · #N
   Evidence only, no builder code. The main session records the next five PRs merged to `main` after T10 in
