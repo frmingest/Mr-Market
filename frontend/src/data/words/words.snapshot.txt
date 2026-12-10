@@ -5,6 +5,7 @@ data/words/shell.ts walkHint: Walk with the arrow keys or the stick.
 data/words/shell.ts overlay.draws: draw calls
 data/words/shell.ts overlay.triangles: triangles
 data/words/shell.ts overlay.fps: fps
+data/words/shell.ts practice: Practice
 data/words/shell.ts townFailed: The town could not be fetched
 data/words/shell.ts townOverflow: {n} more in the Plain view
 data/words/login.ts title: Sign in

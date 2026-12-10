@@ -9,10 +9,13 @@ import { chooseTier, tierSettings } from "../engine/tier/tier";
 import { shellWords } from "../data/words/shell";
 import { DevOverlay } from "../hud/DevOverlay";
 import { PlainViewButton } from "../hud/PlainViewButton";
+import { PracticeBadge } from "../hud/PracticeBadge";
 import { nextView, type View } from "../hud/plainViewLogic";
 import { TouchStick } from "../hud/TouchStick";
 import { PlainPage } from "../plain/PlainPage";
 import { yardWords } from "../places/practice-yard/words";
+import { CanvasName } from "./CanvasName";
+import { TowerReason } from "./TowerReason";
 import { CameraRig, FOV } from "./CameraRig";
 import { canvasName } from "./accessLogic";
 import { installTestHook, resetShared, shared } from "./hookBridge";
@@ -25,6 +28,7 @@ import { YardScene } from "./YardScene";
 import "./world.css";
 
 const readStats = () => readFrameStats(shared.frameStats);
+const figureSpot = () => ({ x: shared.mover.x, z: shared.mover.z });
 
 function webglSupported(): boolean {
   try {
@@ -107,16 +111,17 @@ export default function WorldPage() {
             onCreated={({ gl }) => {
               gl.domElement.setAttribute("data-tier", tier);
               gl.domElement.setAttribute("role", "img");
-              gl.domElement.setAttribute("aria-label", canvasName(yardWords.name, shellWords.walkHint));
             }}
             camera={{ fov: FOV, near: 0.1, far: 200, position: [0, 15, 12] }}
           >
             <YardScene tier={tier} shadowMapSize={settings.shadowMapSize} towers={town.layout} />
             <CameraRig />
+            <CanvasName name={canvasName(yardWords.name, shellWords.walkHint, town.practice ? shellWords.practice : undefined)} />
             <PerfProbe tier={tier} onStep={setStep} onReady={() => policy.current?.ready()} />
           </Canvas>
         </StartGuard>
       ) : null}
+      <TowerReason placed={town.layout.placed} where={figureSpot} />
       {tier === "phone" ? <TouchStick wish={shared.stick} /> : null}
     </main>
   );
@@ -126,6 +131,7 @@ export default function WorldPage() {
     <>
       {view === "plain" || open === "plain" ? <PlainPage /> : yard}
       {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} /> : null}
+      <PracticeBadge show={town.practice} />
       <DevOverlay read={readStats} plain={view === "plain" || open === "plain"} />
       <LiveName name={yardWords.name} />
     </>

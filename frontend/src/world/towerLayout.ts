@@ -16,6 +16,7 @@ export const FOG_FOOTPRINT = 1.8;
 
 export interface PlacedTower extends TowerLook {
   readonly id: string;
+  readonly name: string;
   readonly x: number;
   readonly z: number;
   /** Side of the square footprint, metres. */
@@ -37,6 +38,7 @@ export function towerLayout(towers: readonly TowerFacts[]): TowerLayout {
     return {
       ...look,
       id: t.id,
+      name: t.name ?? t.id,
       x: round(startX + (i % PER_ROW) * PITCH_X),
       z: FIRST_ROW_Z + Math.floor(i / PER_ROW) * PITCH_Z,
       side: look.fog ? FOG_FOOTPRINT : FOOTPRINT,

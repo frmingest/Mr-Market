@@ -30,3 +30,13 @@ export function nearestTower(
   }
   return best;
 }
+
+/** The reason line to show: the fog tower's name and reason when the figure stands next to it, else null (S302-AC4). */
+export function fogReasonNear(
+  pos: { readonly x: number; readonly z: number } | null,
+  placed: readonly PlacedTower[],
+): string | null {
+  if (!pos) return null;
+  const t = nearestTower(pos, placed);
+  return t && t.fog && t.reason ? `${t.name}: ${t.reason}` : null;
+}
