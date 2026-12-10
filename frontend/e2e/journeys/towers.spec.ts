@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { FAKE_API } from "../../playwright.auth";
-import { drawStats, expect, test, towerCount } from "../support/fixtures";
+import { drawStats, expect, test, towerCount, worldReady } from "../support/fixtures";
 
 /**
  * S302-AC1, AC6 and AC7: the world answer's towers in the yard. The demo stack runs in sample mode, so the plain
@@ -20,6 +20,7 @@ async function serve(page: import("@playwright/test").Page, body: unknown) {
 
 test("S302-AC1: the hook counts 30 towers in the sample town", async ({ page }) => {
   await page.goto("/");
+  await worldReady(page);
   await expect.poll(() => towerCount(page), { message: "the yard drew the sample town" }).toBe(30);
   await expect.poll(async () => (await drawStats(page))?.draws ?? 0).toBeGreaterThan(0);
   await expect(page.getByTestId("town-line")).toHaveCount(0);
@@ -30,6 +31,7 @@ test("S302-AC1: past 32 towers, 32 stand and one line points to the Plain view",
   const towers = Array.from({ length: 35 }, (_, i) => ({ ...sample.towers[i % sample.towers.length], id: `X${i}` }));
   await serve(page, { ...sample, towers });
   await page.goto("/");
+  await worldReady(page);
   await expect.poll(() => towerCount(page)).toBe(32);
   await expect(page.getByTestId("town-line")).toHaveText("3 more in the Plain view");
 });
@@ -37,6 +39,7 @@ test("S302-AC1: past 32 towers, 32 stand and one line points to the Plain view",
 test("S302-AC6: a failed answer leaves the yard with one plain line and no towers", async ({ page }) => {
   await serve(page, { broken: true });
   await page.goto("/");
+  await worldReady(page);
   await expect(page.getByTestId("town-line")).toHaveText("The town could not be fetched");
   await expect.poll(() => towerCount(page)).toBe(0);
   await expect.poll(async () => (await drawStats(page))?.draws ?? 0, { message: "the yard still opens" }).toBeGreaterThan(0);
@@ -46,6 +49,7 @@ test("S302-AC7: an empty town shows the answer's note as one plain line", async 
   const note = "No holdings are stored yet, so there are no towers.";
   await serve(page, { ...sample, mode: "real", towers: [], note });
   await page.goto("/");
+  await worldReady(page);
   await expect(page.getByTestId("town-line")).toHaveText(note);
   await expect.poll(() => towerCount(page)).toBe(0);
 });

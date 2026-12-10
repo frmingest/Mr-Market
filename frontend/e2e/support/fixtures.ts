@@ -99,9 +99,9 @@ export async function figureAt(page: Page): Promise<{ x: number; z: number } | n
   return page.evaluate(() => (window as unknown as { __mm: Required<MmHook> }).__mm.position());
 }
 
-/** Towers the yard drew (S302-AC1); null before the world answer arrives. */
+/** Towers the yard drew (S302-AC1); null before the world answer arrives or before the hook is installed. */
 export async function towerCount(page: Page): Promise<number | null> {
-  return page.evaluate(() => (window as unknown as { __mm: Required<MmHook> }).__mm.towerCount());
+  return page.evaluate(() => (window as unknown as { __mm?: MmHook }).__mm?.towerCount?.() ?? null);
 }
 
 /** Put a save in local storage before the app's scripts run (only when the key is missing, so a reload keeps it). */
