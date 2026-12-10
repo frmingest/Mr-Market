@@ -10,7 +10,8 @@ test.beforeEach(() => {
   test.skip(FAKE_API, "no gated server, so no sign-in and no signed-in root");
 });
 
-const NAME = "Practice yard. Walk with the arrow keys or the stick.";
+// The place, then "Practice" while the town is made up (S302-AC5: the demo stack runs in sample mode), then how to move.
+const NAME = /^Practice yard\. (Practice\. )?Walk with the arrow keys or the stick\.$/;
 
 test("S301-AC7: the canvas names the place and how to move; a polite live region says the name once", async ({ page, taps }) => {
   await taps.coldLoad("/");
