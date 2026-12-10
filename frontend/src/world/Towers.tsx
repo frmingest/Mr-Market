@@ -45,6 +45,7 @@ export function Towers({ placed, shadows }: { placed: readonly PlacedTower[]; sh
   return (
     <>
       {batches.map(([look, towers]) => (
+        // A new count is a new answer: remount the batch so the instance buffer is sized for it.
         <LookBatch key={`${look}-${towers.length}`} look={look} towers={towers} shadows={shadows} />
       ))}
     </>
