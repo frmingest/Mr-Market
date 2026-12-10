@@ -55,6 +55,23 @@ export interface components {
             /** Source */
             source?: string | null;
         };
+        /**
+         * MoodFact
+         * @description Mr Market's mood: one of the six values. The four moods are known; Masked and Asleep are fog.
+         */
+        MoodFact: {
+            /** As Of */
+            as_of?: string | null;
+            /** Reason */
+            reason?: string | null;
+            /** Source */
+            source?: string | null;
+            /**
+             * Value
+             * @enum {string}
+             */
+            value: "gloomy" | "glum" | "cheery" | "giddy" | "masked" | "asleep";
+        };
         /** Place */
         Place: {
             /** Id */
@@ -92,7 +109,7 @@ export interface components {
         /** RulesVersion */
         RulesVersion: {
             /** Mood */
-            mood?: string | null;
+            mood: string;
             /** World Rules */
             world_rules: string;
         };
@@ -100,7 +117,7 @@ export interface components {
         Tower: {
             /** Id */
             id: string;
-            mood: components["schemas"]["Fact"];
+            mood: components["schemas"]["MoodFact"];
             /** Name */
             name: string;
             price: components["schemas"]["MoneyFact"];

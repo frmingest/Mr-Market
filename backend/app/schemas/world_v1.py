@@ -23,6 +23,9 @@ FOG_WORDS = frozenset({"unknown", "unsurveyed", "not_applicable", "masked", "asl
 
 Mode = Literal["real", "sample"]
 
+# S501's six mood values (tables/mood_v1.MOOD_VALUES). Masked and Asleep are fog words.
+MoodValue = Literal["gloomy", "glum", "cheery", "giddy", "masked", "asleep"]
+
 
 class _Model(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -61,6 +64,12 @@ class Fact(_Model):
         else:
             _check_known(self.source, self.as_of)
         return self
+
+
+class MoodFact(Fact):
+    """Mr Market's mood: one of the six values. The four moods are known; Masked and Asleep are fog."""
+
+    value: MoodValue
 
 
 class MoneyFact(_Model):
@@ -131,7 +140,7 @@ class Place(_Model):
 
 class RulesVersion(_Model):
     world_rules: str
-    mood: str | None = None  # None until S501's mood rule lands
+    mood: str  # S501's mood rule version
 
 
 class Tower(_Model):
@@ -139,7 +148,7 @@ class Tower(_Model):
     name: str
     size: Fact
     wall: Fact
-    mood: Fact
+    mood: MoodFact
     worth_range: RangeFact
     price: MoneyFact
 

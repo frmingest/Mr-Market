@@ -7,14 +7,14 @@ const world: WorldState = {
   mode: "sample",
   note: "Practice town",
   places: [],
-  rules_version: { world_rules: "v1" },
+  rules_version: { world_rules: "v1", mood: "mood_v1" },
   towers: [
     {
       id: "PIPLEM",
       name: "Pip's Lemonade",
       size: { value: "small", source: "rules v1", as_of: "2026-12-01" },
       wall: { value: "brick", source: "rules v1", as_of: "2026-12-01" },
-      mood: { value: null, reason: "mood comes later" },
+      mood: { value: "masked", reason: "No worth guess yet" },
       worth_range: { low: null, middle: null, high: null, reason: "not stored" },
       price: { amount: null, reason: "no price" },
     },

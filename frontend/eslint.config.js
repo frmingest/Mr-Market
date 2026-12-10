@@ -20,7 +20,7 @@ export default tseslint.config(
   ]),
 );
 
-// S401-AC4: the server judges. world/ and plain/ (minus the practice yard, S501-AC8) hold no rule edges:
+// S401-AC4: the server judges. world/ and plain/ (minus the practice yard, S102) hold no rule edges:
 // Barred where amount, low, middle or high appear inside the expression: any comparison (< <= > >= === == !== !=),
 // arithmetic (+ - * / % **), unary + or -, Number(), parseFloat(), parseInt() and any Math.* call. Also barred:
 // importing the rules files. Allowed: showing the value as text, passing it as a prop, comparing other values.

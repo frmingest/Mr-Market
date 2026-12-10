@@ -19,3 +19,15 @@ data/words/login.ts lockedMany: Too many tries. Wait about {n} minutes.
 data/words/login.ts lockedOne: Too many tries. Wait about 1 minute.
 data/words/login.ts lockedUnknown: Too many tries. Wait a little and try again.
 data/words/login.ts signOut: Sign out
+data/words/mood.ts gloomy.label: Lots of room
+data/words/mood.ts gloomy.line: Price under your low guess.
+data/words/mood.ts glum.label: Some room
+data/words/mood.ts glum.line: Price between low and middle.
+data/words/mood.ts cheery.label: No room
+data/words/mood.ts cheery.line: Price between middle and high.
+data/words/mood.ts giddy.label: Too dear
+data/words/mood.ts giddy.line: Price over your high guess.
+data/words/mood.ts masked.label: No worth guess yet
+data/words/mood.ts masked.line: No worth guess yet.
+data/words/mood.ts asleep.label: Back soon
+data/words/mood.ts asleep.line: No fresh price.
