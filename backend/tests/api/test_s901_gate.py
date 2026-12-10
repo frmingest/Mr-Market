@@ -23,6 +23,7 @@ from app.auth.gate import require_owner
 from app.main import create_app
 from app.models import Base
 from tests.auth_helpers import make_session, make_settings
+from tests.route_walk import all_routes
 
 NOW = datetime(2026, 12, 7, 12, 0, tzinfo=timezone.utc)
 COOKIE = "__Host-mm_session"
@@ -102,16 +103,6 @@ def _get_signed(client: TestClient, path: str, token: str):  # type: ignore[no-u
     return client.get(path)
 
 
-def _all_routes(routes):  # type: ignore[no-untyped-def]
-    """Flatten routers the app includes (FastAPI wraps them)."""
-    for route in routes:
-        inner = getattr(route, "original_router", None)
-        if inner is not None:
-            yield from _all_routes(inner.routes)
-        else:
-            yield route
-
-
 def _fill(path: str) -> str:
     return path.replace("{", "x").replace("}", "")
 
@@ -119,7 +110,7 @@ def _fill(path: str) -> str:
 def test_s901_ac2_route_walk(app: FastAPI, client: TestClient, cfg, factory) -> None:  # type: ignore[no-untyped-def]
     """Every route the app lists, every method, three kinds of bad cookie: 401 unless on the open list."""
     seen_open: set[str] = set()
-    for route in _all_routes(app.routes):
+    for route in all_routes(app.routes):
         methods = getattr(route, "methods", None) or {"GET"}
         path = _fill(getattr(route, "path", ""))
         for method in sorted(methods - {"HEAD", "OPTIONS"}):
@@ -140,7 +131,7 @@ def test_s901_ac2_route_walk(app: FastAPI, client: TestClient, cfg, factory) -> 
                     assert r.headers["cache-control"] == "no-store"
                     assert "secret-holding" not in r.text
     # the docs pages are on the walk, and guarded
-    paths = {getattr(r, "path", "") for r in _all_routes(app.routes)}
+    paths = {getattr(r, "path", "") for r in all_routes(app.routes)}
     assert {"/api/docs", "/api/openapi.json"} <= paths
     assert {"/health", "/ready", "/version"} <= seen_open
 

@@ -1,4 +1,4 @@
-"""S402-T2: sample mode behind S401's seam. Criteria: S402-AC1, S402-AC2.
+"""S402-T2, T3: sample mode behind S401's seam. Criteria: S402-AC1, AC2, AC6, AC7, AC9.
 
 TestClient on https://testserver, in-memory SQLite (tables, no town rows), a fixed clock, a session made in
 code, sockets blocked. Sample mode is the one setting `sample_mode`; the sample answer must come from the file.
@@ -9,7 +9,7 @@ from __future__ import annotations
 import ast
 import socket
 from collections.abc import Iterator
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -25,6 +25,17 @@ from app.models import Base
 from app.world.sample_town import load_sample_town
 from app.world.sources import RealSource, SampleSource, get_world_source
 from tests.auth_helpers import make_session, make_settings
+from tests.integration.sample_guard_helpers import (
+    EXEMPT,
+    REFUSED,
+    WRITE_METHODS,
+    fill,
+    plant_holdings,
+    row_counts,
+)
+from tests.integration.world_town import seed_town
+from tests.route_walk import all_routes
+from tests.statement_watch import StatementWatcher
 
 NOW = datetime(2026, 12, 7, 12, 0, tzinfo=timezone.utc)
 COOKIE = "__Host-mm_session"
@@ -223,3 +234,154 @@ def test_s402_ac2_scan_catches_a_setter() -> None:
     ):
         assert _sets_sample_mode(ast.parse(bad)), bad
     assert _sets_sample_mode(ast.parse("if cfg.sample_mode:\n    pass")) == []
+
+
+def test_s402_ac6_sample_build_touches_no_world_table(
+    sample_client: TestClient, factory: sessionmaker[Session]
+) -> None:
+    with StatementWatcher(factory.kw["bind"], reads=True) as watch:
+        r = sample_client.get("/api/world")
+    assert r.status_code == 200
+    assert len(r.json()["towers"]) == 30
+    assert watch.hits == []
+    assert watch.statements > 0, "the watcher saw no statements: no listener"
+
+
+def test_s402_ac6_watcher_catches_real_mode_select(
+    real_client: TestClient, factory: sessionmaker[Session]
+) -> None:
+    seed_town(factory)
+    with StatementWatcher(factory.kw["bind"], reads=True) as watch:
+        r = real_client.get("/api/world")
+    assert r.status_code == 500  # the watcher raised inside the real source's select
+    assert watch.hits
+    assert any("select" in h.lower() for h in watch.hits)
+
+
+def test_s402_ac7_fact_writes_401_then_403(factory: sessionmaker[Session]) -> None:
+    cfg = make_settings(sample_mode=True)
+    with plant_holdings(cfg, factory, lambda: NOW) as client:
+        routes = [
+            (m, fill(getattr(r, "path", "")))
+            for r in all_routes(client.app.routes)  # type: ignore[attr-defined]
+            for m in sorted((getattr(r, "methods", None) or set()) & set(WRITE_METHODS))
+        ]
+        walked = {p for _, p in routes}
+        assert "/api/holdings" in walked and EXEMPT <= walked
+        assert {m for m, p in routes if p == "/api/holdings"} == set(WRITE_METHODS)
+        before = row_counts(factory)
+        with factory() as db:
+            token = make_session(db, cfg, now=NOW)
+        for method, path in routes:
+            if path in EXEMPT:
+                continue
+            client.cookies.clear()
+            out = client.request(method, path)
+            assert out.status_code == 401, (method, path, out.status_code)
+            assert out.json() == {"detail": "Sign in first"}
+            client.cookies.set(COOKIE, token)
+            signed = client.request(method, path)
+            assert signed.status_code == 403, (method, path, signed.status_code)
+            assert signed.json() == REFUSED
+            assert signed.headers["cache-control"] == "no-store"
+        assert row_counts(factory) == before
+        assert sum(before.values()) == 0
+
+
+def test_s402_ac7_guard_is_off_in_real_mode(factory: sessionmaker[Session]) -> None:
+    """The planted route does write when sample mode is off, so the test above has teeth."""
+    cfg = make_settings()
+    with plant_holdings(cfg, factory, lambda: NOW) as client:
+        with factory() as db:
+            client.cookies.set(COOKIE, make_session(db, cfg, now=NOW))
+        assert client.post("/api/holdings").status_code == 200
+        assert row_counts(factory)["companies"] == 1
+
+
+def test_s402_ac7_login_logout_exempt(factory: sessionmaker[Session]) -> None:
+    cfg = make_settings(sample_mode=True)
+    with plant_holdings(cfg, factory, lambda: NOW) as client:
+        wrong = client.post("/api/auth/login", json={"passphrase": "not the one"})
+        assert wrong.status_code in (
+            400,
+            401,
+            422,
+            429,
+        )  # refused for its own reasons, not by the guard
+        assert wrong.json() != REFUSED
+        with factory() as db:
+            client.cookies.set(COOKIE, make_session(db, cfg, now=NOW))
+        out = client.post("/api/auth/logout")
+        assert out.status_code < 300, out.status_code
+        # signed out again: logout is the gate's 401, not the guard's 403
+        assert client.post("/api/auth/logout").status_code == 401
+
+
+def test_s402_ac7_login_subpath_refused(factory: sessionmaker[Session]) -> None:
+    cfg = make_settings(sample_mode=True)
+    with plant_holdings(cfg, factory, lambda: NOW) as client:
+        with factory() as db:
+            client.cookies.set(COOKIE, make_session(db, cfg, now=NOW))
+        for path in ("/api/auth/login/x", "/api/auth/logout/x"):
+            r = client.post(path)
+            assert r.status_code in (401, 403, 404), (path, r.status_code)
+            assert r.status_code != 200
+        # a planted write under the exempt prefix must be refused by the guard itself
+        assert client.post("/api/auth/login/x").json() in (
+            REFUSED,
+            {"detail": "Sign in first"},
+        )
+
+
+def test_s402_ac7_double_slash_refused(factory: sessionmaker[Session]) -> None:
+    cfg = make_settings(sample_mode=True)
+    with plant_holdings(cfg, factory, lambda: NOW) as client:
+        with factory() as db:
+            client.cookies.set(COOKIE, make_session(db, cfg, now=NOW))
+        for method in WRITE_METHODS:
+            r = client.request(method, "//api/holdings")
+            assert r.status_code in (401, 403), (method, r.status_code)
+            assert r.status_code != 200
+        assert row_counts(factory)["companies"] == 0
+
+
+def test_s402_ac7_trailing_slash_and_case_refused(
+    factory: sessionmaker[Session],
+) -> None:
+    cfg = make_settings(sample_mode=True)
+    with plant_holdings(cfg, factory, lambda: NOW) as client:
+        with factory() as db:
+            client.cookies.set(COOKIE, make_session(db, cfg, now=NOW))
+        for method in WRITE_METHODS:
+            for path in ("/api/holdings/", "/API/holdings", "/api/Holdings"):
+                r = client.request(method, path)
+                assert r.status_code in (401, 403), (method, path, r.status_code)
+        assert row_counts(factory)["companies"] == 0
+
+
+def test_s402_ac9_signed_out_no_town_never_304(
+    sample_client: TestClient, factory: sessionmaker[Session]
+) -> None:
+    cfg = sample_client.app.state.cfg  # type: ignore[attr-defined]
+    real_etag = sample_client.get("/api/world").headers["etag"]
+    names = [c.name for c in load_sample_town().companies]
+    with factory() as db:
+        ended = make_session(
+            db, cfg, now=NOW, created_at=NOW - timedelta(days=31), last_used_at=NOW
+        )
+    jars: dict[str, dict[str, str]] = {
+        "none": {},
+        "ended": {COOKIE: ended},
+        "made_up": {COOKIE: "made-up-token"},
+    }
+    for label, jar in jars.items():
+        for headers in ({}, {"If-None-Match": real_etag}, {"If-None-Match": "*"}):
+            sample_client.cookies.clear()
+            for k, v in jar.items():
+                sample_client.cookies.set(k, v)
+            r = sample_client.get("/api/world", headers=headers)
+            assert r.status_code == 401, (label, headers, r.status_code)
+            assert "etag" not in r.headers
+            assert r.json() == {"detail": "Sign in first"}
+            assert not any(n in r.text for n in names)
+            assert "towers" not in r.text
