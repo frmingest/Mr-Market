@@ -30,7 +30,7 @@ Outside S501:
 
 - S401-T8 wires the rule into the world answer, once (plan decision 9). It waits on S501-T1 only: the change rule
   (S501-T2) feeds S101's "What changed?" card, not the world answer. It imports `PRICE_AGE_LIMIT_DAYS`, deletes `mood_stub.py` and `price_age_stub.py`,
-  adds `"asleep"` to `FOG_WORDS`, sets `rules_version.mood` and joins sources. Its Asleep tests go in a new file.
+  adds `"asleep"` to `FOG_WORDS`, sets `rules_version.mood` and joins sources. Its Asleep tests go in `test_world_asleep.py`.
 - S402-T5 follows S401-T8.
 
 ## AC coverage

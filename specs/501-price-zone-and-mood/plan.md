@@ -104,5 +104,5 @@ Revert T3, S401-T8 (stubs return), T2, T1. Nothing is stored.
 
 - `.claude/frozen-versions.sha256` lists no file on `main`, though S401-T1 planned three lines. Rule 3 protects nothing yet; the main session should raise it.
 - Mood sources: S401's gatherer writes one source for all facts ("stored facts"), so AC21's "own source fields" shows a shared label. S401 to confirm.
-- S401-T8's Asleep tests should go in a new file: `test_world_build.py` has 389 lines.
+- S401-T8's Asleep tests go in a new `test_world_asleep.py`: `test_world_build.py` has 389 lines.
 - Not done here: the worth range and its guard (`range_withheld` stays false), a rules JSON contract (S102), the cart (S101).

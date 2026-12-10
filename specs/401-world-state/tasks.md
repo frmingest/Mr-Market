@@ -66,7 +66,7 @@ What each task holds:
   `frontend/src/lint/worldLint.test.ts`: the four "S401-AC4: ..." cases. The practice yard (S102) has no folder
   until S305; the ignore follows that name, and the "skips the practice yard" test uses it.
 - **S401-T8.** Replace the mood stub with S501's mood rule and `price_age_stub.py` with S501's limit; set
-  `rules_version.mood`. Add the Asleep fog cases to `test_world_build.py` first, which completes AC3. If S501's limit is
+  `rules_version.mood`. Add the Asleep fog cases to a new `test_world_asleep.py` first, which completes AC3. If S501's limit is
   not 5 days, the six-day test changes in this PR.
 - **S401-T9.** Add `backend/scripts/time_world.py` (stdlib GETs, cookie from `WORLD_COOKIE`, never printed; prints count,
   p50, p95) and its unit test first, which checks no cookie or amount reaches the output. Faiz clicks: a reporting-only
@@ -81,7 +81,7 @@ One task closes each criterion; named parts land earlier. AC10 is closed by Faiz
 |---|---|---|---|---|
 | S401-AC1 | S401-T5 | API | `backend/tests/integration/test_world_api.py` | |
 | S401-AC2 | S401-T6 | API and Vitest | `test_world_api.py`; `frontend/src/api/types.gen.test.ts` | |
-| S401-AC3 | S401-T8 | unit | `backend/tests/unit/test_world_build.py` | T3: first half (three fog cases in full, stale-price fog, six-day price); T8: Asleep |
+| S401-AC3 | S401-T8 | unit | `backend/tests/unit/test_world_build.py`, `test_world_asleep.py` (T8) | T3: first half (three fog cases in full, stale-price fog, six-day price); T8: Asleep |
 | S401-AC4 | S401-T7 | lint unit | `frontend/src/lint/worldLint.test.ts` | T3: same inputs, same body and ETag |
 | S401-AC5 | S401-T5 | API | `test_world_api.py` (15 queries, 150 KB gzip, normal CI) | |
 | S401-AC6 | S401-T5 | API | `test_world_api.py` | |

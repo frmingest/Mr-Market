@@ -88,7 +88,7 @@ API tests: in-memory SQLite, `get_db` overrides, sockets blocked. The AC5 watche
 |---|---|---|
 | S401-AC1 | API | `test_s401_ac1_one_answer_holds_every_key` (`backend/tests/integration/test_world_api.py`) |
 | S401-AC2 | API, Vitest | `test_s401_ac2_response_matches_schema`, `..._openapi_is_current`; "S401-AC2: types.gen.ts matches the contract" |
-| S401-AC3 | unit | `test_s401_ac3_fog_case` x5 (`backend/tests/unit/test_world_build.py`); `..._six_day_price_unpriced`; Asleep ones from T8 |
+| S401-AC3 | unit | `test_s401_ac3_fog_case` x5 (`backend/tests/unit/test_world_build.py`); `..._six_day_price_unpriced`; Asleep ones from T8 (`test_world_asleep.py`) |
 | S401-AC4 | unit, lint | `test_s401_ac4_same_inputs_same_body_and_etag`; "S401-AC4: lint refuses an amount comparison", "... a rules import", "... allows src/api/types.gen.ts", "... skips the practice yard" (`frontend/src/lint/worldLint.test.ts`) |
 | S401-AC5 | API | `test_s401_ac5_no_outside_call_no_world_write_within_budget`, `..._session_write_passes`, `..._world_write_fails`, `..._imports_no_provider` |
 | S401-AC6 | API | `test_s401_ac6_same_etag_gives_304_no_body`, `..._changed_fact_new_etag`, `..._changed_rule_version_new_etag` |
