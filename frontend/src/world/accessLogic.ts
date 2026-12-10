@@ -1,11 +1,13 @@
 // What the canvas is called and what the polite live region says (S301-AC7; player-experience rule 27). Pure.
 
-/** The canvas's accessible name: the place, then how to move. */
-export function canvasName(place: string | undefined, hint: string | undefined): string {
-  const p = (place ?? "").trim();
-  const h = (hint ?? "").trim();
-  if (p && h) return `${p}. ${h}`;
-  return p || h;
+/** The canvas's accessible name: the place, "Practice" while the town is made up (S302-AC5), then how to move. */
+export function canvasName(place: string | undefined, hint: string | undefined, practice?: string): string {
+  return [place, practice, hint]
+    .map((s) => (s ?? "").trim())
+    .filter((s) => s !== "")
+    .map((s) => s.replace(/\.$/, ""))
+    .join(". ")
+    .concat((hint ?? "").trim().endsWith(".") ? "." : "");
 }
 
 export interface Announcer {

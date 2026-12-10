@@ -11,6 +11,12 @@ describe("accessLogic", () => {
     expect(canvasName("", "")).toBe("");
     expect(canvasName(undefined, undefined)).toBe("");
   });
+  it("S302-AC5: in sample mode the canvas name says Practice after the place", () => {
+    expect(canvasName("Practice yard", "Walk with the arrow keys or the stick.", "Practice")).toBe(
+      "Practice yard. Practice. Walk with the arrow keys or the stick.",
+    );
+    expect(canvasName("Practice yard", "", "Practice")).toBe("Practice yard. Practice");
+  });
   it("S301-AC7: the live region says the name once", () => {
     const a = newAnnouncer();
     expect(a.say("Practice yard")).toBe("Practice yard");

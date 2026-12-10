@@ -3,6 +3,8 @@ export const shellWords = {
   plainView: "Plain view",
   walkHint: "Walk with the arrow keys or the stick.",
   overlay: { draws: "draw calls", triangles: "triangles", fps: "fps" },
+  // S302-AC5: on screen the whole time the town is made up.
+  practice: "Practice",
   // S302-AC6 and AC1: plain lines in the yard.
   townFailed: "The town could not be fetched",
   /** "{n}" is the number of towers past the yard's 32. */
