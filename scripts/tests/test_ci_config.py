@@ -16,9 +16,9 @@ PRE_COMMIT = ROOT / ".pre-commit-config.yaml"
 
 # The eight gates "CI passed" waits for. e2e-report only reports; nightly is outside "CI passed".
 GATES = {"hygiene", "backend", "migrations", "frontend", "e2e", "secrets", "dependencies", "pr-check"}
-# The only file a CI step may wait for (D-050), with a visible warning. The e2e server guard on backend/app/main.py went
-# with S601-T8: the file exists since S901-T3, so the step starts the server without a condition.
-FILE_GUARDS = {"scripts/check_fixtures.py"}
+# Files a CI step may wait for (D-050), with a visible warning. None are left: the e2e server guard on backend/app/main.py
+# went with S601-T8, and the fixture guard on scripts/check_fixtures.py with S601-T7 (S402-T4 delivered the script).
+FILE_GUARDS: set[str] = set()
 
 
 def jobs(text: str) -> dict[str, str]:
@@ -56,15 +56,29 @@ class CiConfig(unittest.TestCase):
         self.assertIsNotNone(needs)
         assert needs is not None
         self.assertEqual({n.strip() for n in needs.group(1).split(",")}, GATES)
-        # Exactly one file guard; each names its file and prints ::warning::.
+        # Only the allowed file guards (none today); each names its file and prints ::warning::.
         guards = re.findall(r"if \[ -f ([^ \]]+) \]", self.ci)
         self.assertEqual(set(guards), FILE_GUARDS, guards)
-        self.assertEqual(len(guards), 1, "a third file guard would hide a missing file")
+        self.assertEqual(len(guards), len(FILE_GUARDS), "an extra file guard would hide a missing file")
         for m in re.finditer(r"if \[ -f ([^ \]]+) \]", self.ci):
             end = re.compile(r"\bfi\b").search(self.ci, m.end())
             self.assertIsNotNone(end, f"guard on {m.group(1)} never closes")
             assert end is not None
             self.assertIn("::warning::", self.ci[m.start() : end.start()], f"guard on {m.group(1)} prints no warning")
+
+    def test_s601_ac10_fixture_check_has_no_skip_guard(self) -> None:
+        backend = jobs(self.ci)["backend"]
+        step = re.search(r"(?ms)^      - name: The demo world the browser tests use[^\n]*\n(.*?)(?=^      - |\Z)", backend)
+        self.assertIsNotNone(step, "the backend job has no sample-town comparison step")
+        assert step is not None
+        body = step.group(1)
+        self.assertRegex(body, r"run: python -m scripts\.check_fixtures --check\s*$", "the comparison must run as the step's only command")
+        self.assertNotIn("if [", body, "a guard would let a missing comparison pass")
+        self.assertNotIn("SKIPPED", body)
+        self.assertNotIn("::warning::", body)
+        # The step runs in backend/, where the script lives, so a missing script fails the step.
+        self.assertRegex(backend, r"working-directory: backend")
+        self.assertTrue((ROOT / "backend" / "scripts" / "check_fixtures.py").is_file())
 
     def test_s001_ac3_pinned_versions_agree(self) -> None:
         pkg = json.loads((ROOT / "frontend" / "package.json").read_text(encoding="utf-8"))
