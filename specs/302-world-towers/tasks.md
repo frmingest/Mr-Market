@@ -10,7 +10,7 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
 - [x] S302-T1 Tower layout, heights, looks and fog (S302-AC2, S302-AC3, S302-AC4 unit) · after: none · 3 h · world-builder · #120
   - `world/towerLooks.ts`, `world/towerLayout.ts`, `world/nearestTower.ts`, seven tokens in `engine/look/gameTokens.ts` (plan decisions 1 to 3, 5, 8).
   - Tests: heights in order, equal words equal heights, distinct looks, unsurveyed and stale-reason towers are fog at 3 m, rows clear of the north box, colliders, 2 m from the edge, overflow count past 32.
-- [ ] S302-T2 Fetch the world once, retry once (S302-AC6 unit) · after: none (S401-T6 merged) · 2 h · world-builder · #N
+- [x] S302-T2 Fetch the world once, retry once (S302-AC6 unit) · after: none (S401-T6 merged) · 2 h · world-builder · #121
   - `api/world.ts` typed by `types.gen.ts`; pure `world/worldLoad.ts` (pending, ready, failed, signedOut; 10 s timeout; one retry; 401 reloads).
 - [ ] S302-T3 Towers stand in the yard (S302-AC1, S302-AC6 e2e yard half, S302-AC7) · after: T1, T2, S402-T4 (S401-T5 merged) · 3 h · world-builder · #N
   - `world/Towers.tsx` (instanced, plan decision 4), tower colliders in the mover, hook `towerCount()`, the failed and overflow lines and their words in `data/words/shell.ts`.
