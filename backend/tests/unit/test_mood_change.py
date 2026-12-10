@@ -47,7 +47,7 @@ def test_s501_ac23_unknown_or_missing_mood_never_counts() -> None:
         assert counts_as_change(last, today) is False
 
 
-def test_s501_ac23_rule_reads_the_frozen_table_and_no_clock() -> None:
+def test_s501_ac23_rule_has_no_clock_and_names_its_version() -> None:
     source = Path(mood_change_v1.__file__).read_text(encoding="utf-8")
     tree = ast.parse(source)
     calls = {
