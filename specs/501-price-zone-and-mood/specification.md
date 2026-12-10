@@ -26,8 +26,8 @@ Inputs: the stored worth range and price, each with currency and date, and today
 3. Range currency empty or not accepted. Masked: "Worth currency unknown".
 4. Low above middle, or middle above high. Masked: "Worth guesses are not low to high".
 5. Range dated after today, or over 180 days old. Masked: "Worth guess dated after today" or "Worth guess is N days old".
-6. A price amount is present, with an empty, unaccepted or different currency. Masked: "Price currency unknown" or "Price and worth are in different currencies".
-7. No price; not a number, zero or below; or dated after today. Asleep: "No price yet" or "Price dated after today".
+6. A price amount with an empty, unaccepted or different currency. Masked: "Price currency unknown" or "Price and worth are in different currencies".
+7. No price; not a number, zero or below; no date; or dated after today. Asleep: "No price yet", "Price date not stored" or "Price dated after today".
 8. Price over 5 days old. Asleep: "Price is N days old".
 9. Otherwise: below low Gloomy; below middle Glum; up to and including high Cheery; above high Giddy.
 
@@ -70,8 +70,8 @@ Made-up numbers; retired criteria: Revisions.
 ### S501-AC19 (US2): age edges, today passed in
 
 - **Given** Pip's range and price, today passed in
-- **When** the price is 5 or 6 days old, or dated tomorrow; the range is 180 or 181 days old, or dated tomorrow
-- **Then** a mood; Asleep, "Price is 6 days old"; Asleep; a mood; Masked; Masked. Same inputs, same answer, whatever the clock
+- **When** the price is 5 or 6 days old, undated, or dated tomorrow; the range is 180 or 181 days old, or dated tomorrow
+- **Then** a mood; Asleep, "Price is 6 days old"; Asleep, "Price date not stored"; Asleep; a mood; Masked; Masked. Same inputs, same answer, whatever the clock
 - Checked by: unit
 
 ### S501-AC20 (US2): bad numbers and currencies are fog; no rounding
@@ -147,7 +147,7 @@ Made-up numbers; retired criteria: Revisions.
 | 2 | 2026-12-10 | Giddy practice price? | 13 (R23) | recommended, Claude; Faiz to confirm in spec PR | six looks |
 | 3 | 2026-12-10 | Which changes open "What changed?"? | Only into Gloomy or Giddy (R21) | recommended, Claude; Faiz to confirm in spec PR | AC23 |
 | 4 | 2026-12-10 | Clock, ages, numbers, edges, home, output | The mood rule; a reason reworded (ET-9) | sources: ET, #97, S401, S402 | AC17 to AC22 |
-| 5 | 2026-12-10 | Mixed currencies? No price? Labels? | Masked; Asleep, "No price yet"; the six looks | recommended, Claude; Faiz to confirm in spec PR | AC20, six looks |
+| 5 | 2026-12-10 | Mixed currencies? No price? Labels? Codes? | Masked; Asleep, "No price yet"; the six looks; ISO 4217 list omits XXX (no currency), XTS (testing) | recommended, Claude; Faiz to confirm in spec PR | AC20, six looks, mood rule |
 | 6 | 2026-12-10 | Over 1,500 words; AC1 untestable here | Cart rules to S101; AC1 to the worth-range spec | sources: spec-writing skill, ET-15 | AC1, AC9 to AC16 |
 
 ## Revisions
@@ -155,4 +155,4 @@ Made-up numbers; retired criteria: Revisions.
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-03 | First version | | seed |
-| 2 | 2026-12-10 | Clarify | AC1, AC3 to AC16 retired; see AC17 to AC24 and S101-AC18 to AC21 (not one-to-one). Added AC17 to AC24 | the spec PR |
+| 2 | 2026-12-10 | Clarify | AC1, AC3 to AC16 retired; added AC17 to AC24; see also S101-AC18 to AC21 (not one-to-one) | the spec PR |
