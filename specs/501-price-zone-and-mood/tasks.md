@@ -9,7 +9,7 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
 only criteria whose tests land in that PR. "Faiz clicks" marks a freeze line in `.claude/frozen-versions.sha256`,
 which agents cannot edit: Faiz adds it in the task PR. No task edits `ci.yml`.
 
-- [ ] S501-T1 Mood table and mood rule, frozen as `mood_v1` (S501-AC2, S501-AC17, S501-AC18, S501-AC19, S501-AC20) · after: none (S401-T6, S401-T7 merged) · 4 h · engine-builder · Faiz clicks · #N
+- [x] S501-T1 Mood table and mood rule, frozen as `mood_v1` (S501-AC2, S501-AC17, S501-AC18, S501-AC19, S501-AC20) · after: none (S401-T6, S401-T7 merged) · 4 h · engine-builder · Faiz clicks · #131
   - `backend/app/engine/tables/mood_v1.py` (plan decisions 1 and 2: version, six values, band sides, the two age limits, `ACCEPTED_CURRENCIES` with its ISO 4217 provenance line and the post-2024 codes checked, `MAX_ADJUSTED_EXPONENT`).
   - `backend/app/engine/world_rules/mood_v1.py`: `mood_for(inputs, today) -> MoodResult`, the nine rows in order, the plan's parse table (decisions 3, 4, 6). No clock, no float, no schema import.
   - Tests first in `backend/tests/unit/test_mood_rule.py`: every AC2 and AC17 to AC20 name in the plan's test plan, Pip's range 8, 10, 12 `COIN`, today 2026-12-01, the AST scans for clock calls and floats.
