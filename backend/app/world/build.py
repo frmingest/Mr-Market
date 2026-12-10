@@ -26,6 +26,7 @@ from app.engine.world_rules.wall_v1 import Figure, WallInputs, WallResult, wall_
 from app.schemas.world_v1 import (
     Fact,
     MoneyFact,
+    MoodFact,
     RangeFact,
     RulesVersion,
     Tower,
@@ -156,7 +157,7 @@ def _range_fact(company: CompanyIn, source: str) -> RangeFact:
     )
 
 
-def _mood_fact(company: CompanyIn, source: str, judged_on: date) -> Fact:
+def _mood_fact(company: CompanyIn, source: str, judged_on: date) -> MoodFact:
     """S501's rule on the stored range and price. Masked and Asleep are fog with the rule's reason."""
     worth, pos = company.worth_range, company.position
     rng = (
@@ -168,13 +169,16 @@ def _mood_fact(company: CompanyIn, source: str, judged_on: date) -> Fact:
     )
     price = PriceInput(pos.price, pos.currency, pos.price_date)
     result = mood_for(MoodInputs(rng, price), judged_on)
+    fact: dict[str, object]
     if result.reason is not None:  # Masked and Asleep only
-        return Fact(value=result.mood, reason=result.reason)
-    return Fact(
-        value=result.mood,
-        source=f"{source}: worth range and price",
-        as_of=result.as_of,
-    )
+        fact = {"value": result.mood, "reason": result.reason}
+    else:
+        fact = {
+            "value": result.mood,
+            "source": f"{source}: worth range and price",
+            "as_of": result.as_of,
+        }
+    return MoodFact.model_validate(fact)  # refuses a value outside the six
 
 
 def _tower(

@@ -19,7 +19,7 @@ which agents cannot edit: Faiz adds it in the task PR. No task edits `ci.yml`.
   - `backend/app/engine/world_rules/mood_change_v1.py`: `counts_as_change(last, today) -> bool` (plan decision 7).
   - Tests: `test_s501_ac23_thirty_six_pairs_six_count` in `backend/tests/unit/test_mood_change.py`; `test_s501_ac24_values_and_reasons_no_banned_word` in `backend/tests/unit/test_mood_words.py` (every reason the rule can give, N = 6 and 181, via `scripts/check_words.py` and the ET-9 pattern).
   - Freeze line: `world_rules/mood_change_v1.py`.
-- [ ] S501-T3 Mood in the contract, the browser types and the words file (S501-AC21, S501-AC22, S501-AC24 browser half) · after: S501-T2, S401-T8 · 3 h · engine-builder · #N
+- [x] S501-T3 Mood in the contract, the browser types and the words file (S501-AC21, S501-AC22, S501-AC24 browser half) · after: S501-T2, S401-T8 · 3 h · engine-builder · #133
   - `Tower.mood` becomes `MoodFact` (`value` a `Literal` of the six), `RulesVersion.mood` a required `str`; `contract/openapi.json` and `frontend/src/api/types.gen.ts` regenerated with S401-T6's tools.
   - `frontend/src/data/words/mood.ts`: six labels and lines, typed `Record<MoodValue, {label, line}>` (plan decision 8).
   - `frontend/eslint.config.js`: the comment citing retired "S501-AC8" now cites S102. Comment only.

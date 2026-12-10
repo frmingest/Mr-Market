@@ -4,12 +4,13 @@ import { fileURLToPath } from "node:url";
 import { yardWords } from "./places/practice-yard/words";
 import { shellWords } from "./data/words/shell";
 import { loginWords } from "./data/words/login";
+import { moodWords } from "./data/words/mood";
 
 const snapshotPath = fileURLToPath(new URL("./data/words/words.snapshot.txt", import.meta.url));
 
 function lines(): string[] {
   const out: string[] = [];
-  for (const [file, words] of [["places/practice-yard/words.ts", yardWords], ["data/words/shell.ts", shellWords], ["data/words/login.ts", loginWords]] as const) {
+  for (const [file, words] of [["places/practice-yard/words.ts", yardWords], ["data/words/shell.ts", shellWords], ["data/words/login.ts", loginWords], ["data/words/mood.ts", moodWords]] as const) {
     const walk = (prefix: string, v: unknown) => {
       if (typeof v === "string") out.push(`${file} ${prefix}: ${v}`);
       else for (const [k, x] of Object.entries(v as object)) walk(prefix ? `${prefix}.${k}` : k, x);
@@ -31,6 +32,16 @@ describe("words", () => {
   });
   it("S301-AC4: no word is empty", () => {
     for (const l of lines()) expect(l.split(": ").slice(1).join(": ").trim().length).toBeGreaterThan(0);
+  });
+  it("S501-AC24: labels and lines pass ET-9", () => {
+    const et9 = /\b(buy|sell|trade|order|target price|entry|exit|act now|opportunit)/i;
+    const texts = Object.values(moodWords).flatMap((w) => [w.label, w.line]);
+    expect(texts).toHaveLength(12);
+    for (const t of texts) expect(t, t).not.toMatch(et9);
+  });
+  it("S501-AC24: the six looks are the spec's words", () => {
+    expect(moodWords.gloomy).toEqual({ label: "Lots of room", line: "Price under your low guess." });
+    expect(moodWords.asleep).toEqual({ label: "Back soon", line: "No fresh price." });
   });
   it("S301-AC4: the words snapshot matches every string (CI never writes it)", () => {
     const text = lines().join("\n") + "\n";

@@ -43,6 +43,11 @@ describe("S401-AC4: rules stay out of the browser", () => {
     expect(await lint("export const a = (w: { amount: string }) => <Tag value={w.amount} />;", "src/plain/x.tsx")).toHaveLength(0);
   });
 
+  it("S501-AC22: lint refuses comparing price.amount with range.high", async () => {
+    const code = "export const a = (t: { price: { amount: string }; worth_range: { high: string } }) => t.price.amount > t.worth_range.high;";
+    for (const file of ["src/world/x.ts", "src/plain/x.ts"]) expect(await lint(code, file)).toHaveLength(1);
+  });
+
   it("S401-AC4: lint refuses a rules import", async () => {
     expect(await lint('import r from "../contract/rules_v1";\nexport default r;', "src/world/x.ts")).toHaveLength(1);
     expect(await lint('import r from "../world_rules";\nexport default r;', "src/plain/x.ts")).toHaveLength(1);
