@@ -465,10 +465,11 @@ jobs:
           python3 scripts/ci_passed.py --needs-file /tmp/needs.json --event "$EVENT"
 
   nightly:
-    name: Nightly (@slow journeys, visual comparison)
+    name: Nightly (visual comparison)
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.update_baselines)
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # Visual comparison only: the @slow journeys and the world timing run in nightly-server, on a real server (S601-T9).
     # The Playwright image fixes the fonts and the Chromium build, so screenshots compare run to run. Baselines are made
     # here, never on a laptop. The stack is mocked from the fixture world (MM_FAKE_API=1), so no Postgres is needed;
     # the backend job's contract step keeps that world equal to what the backend serves.
@@ -485,10 +486,6 @@ jobs:
       - run: npm ci
       - run: npx vite build --mode e2e && (nohup npx vite preview --host 127.0.0.1 --port 4173 --strictPort > /tmp/frontend.log 2>&1 &)
       - run: for i in $(seq 1 30); do curl -sf http://127.0.0.1:4173/ >/dev/null && exit 0; sleep 2; done; exit 1
-      - name: Slow journeys (whole runs in one go)
-        if: github.event_name == 'schedule'
-        timeout-minutes: 20
-        run: npx playwright test --project=slow
       - name: Visual comparison (report only until 20 green nights in a row)
         if: ${{ !cancelled() }}
         continue-on-error: true # D-038's exception: report only until 20 green nights; then a red visual run opens an issue
@@ -504,9 +501,107 @@ jobs:
             frontend/e2e/visual/**/*-snapshots/**
           retention-days: 14
 
+  nightly-server:
+    name: Nightly real server (@slow journeys, world timing)
+    # S601-AC13 (plan decision 6): its own Postgres and server, local to this runner, never a deployed backend. Sample mode.
+    # The p95 is report only: e2e_summary.py writes it to the run summary and never fails on it.
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: mrmarket
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/mrmarket
+      MACRO_DATA_PROVIDER: none
+      RESEARCH_PROVIDER: none
+      FUNDAMENTALS_PROVIDER: none
+      ESEF_INDEX_PROVIDER: none
+      ANNOUNCEMENTS_PROVIDER: none
+      NEWSWEB_FILING_PROVIDER: none
+      LLM_FALLBACK_PROVIDER: none
+      E2E_API_URL: http://localhost:8000
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Backend dependencies, migrations
+        run: (cd backend && pip install -r requirements.txt && alembic upgrade head)
+      - name: Frontend dependencies and the e2e build
+        working-directory: frontend
+        run: |
+          npm ci
+          npx vite build --mode e2e
+      - name: Start the server (the e2e job's commands, signed-in only)
+        env:
+          E2E_OWNER_PASSPHRASE: ${{ secrets.E2E_OWNER_PASSPHRASE }}
+        run: |
+          if [ -z "$E2E_OWNER_PASSPHRASE" ]; then
+            echo "::error title=E2E_OWNER_PASSPHRASE is empty::The repository secret E2E_OWNER_PASSPHRASE is missing. The nightly server cannot start without it."
+            exit 1
+          fi
+          SESSION_SECRET="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+          OWNER_PASSPHRASE_HASH="$(cd backend && python3 -c 'import secrets; from app.auth.passphrase import hash_passphrase; print(hash_passphrase(secrets.token_hex(32)))')"
+          (cd backend && APP_ENV=test SAMPLE_MODE=true TEST_OWNER_PASSPHRASE="$E2E_OWNER_PASSPHRASE" SESSION_SECRET="$SESSION_SECRET" \
+            OWNER_PASSPHRASE_HASH="$OWNER_PASSPHRASE_HASH" \
+            LOGIN_LIMIT_PER_CALLER=50 LOGIN_LIMIT_ALL=200 FRONTEND_DIST_DIR="$GITHUB_WORKSPACE/frontend/dist" \
+            nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/backend.log 2>&1 &)
+      - name: Install the browser
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Wait for the server
+        run: |
+          for i in $(seq 1 60); do
+            curl -sf http://127.0.0.1:8000/health >/dev/null && exit 0
+            sleep 2
+          done
+          echo "::error::The stack did not come up"; tail -n 40 /tmp/backend.log 2>/dev/null || true; exit 1
+      - name: Slow journeys and the world timing
+        timeout-minutes: 20
+        working-directory: frontend
+        env:
+          TEST_OWNER_PASSPHRASE: ${{ secrets.E2E_OWNER_PASSPHRASE }}
+          PLAYWRIGHT_JSON_OUTPUT_NAME: nightly-server.json
+          WORLD_TIMINGS_FILE: test-results/world-ms.json
+        # Trace off: a trace of a signed-in request holds the session cookie, and this job uploads its results.
+        run: npx playwright test --project=slow --project=timing --reporter=list,github,json --trace=off
+      - name: World p95 in the run summary (S601-AC13, report only)
+        # Under 100 samples, or no file, the summary says "not measured", never 0.
+        if: ${{ !cancelled() }}
+        run: |
+          python3 scripts/e2e_summary.py frontend/nightly-server.json --summary "$GITHUB_STEP_SUMMARY" \
+            --world-timings frontend/test-results/world-ms.json
+      - name: Stack logs
+        if: failure()
+        run: tail -n 80 /tmp/backend.log 2>/dev/null || true
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: nightly-server-report
+          # The two files only: never test-results/, where a trace or screenshot of a signed-in page could land.
+          path: |
+            frontend/nightly-server.json
+            frontend/test-results/world-ms.json
+          if-no-files-found: ignore
+          retention-days: 14
+
   nightly-alert:
     name: Nightly alert (one issue per red night)
-    needs: [nightly] # S601-T9 adds nightly-server
+    needs: [nightly, nightly-server]
     if: failure() && github.event_name == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 3

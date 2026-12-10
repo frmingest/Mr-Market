@@ -31,7 +31,7 @@ Each task is one PR; its tests come first, named by criterion. "Faiz clicks" mea
   (`ci.yml` line 227). Tests: `..._auth_dir_ignored_and_not_uploaded`, `..._setup_project_records_nothing`,
   `..._no_not_started_warning`. Needs only login and one signed-in `/api/auth/me` request. S901 owns the server step;
   this task does not touch it. Server setting `TEST_OWNER_PASSPHRASE` is set from the secret.
-- [ ] S601-T9 Nightly real-server leg times the world (S601-AC13) · after: S601-T5, S601-T6, S601-T8; waits: S402 spec PR merged (draft, Spec issue #15), then S402's sample town; S401-T5; S401's timing header if named · 4 h · Faiz clicks · #N
+- [x] S601-T9 Nightly real-server leg times the world (S601-AC13) · after: S601-T5, S601-T6, S601-T8; waits: S402 spec PR merged (draft, Spec issue #15), then S402's sample town; S401-T5; S401's timing header if named · 4 h · Faiz clicks · #66
   Job `nightly-server` per decision 6 (runner-local Postgres and server only); add it to `nightly-alert`'s `needs`.
   It reuses S901's pre-merge server-start commands; whichever lands second rebases.
   `world-timing.spec.ts` reads the header S401's plan names once it exists, else Playwright's measured duration.

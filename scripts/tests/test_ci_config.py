@@ -154,11 +154,53 @@ class NightlyAlert(unittest.TestCase):
         job = jobs(self.ci)["nightly-alert"]
         self.assertIn("issues: write", job)
         self.assertIn("contents: read", job)
-        self.assertRegex(job, r"needs:\s*\[nightly\]")
+        self.assertRegex(job, r"needs:\s*\[nightly, nightly-server\]")
         self.assertIn("failure() && github.event_name == 'schedule'", job)
         self.assertIn("GH_TOKEN: ${{ github.token }}", job)
         self.assertIn("scripts/nightly_issue.py", job)
         self.assertNotRegex(self.ci.split("\njobs:\n", 1)[0], r"issues:")
+
+
+class NightlyServer(unittest.TestCase):
+    """S601-AC13 (plan decisions 6 and 7): a nightly leg with its own database and server times the world."""
+
+    def setUp(self) -> None:
+        self.ci = CI.read_text(encoding="utf-8")
+        self.found = jobs(self.ci)
+
+    def test_s601_ac13_nightly_server_job_runs_slow_and_timing_on_a_local_stack(self) -> None:
+        job = self.found["nightly-server"]
+        self.assertIn("if: github.event_name == 'schedule'", job)
+        self.assertIn("image: postgres:16", job)
+        self.assertIn("alembic upgrade head", job)
+        for setting in ("APP_ENV=test", "SAMPLE_MODE=true", 'TEST_OWNER_PASSPHRASE="$E2E_OWNER_PASSPHRASE"', "LOGIN_LIMIT_PER_CALLER=50", "LOGIN_LIMIT_ALL=200"):
+            self.assertIn(setting, job)
+        self.assertIn("secrets.token_hex(32)", job, "a per-run SESSION_SECRET")
+        # Local to the runner, never a deployed backend.
+        self.assertIn("--host 127.0.0.1 --port 8000", job)
+        self.assertNotRegex(job, r"railway|SMOKE_BASE_URL|https://")
+        self.assertNotIn("MM_FAKE_API", job)
+        self.assertRegex(job, r"npx playwright test[^\n]*--project=slow[^\n]*--project=timing")
+        self.assertIn("--world-timings", job)
+        self.assertIn("scripts/e2e_summary.py", job)
+        self.assertNotIn("continue-on-error", job, "report-only through the script, never a switched-off step")
+        # No cookie in an artifact: traces off, and only the report and the timings are uploaded.
+        self.assertRegex(job, r"--project=timing[^\n]*--trace=off")
+        upload = job.split("name: nightly-server-report", 1)[1]
+        self.assertNotRegex(upload, r"frontend/test-results\s*$|frontend/test-results/?\n", "the whole test-results folder is uploaded")
+        self.assertIn("frontend/test-results/world-ms.json", upload)
+
+    def test_s601_ac13_nightly_keeps_visual_only(self) -> None:
+        job = self.found["nightly"]
+        self.assertNotIn("--project=slow", job)
+        self.assertIn("--project=visual", job)
+
+    def test_s601_ac13_timing_project_runs_the_world_timing_spec(self) -> None:
+        config = (ROOT / "frontend" / "playwright.config.ts").read_text(encoding="utf-8")
+        self.assertRegex(config, r'name: "timing", testMatch: "nightly/\*\*/\*\.spec\.ts", grep: /@slow/')
+        spec = (ROOT / "frontend" / "e2e" / "nightly" / "world-timing.spec.ts").read_text(encoding="utf-8")
+        self.assertIn("S601-AC13: 100 world requests give a p95 in the summary", spec)
+        self.assertIn("@slow", spec)
 
 
 if __name__ == "__main__":

@@ -15,6 +15,7 @@ import { AUTH_FILE, FAKE_API } from "./playwright.auth";
  *                         phone      the journeys tagged @phone, on a 390x844 touch screen. Pre-merge.
  *   selftest/             selftest   the fixtures bite: starts selftest/inner.config.ts (tests that fail on purpose) and checks each
  *                                    failure. Needs no demo stack. Pre-merge, once per run (S601-AC5, S601-AC8).
+ *   nightly/              timing     signed-in /api/world timings for the p95 (S601-AC13). Nightly real-server leg only.
  *   visual/               visual     screenshots against baselines. Nightly, report-only until 20 green nights.
  *   smoke/                smoke      read-only checks of the deployed site. After each deploy. Never writes.
  *   playtest/             playtest   a person's look-and-feel runs (screenshots, phone, reduced motion). Never in CI.
@@ -73,6 +74,8 @@ export default defineConfig({
       use: { ...PRE_MERGE.use, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
     },
     { name: "slow", testMatch: "journeys/**/*.spec.ts", grep: /@slow/, timeout: 600_000, ...PRE_MERGE },
+    // S601-AC13: the nightly real-server leg's world timing (job nightly-server). Signed in like the pre-merge projects.
+    { name: "timing", testMatch: "nightly/**/*.spec.ts", grep: /@slow/, timeout: 300_000, ...PRE_MERGE },
     { name: "visual", testMatch: "visual/**/*.spec.ts", timeout: 120_000, ...PRE_MERGE },
     {
       // Read-only: the spec aborts every non-GET (S001-AC10). A phone screen, as Faiz's first look is on his phone.
