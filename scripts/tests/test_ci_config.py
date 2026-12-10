@@ -184,6 +184,11 @@ class NightlyServer(unittest.TestCase):
         self.assertIn("--world-timings", job)
         self.assertIn("scripts/e2e_summary.py", job)
         self.assertNotIn("continue-on-error", job, "report-only through the script, never a switched-off step")
+        # No cookie in an artifact: traces off, and only the report and the timings are uploaded.
+        self.assertRegex(job, r"--project=timing[^\n]*--trace=off")
+        upload = job.split("name: nightly-server-report", 1)[1]
+        self.assertNotRegex(upload, r"frontend/test-results\s*$|frontend/test-results/?\n", "the whole test-results folder is uploaded")
+        self.assertIn("frontend/test-results/world-ms.json", upload)
 
     def test_s601_ac13_nightly_keeps_visual_only(self) -> None:
         job = self.found["nightly"]

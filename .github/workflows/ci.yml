@@ -577,7 +577,8 @@ jobs:
           TEST_OWNER_PASSPHRASE: ${{ secrets.E2E_OWNER_PASSPHRASE }}
           PLAYWRIGHT_JSON_OUTPUT_NAME: nightly-server.json
           WORLD_TIMINGS_FILE: test-results/world-ms.json
-        run: npx playwright test --project=slow --project=timing --reporter=list,github,json
+        # Trace off: a trace of a signed-in request holds the session cookie, and this job uploads its results.
+        run: npx playwright test --project=slow --project=timing --reporter=list,github,json --trace=off
       - name: World p95 in the run summary (S601-AC13, report only)
         # Under 100 samples, or no file, the summary says "not measured", never 0.
         if: ${{ !cancelled() }}
@@ -591,9 +592,11 @@ jobs:
         if: ${{ !cancelled() }}
         with:
           name: nightly-server-report
+          # The two files only: never test-results/, where a trace or screenshot of a signed-in page could land.
           path: |
             frontend/nightly-server.json
-            frontend/test-results
+            frontend/test-results/world-ms.json
+          if-no-files-found: ignore
           retention-days: 14
 
   nightly-alert:
