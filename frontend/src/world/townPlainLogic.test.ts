@@ -74,4 +74,11 @@ describe("townPlainLogic", () => {
     expect(townPlain({ kind: "pending" })).toEqual({ rows: [], line: null, showEmpty: true });
     expect(townPlain(null)).toEqual({ rows: [], line: null, showEmpty: true });
   });
+
+  it("S302-AC8: a missing name says unknown, and a $ in a name or reason is kept as written", () => {
+    const line = towerPlainLine({ ...tower("great", "basalt", "share $& of $1", "ok"), name: "" });
+    expect(line.startsWith("unknown.")).toBe(true);
+    expect(line).toContain("share $& of $1");
+    expect(towerPlainLine({ ...tower("small", "brick"), name: "A $& B" }).startsWith("A $& B.")).toBe(true);
+  });
 });

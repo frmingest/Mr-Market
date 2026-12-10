@@ -25,10 +25,12 @@ function fact(value: string | null, known: boolean, reason: string | null | unde
 export function towerPlainLine(t: TowerFacts): string {
   const size = t.size.value;
   const wall = t.wall.value;
+  const name = t.name !== undefined && t.name !== "" ? t.name : shellWords.townUnknown;
+  // Replacer functions: a "$&" in a company name or a reason stays as written.
   return shellWords.townLine
-    .replace("{name}", t.name !== undefined && t.name !== "" ? t.name : "?")
-    .replace("{size}", fact(size, has(SIZE_HEIGHTS, size), t.size.reason))
-    .replace("{wall}", fact(wall, has(WALL_LOOKS, wall), t.wall.reason));
+    .replace("{name}", () => name)
+    .replace("{size}", () => fact(size, has(SIZE_HEIGHTS, size), t.size.reason))
+    .replace("{wall}", () => fact(wall, has(WALL_LOOKS, wall), t.wall.reason));
 }
 
 export function townPlain(load: WorldLoad | null): TownPlain {
