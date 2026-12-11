@@ -58,7 +58,7 @@ class BaseError(Exception):
 
 
 def git(root: Path, *args: str) -> str:
-    out = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=False)
+    out = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=False, timeout=60)
     if out.returncode != 0:
         raise BaseError(out.stderr.strip() or f"git {' '.join(args)} failed")
     return out.stdout
@@ -69,7 +69,7 @@ def changed_files(root: Path, base: str) -> list[str]:
     try:
         merge_base = git(root, "merge-base", base, "HEAD").strip()
         names = git(root, "diff", "--name-only", "--diff-filter=d", merge_base, "--", "specs/").splitlines()
-    except (BaseError, OSError) as err:
+    except (BaseError, OSError, subprocess.TimeoutExpired) as err:
         raise BaseError(f"cannot read the base '{base}': {err}") from err
     return sorted(n for n in names if CHANGED_PATH.match(n))
 
@@ -180,7 +180,8 @@ def check(root: Path, base: str = "origin/main", every: bool = False) -> Result:
         if text is None:
             continue
         m = CHANGED_PATH.match(rel)
-        assert m is not None
+        if m is None:  # both lists only hold matching paths
+            continue
         folder, kind = m.group(1), m.group(2) + ".md"
         lines = text.splitlines()
         if kind in BUDGETED:
