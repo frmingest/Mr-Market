@@ -2,3 +2,7 @@
 # A file is listed here when its output is stored: a prompt, schema, scoring rule or assumption set.
 # Player-facing words are never listed. Add a line with:  sha256sum path/to/rules_v1.py >> .claude/frozen-versions.sha256
 # Format is sha256sum output: "<64 hex>  <repo-relative path>". Checked by .claude/hooks/guard_frozen.py (hook and --check).
+ec379efb1bc03cc0b8866753dbedab71a497a5839c06faa16c15e80f751d6454  backend/app/world/fixtures/sample_town_v1.json
+99f735b639952c633eea2ef690daf5a8b1cbbbeb0ab765b14eff2a9be6de43c4  backend/app/engine/tables/mood_v1.py
+92d30045de72b60e820eb4284c67c709ac5f647ee1a990eae88ce17cae13ac0b  backend/app/engine/world_rules/mood_v1.py
+051fd2e744a2e73d6949c40f4e02513563c7b3e9806bde35091394c2448fc75e  backend/app/engine/world_rules/mood_change_v1.py
