@@ -10,8 +10,8 @@
 ## In plain words
 
 The hero speeds up and stops quickly but not instantly, turns fast, and its feet keep pace with the ground. Faiz can
-hold the mouse wheel and drag to turn and tilt the view, scroll to come closer, and on the phone drag the yard with a
-finger. Walking keys then follow the view.
+hold the mouse wheel and drag to turn the view, scroll to come closer, or drag a finger on the phone. Walking
+follows the view.
 
 ## User stories
 
@@ -33,16 +33,17 @@ finger. Walking keys then follow the view.
 
 - **Given** the hero moving
 - **When** the wanted way changes, up to a full reversal
-- **Then** the hero faces within 10 degrees of its moving way in 0.15 s or less; a reversal slows, turns and goes,
-  with no sideways slide at full speed
+- **Then** the hero faces within 10 degrees of the wanted way in 0.15 s or less; a reversal slows, turns and goes;
+  from 0.15 s after a change, its speed across its facing stays under 0.5 m/s
 - Test level: unit
 
 ### S304-AC3 (US1): feet keep pace
 
 - **Given** the hero model moving at any ground speed
 - **When** its walk or run clip plays (S303-AC2 picks which)
-- **Then** the clip's pace is the ground speed divided by that clip's own measured speed at 1.6 m, kept between
-  0.5 and 2.5 times, so feet neither skate nor race
+- **Then** the clip's pace is the ground speed divided by the clip's own speed (its planted foot's backward speed,
+  the hero fitted to 1.6 m tall), held between 0.5 and 2.5 times
+- **And** S303-AC2's words hold: walk when slow, run at full speed
 - Test level: unit
 
 ### S304-AC4 (US1, US2): walking follows the view
@@ -56,24 +57,25 @@ finger. Walking keys then follow the view.
 
 - **Given** the yard on a desktop
 - **When** the player holds the middle mouse button (the wheel) and drags
-- **Then** a sideways drag turns the view round the hero; an up-and-down drag tilts it, from 20 to 70 degrees above
-  the ground; the page neither scrolls nor starts the browser's own wheel-drag scroll; on release the view stays where
-  it was left
-- **And** the same works from keys alone (3D standard rule 34): Q and E turn, R and F tilt
+- **Then** a drag to the right swings the camera left round the hero (the yard turns with the mouse); a drag down
+  raises the camera, tilting from 20 to 70 degrees above the ground; the page does not scroll; the view stays on release
+- **And** keys alone do the same (3D standard rule 34): Q and E turn left and right at 90 degrees a second, R and F
+  tilt up and down at 45
 - Test level: unit, e2e
 
 ### S304-AC6 (US2): turn the view on a phone
 
-- **Given** the yard on the phone tier
-- **When** one finger drags the yard, anywhere but the stick
+- **Given** a touch screen, either tier
+- **When** one finger drags the yard, anywhere but the stick or a button
 - **Then** the view turns and tilts as in AC5, and the stick keeps walking under another finger at the same time
 - Test level: e2e (390 x 844, touch)
 
 ### S304-AC7 (US2): come closer and step back
 
 - **Given** the yard
-- **When** the player scrolls the wheel, presses + or -, or pinches two fingers on the yard
-- **Then** the camera moves between 0.6 and 1.6 times S301's fit distance, and the page does not scroll or zoom
+- **When** the player scrolls the wheel (up comes closer), presses + or - (main or number keys), or pinches
+- **Then** the camera moves between 0.6 and 1.6 times S301's fit distance; the hero stays mid-frame, in portrait too;
+  the page does not scroll or zoom
 - Test level: unit, e2e
 
 ### S304-AC8 (US2): every visit starts behind the hero
@@ -87,15 +89,15 @@ finger. Walking keys then follow the view.
 
 - **Given** reduced motion, or an unknown preference
 - **When** the view is turned, tilted or zoomed
-- **Then** it moves only while the player's input moves it, with no glide after release (3D standard rule 31)
+- **Then** the view moves only while input moves it, with no glide after release (3D standard rule 31); S301's
+  follow of the hero keeps its own reduced-motion cut
 - Test level: unit
 
 ### S304-AC10 (US2): the hint names the view
 
 - **Given** the yard
 - **When** it opens
-- **Then** a second hint line names the view controls in game voice, desktop or phone wording by tier; it passes the
-  words lint
+- **Then** a second hint line names the view controls and their keys in game voice, by tier; it passes the words lint
 - Test level: unit (words), e2e
 
 ### S304-AC11 (US2): within budget from every side
@@ -109,40 +111,38 @@ finger. Walking keys then follow the view.
 
 - **Given** the deployed app
 - **When** Faiz walks and turns the view on his desktop and phone
-- **Then** the hero feels responsive and grounded, the view goes where he drags it, and nothing hides the hero
-  for long
+- **Then** the hero feels responsive and grounded, and the view goes where he drags it
 - Who looks: Faiz at look-and-judge
 
 ## States that are easy to forget
 
 | State | Covered by |
 |---|---|
-| Empty | Not applicable: movement and view do not read the town |
+| Empty | Not applicable: no town read |
 | Unknown data | Not applicable: no fact shown |
-| Error or offline | Not applicable: no fetch; a failed hero model keeps the shape, which moves the same (AC1, AC2) |
+| Error or offline | AC1, AC2: a failed hero model leaves the shape, which moves the same |
 | First visit and return visit | AC8 |
 | Phone, portrait | AC6, AC7, AC11 |
 | Reduced motion | AC9 |
-| Screen reader | AC10 (the hint is in the canvas name, like S301's walk hint) |
+| Screen reader | AC10 (the hint joins the canvas name) |
 
 ## Constraints
 
-- No new mesh: draws and triangles stay inside S303-AC8's caps from any view (AC11).
-- Logic is pure and tested: the mover, the clip pace and the view (constitution rule 8).
+- The mover, clip pace and view are pure and tested (rule 8).
 - No new library (rule 7). Nothing stored in the browser.
 - Top speed stays S301's 4 m/s; the mover's fixed 1/60 s step stays.
 
 ## Dependencies
 
-- **S301**: the mover (AC2, AC10), the camera follow and fit (AC2), the walk hint (key labels).
-- **S303**: the hero's clips (AC2) and the draw caps (AC8).
+- **S301**: the mover (AC2, AC10), the camera follow and fit (AC2), the walk hint.
+- **S303**: the hero's clips (AC2, words kept; its run threshold is a plan number) and the draw caps (AC8).
 
 ## Checks every spec answers
 
 | Check | Answer |
 |---|---|
 | **Nudge check.** | No: no reward, timer or price; turning the view earns nothing |
-| **Data check.** | No data shown, stored or sent; the view is forgotten on leaving; no new library |
+| **Data check.** | No data shown, stored or sent; no new library |
 | **Truth check.** | No number shown; fog still means unknown from any side |
 | **Name check.** | No new name or art |
 
@@ -155,7 +155,7 @@ finger. Walking keys then follow the view.
 | Identity score target (0 to 3) | 2 |
 | Main task and taps from a cold load | Walk: 0 taps after sign-in |
 | Plain view | Unchanged |
-| Key labels in game voice | Desktop: "Hold the wheel and drag to look around. Scroll to come closer." Phone: "Drag the yard to look around." |
+| Key labels in game voice | Desktop: "Hold the wheel and drag to look around (Q, E, R, F). Scroll to come closer (+, -)." Phone: "Drag the yard to look around. Pinch to come closer." |
 
 ## Out of scope
 
@@ -167,11 +167,11 @@ finger. Walking keys then follow the view.
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-11 | What feels wrong with the movement? | Read as: instant start and stop, feet that skate (the run clip steps slower than the ground moves), and slow turns | main session; Faiz confirms at spec PR | AC1 to AC3 |
-| 2 | 2026-12-11 | Top speed? | Stays 4 m/s | main session; Faiz confirms at spec PR | AC1 |
-| 3 | 2026-12-11 | Does the wheel scroll zoom? | Yes, within 0.6 to 1.6 times | main session; Faiz confirms at spec PR | AC7 |
-| 4 | 2026-12-11 | Turn only, or tilt too? | Both, tilt 20 to 70 degrees | main session; Faiz confirms at spec PR | AC5 |
-| 5 | 2026-12-11 | Does the view swing back behind the hero? | No: it stays where it was left | main session; Faiz confirms at spec PR | AC5 |
+| 1 | 2026-12-11 | What feels wrong with the movement? | Read as: instant start and stop, skating feet, slow turns | main session; Faiz confirms | AC1 to AC3 |
+| 2 | 2026-12-11 | Top speed? | Stays 4 m/s | main session; Faiz confirms | AC1 |
+| 3 | 2026-12-11 | Does the wheel scroll zoom? | Yes, within 0.6 to 1.6 times | main session; Faiz confirms | AC7 |
+| 4 | 2026-12-11 | Turn only, or tilt too? | Both, tilt 20 to 70 degrees | main session; Faiz confirms | AC5 |
+| 5 | 2026-12-11 | Does the view swing back behind the hero? | No: it stays where it was left | main session; Faiz confirms | AC5 |
 
 ## Revisions
 
