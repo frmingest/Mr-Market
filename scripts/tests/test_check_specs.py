@@ -1,4 +1,4 @@
-"""Tests for check_specs.py, the spec checker (S701-T1: S701-AC1, AC2, AC3, AC6, AC7, and AC9's missing base).
+"""Tests for check_specs.py, the spec checker (S701-T1: AC1, AC2, AC3, AC6, AC7, AC9's missing base; S701-T2: AC4, AC5).
 
 Plain unittest, standard library only, like the other hygiene tests. This folder is scanned by the AC coverage check,
 so the made-up spec's IDs are built at run time from NUM and never written out.
@@ -30,9 +30,37 @@ def criterion(n: int, title: str = "storm beat", num: str = NUM, gwt: tuple[str,
     return f"### {ac(n, num)} (US1): {title}\n\n{body}- Test level: unit\n\n"
 
 
-def spec(*criteria: str, extra: str = "") -> str:
+def bare(*criteria: str, extra: str = "") -> str:
+    """The title, issue row, plain words, criteria and out of scope: the sections full_spec adds the rest to."""
     return (f"# S{NUM}: Storms\n\n| | |\n|---|---|\n| Spec issue | #1 |\n\n## In plain words\n\nStorms.\n\n"
             f"## Acceptance criteria\n\n{''.join(criteria)}## Out of scope\n\n- Hail.\n{extra}")
+
+
+SECTIONS = ("User stories", "States that are easy to forget", "Constraints", "Checks every spec answers",
+            "Clarifications log", "Revisions")
+
+
+def full_spec(*criteria: str, states: str = "AC1", checks: str = "No", issue: str = "#1", drop: str = "") -> str:
+    """A spec with every template section; `drop` leaves one section out."""
+    parts = {
+        "User stories": "- US1.\n",
+        "States that are easy to forget": f"| State | Covered by |\n|---|---|\n| Empty | AC1 |\n| Phone | {states} |\n",
+        "Constraints": "- None.\n",
+        "Checks every spec answers": f"| Check | Answer |\n|---|---|\n| **Nudge check.** | {checks} |\n\n"
+        "**Game page fields:**\n\n| Field | Answer |\n|---|---|\n| Plain view | |\n",
+        "Clarifications log": "| # | Q | A |\n|---|---|---|\n",
+        "Revisions": "| Rev |\n|---|\n| 1 |\n",
+    }
+    tail = "".join(f"## {name}\n\n{body}\n" for name, body in parts.items() if name != drop)
+    return bare(*criteria, extra="\n" + tail).replace("| Spec issue | #1 |", f"| Spec issue | {issue} |")
+
+
+def spec(*criteria: str, extra: str = "") -> str:
+    return full_spec(*criteria) + extra
+
+
+def tasks(*lines: str, table: str = "") -> str:
+    return f"# Tasks\n\n## Tasks\n\n{''.join(line + chr(10) for line in lines)}\n## AC coverage\n\n| AC | Tasks |\n|---|---|\n{table}"
 
 
 def git(root: Path, *args: str) -> None:
@@ -171,6 +199,123 @@ class SpecChecker(unittest.TestCase):
         placeholder = "S" + "000"
         self.write(f"{FOLDER}/tasks.md", f"# Tasks\n- [ ] T1 ({placeholder}-AC1)\n")
         self.assertIn("tasks.md:2: holds the template's placeholder spec number", self.failures()[0])
+
+    # S701-AC4: sections and tables are filled
+    def test_s701_ac4_full_spec_passes(self) -> None:
+        self.write(f"{FOLDER}/specification.md", full_spec(criterion(1)))
+        self.assertEqual(self.failures(), [])
+
+    def test_s701_ac4_missing_section_fails(self) -> None:
+        for name in ("In plain words", "Out of scope", *SECTIONS):
+            text = full_spec(criterion(1), drop=name)
+            if name in ("In plain words", "Out of scope"):
+                text = text.replace(f"## {name}\n", "## Other\n")
+            self.write(f"{FOLDER}/specification.md", text)
+            out = self.failures()
+            self.assertEqual(len(out), 1, (name, out))
+            self.assertIn(f'has no "## {name}" section', out[0])
+
+    def test_s701_ac4_empty_states_answer_fails(self) -> None:
+        self.write(f"{FOLDER}/specification.md", full_spec(criterion(1), states="  "))
+        out = self.failures()
+        self.assertEqual(len(out), 1, out)
+        self.assertIn('the "Phone" row has no answer', out[0])
+
+    def test_s701_ac4_empty_checks_answer_fails(self) -> None:
+        self.write(f"{FOLDER}/specification.md", full_spec(criterion(1), checks=""))
+        out = self.failures()
+        self.assertEqual(len(out), 1, out)  # the game page table below it is not judged
+        self.assertIn('the "**Nudge check.**" row has no answer', out[0])
+
+    def test_s701_ac4_spec_issue_without_number_fails(self) -> None:
+        for issue in ("#N", "", "to come"):
+            self.write(f"{FOLDER}/specification.md", full_spec(criterion(1), issue=issue))
+            out = self.failures()
+            self.assertEqual(len(out), 1, (issue, out))
+            self.assertIn('the "Spec issue" row names no issue number', out[0])
+
+    def test_s701_ac4_extra_sections_are_allowed(self) -> None:
+        self.write(f"{FOLDER}/specification.md", full_spec(criterion(1)) + "## Questions for you\n\n1. Rain?\n")
+        self.assertEqual(self.failures(), [])
+
+    # S701-AC5: every live criterion has a task
+    def spec_with(self, *n: int, retired: tuple[int, ...] = ()) -> None:
+        crit = [criterion(i) for i in n] + [f"### {ac(i)} (US1): retired in rev 2\n\n" for i in retired]
+        self.write(f"{FOLDER}/specification.md", full_spec(*crit))
+        self.write(f"{FOLDER}/plan.md", "# Plan\n")
+
+    def test_s701_ac5_covered_tasks_pass(self) -> None:
+        self.spec_with(1, 2)
+        self.write(f"{FOLDER}/tasks.md", tasks(f"- [x] S{NUM}-T1 Storm ({ac(1)}) · 2 h", f"- [ ] T2 Rain ({ac(2)})"))
+        self.assertEqual(self.failures(), [])
+
+    def test_s701_ac5_live_criterion_with_no_task_fails(self) -> None:
+        self.spec_with(1, 2)
+        self.write(f"{FOLDER}/tasks.md", tasks(f"- [ ] T1 Storm ({ac(1)})", f"  - notes on {ac(2)} under the task do not count"))
+        out = self.failures()
+        self.assertEqual(len(out), 1, out)
+        self.assertIn(f"{ac(2)} has no task", out[0])
+
+    def test_s701_ac5_the_coverage_table_alone_covers_it(self) -> None:
+        self.spec_with(1, 2)
+        self.write(f"{FOLDER}/tasks.md", tasks(f"- [ ] T1 Storm ({ac(1)})", table=f"| {ac(2)} | T1 |\n"))
+        self.assertEqual(self.failures(), [])
+
+    def test_s701_ac5_unknown_id_in_a_task_fails(self) -> None:
+        self.spec_with(1)
+        self.write(f"{FOLDER}/tasks.md", tasks(f"- [ ] T1 Storm ({ac(1)}, {ac(9)})"))
+        out = self.failures()
+        self.assertEqual(len(out), 1, out)
+        self.assertIn(f"names {ac(9)}, which no spec defines", out[0])
+
+    def test_s701_ac5_another_specs_defined_id_passes_and_undefined_fails(self) -> None:
+        other = f"{int(NUM) + 1:03d}"
+        self.write(f"specs/{other}-hail/specification.md", full_spec(criterion(1, num=other)).replace(f"S{NUM}:", f"S{other}:"))
+        self.spec_with(1)
+        self.write(f"{FOLDER}/tasks.md", tasks(f"- [ ] T1 Storm ({ac(1)}, serves {ac(1, other)})"))
+        self.assertEqual(self.failures(), [])
+        self.write(f"{FOLDER}/tasks.md", tasks(f"- [ ] T1 Storm ({ac(1)}, serves {ac(2, other)})"))
+        self.assertIn(f"names {ac(2, other)}, which no spec defines", self.failures()[0])
+
+    def test_s701_ac5_duplicate_task_id_fails(self) -> None:
+        self.spec_with(1)
+        self.write(f"{FOLDER}/tasks.md", tasks(f"- [ ] T1 Storm ({ac(1)})", f"- [ ] S{NUM}-T01 Again ({ac(1)})"))
+        out = self.failures()
+        self.assertEqual(len(out), 1, out)
+        self.assertIn("uses task ID T1 twice", out[0])
+
+    def test_s701_ac5_thirteen_tasks_fail(self) -> None:
+        self.spec_with(1)
+        self.write(f"{FOLDER}/tasks.md", tasks(*[f"- [ ] T{i} Step ({ac(1)})" for i in range(1, 14)]))
+        out = self.failures()
+        self.assertEqual(len(out), 1, out)
+        self.assertIn("has 13 tasks, over the limit of 12", out[0])
+        self.write(f"{FOLDER}/tasks.md", tasks(*[f"- [ ] T{i} Step ({ac(1)})" for i in range(1, 13)]))
+        self.assertEqual(self.failures(), [])
+
+    def test_s701_ac5_tasks_without_a_plan_fail(self) -> None:
+        self.spec_with(1)
+        (self.root / FOLDER / "plan.md").unlink()
+        git(self.root, "add", "-A")
+        self.write(f"{FOLDER}/tasks.md", tasks(f"- [ ] T1 Storm ({ac(1)})"))
+        out = self.failures()
+        self.assertEqual(len(out), 1, out)
+        self.assertIn("has no plan.md beside it", out[0])
+
+    def test_s701_ac5_a_retired_id_in_a_task_passes(self) -> None:
+        self.spec_with(1, retired=(2,))
+        self.write(f"{FOLDER}/tasks.md", tasks(f"- [x] T1 Storm ({ac(1)}, {ac(2)})"))
+        self.assertEqual(self.failures(), [])
+
+    def test_s701_ac5_a_changed_spec_alone_checks_its_tasks(self) -> None:
+        self.spec_with(1)
+        self.write(f"{FOLDER}/tasks.md", tasks(f"- [ ] T1 Storm ({ac(1)})"))
+        git(self.root, "commit", "-q", "-m", "tasks")
+        git(self.root, "checkout", "-q", "main")
+        git(self.root, "merge", "-q", "work")
+        git(self.root, "checkout", "-q", "work")
+        self.spec_with(1, 2)  # a new criterion, no task for it, tasks.md unchanged
+        self.assertIn(f"{ac(2)} has no task", self.failures()[0])
 
     # S701-AC6: one folder per spec, no copies
     def test_s701_ac6_bad_folder_name_fails(self) -> None:
