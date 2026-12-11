@@ -21,7 +21,7 @@ export const cartWords = {
     title: "Weigh his price",
     plainTitle: "Mr Market, plain",
     price: "Price: {price}, on {date}",
-    worth: "Worth guesses: low {low}, middle {middle}, high {high} {currency}, on {date}",
+    worth: "Worth guesses: low {low}, middle {middle}, high {high}{currency}, on {date}",
     noPrice: "Price: {reason}",
     noWorth: "Worth guesses: {reason}",
     noDate: "date not stored",

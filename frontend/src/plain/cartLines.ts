@@ -20,7 +20,8 @@ interface Range {
 }
 export interface CartTowerFacts {
   readonly name: string;
-  readonly mood: { readonly value: MoodValue; readonly reason?: string | null };
+  /** S501's mood value; one the client does not know reads as Masked (rule 2). */
+  readonly mood: { readonly value: MoodValue | string; readonly reason?: string | null };
   readonly price: Money;
   readonly worth_range: Range;
 }
@@ -30,6 +31,10 @@ const fill = (text: string, values: Record<string, string>): string =>
 
 /** True for a non-empty stored string. A call, so no amount is ever compared in this file. */
 const present = (v: string | null | undefined): v is string => typeof v === "string" && v.trim() !== "";
+
+/** A mood value the client knows, else Masked: never a mood, never a throw. */
+export const moodOf = (v: unknown): MoodValue =>
+  typeof v === "string" && Object.prototype.hasOwnProperty.call(moodWords, v) ? (v as MoodValue) : "masked";
 
 const reasonOr = (r: string | null | undefined) => (present(r) ? r : cartWords.weigh.noReason);
 const dateOr = (d: string | null | undefined) => (present(d) ? d : cartWords.weigh.noDate);
@@ -42,7 +47,7 @@ export function priceText(p: Money): string | null {
 
 /** His shouted line for the slate (AC1, AC2, AC29). */
 export function shoutLine(t: CartTowerFacts): string {
-  const v = t.mood.value;
+  const v = moodOf(t.mood.value);
   const price = priceText(t.price);
   if (v === "asleep") return cartWords.shout.asleep;
   if (v === "masked") return price === null ? cartWords.shout.maskedNoPrice : fill(cartWords.shout.masked, { price });
@@ -52,7 +57,7 @@ export function shoutLine(t: CartTowerFacts): string {
 
 /** AC27: "Mr Market", the tower's name, then S501's spoken text: the label, then the reason, else the line. */
 export function spokenText(t: CartTowerFacts): string {
-  const w = moodWords[t.mood.value];
+  const w = moodWords[moodOf(t.mood.value)];
   const tail = present(t.mood.reason) ? t.mood.reason : w.line;
   return `${cartWords.name}, ${t.name}: ${w.label}. ${tail}`;
 }
@@ -67,7 +72,7 @@ export function weighLines(t: CartTowerFacts): string[] {
       : fill(cartWords.weigh.price, { price, date: dateOr(t.price.as_of) });
   const worthLine =
     present(r.low) && present(r.middle) && present(r.high)
-      ? fill(cartWords.weigh.worth, { low: r.low, middle: r.middle, high: r.high, currency: present(r.currency) ? r.currency : "", date: dateOr(r.as_of) }).replace("  ", " ")
+      ? fill(cartWords.weigh.worth, { low: r.low, middle: r.middle, high: r.high, currency: present(r.currency) ? ` ${r.currency}` : "", date: dateOr(r.as_of) })
       : fill(cartWords.weigh.noWorth, { reason: reasonOr(r.reason ?? t.mood.reason) });
-  return [t.name, priceLine, worthLine, moodWords[t.mood.value].label];
+  return [t.name, priceLine, worthLine, moodWords[moodOf(t.mood.value)].label];
 }

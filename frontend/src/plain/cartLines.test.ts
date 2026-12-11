@@ -42,6 +42,17 @@ describe("cartLines", () => {
     const noDate = weighLines(tower({ price: { amount: "9", currency: "COIN", as_of: null } }));
     expect(noDate[1]).toBe("Price: 9 COIN, on date not stored");
   });
+  it("S101-AC2: a mood value the client does not know reads as Masked, never a throw", () => {
+    const t = tower({ mood: { value: "ecstatic", reason: null } });
+    expect(shoutLine(t)).toBe("A price? 9 COIN. Its worth? Who knows!");
+    expect(weighLines(t)[3]).toBe(moodWords.masked.label);
+    expect(spokenText(t)).toBe(`Mr Market, Pip's Lemonade: ${moodWords.masked.label}. ${moodWords.masked.line}`);
+  });
+  it("S101-AC5: no worth currency leaves no gap", () => {
+    expect(weighLines(tower({ worth_range: { low: "8", middle: "10", high: "12", currency: null, as_of: "2026-10-15" } }))[2]).toBe(
+      "Worth guesses: low 8, middle 10, high 12, on 2026-10-15",
+    );
+  });
   it("S101-AC27: the spoken text is the name, then S501's label, then the line when there is no reason", () => {
     expect(spokenText(tower())).toBe(`Mr Market, Pip's Lemonade: ${moodWords.glum.label}. ${moodWords.glum.line}`);
   });
