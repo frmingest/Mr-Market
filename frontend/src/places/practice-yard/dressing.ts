@@ -2,6 +2,7 @@
 // it reads no world answer: the dressing is the same for every town (S303-AC6). Fixed positions, so no seed.
 // Metres; origin at the yard's centre, +x east, +z south (as plan.ts). `turn` is radians about the vertical.
 import type { ModelGroup } from "../../engine/assets/modelFiles";
+import type { Box } from "../../engine/move/mover";
 import { yardPlan } from "./plan";
 
 export type DressingGroup = Exclude<ModelGroup, "hero">;
@@ -63,7 +64,62 @@ function line(spec: typeof NEAR | typeof FAR, nodes: readonly string[], first: n
   return out;
 }
 
-export const HORIZON: readonly DressingPiece[] = Object.freeze([...line(NEAR, NEAR_NODES, 0), ...line(FAR, FAR_NODES, 3)]);
+export const HORIZON: readonly DressingPiece[] = Object.freeze([...line(NEAR, NEAR_NODES, 0), ...line(FAR, FAR_NODES, 3)].map((p) => Object.freeze(p)));
 
-/** Every dressing piece. T4 and T5 add the plants, props and stall. */
-export const DRESSING: readonly DressingPiece[] = HORIZON;
+// Plants and props inside the wall (S303-AC4): low pieces in the east strip (a small camp past the tower rows), the two
+// south corners and along the side walls. The west strip is the stall corner's (T5). Forest pieces are about a metre
+// to the unit, Hexagon props about a fifth of one. A quarter turn keeps each solid box exact.
+const Q = Math.PI / 2;
+const PLANT = 1.4;
+const TUFT = 1.2;
+const PROP = 4.5;
+const FLAG = 4;
+
+function piece(group: DressingGroup, node: string, x: number, z: number, turn: number, scale: number, solid?: number): DressingPiece {
+  return Object.freeze({ group, node, x, y: 0, z, turn, scale, ...(solid ? { solid: Object.freeze({ w: solid, d: solid }) } : {}) });
+}
+
+export const PLANTS_AND_PROPS: readonly DressingPiece[] = Object.freeze([
+  // East camp, between the tower rows and the east wall.
+  piece("props", "tent", 15.5, -14.5, Q, PROP, 2.6),
+  piece("props", "barrel", 13.2, -11.5, 0, PROP, 1),
+  piece("props", "barrel", 14.2, -11, Q, PROP, 1),
+  piece("props", "crate_A_big", 17.8, -10.5, 0, PROP, 1),
+  piece("props", "crate_B_small", 18.6, -11.4, Q, PROP, 0.7),
+  piece("props", "sack", 17, -12.5, 0, PROP, 0.8),
+  piece("props", "wheelbarrow", 16.5, -8.2, Q, PROP, 2.4),
+  piece("props", "bucket_water", 13.4, -9, 0, PROP, 0.7),
+  piece("props", "flag_blue", 12.5, -17.8, 0, FLAG, 1.2),
+  piece("props", "flag_yellow", 18.8, -17.8, 0, FLAG, 1.2),
+  // South-west corner.
+  piece("plants", "bush_3_a", -17.5, 17.5, 0, PLANT, 1.5),
+  piece("plants", "bush_2_a", -16, 18.3, Q, PLANT, 0.8),
+  piece("plants", "bush_4_a", -18.4, 15.8, 0, PLANT, 0.9),
+  piece("plants", "rock_1_a", -14.5, 18.4, Q, PLANT, 0.9),
+  piece("plants", "grass_1_a", -15.3, 16.6, 0, TUFT),
+  piece("plants", "grass_2_a", -18.6, 13.6, Q, TUFT),
+  piece("plants", "grass_1_a", -13.2, 17.2, Q, TUFT),
+  // South-east corner.
+  piece("plants", "bush_3_a", 16.2, 18.2, Q, PLANT, 1.5),
+  piece("plants", "bush_1_a", 17.8, 17.6, 0, 2),
+  piece("plants", "rock_3_a", 18.3, 15.5, 0, PLANT, 1.4),
+  piece("props", "crate_A_big", 14, 18.6, Q, PROP, 1),
+  piece("props", "barrel", 15.2, 18.7, 0, PROP, 1),
+  piece("plants", "grass_2_a", 13, 16.4, 0, TUFT),
+  // Tufts and pebbles along the side walls, south of the tower rows.
+  piece("plants", "grass_1_a", -19.2, 4, 0, TUFT),
+  piece("plants", "grass_2_a", -19.3, 7.5, Q, TUFT),
+  piece("plants", "rock_2_a", -18.9, 1, 0, 2),
+  piece("plants", "grass_1_a", 19.2, 1, Q, TUFT),
+  piece("plants", "rock_2_a", 19, 3.5, 0, 2),
+]);
+
+/** Every dressing piece. T5 adds the stall corner. */
+export const DRESSING: readonly DressingPiece[] = Object.freeze([...HORIZON, ...PLANTS_AND_PROPS]);
+
+/** The solid pieces as mover boxes, joined to the yard's own (plan decision 9). */
+export function dressingBoxes(pieces: readonly DressingPiece[] = DRESSING): Box[] {
+  return pieces.flatMap((p) =>
+    p.solid ? [{ minX: p.x - p.solid.w / 2, maxX: p.x + p.solid.w / 2, minZ: p.z - p.solid.d / 2, maxZ: p.z + p.solid.d / 2 }] : [],
+  );
+}

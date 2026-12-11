@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { colours } from "../engine/look/gameTokens";
 import type { Tier } from "../engine/tier/tier";
+import { dressingBoxes } from "../places/practice-yard/dressing";
 import { yardPlan } from "../places/practice-yard/plan";
 import { yardBoxes } from "./colliders";
 import { Dressing } from "./Dressing";
@@ -16,7 +17,7 @@ const OUTER_LAND = 160;
 
 export function YardScene({ tier, shadowMapSize, towers }: { tier: Tier; shadowMapSize: 0 | 1024; towers: TowerLayout }) {
   const boxes = useMemo(() => yardBoxes(yardPlan), []);
-  const walkBoxes = useMemo(() => [...boxes, ...towers.boxes], [boxes, towers]);
+  const walkBoxes = useMemo(() => [...boxes, ...towers.boxes, ...dressingBoxes()], [boxes, towers]);
   const solid = boxes.length - 4; // the plan's own boxes come first; the four walls follow
   const sun = shadowMapSize > 0;
   return (
