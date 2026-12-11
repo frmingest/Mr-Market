@@ -34,10 +34,12 @@ Every PR's check also proves the issue it closes is the right one, open, and rea
 
 ### S003-AC2 (US1): each weakening is named
 
-- **Given** an answer where exactly one part is gone: no PR rule, "CI passed" missing or renamed, force-push
-  allowed, deletion allowed, the rule set not active, a bypass entry added, or no rule set at all
+- **Given** an answer with one weakening: no PR rule, "CI passed" missing or renamed, force-push allowed,
+  deletion allowed, a rule set in force that is not active, or a bypass entry added
 - **When** the protection check reads it
 - **Then** it fails and names that part, in plain words, with what it saw
+- **And** when no rule is in force on `main` at all (the rule set is off or deleted), it fails with "no
+  protection in force on main"
 - Test level: unit (one case per part)
 
 ### S003-AC3 (US1): an unreadable answer is unknown, never "on"
@@ -51,7 +53,8 @@ Every PR's check also proves the issue it closes is the right one, open, and rea
 
 - **Given** the CI workflow
 - **When** the nightly run starts, or Faiz starts the check by hand
-- **Then** the protection check runs, and a red result opens or updates the one "nightly run is red" issue
+- **Then** the protection check runs; a red nightly result opens or updates the one "nightly run is red" issue,
+  and a red run by hand shows its reasons in that run only
 - Test level: unit (CI config test)
 
 ### S003-AC5 (US2): a task PR closes its own Task issue
@@ -59,15 +62,17 @@ Every PR's check also proves the issue it closes is the right one, open, and rea
 - **Given** a task PR naming `Task: S101-T3` and `Closes #N`
 - **When** the PR check runs
 - **Then** it passes only if issue N exists, is open, is not a pull request, and its title starts with `S101-T3:`;
-  otherwise it fails and names the issue and what is wrong
+  otherwise it fails and names the issue and what is wrong. Every `Closes #N` in the body is judged; a
+  `Closes owner/repo#N` form is not accepted
 - Test level: unit
 
 ### S003-AC6 (US2): a spec PR names its Spec issue
 
 - **Given** a spec or plan PR naming `Spec: S101` and `Closes #N` or `Refs #N`
 - **When** the PR check runs
-- **Then** it passes only if issue N exists and its title starts with `Spec: S101`; any other PR's issue must
-  exist, be open and not be a pull request
+- **Then** it passes only if issue N exists and its title starts with `Spec: S101` followed by a space or the
+  end; a bug fix or chore PR's issue must exist, be open and not be a pull request. A docs-only PR, which
+  names no issue, is skipped with a one-line note
 - Test level: unit
 
 ### S003-AC7 (US2): an unreadable issue fails the check
@@ -87,10 +92,10 @@ Every PR's check also proves the issue it closes is the right one, open, and rea
 
 ### S003-AC9 (US3): a task PR's rev and tick are judged in CI
 
-- **Given** a task PR whose `rev N` is not the spec's newest Revisions row on `main`, or whose own box in
-  tasks.md is not ticked in the PR
-- **When** the PR check runs
-- **Then** it fails and names the rev or the box
+- **Given** a task PR whose `rev N` is not the spec's newest Revisions row on the base branch, or whose own box
+  in tasks.md is not ticked in the PR
+- **When** the rev and tick check runs the way the PR check job calls it
+- **Then** it fails and names the rev or the box; a PR body with no `Task:` line skips this check
 - Test level: unit
 
 ## States that are easy to forget
@@ -110,10 +115,10 @@ Every PR's check also proves the issue it closes is the right one, open, and rea
 - Rules 10, 11 and 12. The checks only read GitHub. They never change a setting, an issue or a PR, except the
   existing nightly issue (S601-AC15).
 - Turning protection on or off stays Faiz's. Agents never change it.
-- The checks add under 30 seconds to a PR run.
 - Before this spec, S001's criterion AC4 named the classic protection answer, which does not show rule sets.
   S001 rev 3 retires it, replaced by AC1 to AC4 here. That revision lands in S003-T1's PR, because a test file
-  that names the old ID changes with it.
+  that names the old ID must change with it, and a spec PR changes only specs. S001-AC5 stays: its wording names
+  no endpoint, and its evidence already quotes the rule set.
 
 ## Checks every spec answers
 
