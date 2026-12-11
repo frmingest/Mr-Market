@@ -34,17 +34,26 @@ test("S303-AC7: with every model file held back, the shapes draw and walk at onc
 
 test("S303-AC7: a model file that fails leaves the shapes for that part, shows no line and raises no page error", async ({ page, problems }) => {
   await page.route(STALL, (route) => route.fulfill({ status: 404, body: "" }));
+  const refused = page.waitForResponse((r) => STALL.test(new URL(r.url()).pathname) && r.status() === 404);
   await page.goto("/");
   await worldReady(page);
+  await refused;
   await expect.poll(() => modelsState(page), { message: "the stall's group failed", timeout: 30_000 }).toBe("failed");
   await expect.poll(async () => (await drawStats(page))?.draws ?? 0, { message: "the yard still draws" }).toBeGreaterThan(0);
+  const start = await figureAt(page);
+  await page.keyboard.down("ArrowLeft");
+  await expect.poll(async () => (await figureAt(page))?.x ?? 0, { message: "the figure still walks" }).toBeLessThan((start?.x ?? 0) - 0.5);
+  await page.keyboard.up("ArrowLeft");
   await expect(page.getByTestId("town-line")).toHaveCount(0);
   await expect(page.getByRole("alert")).toHaveCount(0);
-  // Two lines are expected and removed, by pattern: the browser prints the 404, and the loader reports the file it
-  // could not load (the error the boundary caught).
-  const expected = [/Failed to load resource: the server responded with a status of 404/, /Could not load \/assets\/holding-stall-/];
-  for (let i = problems.length - 1; i >= 0; i--) if (expected.some((e) => e.test(problems[i]))) problems.splice(i, 1);
-  // Anything left, an uncaught page error above all, fails the test through the problems fixture.
+  // Two console lines are expected, each removed once: the browser prints the 404, and the loader reports the file it
+  // could not load (the error the boundary caught). Only console lines are matched, so an uncaught page error, a second
+  // 404 or any other line still fails the test through the problems fixture.
+  const expected = [/^console\.error: Failed to load resource: the server responded with a status of 404/, /^console\.error: .*Could not load \/assets\/holding-stall-/];
+  for (const e of expected) {
+    const i = problems.findIndex((p) => e.test(p));
+    if (i >= 0) problems.splice(i, 1);
+  }
 });
 
 test("S303-AC8: a cold load fetches the yard's five model files and nothing else, 2 MB or less together", async ({ page }) => {
@@ -58,6 +67,8 @@ test("S303-AC8: a cold load fetches the yard's five model files and nothing else
   await worldReady(page);
   await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");
   await expect.poll(() => files.size).toBe(5);
+  await page.waitForLoadState("networkidle"); // a sixth file asked for late would still be counted
+  expect(files.size).toBe(5);
   const names = [...files.keys()].map((p) => p.replace(/^\/assets\//, "").replace(/-[A-Za-z0-9_-]{8}\.glb$/, ""));
   expect(names.sort()).toEqual(["Rogue_Hooded", "forest", "holding-stall", "horizon", "scenery"]);
   const total = [...files.values()].reduce((a, b) => a + b, 0);
@@ -65,7 +76,7 @@ test("S303-AC8: a cold load fetches the yard's five model files and nothing else
   expect(total).toBeLessThanOrEqual(2 * 1024 * 1024);
 });
 
-test("S303-AC6: the sample town and an empty town are both dressed: the dressing never waits on the answer", async ({ page }) => {
+test("S303-AC6: the sample town, an empty town and a failed answer are all dressed: the dressing never waits on the answer", async ({ page }) => {
   await page.goto("/");
   await worldReady(page);
   await expect.poll(() => towerCount(page)).toBe(30);
@@ -76,5 +87,11 @@ test("S303-AC6: the sample town and an empty town are both dressed: the dressing
   await page.reload();
   await worldReady(page);
   await expect.poll(() => towerCount(page)).toBe(0);
+  await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");
+  await page.unroute("**/api/world");
+  await page.route("**/api/world", (route) => route.fulfill({ json: { broken: true } }));
+  await page.reload();
+  await worldReady(page);
+  await expect(page.getByTestId("town-line")).toHaveText("The town could not be fetched");
   await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");
 });
