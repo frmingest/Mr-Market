@@ -1,6 +1,6 @@
 name: Task
 description: One task from a spec's tasks.md. One PR closes it. The main session opens these after the spec PR merges.
-title: "S000-T01: "
+title: "S000-T1: "
 labels: ["task", "backlog"]
 body:
   - type: markdown
@@ -19,7 +19,7 @@ body:
     id: task
     attributes:
       label: Task ID
-      placeholder: S101-T03
+      placeholder: S101-T3
     validations:
       required: true
   - type: textarea
