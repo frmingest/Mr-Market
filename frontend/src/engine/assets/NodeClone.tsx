@@ -1,3 +1,4 @@
+// From Aladdin frontend/src/game3d/NodeClone.tsx (S303-T1, plan decision 3).
 import { useMemo } from "react";
 import type { Object3D } from "three";
 

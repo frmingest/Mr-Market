@@ -1,7 +1,8 @@
+// From Aladdin frontend/src/game3d/glbJson.ts (S303-T1, plan decision 3); reads public/models/<file>.
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-/** Test helper: the JSON header of a .glb under public/, read without any 3D code. */
+/** Test helper: the JSON header of a .glb in public/models/, read without any 3D code. */
 export interface GlbJson {
   nodes?: { name?: string }[];
   scenes?: { nodes?: number[] }[];
@@ -13,13 +14,15 @@ export interface GlbJson {
   extensionsUsed?: string[];
 }
 
-export function glbJson(url: string): GlbJson {
-  const buf = readFileSync(join(__dirname, "../../public", url));
-  if (buf.toString("ascii", 0, 4) !== "glTF") throw new Error(`${url} is not a glb`);
+export const MODELS_DIR = join(__dirname, "../../../public/models");
+
+export function glbJson(file: string): GlbJson {
+  const buf = readFileSync(join(MODELS_DIR, file));
+  if (buf.toString("ascii", 0, 4) !== "glTF") throw new Error(`${file} is not a glb`);
   return JSON.parse(buf.toString("utf8", 20, 20 + buf.readUInt32LE(12)));
 }
 
-export const glbBytes = (url: string): number => statSync(join(__dirname, "../../public", url)).size;
+export const glbBytes = (file: string): number => statSync(join(MODELS_DIR, file)).size;
 
 export function glbTopNodes(j: GlbJson): string[] {
   return (j.scenes?.[0]?.nodes ?? []).map((i) => j.nodes?.[i]?.name ?? "");

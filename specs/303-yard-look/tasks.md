@@ -7,7 +7,7 @@ Spec: `specs/303-yard-look/specification.md`, rev 1. Plan: `specs/303-yard-look/
 One task is one branch and one PR against `main`, in this order. Each starts with its failing test, named
 `S303-ACn: ...`. A box is ticked in the task's own PR. No task edits `ci.yml` or `.claude/`.
 
-- [ ] S303-T1 Model files and the loader (S303-AC9; setup for AC1 to AC8) · after: none · 3 h · world-builder · #N
+- [x] S303-T1 Model files and the loader (S303-AC9; setup for AC1 to AC8) · after: none · 3 h · world-builder · #N
   - `git mv` from `reuse-parts/frontend/src/engine/assets/`: `glbJson.ts`, `modelFit.ts`, `staticBatchLogic.ts`, `StaticBatch.tsx`, `NodeClone.tsx` and their tests (plan decision 3); `modelFiles.ts` registry with the five `?url` imports (decision 1); unused files deleted, `CREDITS.md` and the asset register matched to the folder, colour audit in the PR (decision 11); hook key `models()` (decision 10).
   - Tests: credits row, licence text, size limit and no compression per registry file; every model file is in the registry; only the registry imports `public/models`; `publicDir` is off; the hook's keys are S301's six plus `models`. A real `vite build` shows `dist/assets/*.glb`.
 - [ ] S303-T2 The hero walks the yard (S303-AC1, S303-AC2, S303-AC8 scene test) · after: T1 · 4 h · world-builder · #N

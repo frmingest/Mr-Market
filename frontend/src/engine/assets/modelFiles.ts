@@ -1,0 +1,44 @@
+// From Aladdin frontend/src/game3d/models3d.ts, cut to the practice yard's five files (S303-T1, plan decisions 1 and 3).
+// The one place that names a model file. Each is a Vite `?url` import, so the build hashes it into dist/assets/ (served
+// like the app's code) and ships only these files; publicDir stays off, so the licence texts never ship (S303-AC9).
+import forestUrl from "../../../public/models/forest.glb?url";
+import stallUrl from "../../../public/models/holding-stall.glb?url";
+import horizonUrl from "../../../public/models/horizon.glb?url";
+import heroUrl from "../../../public/models/Rogue_Hooded.glb?url";
+import sceneryUrl from "../../../public/models/scenery.glb?url";
+
+/** The yard's model groups: the hero, and the dressing's four files (horizon, plants, props, stall). */
+export type ModelGroup = "hero" | "horizon" | "plants" | "props" | "stall";
+
+export interface ModelFile {
+  /** The file's name in public/models/, as CREDITS.md lists it. */
+  readonly file: string;
+  /** What the browser fetches: a hashed path under /assets/ in a build. */
+  readonly url: string;
+  /** A character has a skin and clips (0.6 MB limit); a pack holds still pieces (0.9 MB limit), 3D standard rule 13. */
+  readonly kind: "character" | "pack";
+  /** The licence texts in public/models/ that cover the file. */
+  readonly licences: readonly string[];
+}
+
+const HEXAGON = "LICENSE-KayKit-Medieval-Hexagon.txt";
+const DUNGEON = "LICENSE-KayKit-Dungeon-Remastered.txt";
+
+export const MODEL_FILES: Readonly<Record<ModelGroup, ModelFile>> = Object.freeze({
+  hero: { file: "Rogue_Hooded.glb", url: heroUrl, kind: "character", licences: ["LICENSE-KayKit-Adventurers.txt"] },
+  horizon: { file: "horizon.glb", url: horizonUrl, kind: "pack", licences: [HEXAGON] },
+  plants: { file: "forest.glb", url: forestUrl, kind: "pack", licences: ["LICENSE-KayKit-Forest-Nature.txt"] },
+  props: { file: "scenery.glb", url: sceneryUrl, kind: "pack", licences: [DUNGEON, HEXAGON] },
+  stall: {
+    file: "holding-stall.glb",
+    url: stallUrl,
+    kind: "pack",
+    licences: [HEXAGON, DUNGEON, "LICENSE-KayKit-RPG-Tools-Bits.txt", "LICENSE-KayKit-Resource-Bits.txt"],
+  },
+});
+
+/** The hero's weapons: separate meshes in the file, hidden so the hero carries none (S303-AC1). */
+export const HERO_HIDE: readonly string[] = Object.freeze(["Knife_Offhand", "1H_Crossbow", "2H_Crossbow", "Knife", "Throwable"]);
+
+/** The hero stands as tall as S301's capsule figure, so the collider and camera framing stay as they are. */
+export const HERO_HEIGHT = 1.6;

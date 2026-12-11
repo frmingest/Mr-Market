@@ -1,3 +1,4 @@
+// From Aladdin frontend/src/game3d/staticBatchLogic.ts (S303-T1, plan decision 3).
 import { BufferAttribute, BufferGeometry, FloatType, Group, Matrix4, Mesh } from "three";
 import type { Material, Object3D } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";

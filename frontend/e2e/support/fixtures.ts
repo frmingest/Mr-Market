@@ -18,6 +18,7 @@ import { test as base, expect, type Locator, type Page, type TestInfo } from "@p
  *   position(): { x, z }                   the figure's spot, a read-only copy (there is no teleport: walk, then read it)
  *   activeLoops(): number                  running animation loops (must be 0 under reduced motion)
  *   towerCount(): number | null            towers drawn in the yard; null before the world answer (S302)
+ *   models(): "loading" | "drawn" | "failed"   the yard's models (S303); loading until every mounted group is in
  */
 
 /** Known console noise. Each entry says why. Keep it short: an entry that hides a real problem is worse than a red test. */
@@ -40,6 +41,7 @@ type MmHook = {
   position?: () => { x: number; z: number } | null;
   activeLoops?: () => number | null;
   towerCount?: () => number | null;
+  models?: () => string;
 };
 
 export class Taps {
@@ -102,6 +104,11 @@ export async function figureAt(page: Page): Promise<{ x: number; z: number } | n
 /** Towers the yard drew (S302-AC1); null before the world answer arrives or before the hook is installed. */
 export async function towerCount(page: Page): Promise<number | null> {
   return page.evaluate(() => (window as unknown as { __mm?: MmHook }).__mm?.towerCount?.() ?? null);
+}
+
+/** The yard's models (S303-AC7): "loading", "drawn" or "failed"; null before the hook is installed. */
+export async function modelsState(page: Page): Promise<string | null> {
+  return page.evaluate(() => (window as unknown as { __mm?: MmHook }).__mm?.models?.() ?? null);
 }
 
 /** Put a save in local storage before the app's scripts run (only when the key is missing, so a reload keeps it). */

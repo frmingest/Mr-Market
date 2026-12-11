@@ -1,9 +1,10 @@
+// From Aladdin frontend/src/game3d/StaticBatch.tsx (S303-T1, plan decision 3).
 import { useLayoutEffect, useRef } from "react";
 import type { ReactNode } from "react";
 import type { Group } from "three";
 import { batchStatic, undoBatch } from "./staticBatchLogic";
 
-/** `/game3d?nobatch` turns batching off, to compare the same scene drawn the old way (a look-over aid). */
+/** `?nobatch` turns batching off, to compare the same scene drawn the old way (a look-over aid). */
 function batchingOff(): boolean {
   try {
     return (

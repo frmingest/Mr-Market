@@ -1,3 +1,4 @@
+// From Aladdin frontend/src/game3d/staticBatchLogic.test.ts (S303-T1, plan decision 3).
 import {
   BackSide,
   BoxGeometry,
@@ -16,7 +17,7 @@ import type { BufferGeometry, Material, Object3D } from "three";
 import { describe, expect, it, vi } from "vitest";
 import { batchStatic, materialKey, undoBatch } from "./staticBatchLogic";
 
-const std = (color: string) =>
+const std = (color: number) =>
   new MeshStandardMaterial({ color, flatShading: true });
 
 function mesh(
@@ -89,10 +90,10 @@ function scene(): Group {
   inner.position.set(1, 2, 3);
   inner.scale.set(1.5, 0.5, 2);
   root.add(inner);
-  const a = std("#aa5533");
-  const b = std("#3355aa");
+  const a = std(0xaa5533);
+  const b = std(0x3355aa);
   inner.add(mesh(new BoxGeometry(1, 1, 1), a, 0, 0, 0));
-  inner.add(mesh(new BoxGeometry(2, 1, 1), std("#aa5533"), 4, 1, 0)); // same colour, its own material
+  inner.add(mesh(new BoxGeometry(2, 1, 1), std(0xaa5533), 4, 1, 0)); // same colour, its own material
   inner.add(mesh(new CylinderGeometry(0.5, 0.5, 2, 8), a, -3, 0, 2));
   inner.add(mesh(new SphereGeometry(0.6, 8, 6), b, 2, 3, 1));
   inner.add(mesh(new BoxGeometry(1, 1, 1), b, 5, 0, 5));
@@ -128,7 +129,7 @@ describe("batchStatic", () => {
     const errors: unknown[] = [];
     const spy = vi.spyOn(console, "error").mockImplementation((...a) => void errors.push(a));
     const root = new Group();
-    const material = std("#333333");
+    const material = std(0x333333);
     root.add(mesh(plain, material), mesh(odd, material, 3, 0, 0));
     const batch = batchStatic(root);
     spy.mockRestore();
@@ -146,7 +147,7 @@ describe("batchStatic", () => {
     const errors: unknown[] = [];
     const spy = vi.spyOn(console, "error").mockImplementation((...a) => void errors.push(a));
     const root = new Group();
-    const material = std("#444444");
+    const material = std(0x444444);
     root.add(mesh(plain, material), mesh(odd, material, 3, 0, 0));
     const batch = batchStatic(root);
     spy.mockRestore();
@@ -157,8 +158,8 @@ describe("batchStatic", () => {
   it("keeps different materials apart", () => {
     const root = new Group();
     root.add(
-      mesh(new BoxGeometry(), std("#111111")),
-      mesh(new BoxGeometry(), std("#222222"), 3, 0, 0),
+      mesh(new BoxGeometry(), std(0x111111)),
+      mesh(new BoxGeometry(), std(0x222222), 3, 0, 0),
     );
     const batch = batchStatic(root);
     expect(batch.made).toHaveLength(0);
@@ -168,8 +169,8 @@ describe("batchStatic", () => {
 
   it("keeps back-face outlines apart from solid meshes of the same colour", () => {
     const root = new Group();
-    const solid = new MeshBasicMaterial({ color: "#26253B" });
-    const ink = new MeshBasicMaterial({ color: "#26253B", side: BackSide });
+    const solid = new MeshBasicMaterial({ color: 0x26253B });
+    const ink = new MeshBasicMaterial({ color: 0x26253B, side: BackSide });
     root.add(
       mesh(new BoxGeometry(), solid),
       mesh(new BoxGeometry(), solid, 2, 0, 0),
@@ -184,7 +185,7 @@ describe("batchStatic", () => {
   });
 
   it("keeps meshes with different shadow flags apart", () => {
-    const material = std("#444444");
+    const material = std(0x444444);
     const a = mesh(new BoxGeometry(), material);
     const b = mesh(new BoxGeometry(), material, 2, 0, 0);
     a.castShadow = true;
@@ -196,7 +197,7 @@ describe("batchStatic", () => {
 
   it("copies the shadow flags onto the joined mesh", () => {
     const root = new Group();
-    const material = std("#444444");
+    const material = std(0x444444);
     for (const x of [0, 2, 4]) {
       const m = mesh(new BoxGeometry(), material, x, 0, 0);
       m.castShadow = true;
@@ -209,7 +210,7 @@ describe("batchStatic", () => {
   });
 
   it("leaves hidden meshes, flagged meshes and mirrored meshes alone", () => {
-    const material = std("#555555");
+    const material = std(0x555555);
     const root = new Group();
     const hiddenOne = mesh(new BoxGeometry(), material, 1, 0, 0);
     hiddenOne.visible = false;
@@ -234,7 +235,7 @@ describe("batchStatic", () => {
 
   it("leaves see-through meshes alone, because their draw order matters", () => {
     const fog = new MeshStandardMaterial({
-      color: "#999999",
+      color: 0x999999,
       transparent: true,
       opacity: 0.5,
     });
@@ -251,7 +252,7 @@ describe("batchStatic", () => {
   it("shows a piece added later once the batch is built again", () => {
     const root = scene();
     const first = batchStatic(root);
-    const extra = mesh(new BoxGeometry(1, 1, 1), std("#aa5533"), 9, 0, 0); // like a new book on the shelf
+    const extra = mesh(new BoxGeometry(1, 1, 1), std(0xaa5533), 9, 0, 0); // like a new book on the shelf
     root.children[0].add(extra);
     undoBatch(first);
     const again = batchStatic(root);
@@ -261,7 +262,7 @@ describe("batchStatic", () => {
   });
 
   it("joins a mix of indexed and non-indexed geometry", () => {
-    const material = std("#666666");
+    const material = std(0x666666);
     const plain = new BoxGeometry().toNonIndexed();
     const root = new Group();
     root.add(mesh(plain, material), mesh(new BoxGeometry(), material, 3, 0, 0));

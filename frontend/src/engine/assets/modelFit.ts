@@ -1,20 +1,14 @@
+// From Aladdin frontend/src/game3d/modelFit.ts (S303-T1, plan decision 3); the slot list and yaw table are left behind.
 /**
- * Fitting a character model into the courtyard (game3d). Pure maths, no three.js.
- * A model arrives in any size and off-centre, so each one is scaled to a set height, centred on its
- * spot and stood on the ground. Which way it faces is a per-slot setting (MODEL_YAW).
+ * Fitting a model into the yard. Pure maths, no three.js.
+ * A model arrives in any size and off-centre, so it is scaled to a set height, centred on its spot and stood on the ground.
  */
-
-/** The places a real model can replace a shape figure. */
-export type ModelId = "hero" | "oracle" | "partner" | "guard" | "scout" | "scribe" | "keeper" | "merchantSal" | "merchantHype";
 
 export interface Vec3 {
   x: number;
   y: number;
   z: number;
 }
-
-/** Turn, in radians, so the model's front faces +z. KayKit glTF characters already face +z. */
-export const MODEL_YAW: Partial<Record<ModelId, number>> = {};
 
 export interface Fit {
   scale: number;
