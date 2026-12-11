@@ -115,10 +115,10 @@ The world can run on a sample town of 30 made-up companies, Pip's Lemonade among
 
 | Check | Answer |
 |---|---|
-| **Nudge check.** Does this make the owner more likely to trade, check more often, or act on a price move? | No. Made-up companies, prices that never move, no alert. |
-| **Data check.** What real data does it show, store or send? | None. One new server setting; no new vendor. |
-| **Truth check.** Does every number come from tested code? Does unknown stay unknown? | Yes: S401's rules; every fog case present (AC4). |
-| **Name check.** Any new name, brand-like word or art? | Made-up names only (AC3), checked against real brands before any art. |
+| **Nudge check** | No. Made-up companies, prices that never move, no alert. |
+| **Data check** | None. One new server setting; no new vendor. |
+| **Truth check** | Yes: S401's rules; every fog case present (AC4). |
+| **Name check** | Made-up names only (AC3), checked against real brands before any art. |
 
 ## Out of scope
 

@@ -2,123 +2,32 @@
 
 | | |
 |---|---|
-| Spec issue | #N |
+| Spec issue | #202 |
 | Area | player experience |
 | Roadmap sprint | Sprint 2 (before any second place ships) |
-| Written by | Player Experience Lead |
+| Written by | Player Experience Lead (seed); rev 2 main session |
 
 ## In plain words
 
-A newcomer opens the app and stands in the practice yard with no tap. One line says what to do now. They try a practice company and learn one idea, kept in the Book. One tap skips it all. One tap after it leads to their first real place.
+A newcomer lands in the yard with no tap. One guide line at the top says what to do now: walk up to a tower, learn height and colour, find the fog, open the Plain view. One tap on Skip hides it for good. Nothing is counted, sent or rewarded.
 
 ## User stories
 
-- **S201-US1.** As a newcomer, I want to land somewhere that teaches by doing, so that I understand the world before I touch real numbers.
-- **S201-US2.** As a newcomer who knows investing, I want to skip in one tap, so that practice never blocks me.
+- **S201-US1.** As a newcomer, I want to learn the yard by walking it, so that I understand it before any number.
+- **S201-US2.** As a newcomer who knows the game, I want to skip in one tap, so that the guide never blocks me.
 - **S201-US3.** As a newcomer, I want one line that says what to do next, so that I never wonder where to go.
-- **S201-US4.** As a newcomer, I want what I learned kept in the Book, so that I can read it again later.
-- **S201-US5.** As the owner, I want the practice to touch no real data, so that learning is safe.
+- **S201-US4.** As a returning newcomer, I want the guide to resume, so that it never repeats.
+- **S201-US5.** As the owner, I want the guide kept in this browser only, so that it touches no data of mine.
 
 ## Acceptance criteria
 
-Taps are counted from a cold load by the committed tap script, on desktop and at 390 x 844 touch. A hold to walk is counted apart.
+A **newcomer** is a browser that has not finished or skipped the guide. **Next to** a tower is within 2 m of its edge (S302-AC4). Taps: the committed tap script, desktop and 390 x 844 touch; holds apart. Retired criteria: Revisions.
 
 ### S201-AC1 (US1): the bare address opens the yard
 
 - **Given** a browser with no saved state
 - **When** the player opens the bare address
 - **Then** the practice yard is drawn and named, after 0 taps
-- Test level: e2e
-
-### S201-AC2 (US1): an explicit place link wins
-
-- **Given** a browser with no saved state
-- **When** the player opens a link that names another place
-- **Then** that place opens, not the yard
-- Test level: e2e
-
-### S201-AC3 (US1): the first card is quick and the intro skips
-
-- **Given** the world has just finished drawing
-- **When** 10 seconds pass with no input, or any key or tap comes earlier
-- **Then** the first card is on screen within 10 seconds, and an early key or tap ends the arrival lines at once
-- Test level: e2e, timer from the scene-ready mark
-
-### S201-AC4 (US1): the first act is 1 tap
-
-- **Given** the first card is open
-- **When** the player makes one choice (the practice company, Pip's Lemonade)
-- **Then** the choice acts at once, with no Save, Next or Confirm
-- Test level: e2e with the tap script
-
-### S201-AC5 (US1): the whole practice is 8 taps or fewer
-
-- **Given** a cold load
-- **When** the player completes every practice beat by the shortest route
-- **Then** the tap script counts 8 taps or fewer from the cold load to the end of the practice, 
-- Test level: e2e with the tap script
-
-### S201-AC6 (US2): Skip is 1 tap, always on screen
-
-- **Given** a newcomer anywhere in the yard, or at a door marked "After practice"
-- **When** they look for Skip
-- **Then** Skip is visible, and one tap opens every door and ends the practice
-- Test level: e2e
-
-### S201-AC7 (US2): E and the seal never skip
-
-- **Given** a locked "After practice" door
-- **When** the player presses E or the touch seal next to it
-- **Then** nothing is skipped, and the door says what it waits for
-- Test level: e2e
-
-### S201-AC8 (US2): skip is remembered in this browser only
-
-- **Given** the player skipped
-- **When** they reload
-- **Then** they land in the courtyard, not the yard and no request carries the skip
-- Test level: e2e that records requests and storage
-
-### S201-AC9 (US3): one goal strip, one mark
-
-- **Given** any state in the first ten minutes
-- **When** the screen is drawn
-- **Then** exactly one goal-strip line and at most one quest mark in the world show, and no checklist or second guide exists
-- Test level: unit test of `nextStep(state)` with one case per state; e2e counts strips and marks
-
-### S201-AC10 (US3): the strip follows the state
-
-- **Given** the player finishes a beat, skips, or has no real holding
-- **When** the state changes
-- **Then** the strip changes to the right next line within one drawn frame and never names a trade
-- Test level: unit, plus e2e
-
-### S201-AC11 (US4): the first Book page opens by itself
-
-- **Given** the player answers the first practice check
-- **When** the answer is in
-- **Then** the first Book page opens as a card after 0 extra taps, holds one idea in lines of 12 words or fewer, with no count or reward
-- Test level: e2e, voice test
-
-### S201-AC12 (US4): the page is found again in 2 taps
-
-- **Given** the first page is earned
-- **When** the player opens the Book chip and picks the page
-- **Then** the page shows, 2 taps from the world
-- Test level: e2e with the tap script
-
-### S201-AC13 (US1): the hand-over is 1 tap
-
-- **Given** the practice has ended, with a seeded portfolio in one run and an empty one in another
-- **When** the player taps the hand-over line
-- **Then** they arrive at their first real land, or at the practice counter when there is none
-- Test level: e2e, both runs
-
-### S201-AC14 (US5): practice touches no real data
-
-- **Given** the practice is running
-- **When** every network request and storage write is recorded
-- **Then** requests are reads of static files only, one storage key is written, and every screen shows the practice tag
 - Test level: e2e
 
 ### S201-AC15 [manual] (US1): a stranger understands it
@@ -128,58 +37,137 @@ Taps are counted from a cold load by the committed tap script, on desktop and at
 - **Then** they say, in their own words, what the yard taught and what to do next
 - Who looks: one real newcomer at look-and-judge (before a second place ships)
 
+### S201-AC16 (US1, US3): the first line, with no tap
+
+- **Given** a newcomer and a town with at least one tower
+- **When** the yard finishes drawing
+- **Then** "Walk up to a tower." shows at the top within 10 s, after 0 taps
+- Test level: e2e, timer from the scene-ready mark
+
+### S201-AC17 (US3): the steps, in order
+
+- **Given** each state: town loading, failed or empty; skipped; steps done; next to a clear tower, fog or neither
+- **When** the next step is chosen
+- **Then** reach: "Walk up to a tower." until next to one. Read, if a tower is clear: "Height is size. Colour is the wall." until it leaves a clear tower. Fog, if the town has fog: "Find a tower in fog.", then "Fog means nobody knows yet." until it leaves fog; next to fog, this line comes first. Plain: "Open the Plain view to see every tower." until it opens. Then, or when skipped, loading, failed or empty: no line
+- Test level: unit, one case per state
+
+### S201-AC18 (US3): the line follows the player
+
+- **Given** a newcomer in the sample town
+- **When** they finish each step by the shortest route
+- **Then** each new line shows within 0.5 s; no line counts steps, ticks, cheers or rewards
+- Test level: e2e
+
+### S201-AC19 (US2): Skip is 1 tap
+
+- **Given** a guide line on screen
+- **When** the player taps Skip, or tabs to it and presses Enter
+- **Then** line and Skip go for good in this browser; nothing else changes
+- Test level: e2e, both screens
+
+### S201-AC20 (US2): no other key skips
+
+- **Given** a guide line on screen and Skip not focused
+- **When** the player presses E, Q, R, F, Esc, Space, Enter or an arrow key
+- **Then** the guide is not skipped
+- Test level: e2e
+
+### S201-AC21 (US4): a return visit picks up
+
+- **Given** newcomers who finished reach and read, who skipped, who finished
+- **When** each reloads
+- **Then** the first sees the fog step's line; the others see no line and no Skip
+- Test level: e2e
+
+### S201-AC22 (US5): this browser only
+
+- **Given** every request and storage write recorded
+- **When** the guide runs and is skipped
+- **Then** one storage key is written; no request carries it; an unreadable or blocked key starts at reach with no console error
+- Test level: unit and e2e
+
+### S201-AC23 (US1): few words, game voice
+
+- **Given** every guide line
+- **When** the words lint and voice test run
+- **Then** each line has 9 words or fewer, no number, trade word or key letter; the yard shows 35 words or fewer at cold load
+- Test level: unit, plus an e2e count of visible words
+
+### S201-AC24 (US1, US2): taps
+
+- **Given** a cold load
+- **When** the tap script finishes the guide, then skips it from a fresh cold load
+- **Then** the guide takes 1 tap or fewer beside holds; Skip takes 1 tap
+- Test level: e2e with the tap script
+
+### S201-AC25 (US1): reduced motion and screen reader
+
+- **Given** reduced motion; a screen reader
+- **When** the line changes
+- **Then** it changes in place, unmoving; a polite live region says each new line once; Skip is a named button with visible focus
+- Test level: e2e, reduced motion and accessibility tree
+
+### S201-AC26 (US3): one teacher
+
+- **Given** any state of the yard
+- **When** the screen is drawn
+- **Then** at most one guide line shows; no quest mark, checklist or second guide
+- Test level: unit; e2e counts lines
+
 ## States that are easy to forget
 
 | State | Covered by |
 |---|---|
-| Empty (no real holdings) | S201-AC13 |
-| Unknown data (shows as fog, never a made-up number) | Not applicable: practice data is made up and tagged |
-| Error or offline | S201-AC14; a failed load is S301 |
-| First visit and return visit | S201-AC1, S201-AC8 |
-| Phone, portrait | S201-AC5, S201-AC12 |
-| Reduced motion | S201-AC3 (arrival is an instant cut with the same lines) |
-| Screen reader | S201-AC9, S201-AC11 (strip and card lines are announced once; see S206) |
+| Empty (no towers) | S201-AC17 (no line; S302's line speaks) |
+| Unknown data (shows as fog, never a made-up number) | S201-AC17 (the fog step teaches fog) |
+| Error or offline | S201-AC17, S201-AC22 |
+| First visit and return visit | S201-AC16, S201-AC21 |
+| Phone, portrait | S201-AC19, S201-AC24 |
+| Reduced motion | S201-AC25 |
+| Screen reader | S201-AC25 |
 
 ## Constraints
 
-- Constitution rules 5, 6 and 7: made-up practice data, no nudge to trade, no points or streaks.
-- `player-experience.md` rules 5 to 12, 20 and 22.
-- Budget: 35 words per screen; at most 6 new nouns before the practice ends (question 1).
-- Advisors use role names until D-G2. The yard is built on S301.
+- Constitution rules 2, 6, 8 and 9. `player-experience.md` rules 5, 6, 8, 11, 14, 15, 19, 20, 26, 27.
+- Budget: 35 words a screen, 0 new nouns, 0 new draws. The guide binds no key.
 
 ## Checks every spec answers
 
 | Check | Answer |
 |---|---|
-| **Nudge check** | No. No timers, streaks or prices. The strip never says buy or sell |
-| **Data check** | Shows made-up practice data only. Stores one browser key for progress and skip. No new field, vendor or library |
-| **Truth check** | Practice numbers come from tested code and are tagged practice. No LLM |
-| **Name check** | Pip's Lemonade is the kit's practice company. No new brand-like name |
+| **Nudge check** | No. No count, streak, timer, cheer or reward; no price or trade word; never asks the player back |
+| **Data check** | One browser key holds steps done and the skip. Sends nothing. No new field, vendor or library |
+| **Truth check** | No number shown; the fog step shows only when fog is drawn. No LLM |
+| **Name check** | No new name, brand-like word or art |
 
 **Game page fields**
 
 | Field | Answer |
 |---|---|
-| Visual verb + scene | Plant and weigh, in a small yard with a lemonade stall, walls and a moat |
-| Real fact shown visually | Walls and moat of the made-up company, drawn by the real mapping |
+| Visual verb + scene | Walk up and look, in the yard |
+| Real fact shown visually | Tower height, wall colour, fog (S302) |
 | Identity score target (0 to 3) | 3 (taught by touch), proven by AC15 |
-| Main task and taps from a cold load | Finish the practice: 8 taps or fewer. Skip: 1 tap |
-| Plain view | Yes (S204) |
-| Key labels in game voice | "Skip practice", "Open the Book", "Bring your own" |
+| Main task and taps from a cold load | The guide: 1 tap beside holds. Skip: 1 tap |
+| Plain view | Yes (S301); it ends the guide |
+| Key labels in game voice | "Skip"; the lines in S201-AC17 |
 
 ## Out of scope
 
-- The Map and other places (S205), keys (S202), words (S203), the Plain view shell (S204).
+- Practice beats, Book pages, the hand-over to a real land, doors: a later revision, once their specs exist.
+- A cart step: a revision after S101-T2. The Map, keys, words catalogue, Plain view shell (S202 to S205).
 
 ## Clarifications log
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | | How many new nouns may the first ten minutes teach? Draft says 6 | | | AC / story / none |
-| 2 | | Is "8 taps" right for the practice, or should it be lower? | | | |
+| 1 | 2026-12-11 | New nouns in the first ten minutes? | 0 now; the cap returns with the beats | recommended; Faiz to confirm | Constraints |
+| 2 | 2026-12-11 | "8 taps" for the practice? | Moves with the beats | recommended; Faiz to confirm | AC24 |
+| 3 | 2026-12-11 | Ship now, or wait for the beats? | Now: the yard has no guide | recommended; Faiz to confirm | rev 2 |
+| 4 | 2026-12-11 | Which steps? | Reach, read, fog, plain | recommended; Faiz to confirm | AC17 |
 
 ## Revisions
 
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
-| 1 | 2026-12-03 | First version | | #N |
+| 1 | 2026-12-03 | First version | | seed |
+| 2 | 2026-12-11 | Scoped to today's yard: guide line, Skip, return visit | Retired AC2 to AC14; added AC16 to AC26 | the spec PR |
