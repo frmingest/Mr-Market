@@ -1,0 +1,80 @@
+import { FAKE_API } from "../../playwright.auth";
+import { drawStats, expect, figureAt, modelsState, test, towerCount, worldReady } from "../support/fixtures";
+
+/**
+ * S303-AC6 and S303-AC7 against the built yard: the models never hold the yard back, a failed model file leaves the
+ * shapes with no line and no page error, and the dressing is the same whatever the town. S303-AC8's file count is here
+ * too: a cold load fetches the yard's five model files and nothing else, 2 MB or less together.
+ */
+
+test.beforeEach(() => {
+  test.skip(FAKE_API, "no gated server, so no signed-in root");
+});
+
+const GLB = /\/assets\/[^/]+\.glb$/;
+const STALL = /\/assets\/holding-stall-[^/]+\.glb$/;
+
+test("S303-AC7: with every model file held back, the shapes draw and walk at once; the models come in after", async ({ page }) => {
+  const held: (() => Promise<void>)[] = [];
+  await page.route(GLB, (route) => {
+    held.push(() => route.continue());
+  });
+  await page.goto("/");
+  await worldReady(page);
+  expect(await modelsState(page), "nothing is in yet").toBe("loading");
+  const start = await figureAt(page);
+  await page.keyboard.down("ArrowLeft");
+  await expect.poll(async () => (await figureAt(page))?.x ?? 0, { message: "the shape figure walks" }).toBeLessThan((start?.x ?? 0) - 0.5);
+  await page.keyboard.up("ArrowLeft");
+  await expect(page.getByTestId("town-line")).toHaveCount(0);
+  await expect.poll(() => held.length, { message: "all five files were asked for" }).toBe(5);
+  for (const go of held) await go();
+  await expect.poll(() => modelsState(page), { message: "the models come in", timeout: 30_000 }).toBe("drawn");
+});
+
+test("S303-AC7: a model file that fails leaves the shapes for that part, shows no line and raises no page error", async ({ page, problems }) => {
+  await page.route(STALL, (route) => route.fulfill({ status: 404, body: "" }));
+  await page.goto("/");
+  await worldReady(page);
+  await expect.poll(() => modelsState(page), { message: "the stall's group failed", timeout: 30_000 }).toBe("failed");
+  await expect.poll(async () => (await drawStats(page))?.draws ?? 0, { message: "the yard still draws" }).toBeGreaterThan(0);
+  await expect(page.getByTestId("town-line")).toHaveCount(0);
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  // Two lines are expected and removed, by pattern: the browser prints the 404, and the loader reports the file it
+  // could not load (the error the boundary caught).
+  const expected = [/Failed to load resource: the server responded with a status of 404/, /Could not load \/assets\/holding-stall-/];
+  for (let i = problems.length - 1; i >= 0; i--) if (expected.some((e) => e.test(problems[i]))) problems.splice(i, 1);
+  // Anything left, an uncaught page error above all, fails the test through the problems fixture.
+});
+
+test("S303-AC8: a cold load fetches the yard's five model files and nothing else, 2 MB or less together", async ({ page }) => {
+  const files = new Map<string, number>();
+  page.on("response", async (r) => {
+    if (!GLB.test(new URL(r.url()).pathname)) return;
+    const body = await r.body().catch(() => Buffer.alloc(0));
+    files.set(new URL(r.url()).pathname, body.length);
+  });
+  await page.goto("/");
+  await worldReady(page);
+  await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");
+  await expect.poll(() => files.size).toBe(5);
+  const names = [...files.keys()].map((p) => p.replace(/^\/assets\//, "").replace(/-[A-Za-z0-9_-]{8}\.glb$/, ""));
+  expect(names.sort()).toEqual(["Rogue_Hooded", "forest", "holding-stall", "horizon", "scenery"]);
+  const total = [...files.values()].reduce((a, b) => a + b, 0);
+  test.info().annotations.push({ type: "model-bytes", description: `${total} bytes on a cold load` });
+  expect(total).toBeLessThanOrEqual(2 * 1024 * 1024);
+});
+
+test("S303-AC6: the sample town and an empty town are both dressed: the dressing never waits on the answer", async ({ page }) => {
+  await page.goto("/");
+  await worldReady(page);
+  await expect.poll(() => towerCount(page)).toBe(30);
+  await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");
+  await page.route("**/api/world", (route) =>
+    route.fetch().then(async (res) => route.fulfill({ response: res, json: { ...(await res.json()), towers: [], mode: "real", note: "Nothing stored yet." } })),
+  );
+  await page.reload();
+  await worldReady(page);
+  await expect.poll(() => towerCount(page)).toBe(0);
+  await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");
+});
