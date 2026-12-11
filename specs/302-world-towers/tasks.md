@@ -19,7 +19,7 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
   - `hud/PracticeBadge.tsx`, `world/TowerReason.tsx`, canvas name, words in `data/words/shell.ts` and the snapshot.
 - [x] S302-T5 Towers in the Plain view (S302-AC8, S302-AC5 Plain half, S302-AC6 Plain half) · after: T2, T4 · 2 h · world-builder · #124
   - `plain/TownPlain.tsx` and its pure line builder; S301's "Nothing here yet" kept for no towers.
-- [x] S302-T6 The scene test counts the sample town (S302-AC9) · after: T3 · 1.5 h · world-builder · #125
+- [x] S302-T6 The scene test counts the sample town (S302-AC9, retired in rev 2; the test now proves S303-AC8) · after: T3 · 1.5 h · world-builder · #125
   - Scene test with the routed sample town, desktop and phone, annotations as S301-T9; the measured numbers in the PR.
 - [ ] S302-T7 Faiz walks the sample town (S302-AC10) · manual, no code PR · after: T3 to T6, S402-T2, deploy with sample mode on · #N
   - Faiz's look-and-judge line in `evidence.md`; it also serves S402-AC8.
@@ -36,7 +36,7 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
 | S302-AC6 | T2, T3, T5 | unit, e2e |
 | S302-AC7 | T3 | e2e |
 | S302-AC8 | T5 | e2e |
-| S302-AC9 | T6 | headless 3D |
+| S302-AC9 | T6 (retired in rev 2) | headless 3D |
 | S302-AC10 | T7 | manual |
 
 ## Found while building
