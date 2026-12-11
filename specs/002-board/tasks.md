@@ -12,7 +12,7 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
     Task form title and ID placeholders without the leading zero; workflow.md's label table lists every label in the file (adds `backlog`, `chore`, `nightly-red`, `accessibility`), the area map and the file's path.
 - [x] S002-T2 The plan: labels, milestones from the roadmap, each issue's labels and sprint (S002-AC2, S002-AC3, S002-AC4) · after: T1 · 3 h · engine-builder
   - Pure functions in `scripts/board_rules.py` and their tests; no network.
-- [ ] S002-T3 Look, then apply over GitHub (S002-AC5) · after: T2 · 2.5 h · engine-builder
+- [x] S002-T3 Look, then apply over GitHub (S002-AC5) · after: T2 · 2.5 h · engine-builder
   - `scripts/board.py` with the `gh api` transport and a fake in tests; the PR shows the live plan's output.
 - [ ] S002-T4 Faiz builds the Project views; the first apply and its evidence (S002-AC7) · after: T3 · 1 h · Faiz and main session
   - The main session posts the dry-run plan; after Faiz says go, it runs the apply once and writes
