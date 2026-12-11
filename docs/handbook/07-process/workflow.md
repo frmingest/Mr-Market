@@ -195,7 +195,7 @@ a script or this table names a label the file lacks, or when this table leaves o
 | `constitution` | a PR that changes only the constitution |
 | `chore` | no behaviour change |
 | `accessibility` | a barrier for people with disabilities |
-| `nightly-red` | the nightly run is red (the nightly alert opens it) |
+| `nightly-red` | the nightly run is red (the nightly alert opens one issue, or adds the run link to the open one) |
 
 Views: Sprint (open Task issues of the milestone), Needs Faiz (open spec PRs, `owner:faiz`, decisions), Backlog
 (Spec issues without a milestone), History (closed milestones).
