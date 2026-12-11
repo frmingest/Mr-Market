@@ -8,28 +8,62 @@ import { withEmbeddedTextures } from "../engine/assets/embeddedTextures";
 import { MODEL_FILES } from "../engine/assets/modelFiles";
 import NodeClone from "../engine/assets/NodeClone";
 import StaticBatch from "../engine/assets/StaticBatch";
-import { DRESSING, type DressingGroup, type DressingPiece } from "../places/practice-yard/dressing";
+import {
+  DRESSING,
+  type DressingGroup,
+  type DressingPiece,
+} from "../places/practice-yard/dressing";
+import { colours } from "../engine/look/gameTokens";
 import { ModelGuard } from "./ModelGuard";
 
-function Group({ group, pieces, shadows }: { group: DressingGroup; pieces: readonly DressingPiece[]; shadows: boolean }) {
-  const gltf = useLoader(GLTFLoader, MODEL_FILES[group].url, withEmbeddedTextures);
+/** Metres across the land under the horizon (S303-AC3; plan decision 4): past the far mountains. */
+const OUTER_LAND = 160;
+
+/** The land beyond the wall, a little below the yard's ground so the two never fight. Drawn with the horizon only, so
+ * a failed horizon file leaves the yard exactly as it was. One draw; casts and takes no shadow. */
+function OuterLand() {
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]}>
+      <planeGeometry args={[OUTER_LAND, OUTER_LAND]} />
+      <meshStandardMaterial color={colours.ground} />
+    </mesh>
+  );
+}
+
+function Group({
+  group,
+  pieces,
+  shadows,
+}: {
+  group: DressingGroup;
+  pieces: readonly DressingPiece[];
+  shadows: boolean;
+}) {
+  const gltf = useLoader(
+    GLTFLoader,
+    MODEL_FILES[group].url,
+    withEmbeddedTextures,
+  );
   // Only the stall and the tent cast shadows, and only on desktop (plan decision 8); the horizon receives none.
   const cast = shadows && group === "stall";
   return (
-    <StaticBatch>
-      {pieces.map((p, i) => (
-        <NodeClone
-          key={i}
-          source={gltf.scene}
-          name={p.node}
-          scale={p.scale}
-          position={[p.x, p.y, p.z]}
-          rotation={[0, p.turn, 0]}
-          castShadow={cast || (shadows && p.node === "tent")}
-          receiveShadow={shadows && group !== "horizon"}
-        />
-      ))}
-    </StaticBatch>
+    <>
+      {group === "horizon" && <OuterLand />}
+      <StaticBatch>
+        {pieces.map((p, i) => (
+          <NodeClone
+            key={i}
+            source={gltf.scene}
+            name={p.node}
+            scale={p.scale}
+            position={[p.x, p.y, p.z]}
+            rotation={[0, p.turn, 0]}
+            castShadow={cast || (shadows && p.node === "tent")}
+            receiveShadow={shadows && group !== "horizon"}
+          />
+        ))}
+      </StaticBatch>
+    </>
   );
 }
 

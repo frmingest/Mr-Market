@@ -28,7 +28,7 @@ export const WALL_OUTER = yardPlan.size / 2 + yardPlan.wall.thickness;
 // line mountains. The lists are cycled, and each piece turns a fixed step, so neighbours never look copied. Hexagon
 // pieces stand on a tile with an earth rim about 0.2 of their unit high: it is sunk, so only the grass top shows.
 const TILE_RIM = 0.2;
-const NEAR = { offset: 30, from: -32, step: 8, count: 9, scale: 6 } as const;
+const NEAR = { offset: 30, from: -24, step: 6, count: 9, scale: 6 } as const; // ends short of the corners: no overlap
 const FAR = { offset: 44, from: -40, step: 16, count: 6, scale: 11 } as const;
 const NEAR_NODES = ["hills_A_trees", "trees_A_medium", "hills_B", "trees_B_large", "hills_C_trees", "hills_A", "trees_A_small", "hills_C"];
 const FAR_NODES = ["mountain_A", "mountain_B_grass", "mountain_C", "mountain_A_grass_trees", "mountain_B"];
