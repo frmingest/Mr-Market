@@ -48,6 +48,9 @@ jobs:
           fetch-depth: 0 # the frozen-file check compares with origin/main
       - name: Every acceptance criterion has a test (scripts/check_ac_coverage.py)
         run: python3 scripts/check_ac_coverage.py --summary "$GITHUB_STEP_SUMMARY"
+      - name: Changed specs meet the Definition of Ready (scripts/check_specs.py, S701)
+        # Judges only the spec files this change touches; the size table lists every spec (S701 clarification 1).
+        run: python3 scripts/check_specs.py --base origin/main --summary "$GITHUB_STEP_SUMMARY"
       - name: Words lint (no banned word in any shown string)
         # docs/compliance/banned-words.txt; "Mr Market" is allowed. Replaces Aladdin's 46 per-file wording checks.
         run: python3 scripts/check_words.py

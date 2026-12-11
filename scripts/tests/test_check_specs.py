@@ -1,4 +1,4 @@
-"""Tests for check_specs.py, the spec checker (S701-T1: AC1, AC2, AC3, AC6, AC7, AC9's missing base; S701-T2: AC4, AC5).
+"""Tests for check_specs.py, the spec checker (S701-T1: AC1, AC2, AC3, AC6, AC7, AC9's missing base; S701-T2: AC4, AC5). The size report's tests are in test_check_specs_summary.py.
 
 Plain unittest, standard library only, like the other hygiene tests. This folder is scanned by the AC coverage check,
 so the made-up spec's IDs are built at run time from NUM and never written out.
@@ -67,7 +67,9 @@ def git(root: Path, *args: str) -> None:
     subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True)
 
 
-class SpecChecker(unittest.TestCase):
+class SpecRepo(unittest.TestCase):
+    """A throw-away git repo with one made-up spec on main and a work branch; no tests of its own."""
+
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
@@ -95,6 +97,8 @@ class SpecChecker(unittest.TestCase):
     def failures(self, every: bool = False) -> list[str]:
         return check(self.root, "main", every).failures
 
+
+class SpecChecker(SpecRepo):
     # S701-AC1: word budget
     def test_s701_ac1_changed_spec_over_budget_fails_with_its_count(self) -> None:
         self.write(f"{FOLDER}/specification.md", spec(criterion(1), extra="word " * 1500))
