@@ -20,6 +20,10 @@ What it judges
 - Folders (S701-AC6), always over the whole `specs/` folder: every folder but `_templates` is named `NNN-slug` in
   lower case, no two share a number, each holds specification.md, and no name ends in `-vN` or `copy`.
 
+Report (S701-AC8): `--summary FILE` appends one Markdown row per spec folder (spec words, plan words, task lines, open
+rows in the Clarifications log), failures listed above it. An over-budget count reads "N (over)" and open rows read
+"N open"; the report alone never fails the run.
+
 Output (S701-AC7): one line per failure, `path:line: what is wrong. What to do.`, then exit 1; on a pass one line
 naming how many files were judged, exit 0. Exit 2 when the base cannot be read: never a pass on an empty list.
 """
@@ -52,6 +56,7 @@ ANSWERED_TABLES = ("States that are easy to forget", "Checks every spec answers"
 TASK_LINE = re.compile(r"^\s*[-*]\s*\[[ xX]\]\s*(?:\*\*)?(?:S\d{3}-)?T(\d+)\b")
 AC_ANY = re.compile(r"(?<![A-Za-z0-9])S(\d{3})-AC(\d+)(?![0-9])")
 TASK_LIMIT = 12
+SPEC_DIR = re.compile(r"^\d{3}-")
 GIVEN_WHEN_THEN = ("Given", "When", "Then")
 
 
@@ -311,17 +316,76 @@ def check(root: Path, base: str = "origin/main", every: bool = False) -> Result:
     return result
 
 
+def count_tasks(lines: list[str]) -> int:
+    return len({int(t.group(1)) for t in map(TASK_LINE.match, lines) if t})
+
+
+def open_rows(lines: list[str]) -> int:
+    """Clarifications log rows with a question whose "Answered by" cell is empty or starts with "open"."""
+    body = find_section(sections(lines), "Clarifications log") or []
+    header = next(([c.strip().lower() for c in line.strip().strip("|").split("|")] for _, line in body
+                   if line.lstrip().startswith("|")), [])
+    if "answered by" not in header:
+        return 0
+    who = header.index("answered by")
+    ask = header.index("question") if "question" in header else None
+    count = 0
+    for _, cells in first_table(body):
+        if ask is not None and (len(cells) <= ask or not cells[ask]):
+            continue
+        answer = cells[who] if len(cells) > who else ""
+        if not answer or answer.lower().startswith("open"):
+            count += 1
+    return count
+
+
+def quiet_read(path: Path) -> str | None:
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def words_cell(text: str | None) -> str:
+    if text is None:
+        return "none"
+    n = len(text.split())
+    return f"{n:,} (over)" if n > WORD_LIMIT else f"{n:,}"
+
+
+def report(root: Path, result: Result) -> str:
+    """The size table for the run summary (S701-AC8): every spec folder, never a pass or fail of its own."""
+    out = ["### Spec sizes (S701)", ""]
+    if result.failures:
+        out += ["Problems:", "", *[f"- {line}" for line in result.failures], ""]
+    out += ["| Spec | Spec words | Plan words | Task lines | Open questions |", "|---|---|---|---|---|"]
+    specs = root / "specs"
+    for folder in sorted(p for p in specs.iterdir() if p.is_dir() and SPEC_DIR.match(p.name)) if specs.is_dir() else []:
+        texts = {name: quiet_read(folder / name) for name in SPEC_FILES}
+        spec_lines = (texts["specification.md"] or "").splitlines()
+        tasks = texts["tasks.md"]
+        opened = open_rows(spec_lines)
+        out.append(f"| {folder.name} | {words_cell(texts['specification.md'])} | {words_cell(texts['plan.md'])} | "
+                   f"{count_tasks(tasks.splitlines()) if tasks is not None else 'none'} | "
+                   f"{f'{opened} open' if opened else '0'} |")
+    return "\n".join(out) + "\n"
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--base", default="origin/main", help="compare with this ref (default origin/main)")
     ap.add_argument("--all", action="store_true", help="judge every spec folder, not only changed files")
     ap.add_argument("--root", default=".", help="the repository root (default: the current folder)")
+    ap.add_argument("--summary", help="append the size table to this file (CI: $GITHUB_STEP_SUMMARY)")
     args = ap.parse_args(argv)
     try:
         result = check(Path(args.root), args.base, args.all)
     except BaseError as err:
         print(f"Spec check: {err}. Fetch the base branch (fetch-depth 0 in CI) and run again.")
         return 2
+    if args.summary:
+        with open(args.summary, "a", encoding="utf-8") as fh:
+            fh.write(report(Path(args.root), result))
     for line in result.failures:
         print(line)
     if result.failures:
