@@ -1,6 +1,7 @@
 // What the yard shares between its parts: the figure's mover, the frame numbers and the loop count.
 // Also the one place the test hook is installed from (S301-AC8). The hook module is a dynamic import
 // written inline under the MODE check, so a production build drops it, and the name `__mm` with it.
+import { newModelStatus } from "../engine/assets/modelStatus";
 import { newLoopCounter } from "../engine/motion/motion";
 import { newMover } from "../engine/move/mover";
 import { newFrameStats, readFrameStats } from "../engine/perf/frameStats";
@@ -22,6 +23,8 @@ export const shared = {
   loops: newLoopCounter(reducedMotion),
   /** Towers drawn (S302-AC1): null before the world answer. */
   towerCount: null as number | null,
+  /** The yard's models (S303 plan decision 10): loading, drawn or failed. */
+  models: newModelStatus(),
 };
 
 /** A fresh visit to the yard: the figure at the spawn, no frame known yet. */
@@ -35,6 +38,7 @@ export function resetShared(): void {
   shared.stick.z = 0;
   shared.frameStats.reset();
   shared.towerCount = null;
+  shared.models.reset();
 }
 
 /** Resolves once the hook is in place (at once in production), so the world starts after a test's failure flag is read. */
@@ -55,6 +59,7 @@ export function installTestHook(): Promise<void> {
         position: () => ({ x: shared.mover.x, z: shared.mover.z }),
         activeLoops: () => shared.loops.count(),
         towerCount: () => shared.towerCount,
+        models: () => shared.models.state(),
       }),
     );
   });

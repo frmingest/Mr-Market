@@ -2,6 +2,7 @@
 // "production", written inline at the call site so the bundler drops the chunk:
 // `if (import.meta.env.MODE !== "production") await import("./testHook")`.
 // Frozen, read-only, holds no fact. This is the only file that reads the failure flag.
+import type { ModelsState } from "../assets/modelStatus";
 
 export interface HookSource {
   ready(): boolean;
@@ -11,6 +12,8 @@ export interface HookSource {
   activeLoops(): number;
   /** Towers drawn in the yard (S302-AC1, plan decision 7); null before the world answer. A count, never a fact. */
   towerCount(): number | null;
+  /** The yard's models (S303 plan decision 10): a status id like `place`, never a fact. */
+  models(): string;
 }
 export interface Hook {
   readonly ready: boolean;
@@ -21,9 +24,12 @@ export interface Hook {
   activeLoops(): number | null;
   /** Null before the answer or when the source gives no usable count. */
   towerCount(): number | null;
+  /** "loading", "drawn" or "failed"; anything else from the source reads as "loading", never "drawn". */
+  models(): ModelsState;
 }
 
 const num = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
+const MODEL_STATES: readonly string[] = ["loading", "drawn", "failed"];
 
 export function buildHook(src: HookSource): Hook {
   const hook: Hook = {
@@ -46,6 +52,10 @@ export function buildHook(src: HookSource): Hook {
     towerCount() {
       const n = src.towerCount();
       return num(n) && Number.isInteger(n) && n >= 0 ? n : null;
+    },
+    models() {
+      const s = src.models();
+      return MODEL_STATES.includes(s) ? (s as ModelsState) : "loading";
     },
   };
   return Object.freeze(hook);

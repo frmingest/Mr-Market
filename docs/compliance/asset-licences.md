@@ -18,6 +18,8 @@ Columns for every row: source, author, licence, licence text file, date fetched,
 | Kenney Impact Sounds 1.0, RPG Audio (9 `.ogg` files, unmodified, renamed) | Kenney | CC0 1.0 | `frontend/public/audio/LICENSE-Kenney-Impact-Sounds.txt`, `LICENSE-Kenney-RPG-Audio.txt` | `frontend/public/audio/CREDITS.md` |
 | Kenney Particle Pack (fx sprites) | Kenney | CC0 1.0 (per file name; CREDITS not opened) | `frontend/public/fx/LICENSE-Kenney-Particle-Pack.txt` | `frontend/public/fx/CREDITS.md` (not opened) |
 
+Since S303-T1 (2026-12-11) this repo keeps only six of these licence texts: Adventurers (for `Rogue_Hooded.glb` alone), Medieval Hexagon, Dungeon Remastered, Forest Nature, RPG Tools Bits and Resource Bits. The other rows describe Aladdin only (Skeletons, Medieval Builder, Fantasy Weapons, Restaurant Bits, the Kenney kits); none of their files are here.
+
 Record quality: good. Each model table names source URL, fetch date and modifications (`frontend/public/models/CREDITS.md`). The import script `scripts/import-pack.mjs` is said to stop when a pack has no CC0 text (CREDITS.md); I did not open the script.
 
 Note: the "free packs assessment" (`docs/game/game3d-free-3d-packs-assessment-2026-10-31.md`) set the rule "CC0 or equivalent, free, no AI-generation". It also lists Quaternius as unresolved (its licence needed a check before use) and the De Alpe Siege Engine Pack as blocked (no licence line). I saw no Quaternius or De Alpe file in `frontend/public/models/`. Re-check before anyone adds them.
@@ -28,16 +30,12 @@ Copied from the per-file record in `frontend/public/models/CREDITS.md` (written 
 
 | File | Made from | Author | Licence | Licence text | What we changed |
 |---|---|---|---|---|---|
-| `public/models/Barbarian.glb` | KayKit Character Pack: Adventurers 1.0 | Kay Lousberg | CC0 1.0 | `public/models/LICENSE-KayKit-Adventurers.txt` | unused animation clips removed, resampled to cut file size |
-| `public/models/Mage.glb` | KayKit Character Pack: Adventurers 1.0 | Kay Lousberg | CC0 1.0 | `public/models/LICENSE-KayKit-Adventurers.txt` | same |
-| `public/models/Rogue_Hooded.glb` | KayKit Character Pack: Adventurers 1.0 | Kay Lousberg | CC0 1.0 | `public/models/LICENSE-KayKit-Adventurers.txt` | same |
+| `public/models/Rogue_Hooded.glb` | KayKit Character Pack: Adventurers 1.0 | Kay Lousberg | CC0 1.0 | `public/models/LICENSE-KayKit-Adventurers.txt` | unused animation clips removed, resampled to cut file size; green cloth retinted slate blue (2026-12-11, S303-T1, `frontend/scripts/assets/retint-hero.mjs`) |
 | `public/models/scenery.glb` | KayKit Dungeon Remastered and KayKit Medieval Hexagon Pack (16 props) | Kay Lousberg | CC0 1.0 | `public/models/LICENSE-KayKit-Dungeon-Remastered.txt`, `public/models/LICENSE-KayKit-Medieval-Hexagon.txt` | pieces merged into one file; geometry and texture unchanged |
 | `public/models/horizon.glb` | KayKit Medieval Hexagon Pack (17 trees, rocks, hills, mountains) | Kay Lousberg | CC0 1.0 | `public/models/LICENSE-KayKit-Medieval-Hexagon.txt` | merged into one file; geometry and texture unchanged |
 | `public/models/forest.glb` | KayKit Forest Nature Pack 1.0 (15 trees, bushes, grass, rocks) | Kay Lousberg | CC0 1.0 | `public/models/LICENSE-KayKit-Forest-Nature.txt` | merged into one file |
 | `public/models/holding-stall.glb` | KayKit Medieval Hexagon, Dungeon Remastered, RPG Tools Bits and Resource Bits pieces | Kay Lousberg | CC0 1.0 | `public/models/LICENSE-KayKit-Medieval-Hexagon.txt`, `public/models/LICENSE-KayKit-RPG-Tools-Bits.txt`, `public/models/LICENSE-KayKit-Resource-Bits.txt`, `public/models/LICENSE-KayKit-Dungeon-Remastered.txt` | pieces merged; red and green looking pieces left out |
-| `public/models/town-palette.png` | Kenney Fantasy Town Kit 2.0 palette | Kenney | CC0 1.0 | `LICENSE-Kenney-Fantasy-Town-Kit.txt` (in Aladdin; **not copied to this repo**) | retinted by us (red cells slate blue, green cells teal) |
-
-Open item: the licence text for the Kenney palette was not carried into this repo. Copy `LICENSE-Kenney-Fantasy-Town-Kit.txt` from Aladdin before relying on that row. The holding-stall row names its parent packs from CREDITS.md's file list, which groups several holding models.
+2026-12-11 (S303-T1): `Mage.glb`, `Barbarian.glb` and `town-palette.png` were deleted, with the two licence texts no remaining file needed (`LICENSE-KayKit-Medieval-Builder.txt`, `LICENSE-KayKit-Restaurant-Bits.txt`). Nothing loaded them, and the palette's Kenney licence text was never copied here. Git history keeps them. The five rows above are the whole folder; a unit test (`frontend/src/engine/assets/modelFiles.test.ts`) fails on any other model file.
 
 ## 2. Not recorded: the gaps
 
@@ -48,7 +46,6 @@ Open item: the licence text for the Kenney palette was not carried into this rep
 | 3D backdrop | `frontend/src/assets/game3d/backdrop.webp` | 1 | same |
 | Stitch screens | `frontend/public/art/New folder/*/screen.png` | 17 | same; folder is untracked in git (`git ls-files frontend/public/art` shows 0). Do not copy it |
 | Fonts: Inter, JetBrains Mono, Space Grotesk, Marcellus, IM Fell English SC | loaded from Google Fonts in `frontend/index.html:13` | 5 | licence text and a self-hosted copy. I believe they are open-licence fonts, not checked |
-| `frontend/public/models/town-palette.png` | our retint of Kenney's palette | 1 | covered by Kenney CC0 above; fine |
 | `frontend/public/favicon.svg` | UNKNOWN - owner: Faiz | 1 | author and licence not recorded (file not opened) |
 | Raw KayKit packs | `frontend/src/assets/art/3D/KayKit_*_FREE` (untracked) | 9 folders | not part of the app; each has `License.txt` in the folder I saw. Leave out of the new repo |
 

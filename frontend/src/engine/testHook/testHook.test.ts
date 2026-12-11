@@ -8,6 +8,7 @@ const src = (over: Partial<HookSource> = {}): HookSource => ({
   position: () => ({ x: 1, z: 2 }),
   activeLoops: () => 0,
   towerCount: () => 30,
+  models: () => "drawn",
   ...over,
 });
 
@@ -27,11 +28,11 @@ describe("testHook", () => {
     r = true;
     expect(h.ready).toBe(true);
   });
-  it("S301-AC8: the hook is frozen and refuses writes to all six keys (S302 plan decision 7 adds towerCount)", () => {
+  it("S301-AC8: the hook is frozen and refuses writes to all seven keys (S302 adds towerCount, S303 models)", () => {
     const h = buildHook(src());
     expect(Object.isFrozen(h)).toBe(true);
-    expect(Object.keys(h).sort()).toEqual(["activeLoops", "place", "position", "ready", "stats", "towerCount"]);
-    for (const k of ["ready", "place", "stats", "position", "activeLoops", "towerCount"]) {
+    expect(Object.keys(h).sort()).toEqual(["activeLoops", "models", "place", "position", "ready", "stats", "towerCount"]);
+    for (const k of ["ready", "place", "stats", "position", "activeLoops", "towerCount", "models"]) {
       expect(() => {
         (h as unknown as Record<string, unknown>)[k] = 1;
       }).toThrow();
@@ -66,9 +67,15 @@ describe("testHook", () => {
     expect(buildHook(src({ activeLoops: () => -1 })).activeLoops()).toBeNull();
     expect(buildHook(src({ activeLoops: () => 2 })).activeLoops()).toBe(2);
   });
-  it("S301-AC8: holds no fact: only the six keys and numbers", () => {
+  it("S301-AC8: holds no fact: only the seven keys, numbers and status ids", () => {
     const h = buildHook(src());
-    expect(JSON.stringify({ s: h.stats(), p: h.position(), l: h.activeLoops(), pl: h.place, r: h.ready, t: h.towerCount() })).not.toMatch(/holding|price|value|owner/i);
+    expect(JSON.stringify({ s: h.stats(), p: h.position(), l: h.activeLoops(), pl: h.place, r: h.ready, t: h.towerCount(), m: h.models() })).not.toMatch(/holding|price|value|owner/i);
+  });
+  it("S303-AC7: models is loading, drawn or failed; a broken source reads as loading, never drawn", () => {
+    expect(buildHook(src()).models()).toBe("drawn");
+    expect(buildHook(src({ models: () => "failed" })).models()).toBe("failed");
+    expect(buildHook(src({ models: () => "nonsense" })).models()).toBe("loading");
+    expect(buildHook(src({ models: () => undefined as unknown as string })).models()).toBe("loading");
   });
   it("S302-AC1: the tower count is a whole number of towers or unknown (null)", () => {
     expect(buildHook(src()).towerCount()).toBe(30);
