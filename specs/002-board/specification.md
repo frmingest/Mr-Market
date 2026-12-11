@@ -146,4 +146,4 @@ the sprints, and a tested script makes GitHub match them. It never deletes a lab
 
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
-| 1 | 2026-12-11 | First version | AC1 to AC7 added | #N |
+| 1 | 2026-12-11 | First version | AC1 to AC7 added | #175 |
