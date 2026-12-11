@@ -7,7 +7,7 @@
 
 ## In plain words
 
-A small nightly command builds the world exactly as the game does, keeps only moods, walls and report dates, and saves that as one row for the night. A second Railway service, from the same image, starts it at 21:00 and 21:30 UTC; the second start does nothing if the first worked. Two read addresses give one night, or the newest. The biggest risk is how Railway starts a command in our image; we check it on the first live night. To undo: switch the scheduled service off and revert; stored rows harm nothing.
+A nightly command builds the world as the game does, keeps moods, walls and report dates, and saves one row. A second Railway service from the same image starts it at 21:00 and 21:30 UTC; the second start does nothing if the first worked. Two read addresses give one night or the newest. Risk: how Railway starts a command in our image, checked on the first live night. Undo: switch the service off and revert.
 
 ## Decisions
 
@@ -15,20 +15,20 @@ A small nightly command builds the world exactly as the game does, keeps only mo
 |---|---|---|---|---|
 | 1 | One row per night, `world_frames`, the entries as one JSON payload, unique on `day` | A row per tower per night | Architecture section 5 names this table; a read is one row; the unique day makes "once a night" a database fact | 8 |
 | 2 | The job calls `RealSource(session, today=lambda: day).inputs()` and `build_world`, then a pure `frame_from_world(world, day)` keeps the six facts | A second builder that reads tables | One rule path: a frame cannot disagree with the world answer (AC1) | 1, 2, 8 |
-| 3 | `frame_v1` reuses S401's `Fact` and `MoodFact` models; the three unmeasured facts are `Fact(value=None, reason="Not measured yet")` | Leave them out until measured | A fixed shape, frozen once (rule 3); fog keeps unknown visible (AC3) | 2, 3 |
-| 4 | A command `python -m app.jobs world-frame`; Railway cron `0,30 21 * * *` on a second service built from the root `Dockerfile` | The `run-due` runner and `job_runs` (architecture section 9); a GitHub Actions schedule | Railway cron is UTC, at least 5 minutes apart, may slip a few minutes, and skips a start while one runs ([docs](https://docs.railway.com/reference/cron-jobs)). Two starts cover a skipped one. The runner comes with the second job | 7 |
+| 3 | `frame_v1.py` defines its own fact models (known: value, source, as-of; fog: value or fog word, reason), copied from `world_v1.py`, not imported. Known facts drop S401's reason line. Unmeasured facts are fog, "Not measured yet". Its hash goes into `.claude/frozen-versions.sha256` in T1's PR, before any frame is stored | Import S401's models | A later edit to the unfrozen `world_v1.py` cannot change a stored shape; no deciding number reaches a frame (AC2) | 2, 3 |
+| 4 | A command `python -m app.jobs world-frame`; Railway cron `0,30 21 * * *` on a second service built from the root `Dockerfile` | The `run-due` runner and `job_runs` (architecture section 9); a GitHub Actions schedule | Railway's cron docs (read 2026-12-11) say: UTC, at least 5 minutes apart, may slip a few minutes, and a start is skipped while one runs. Two starts cover a skipped one. The runner comes with the second job | 7 |
 | 5 | Frame day is the UTC date at the run; no time-zone library | `zoneinfo` with Europe/Oslo | 21:00 to 21:59 UTC is Oslo's same date in summer and winter; no new dependency (rule 7) | 7 |
-| 6 | Insert only. A duplicate day is caught as an integrity error and logged as "already stored" | Check, then insert | Two starts can race; the unique key decides (AC4) | 8 |
-| 7 | The entrypoint gains one branch: `job <name>` skips migrations and runs `python -m app.jobs <name>` | A second Dockerfile | Same image; the job never migrates (architecture section 9) | 7, 8 |
+| 6 | Insert only, in one transaction that rolls back on any error. A duplicate day is caught as an integrity error and logged as "already stored". A failure logs the exception's class name only, no message or traceback, and exits 1 | Check, then insert | Two starts can race; the unique key decides (AC4). No partial frame (AC6); no holdings in logs (AC12, rule 9) | 8, 9 |
+| 7 | The entrypoint gains one branch: only `$1 = job` skips migrations and runs `python -m app.jobs "$2"`; anything else keeps today's path | A second Dockerfile | Same image; the job never migrates (architecture section 9) | 7, 8 |
 | 8 | No pruning: `retention_v1.py` stays unused | Turn on retention now | About 11,000 small entries a year; deleting needs its own spec and `confirm=true` thinking | 8 |
 
 ## Data
 
 | Table / field | Change | Real data? | Migration |
 |---|---|---|---|
-| `world_frames`: `id`, `day` (date, unique), `frame_version`, `world_rules_version`, `mood_version`, `built_at` (UTC timestamp), `payload` (JSON: list of entries) | new | Yes: derived tiers, moods and dates of real holdings. No amount, price or name | `0003_world_frames`; up/down/up in CI |
+| `world_frames`: `id`, `day` (date, unique), `frame_version`, `world_rules_version`, `mood_version`, `built_at` (UTC timestamp), `payload` (`sa.JSON`, works on SQLite and Postgres: list of entries) | new | Yes: derived tiers, moods and dates of real holdings. No amount, price or name | `0003_world_frames`; up/down/up in CI |
 
-An entry is `{"tower": <company id>, "mood": MoodFact, "wall": Fact, "statement_date": Fact, "returns_record": Fact, "thesis_flag": Fact, "analysis_date": Fact}`. The statement date is known with the wall's source and as-of, or fog with the wall's reason. Kept until a thinning spec. `docs/compliance/data-map.md` gains the row in T2.
+An entry is `{"tower": <company id>, "mood": MoodFact, "wall": Fact, "statement_date": Fact, "returns_record": Fact, "thesis_flag": Fact, "analysis_date": Fact}`. The statement date's value is the wall's as-of (ISO date), with the wall's source and as-of; fog when the wall is fog or has no as-of. A Masked or Asleep mood stays fog with its reason. Kept until a thinning spec. `docs/compliance/data-map.md` gains the row in T2.
 
 ## API contracts
 
@@ -55,14 +55,14 @@ None. S105's plan reads these routes.
 | `backend/app/api/frames.py`, `backend/app/main.py` | new router, one include line |
 | `docker/backend-entrypoint.sh` | the `job` branch |
 | `railway.jobs.json` | new: same build, `cronSchedule`, `restartPolicyType` `NEVER`, start `job world-frame` |
-| `backend/tests/statement_watch.py` | also watches `world_frames` |
+| `backend/tests/statement_watch.py` | a separate `FRAME_TABLES = ("world_frames",)` joins the watched names; `WORLD_TABLES` stays the seven (its migration tests assert exactly those). Job tests (AC1, AC4, AC6) run without the watcher, since the job inserts |
 
-Reuse: Aladdin's nightly frame idea, through `backend/app/config/settings.py` lines 144 to 148 (a frame per day, one hour after inputs) and `backend/app/engine/tables/retention_v1.py`; no Aladdin frame code is in `reuse-parts/`.
+Reuse: the daily frame job entry in `reuse-parts/backend/app/jobs/runs.py` lines 177 to 180 (its "not stored while demo mode is on" rule is AC7) and the history settings in `backend/app/config/settings.py` lines 144 to 149. The writer those name (`app/services/game/history.py`) is not in this repo, so it is built new.
 
 ## Dependencies
 
-- Merged first: S401 (world answer), S501 (moods), S105 (#180, on `main`).
-- New libraries or services: no library. One Railway cron service from the same image (rule 7: named here; sees `DATABASE_URL` only).
+- Merged first: S401 (world answer), S402 (sample mode), S501 (moods). S105 (spec on `main`, no plan) is the later reader.
+- New libraries or services: no library. One Railway cron service from the same image (rule 7: named here; sees `DATABASE_URL` only). T5 adds it to the Railway row of `docs/compliance/third-party-register.md`.
 - Settings Faiz sets: the new service's config file path `/railway.jobs.json` and variable `DATABASE_URL` (reference to the Postgres service). Names only.
 
 ## Test plan
@@ -70,8 +70,8 @@ Reuse: Aladdin's nightly frame idea, through `backend/app/config/settings.py` li
 | AC | Level | Test name | Fixture or data |
 |---|---|---|---|
 | S403-AC1 | integration | "S403-AC1: the job stores one frame whose moods and walls match the world answer" | `seed_town`, a fixed `now` |
-| S403-AC2 | unit | "S403-AC2: an entry has exactly the tower id and six facts" | sample town world |
-| S403-AC3 | unit | "S403-AC3: unmeasured facts and an unsurveyed wall's date are fog" | sample town |
+| S403-AC2 | unit | "S403-AC2: an entry has exactly the tower id and six facts; a wall's deciding number is dropped" | sample town world |
+| S403-AC3 | unit | "S403-AC3: unmeasured facts, a fog or dateless wall's date, and Masked or Asleep moods stay fog" | sample town |
 | S403-AC4 | integration, unit | "S403-AC4: a second run stores nothing and leaves the row unchanged"; "S403-AC4: no update or delete names world_frames" (source scan) | SQLite |
 | S403-AC5 | API, integration | "S403-AC5: a missing night answers no snapshot and is never back-filled" | rows for D-2 and D |
 | S403-AC6 | integration | "S403-AC6: a failing build stores no frame and exits non-zero" | build patched to raise |
@@ -80,7 +80,7 @@ Reuse: Aladdin's nightly frame idea, through `backend/app/config/settings.py` li
 | S403-AC9 | API | "S403-AC9: frame routes are closed when signed out" | route walk |
 | S403-AC10 | API | "S403-AC10: world and frame reads write no frame" | statement watcher |
 | S403-AC11 | unit | "S403-AC11: the frame day is the run's UTC date" | 21:00 30 June, 21:30 30 December |
-| S403-AC12 | unit | "S403-AC12: job log lines hold day, count and outcome only" | `caplog`, sample town names |
+| S403-AC12 | unit | "S403-AC12: job log lines hold day, count and outcome only, a failure its class name" | `caplog`, sample town names, an error whose message holds a name |
 | S403-AC13 | unit | "S403-AC13: an empty town stores a frame with no entries" | empty inputs |
 | S403-AC14 | manual | look-and-judge, `evidence.md` | the live service |
 
