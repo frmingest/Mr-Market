@@ -40,9 +40,9 @@ fact, changes with nothing, and never hides a tower.
 
 - **Given** the hero in the yard
 - **When** the player moves, then stops
-- **Then** a walking clip plays while it moves and a resting clip when it stands; under reduced motion it stands in a
-  still pose when not moving, and the hook counts no loop
-- Test level: unit, e2e
+- **Then** a moving clip chosen by speed (walk, or run at full speed) plays while it moves, a resting clip when it
+  stands; under reduced motion it rests in a still pose and the hook counts no loop
+- Test level: unit (clips), e2e (loop count)
 
 ### S303-AC3 (US1): a horizon all round
 
@@ -65,8 +65,8 @@ fact, changes with nothing, and never hides a tower.
 
 - **Given** the stall corner
 - **When** it is drawn
-- **Then** it holds cloth, crates, sacks, barrels, a pallet and flags; no coin, gold or silver bar, scale or key piece
-  is placed; flags are blue or yellow
+- **Then** only named goods are placed (cloth, crates, sacks, barrels, a pallet, flags), never a coin, bar, scale or
+  key; flags are blue or yellow
 - Test level: unit (piece list)
 
 ### S303-AC6 (US2): dressing carries no fact
@@ -98,8 +98,8 @@ fact, changes with nothing, and never hides a tower.
 - **Given** the model files the yard loads
 - **When** the unit tests read them
 - **Then** each has its credits row and licence text, a character file is 0.6 MB or less and any other 0.9 MB or less,
-  none uses quantized or compressed geometry, and the built app ships only the files the registry names, without the
-  licence texts
+  none uses compressed geometry, the colour audit passes, and the build ships only the registry's files, no licence
+  texts; files nothing uses are removed
 - Test level: unit, build check
 
 ### S303-AC10 [manual] (US1, US2): it reads as a place
@@ -157,7 +157,7 @@ fact, changes with nothing, and never hides a tower.
 
 ## Out of scope
 
-- Models on towers, Mr Market's cart, other characters (the Mage and Barbarian files stay unused).
+- Models on towers, Mr Market's cart, other characters.
 - Sound, particles, weather.
 - The practice yard's beats and Pip's Lemonade (the Sprint 2 practice-yard spec).
 
