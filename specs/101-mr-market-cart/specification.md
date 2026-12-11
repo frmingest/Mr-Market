@@ -38,7 +38,7 @@ Moods, labels, spoken text, reasons, edges and ages are **S501**'s; tests copy n
 
 ### S101-AC5 (US2): "Weigh it" takes one tap
 
-- **Given** any of the six looks
+- **Given** any of S501's six looks
 - **When** the owner taps "Weigh it"
 - **Then** a panel shows price and date, the three worth guesses and their date, S501's label; S501's reason replaces what is missing. "Let him talk" closes it
 - Test level: e2e
@@ -173,7 +173,7 @@ Moods, labels, spoken text, reasons, edges and ages are **S501**'s; tests copy n
 | Visual verb + scene | *Weigh his shout*, where you arrive; Gloomy and Glum tip the scale to worth, Cheery and Giddy to price |
 | Identity score | 3: the cart identifies the yard |
 | Plain view | "Mr Market, plain": the worth panel's lines |
-| Key labels | "Weigh it", "Let him talk". Lines: "Doom! Gloom! 7 a piece!", "Meh. 9 a piece.", "Lovely day! 11 a piece!", "Whee! 13 a piece! Everyone wants one!", "A price? 9. Its worth? Who knows!", "Zzz. Back soon." |
+| Key labels | "Weigh it", "Let him talk". Lines (example numbers): "Doom! Gloom! 7 a piece!", "Meh. 9 a piece.", "Lovely day! 11 a piece!", "Whee! 13 a piece!", "A price? 9. Its worth? Who knows!", "Zzz. Back soon." |
 
 ## Out of scope
 

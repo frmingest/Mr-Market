@@ -60,14 +60,14 @@ The cart is **S101**; which mood changes count is **S501-AC23**. A **stored fram
 
 - **Given** a counted mood change
 - **When** the card opens or is answered
-- **Then** no cheer, confetti, sound or reward fires, and no code reads a later price to score an earlier answer
+- **Then** no cheer, confetti or sound fires, and no code reads a later price to score an earlier answer
 - Test level: unit; static lint check (no later price read to score an earlier answer)
 
 ### S105-AC7 (US1): closing writes nothing
 
 - **Given** the card is open
 - **When** the owner closes it without answering
-- **Then** nothing is stored or sent, and it does not open again for the same two frames
+- **Then** nothing is stored or sent
 - Test level: e2e (network log)
 
 ### S105-AC8 (US3): no trade words, no count
@@ -121,7 +121,7 @@ The cart is **S101**; which mood changes count is **S501-AC23**. A **stored fram
 | Check | Answer |
 |---|---|
 | **Nudge check** | No: opens only on a counted change, no price move, no cheer, closing costs nothing |
-| **Data check** | Reads two stored frames (mood, wall, returns record, thesis flag, analysis date); a journal line is question 2 |
+| **Data check** | Reads two stored frames (mood, wall, returns record, thesis flag, analysis date); whether an answer stores anything is question 2 |
 | **Truth check** | Yes: derived (AC3, AC4); the returns record is a labelled proxy (D-003) |
 | **Name check** | None new |
 
@@ -131,19 +131,19 @@ The cart is **S101**; which mood changes count is **S501-AC23**. A **stored fram
 |---|---|
 | Visual verb + scene | *Spot what changed,* at the cart |
 | Plain view | The card's question, answers and result line as text |
-| Key labels in game voice | "Only the price", "The business", "Can't tell yet", "Show me the tower". Results: "Caught it: only the price moved." / "Caught it: its walls went brick." / "Caught it: too foggy to tell." / "Missed: its walls are the same as Monday." |
+| Key labels in game voice | "Only the price", "The business", "Can't tell yet". Results: "Caught it: only the price moved." / "Caught it: its walls went brick." / "Caught it: too foggy to tell." / "Missed: its walls are the same as Monday." |
 
 ## Out of scope
 
-- Storing nightly frames, and the returns-record rule itself (S505).
+- Storing nightly frames, and the returns-record rule itself (S505, not yet written).
 - The "Look here" plank's objects (wall stone, returns ring, flag) until a spec draws them.
-- The practice yard's four days (S102), pinning a why (S104), the look-back (S106).
+- The practice yard's four days, pinning a why, the look-back (S102, S104, S106: not yet written).
 
 ## Clarifications log
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-11 | Which mood changes open the card? | Only into Gloomy or Giddy (S501-AC23, merged) | sources: S501 rev 2 | AC1 |
+| 1 | 2026-12-11 | Which mood changes open the card? | Only into Gloomy or Giddy | sources: S501-AC23 | AC1 |
 | 2 | | Does a chosen answer write a dated journal line? Economy says yes; the Game Director's gate writes nothing | Recommended (R20): yes, one dated line, no reward; closing writes nothing (AC7) | open | AC7 |
 | 3 | | Whose answer choices: the Game Director's or Economy's? | Recommended (R22): the Game Director's, where "Can't tell yet" counts as right | open | AC1 |
 | 4 | | Is a price-move line shown at all, even in the Plain view? | Recommended (R19): Plain view only, always paired with the worth-move line; until then, none | open | AC5 |

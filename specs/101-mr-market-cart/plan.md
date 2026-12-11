@@ -21,7 +21,7 @@ Biggest risk: the yard's draw caps; the cart is batched to 8 draws or fewer. Und
 
 | # | Decision | Options weighed | Why this one | Rule (C constitution, 3D 3d-world standard) |
 |---|---|---|---|---|
-| 1 | A pure `world/cartLogic.ts`: `cartTower(towers, asOf)` sorts names by code-unit order and takes index (whole days from 1970-01-01 to `asOf`) mod count; `asOf` null or not a date: index 0; no towers: null. `cartLook(tower, fetchState)` returns one of `gloomy`, `glum`, `cheery`, `giddy`, `masked`, `asleep`, `empty` (no towers) or `unreachable`. A mood value the client does not know is `masked`, never a mood | Largest tower first (compares sizes: refused by S401-AC4's lint); the tower nearest the figure | AC28; the design source's fallback when no frames exist; no amount is read | C1, C2, C8 |
+| 1 | A pure `world/cartLogic.ts`: `cartTower(towers, asOf)` sorts names by code-unit order and takes index (whole days from 1970-01-01 to `asOf`) mod count; `asOf` is the answer's own date (no clock, no timezone); null or not a date: index 0; the index wraps; no towers: null. Empty or repeated names keep the answer's order among equals and never throw. `cartLook(tower, fetchState)` returns one of `gloomy`, `glum`, `cheery`, `giddy`, `masked`, `asleep`, `empty` (no towers) or `unreachable`. A mood value the client does not know is `masked`, never a mood | Largest tower first (compares sizes: refused by S401-AC4's lint); the tower nearest the figure | AC28; the design source's fallback when no frames exist; no amount is read | C1, C2, C8 |
 | 2 | `data/words/cart.ts` holds the buttons, his six lines, the empty and unreachable lines and "Mr Market". A line takes the price as the server's `amount` and `currency` strings, unformatted. Masked with no price uses "Its worth? Who knows!" | Formatting numbers in the browser | No maths in the browser; the words lint judges every string (AC13) | C1, C6 |
 | 3 | `world/cartPoses.ts`: a pure table per look: body tilt, head and arm angles, and which props show (rain cloud, juggling balls, mask, mist pan, shutters, "Back soon" board, scale tilt to worth or to price). A unit test proves the six prop and pose sets differ pairwise | Six model files | Silhouettes are data, testable; no licence rows (AC1, AC21) | 3D 17, C8 |
 | 4 | `world/MrMarket.tsx` draws the figure, cart and props from boxes, cylinders and spheres in four shared materials, merged per material with the existing `engine/assets/staticBatchLogic.ts`. Cap: 8 draws on either tier; desktop casts shadows, phone does not | Separate meshes (about 30 draws) | Keeps the yard under S303's 70 desktop and 45 phone with the sample town | 3D 1, C8 |
@@ -54,7 +54,7 @@ None. The world answer (S401) already carries mood, price, worth range and dates
 
 ## Dependencies
 
-- Merged already: S501 (mood rule, contract, `mood.ts`), S401-T8 (mood in the world answer), S302, S303.
+- Depends on: S501 (mood rule, contract, `mood.ts`), S401-T8 (mood in the world answer), S302, S303; all on `main`.
 - New libraries or services: none.
 - Settings or env vars: none.
 
