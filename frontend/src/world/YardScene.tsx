@@ -1,10 +1,11 @@
-// The practice yard drawn from its plan: ground, four walls, two boxes, the figure, and S302's towers.
+// The practice yard drawn from its plan: ground, four walls, two boxes, the figure, S302's towers and S303's dressing.
 // Seven fixed meshes plus the figure's four: a draw each, no instancing needed at this size.
 import { useMemo } from "react";
 import { colours } from "../engine/look/gameTokens";
 import type { Tier } from "../engine/tier/tier";
 import { yardPlan } from "../places/practice-yard/plan";
 import { yardBoxes } from "./colliders";
+import { Dressing } from "./Dressing";
 import type { TowerLayout } from "./towerLayout";
 import { Towers } from "./Towers";
 import { Walker } from "./Walker";
@@ -50,6 +51,7 @@ export function YardScene({ tier, shadowMapSize, towers }: { tier: Tier; shadowM
         );
       })}
       <Towers placed={towers.placed} shadows={tier === "desktop"} />
+      <Dressing shadows={tier === "desktop"} />
       <Walker boxes={walkBoxes} blobShadow={tier === "phone"} />
     </>
   );

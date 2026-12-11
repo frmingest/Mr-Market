@@ -3,8 +3,15 @@ import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 /** Test helper: the JSON header of a .glb in public/models/, read without any 3D code. */
+export interface GlbNode {
+  name?: string;
+  mesh?: number;
+  children?: number[];
+  scale?: number[];
+}
+
 export interface GlbJson {
-  nodes?: { name?: string }[];
+  nodes?: GlbNode[];
   scenes?: { nodes?: number[] }[];
   meshes?: { primitives: { indices?: number; attributes: Record<string, number> }[] }[];
   accessors?: { count: number }[];
@@ -36,4 +43,30 @@ export function glbTriangles(j: GlbJson): number {
 
 export function glbJointNames(j: GlbJson): string[] {
   return (j.skins?.[0]?.joints ?? []).map((i) => j.nodes?.[i]?.name ?? "");
+}
+
+/** A top-level node's size in its own units, from its meshes' position bounds and the nodes' scales (KayKit pack nodes
+ * carry no rotation). Null when the file has no node of that name. */
+export function glbNodeBox(j: GlbJson, name: string): { w: number; h: number; d: number; minY: number } | null {
+  const top = (j.scenes?.[0]?.nodes ?? []).find((i) => j.nodes?.[i]?.name === name);
+  if (top === undefined) return null;
+  const min = [Infinity, Infinity, Infinity];
+  const max = [-Infinity, -Infinity, -Infinity];
+  const walk = (k: number, scale: readonly number[]) => {
+    const n = (j.nodes ?? [])[k];
+    const s = [scale[0] * (n.scale?.[0] ?? 1), scale[1] * (n.scale?.[1] ?? 1), scale[2] * (n.scale?.[2] ?? 1)];
+    if (n.mesh !== undefined) {
+      for (const p of j.meshes?.[n.mesh]?.primitives ?? []) {
+        const a = j.accessors?.[p.attributes.POSITION] as { min?: number[]; max?: number[] } | undefined;
+        if (!a?.min || !a.max) continue;
+        for (let d = 0; d < 3; d += 1) {
+          min[d] = Math.min(min[d], a.min[d] * s[d]);
+          max[d] = Math.max(max[d], a.max[d] * s[d]);
+        }
+      }
+    }
+    for (const c of n.children ?? []) walk(c, s);
+  };
+  walk(top, [1, 1, 1]);
+  return { w: max[0] - min[0], h: max[1] - min[1], d: max[2] - min[2], minY: min[1] };
 }
