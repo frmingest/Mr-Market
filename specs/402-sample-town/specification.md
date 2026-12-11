@@ -151,3 +151,4 @@ None open.
 |---|---|---|---|---|
 | 1 | 2026-12-06 | First version, split from S401; Clarify answers applied | AC1 to AC9 | the spec PR |
 | 2 | 2026-12-10 | References to retired S501 criteria point at live ones: price age S501-AC19, `COIN` S501-AC20 | none | the S501 spec PR |
+| 3 | 2026-12-11 | Checks table: template prompts dropped, answers unchanged (word budget) | none | the S201 spec PR |

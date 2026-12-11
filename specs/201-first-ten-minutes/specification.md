@@ -41,14 +41,14 @@ A **newcomer** is a browser that has not finished or skipped the guide. **Next t
 
 - **Given** a newcomer and a town with at least one tower
 - **When** the yard finishes drawing
-- **Then** "Walk up to a tower." shows at the top within 10 s, after 0 taps
+- **Then** "Walk up to a tower." shows at the top within 10 s (PX rule 6), after 0 taps
 - Test level: e2e, timer from the scene-ready mark
 
 ### S201-AC17 (US3): the steps, in order
 
 - **Given** each state: town loading, failed or empty; skipped; steps done; next to a clear tower, fog or neither
 - **When** the next step is chosen
-- **Then** reach: "Walk up to a tower." until next to one. Read, if a tower is clear: "Height is size. Colour is the wall." until it leaves a clear tower. Fog, if the town has fog: "Find a tower in fog.", then "Fog means nobody knows yet." until it leaves fog; next to fog, this line comes first. Plain: "Open the Plain view to see every tower." until it opens. Then, or when skipped, loading, failed or empty: no line
+- **Then** reach: "Walk up to a tower." until next to one. Read, if a tower is clear: "Height is size. Colour is the wall." until it leaves a clear tower. Fog, if the town has fog: "Find a tower in fog.", then "Fog means nobody knows yet." until it leaves fog; next to fog, this line comes first. Plain: "Open the Plain view to see every tower." Opening it at any step ends the guide. No line when done, skipped, loading, failed or empty
 - Test level: unit, one case per state
 
 ### S201-AC18 (US3): the line follows the player
@@ -74,7 +74,7 @@ A **newcomer** is a browser that has not finished or skipped the guide. **Next t
 
 ### S201-AC21 (US4): a return visit picks up
 
-- **Given** newcomers who finished reach and read, who skipped, who finished
+- **Given** sample-town newcomers who finished reach and read, skipped, or finished
 - **When** each reloads
 - **Then** the first sees the fog step's line; the others see no line and no Skip
 - Test level: e2e
@@ -90,7 +90,7 @@ A **newcomer** is a browser that has not finished or skipped the guide. **Next t
 
 - **Given** every guide line
 - **When** the words lint and voice test run
-- **Then** each line has 9 words or fewer, no number, trade word or key letter; the yard shows 35 words or fewer at cold load
+- **Then** each line has 9 words or fewer, no number, trade word or key letter; the guide adds 6 words or fewer to the cold-load yard
 - Test level: unit, plus an e2e count of visible words
 
 ### S201-AC24 (US1, US2): taps
@@ -118,7 +118,7 @@ A **newcomer** is a browser that has not finished or skipped the guide. **Next t
 
 | State | Covered by |
 |---|---|
-| Empty (no towers) | S201-AC17 (no line; S302's line speaks) |
+| Empty (no towers) | S201-AC17 (no line; "Nothing here yet" speaks) |
 | Unknown data (shows as fog, never a made-up number) | S201-AC17 (the fog step teaches fog) |
 | Error or offline | S201-AC17, S201-AC22 |
 | First visit and return visit | S201-AC16, S201-AC21 |
@@ -144,7 +144,7 @@ A **newcomer** is a browser that has not finished or skipped the guide. **Next t
 
 | Field | Answer |
 |---|---|
-| Visual verb + scene | Walk up and look, in the yard |
+| Visual verb + scene | Walk up and look |
 | Real fact shown visually | Tower height, wall colour, fog (S302) |
 | Identity score target (0 to 3) | 3 (taught by touch), proven by AC15 |
 | Main task and taps from a cold load | The guide: 1 tap beside holds. Skip: 1 tap |
