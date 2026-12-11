@@ -13,7 +13,7 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
 - [ ] S303-T2 The hero walks the yard (S303-AC1, S303-AC2, S303-AC8 scene test) · after: T1 · 4 h · world-builder · #N
   - `world/Hero.tsx` (fit, hidden weapons, skinned outline, desktop shadow, phone blob shadow), pure `world/heroClip.ts`, the capsule as the fallback inside a `Suspense` and error boundary (decisions 2, 6, 7).
   - S302 rev 2 in `specs/302-world-towers/` (AC9 retired, a Revisions row, the S302-T6 line); `frontend/e2e/scene/towers.spec.ts` becomes S303-AC8 (caps 70 and 45, waits for `models() === "drawn"`, the hero only at this point) (decision 12).
-- [ ] S303-T3 Hills and mountains round the yard (S303-AC3, S303-AC6 unit) · after: T1 · 3 h · world-builder · #N
+- [x] S303-T3 Hills and mountains round the yard (S303-AC3, S303-AC6 unit) · after: T1 · 3 h · world-builder · #N
   - `places/practice-yard/dressing.ts` with the horizon ring and its test (decisions 4, 5); `world/Dressing.tsx` with one `StaticBatch` per file (decision 8).
 - [ ] S303-T4 Plants and props along the edges (S303-AC4) · after: T3 · 3 h · world-builder · #N
   - Forest and scenery pieces in the side strips and south corners, solid boxes joined to the walker (decision 9); the clearance tests against the 32-tower rows, spawn and boxes.

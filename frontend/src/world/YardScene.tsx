@@ -1,15 +1,18 @@
-// The practice yard drawn from its plan: ground, four walls, two boxes, the figure, and S302's towers.
+// The practice yard drawn from its plan: ground, four walls, two boxes, the figure, S302's towers and S303's dressing.
 // Seven fixed meshes plus the figure's four: a draw each, no instancing needed at this size.
 import { useMemo } from "react";
 import { colours } from "../engine/look/gameTokens";
 import type { Tier } from "../engine/tier/tier";
 import { yardPlan } from "../places/practice-yard/plan";
 import { yardBoxes } from "./colliders";
+import { Dressing } from "./Dressing";
 import type { TowerLayout } from "./towerLayout";
 import { Towers } from "./Towers";
 import { Walker } from "./Walker";
 
 const BOX_HEIGHT = 1.5;
+/** Metres across the land under the horizon (S303-AC3): past the far mountains. */
+const OUTER_LAND = 160;
 
 export function YardScene({ tier, shadowMapSize, towers }: { tier: Tier; shadowMapSize: 0 | 1024; towers: TowerLayout }) {
   const boxes = useMemo(() => yardBoxes(yardPlan), []);
@@ -35,6 +38,11 @@ export function YardScene({ tier, shadowMapSize, towers }: { tier: Tier; shadowM
         <planeGeometry args={[yardPlan.size, yardPlan.size]} />
         <meshStandardMaterial color={colours.ground} />
       </mesh>
+      {/* The land beyond the wall, under S303's horizon, a little lower so the two never fight. Casts and takes no shadow. */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]}>
+        <planeGeometry args={[OUTER_LAND, OUTER_LAND]} />
+        <meshStandardMaterial color={colours.ground} />
+      </mesh>
       {boxes.map((b, i) => {
         const h = i < solid ? BOX_HEIGHT : yardPlan.wall.height;
         return (
@@ -50,6 +58,7 @@ export function YardScene({ tier, shadowMapSize, towers }: { tier: Tier; shadowM
         );
       })}
       <Towers placed={towers.placed} shadows={tier === "desktop"} />
+      <Dressing shadows={tier === "desktop"} />
       <Walker boxes={walkBoxes} blobShadow={tier === "phone"} />
     </>
   );
