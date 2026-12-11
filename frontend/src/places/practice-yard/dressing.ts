@@ -114,8 +114,42 @@ export const PLANTS_AND_PROPS: readonly DressingPiece[] = Object.freeze([
   piece("plants", "rock_2_a", 19, 3.5, 0, 2),
 ]);
 
-/** Every dressing piece. T5 adds the stall corner. */
-export const DRESSING: readonly DressingPiece[] = Object.freeze([...HORIZON, ...PLANTS_AND_PROPS]);
+// The stall corner (S303-AC5): market goods in the west strip, never money. Only nodes on this list may stand there; the
+// file's coins, bars, scales, keys and chest stay unused.
+export const STALL_GOODS: readonly string[] = Object.freeze([
+  "textiles_A",
+  "textiles_B",
+  "textiles_C",
+  "textiles_stack_large",
+  "textiles_stack_small",
+  "pallet",
+  "crate_A_small",
+  "crate_B_big",
+  "sack",
+  "barrel",
+  "flag_blue",
+  "flag_yellow",
+]);
+const CLOTH = 1;
+const PALLET_TOP = 0.3;
+
+export const STALL: readonly DressingPiece[] = Object.freeze([
+  piece("stall", "pallet", -15.5, -14, 0, CLOTH, 1.6),
+  Object.freeze({ ...piece("stall", "textiles_stack_large", -15.5, -14, 0, CLOTH, 1.7), y: PALLET_TOP }),
+  piece("stall", "textiles_stack_small", -17.5, -11, 0, CLOTH, 1.7),
+  piece("stall", "textiles_A", -13.5, -11.8, 0, CLOTH, 1),
+  piece("stall", "textiles_C", -13.6, -14.6, Q, CLOTH, 1.6),
+  piece("stall", "textiles_B", -18, -15.5, 0, CLOTH, 1),
+  piece("stall", "crate_B_big", -17.8, -8.8, 0, PROP, 1),
+  piece("stall", "crate_A_small", -16.8, -8.4, Q, PROP, 0.7),
+  piece("stall", "barrel", -13.2, -9, 0, PROP, 1),
+  piece("stall", "sack", -14.5, -8.4, Q, PROP, 0.8),
+  piece("stall", "flag_blue", -12.6, -17.8, 0, FLAG, 1.2),
+  piece("stall", "flag_yellow", -18.8, -17.8, 0, FLAG, 1.2),
+]);
+
+/** Every dressing piece. */
+export const DRESSING: readonly DressingPiece[] = Object.freeze([...HORIZON, ...PLANTS_AND_PROPS, ...STALL]);
 
 /** The solid pieces as mover boxes, joined to the yard's own (plan decision 9). */
 export function dressingBoxes(pieces: readonly DressingPiece[] = DRESSING): Box[] {
