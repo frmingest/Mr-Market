@@ -7,7 +7,7 @@ Spec: `specs/003-merge-gate/specification.md`, rev 1. Plan: `specs/003-merge-gat
 One task is one branch and one PR against `main`, in this order. Each starts with its failing test, named
 `S003-ACn: ...`. A box is ticked in the task's own PR. T2 and T4 edit `ci.yml`: T4 waits for T2.
 
-- [ ] S003-T1 The protection check: six parts, each weakening named, unknown never on (S003-AC1, S003-AC2, S003-AC3) · after: none · 2.5 h · engine-builder
+- [x] S003-T1 The protection check: six parts, each weakening named, unknown never on (S003-AC1, S003-AC2, S003-AC3) · after: none · 2.5 h · engine-builder · #193
   - `scripts/check_protection.py`, `scripts/tests/test_check_protection.py`, the fixture of today's answers (plan decisions 1 to 4).
   - S001 rev 3 in the same PR: S001-AC4 retired, replaced by S003-AC1 to AC4 (spec, Constraints); S001 tasks.md rows for AC4 (retired) and AC5 (evidence exists since 2026-12-06), and the made-up ID in `scripts/tests/test_pr_links.py`, change with it.
 - [ ] S003-T2 The nightly and by-hand protection job, and its alert (S003-AC4) · after: T1 · 1.5 h · engine-builder

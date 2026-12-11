@@ -66,8 +66,8 @@ Each criterion is proved in exactly one place: one task, or evidence by Faiz for
 | S001-AC1 | S001-T4 | unit (CI "Specs and hygiene") | `scripts/tests/test_s001_gate.py` | |
 | S001-AC2 [manual] | evidence by Faiz | manual | Faiz. `evidence.md`: "S001-AC2, date, Faiz: kit run was PR #2; its test result" | |
 | S001-AC3 | S001-T1 | unit and CI | `scripts/tests/test_ci_config.py` | |
-| S001-AC4 [manual] | evidence by Faiz, after S003 | manual | Faiz. `evidence.md`: "S001-AC4, date, Faiz: `gh api repos/frmingest/Mr-Market/branches/main/protection` output, PR required, admins included" | S003 switches it on |
-| S001-AC5 [manual] | evidence by Faiz, after S003 | manual | Faiz. `evidence.md`: "S001-AC5, date, Faiz: same output, 'CI passed' is the required check" | S003 |
+| S001-AC4 | retired in rev 3 | none | Replaced by S003-AC1 to AC4 (the rule set, checked nightly). The 2026-12-06 evidence line stays as history | S003 |
+| S001-AC5 [manual] | evidence exists (2026-12-06) | manual | Faiz. `evidence.md`: "S001-AC5, 2026-12-06, Faiz: same output, 'CI passed' is the required check". Protection was on before S003 | |
 | S001-AC6 | S001-T4 | unit and CI "PR check" | `scripts/tests/test_s001_gate.py` | |
 | S001-AC7 | S001-T4 | unit, plus the CI PR check on T1's PR | `scripts/tests/test_pr_links.py` | T1 is that PR |
 | S001-AC18 | S001-T3 | e2e smoke | `frontend/e2e/smoke/smoke.spec.ts` | T1: `frontend/e2e/journeys/login.spec.ts` |
