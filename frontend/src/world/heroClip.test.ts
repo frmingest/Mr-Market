@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { heroClip, RUN_FROM, STILL_BELOW } from "./heroClip";
+import { CLIP_SPEED, heroClip, heroPace, PACE_MAX, PACE_MIN, RUN_FROM, RUN_UNTIL, STILL_BELOW } from "./heroClip";
 
 describe("heroClip", () => {
   it("S303-AC2: rests when still, walks when slow, runs at full speed", () => {
     expect(heroClip(0, false)).toEqual({ clip: "Idle", play: true, loop: true });
-    expect(heroClip(1.5, false)).toEqual({ clip: "Walking_A", play: true, loop: false });
+    expect(heroClip(1, false)).toEqual({ clip: "Walking_A", play: true, loop: false });
     expect(heroClip(4, false)).toEqual({ clip: "Running_A", play: true, loop: false });
   });
   it("S303-AC2: the edges: just under the still line rests, the run line runs", () => {
@@ -24,5 +24,37 @@ describe("heroClip", () => {
     expect(heroClip(0, undefined).play).toBe(false);
     expect(heroClip(NaN, false).clip).toBe("Idle");
     expect(heroClip(-3, false).clip).toBe("Idle");
+  });
+
+  it("S304-AC3: pace is the ground speed over the clip's own speed", () => {
+    expect(heroPace("Running_A", 4)).toBeCloseTo(4 / 2.45, 9);
+    expect(heroPace("Running_A", CLIP_SPEED.Running_A)).toBe(1);
+    expect(heroPace("Walking_A", 1)).toBeCloseTo(1 / 0.54, 9);
+    expect(heroPace("Idle", 0)).toBe(1);
+  });
+  it("S304-AC3: pace stays in 0.5 to 2.5", () => {
+    expect(heroPace("Walking_A", 0.2)).toBe(PACE_MIN);
+    expect(heroPace("Walking_A", 1.39)).toBe(PACE_MAX);
+    expect(heroPace("Running_A", 100)).toBe(PACE_MAX);
+    expect(heroPace("Running_A", NaN)).toBe(PACE_MIN);
+    expect(heroPace("Running_A", -2)).toBe(PACE_MIN);
+    expect(PACE_MIN).toBe(0.5);
+    expect(PACE_MAX).toBe(2.5);
+  });
+  it("S304-AC3: walk and run hand over at 1.4 m/s; a run holds to 1.2 m/s so a wobbling thumb does not flicker", () => {
+    expect(RUN_FROM).toBe(1.4);
+    expect(heroClip(1.39, false, "Walking_A").clip).toBe("Walking_A");
+    expect(heroClip(1.4, false, "Walking_A").clip).toBe("Running_A");
+    expect(heroClip(1.3, false, "Running_A").clip).toBe("Running_A");
+    expect(heroClip(RUN_UNTIL - 1e-6, false, "Running_A").clip).toBe("Walking_A");
+    expect(heroClip(1.3, false, null).clip).toBe("Walking_A");
+  });
+  it("S304-AC3: at every walking and running speed, the pace is inside the range the clip was made for", () => {
+    // From the still line to the run line the walk plays at 0.5 to 2.5 times; from the run line to 4 m/s the run does.
+    for (let v = STILL_BELOW; v <= 4; v += 0.05) {
+      const c = heroClip(v, false, null).clip;
+      const raw = v / CLIP_SPEED[c as "Walking_A" | "Running_A"];
+      expect(raw).toBeLessThanOrEqual(PACE_MAX + 0.1);
+    }
   });
 });
