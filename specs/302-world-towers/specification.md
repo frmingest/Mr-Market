@@ -98,12 +98,7 @@ mistakes the sample town for his holdings.
   stays, with the answer's note
 - Test level: e2e
 
-### S302-AC9 (US1): within budget
-
-- **Given** the sample town in the yard
-- **When** the scene test counts (S301-AC5)
-- **Then** draws are 40 or fewer on desktop and 25 or fewer on phone, and triangles stay inside the yard's budget
-- Test level: headless 3D
+### S302-AC9 (US1): retired in rev 2, replaced by S303-AC8 (the yard with its models)
 
 ### S302-AC10 [manual] (US1): it reads as a town
 
@@ -121,7 +116,7 @@ mistakes the sample town for his holdings.
 | Unknown data | AC4, AC8 |
 | Error or offline; signed out | AC6 |
 | First visit and return visit | AC1 (S401-AC6's 304 draws the same towers) |
-| Phone, portrait | AC5, AC9, AC10 |
+| Phone, portrait | AC5, AC10 |
 | Reduced motion | Nothing moves (S301-AC7) |
 | Screen reader | AC5, AC8 |
 
@@ -177,3 +172,4 @@ mistakes the sample town for his holdings.
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-09 | First version | AC1 to AC10 added | the spec PR |
+| 2 | 2026-12-11 | Models raise the draw count (S303) | AC9 retired | S303-T2's |
