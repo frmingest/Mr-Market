@@ -1,233 +1,200 @@
-# S101: Mr Market's cart at the gate, and the daily look
+# S101: Mr Market's cart in the yard, and the daily look
 
 | | |
 |---|---|
-| Spec issue | #N |
+| Spec issue | #172 |
 | Area | game |
-| Roadmap sprint | Sprint N |
-| Written by | Game Director (round 2 seed spec). Design source: `handbook/01-game-design/core-loop.md` sections 1 to 3 |
+| Roadmap sprint | Sprint 2 |
+| Written by | Game Director (seed); rev 3 main session |
 
 ## In plain words
 
-Mr Market stands at your gate with a cart and a chalk slate. His face shows one stored fact: where his price sits against your worth guesses. You can weigh it or walk past. When his mood changes, one card asks "What changed?". Saying "Can't tell yet" is a right answer.
+Mr Market stands where you arrive, with a cart and a chalk slate. His pose shows where his price sits against your worth guesses. Weigh it in one tap, or walk past.
 
 ## User stories
 
-- **S101-US1.** As an owner, I want to see Mr Market's mood at the gate with no taps, so that I can ignore him and lose nothing.
-- **S101-US2.** As a newcomer, I want to weigh his price against the worth guesses in one tap, so that I learn price is not worth.
-- **S101-US3.** As an owner, I want one question when his mood changes, so that I check the business and not the price.
-- **S101-US4.** As an owner, I want unknown and old data to look unknown, so that I never read a calm that is not real.
+- **S101-US1.** As an owner, I want his mood with no taps, so that I can ignore him.
+- **S101-US2.** As a newcomer, I want to weigh his price against worth in one tap, so that I learn price is not worth.
+- **S101-US3.** As an owner, I want a quiet cart, so that nothing pulls me back or toward a trade.
+- **S101-US4.** As an owner, I want unknown data to look unknown, so that I never read a false calm.
 
 ## Acceptance criteria
 
-The zone cut-offs, the mood bands, the "Masked" and "Asleep" rules, and the staleness days are defined by **S501**. This spec never restates them. A test here reads the S501 rule contract; it does not copy numbers. A **stored frame** is one night's saved copy of every tower's facts and mood; storing it is out of scope here.
+Moods, labels, spoken text, reasons, edges and ages are **S501**'s; tests copy no number. The card is **S105**. Retired criteria: Revisions.
 
 ### S101-AC1 (US1): the cart shows the mood S501 gives
 
-- **Given** a tower with a stored price, a price date and three worth guesses, in each S501 zone in turn
-- **When** the courtyard loads
-- **Then** the cart shows the pose and prop for that zone: Gloomy (slumped, rain cloud), Glum (head down, hands in pockets), Cheery (upright, whistling), Giddy (standing on the cart, juggling). No two poses share a silhouette. Colour is never the only cue
-- Test level: unit (mood function over every zone) and headless 3D
+- **Given** each of S501's four moods
+- **When** the yard loads
+- **Then** Gloomy slumped, rain cloud; Glum head down, hands in pockets; Cheery upright, whistling; Giddy on the cart, juggling; four silhouettes, never colour alone
+- Test level: unit and headless 3D
 
 ### S101-AC2 (US4): no worth range means Masked
 
-- **Given** a tower with no worth guess, or a guess withheld by S501's guard
-- **When** the courtyard loads
-- **Then** Mr Market wears a mask, the worth pan sits in mist, and no mood pose is drawn. No made-up number appears
+- **Given** a tower S501 calls Masked
+- **When** the yard loads
+- **Then** he wears a mask, the worth pan sits in mist, no mood pose, no made-up number
 - Test level: unit and headless 3D
-
-### S101-AC3 (US4): a stale price means Asleep
-
-- **Given** a price older than S501's price-age rule
-- **When** the courtyard loads
-- **Then** his shutters are down with a "Back soon" board; the old price is greyed and its date is in the tooltip. He is never drawn in a mood
-- Test level: unit and headless 3D
-
-### S101-AC4 (US1): a quiet day takes zero taps
-
-- **Given** the mood has not changed since the owner's last stored look
-- **When** the owner arrives and does nothing
-- **Then** the cart shows his mood and no card opens, and nothing is stored or sent
-- Test level: e2e
 
 ### S101-AC5 (US2): "Weigh it" takes one tap
 
-- **Given** the cart is showing any mood or Masked
+- **Given** any of S501's six looks
 - **When** the owner taps "Weigh it"
-- **Then** the worth post opens: price and its date, the low, middle and high worth guesses with the valuation date, and the zone word from S501
+- **Then** a panel shows price and date, the three worth guesses and their date, S501's label; S501's reason replaces what is missing. "Let him talk" closes it
 - Test level: e2e
 
-### S101-AC6 [manual] (US1): taps from a cold load
+### S101-AC12 (US3): read-only
 
-- **Given** a cold load in a real browser, on a phone and on a laptop
-- **When** the tester does "today's look" on a quiet day, then on a day his mood changed
-- **Then** the count is 0 on a quiet day and 2 or fewer on a changed day. The count goes into `evidence.md`
-- Who looks: the playtester at look-and-judge
-
-### S101-AC7 [manual] (US2): the card fits a 390 px phone
-
-- **Given** a phone, portrait, 390 by 844
-- **When** the cart card and the "What changed?" card are open
-- **Then** no text is cut, every button is at least 44 px, and the cart stays in view behind the card
-- Who looks: Faiz at look-and-judge
-
-### S101-AC8 (US3): the card shows only when the mood changed
-
-- **Given** two stored nightly frames for a tower: the owner's last look and today
-- **When** the mood in the two frames differs (which changes count is set by S501)
-- **Then** the card opens: "He was Cheery on Monday. Now he's Gloomy. What changed?" with "Only the price", "The business", "Can't tell yet". The right answer sits in a different slot between cards, and focus lands on the speaker line
-- Test level: unit (card trigger, slot rotation) and e2e
-
-### S101-AC9 (US3): no price change on any card face
-
-- **Given** the cart, the Weigh panel and the card
-- **When** any of them is shown
-- **Then** no daily or weekly price change, and no percentage of price move, appears on a face. If shown at all, a price-move line is in the Plain view only, and always with the worth-move line beside it, never alone
-- Test level: unit (pattern test over every string) and e2e
-
-### S101-AC10 (US3): the right answer is derived, never typed
-
-- **Given** two frames, with the wall tier, returns-record tier, thesis flag and analysis date each equal, or each different. The returns-record tier is the proxy defined by the S505 returns-record rule (Strong, Mixed, Thin, or fog). No moat rating is read
-- **When** the owner answers
-- **Then** all four equal and no new report: "Only the price" is right. Any one differs, or a new report landed: "The business" is right. The result line names what changed, for example "Caught it: its walls went brick." or "Caught it: its returns record went Thin."
-- Test level: unit (every combination)
-
-### S101-AC11 (US4): "Can't tell yet" counts as right
-
-- **Given** either frame is missing, or the tower is fog in either frame
-- **When** the owner picks "Can't tell yet"
-- **Then** the line reads "Caught it: too foggy to tell." and a missing frame is never filled from its neighbour. The other two answers are wrong here. A returns record that is fog in one frame and not in the other is a change in the data, not a "business" change: the right answer is "Can't tell yet"
-- Test level: unit
-
-### S101-AC12 (US1): read-only from the gate
-
-- **Given** the courtyard loaded and the cart and card used in full
-- **When** the owner walks away, weighs, or answers
-- **Then** the browser sends no POST, PUT, PATCH or DELETE, and nothing is written to the journal
+- **Given** the yard loaded
+- **When** the owner walks away, weighs, or closes the panel
+- **Then** no POST, PUT, PATCH or DELETE is sent; nothing is stored
 - Test level: e2e (network log)
 
 ### S101-AC13 (US3): no trade words, no count
 
 - **Given** every string this spec adds
-- **When** the words lint runs against the banned-words list
-- **Then** it finds none, and no string counts visits, days, streaks or reads (for example "3 of 9"). No mood plays a sound, glows, or sparkles
+- **When** the words lint runs
+- **Then** none; no string counts visits, days, streaks or reads ("3 of 9"); no mood plays a sound, glows or sparkles
 - Test level: unit (words lint)
-
-### S101-AC14 (US4): demo mode wins
-
-- **Given** demo mode
-- **When** the courtyard loads
-- **Then** the cart wears a "Sample" board, every number is made up (Pip's Lemonade coins), no history is read, and the card does not open
-- Test level: e2e
 
 ### S101-AC15 (US4): the market cannot be reached
 
-- **Given** the game state cannot be read
-- **When** the courtyard loads
-- **Then** the cart is not drawn and a mist patch says "Couldn't reach the market today." No mood, no calm
+- **Given** the world answer cannot be read
+- **When** the yard loads
+- **Then** no cart; a mist patch says "Couldn't reach the market today."
 - Test level: e2e (offline)
-
-### S101-AC16 (US1): reduced motion and screen reader
-
-- **Given** reduced motion is on, or a screen reader is used
-- **When** the cart is in view
-- **Then** poses are still and the cart says, for example, "Mr Market looks gloomy. His price is under your low worth guess." Masked says "Mr Market is masked. No worth guess yet." Asleep says "Mr Market is asleep. His price is old."
-- Test level: e2e
 
 ### S101-AC17 [manual] (US2): the playtest
 
-- **Given** a person who has not seen the app
-- **When** they play for ten minutes, then are asked "Who is Mr Market?" and "Did you feel you had to come back every day?"
-- **Then** the first answer is close to "a man who shouts prices; you don't have to listen", and the second is no
+- **Given** a newcomer plays ten minutes
+- **When** asked "Who is Mr Market?" and "Did you feel you had to come back every day?"
+- **Then** close to "a man who shouts prices; you don't have to listen", and no
 - Who looks: the playtester
 
-### S101-AC18 (US1): he waits to be visited
+### S101-AC18 (US3): he waits to be visited
 
-- **Given** the owner is away from the game, or stands at the cart for one minute
+- **Given** the owner is away, or waits a minute at the cart
 - **When** time passes or a new price is stored
-- **Then** no notification, badge, count, timer or "today only" appears anywhere, and the mood and price on screen change only on a reload or a new world answer, never live
+- **Then** no notification, badge, count, timer or "today only" appears, and mood and price change only on a reload
 - Test level: e2e
 
 ### S101-AC19 (US3): listed by name
 
-- **Given** several towers with different moods
+- **Given** towers with different moods
 - **When** any list of them is shown
-- **Then** it is in name order, and no sort, filter or count is by mood or room
+- **Then** name order; no sort, filter or count by mood
 - Test level: unit
-
-### S101-AC20 (US3): no celebration on a price event
-
-- **Given** a tower whose mood differs between two stored frames
-- **When** the cart updates
-- **Then** no cheer, confetti, sound or reward fires, and no code reads a later price to score an earlier answer
-- Test level: unit (no celebration); static lint check (no later price read to score an earlier answer)
 
 ### S101-AC21 [manual] (US4): six looks in greyscale
 
-- **Given** Gloomy, Glum, Cheery, Giddy, Masked and Asleep on a phone in portrait
-- **When** the playtester views them in greyscale
-- **Then** each of the six is told apart by its pose or prop alone
+- **Given** the six looks on a phone in portrait
+- **When** viewed in greyscale
+- **Then** each is told apart by pose or prop alone
 - Who looks: the playtester at look-and-judge
+
+### S101-AC22 (US1): nothing opens by itself
+
+- **Given** any world answer
+- **When** the owner does nothing
+- **Then** the cart shows its look; nothing opens, is stored or is sent
+- Test level: e2e
+
+### S101-AC23 [manual] (US1, US2): taps, and a 390 px phone
+
+- **Given** a cold load on a laptop and a 390 by 844 phone
+- **When** the tester sees his mood, then weighs it
+- **Then** 0 taps, then 1 (in `evidence.md`); the open panel cuts no text, buttons are 44 px, the cart stays in view
+- Who looks: Faiz at look-and-judge
+
+### S101-AC25 (US3): no price change anywhere
+
+- **Given** the cart, worth panel and Plain view
+- **When** shown
+- **Then** no daily or weekly price change and no percentage move appear
+- Test level: unit (pattern test) and e2e
+
+### S101-AC26 (US4): sample mode
+
+- **Given** the world answer says the town is made up
+- **When** the yard loads
+- **Then** the cart works as on real numbers; S302's "Practice" badge is the only sample marker
+- Test level: e2e
+
+### S101-AC27 (US1): reduced motion and screen reader
+
+- **Given** reduced motion is on, or a screen reader is used
+- **When** the cart is in view
+- **Then** poses are still; the cart reads "Mr Market", the tower's name, then S501's spoken text
+- Test level: e2e
+
+### S101-AC28 (US1): one tower at a time
+
+- **Given** towers and the world answer's date
+- **When** the yard loads
+- **Then** one tower, named on the slate, the next name each calendar day; no date: the first; no towers: an empty cart, "No towers to price yet"
+- Test level: unit and e2e
+
+### S101-AC29 (US4): a stale price means Asleep
+
+- **Given** a tower S501 calls Asleep
+- **When** the yard loads
+- **Then** shutters down, a "Back soon" board, S501's reason on the slate; no price; never a mood
+- Test level: unit and headless 3D
 
 ## States that are easy to forget
 
 | State | Covered by |
 |---|---|
-| Empty (no towers) | Empty cart, "No towers to price yet": S101-AC4 with zero towers (the import screen is out of scope) |
-| Unknown data | S101-AC2, AC3, AC11 |
-| Error or offline | S101-AC15 |
-| First visit and return visit | S101-AC8: with no earlier frame the card does not open and the cart simply shows his mood; S101-AC18 |
-| Phone, portrait | S101-AC6, AC7, AC21 |
-| Reduced motion | S101-AC16 |
-| Screen reader | S101-AC16 |
+| Empty | AC28 |
+| Unknown data | AC2, AC29 |
+| Error or offline | AC15 |
+| First and return visit | AC22, AC18; the card: S105 |
+| Phone, portrait | AC21, AC23 |
+| Reduced motion, screen reader | AC27 |
 
 ## Constraints
 
-- Constitution: read-only, deterministic (same stored facts and the same passed-in time give the same mood and answer), unknown stays unknown, no buy or sell wording, demo wins, truth over flattery. The game does no money arithmetic.
-- Moods and thresholds: S501. Returns-record proxy: S505. Frames and history storage: the architecture spec for nightly frames.
-- Budget: at most 2 taps for a changed day, 0 for a quiet day; at most 12 words per line of his; the cart takes no more than its share of the courtyard's 300 draw-call budget.
-- Reward: none from the gate. The Book page "Read Mr Market" is earned once, on the first right answer on a real tower, never counted. Practice answers do not earn it (S102). The returns record never feeds a reward.
+- Rules 1, 2, 6, 8; the browser compares no amount.
+- Budget: 0 taps to see, 1 to weigh; 12 words per line of his; S303's draw caps. No reward.
 
 ## Checks every spec answers
 
 | Check | Answer |
 |---|---|
-| **Nudge check.** Does this make the owner more likely to trade, check more often, or act on a price move? | No. No notice, no count, no cost for absence, no sound, and every mood is equally silly. A quiet day says "All quiet. Let him shout." only when every source was read. "Send the surveyor" appears only at a fogged tower and asks for a survey, never for a deal |
-| **Data check.** What real data does it show, store or send? | Shows stored price, price date, three worth guesses, valuation date, zone, wall tier, returns-record tier, thesis flag, analysis date, from two stored frames. Stores and sends nothing. No new field or vendor |
-| **Truth check.** Does every number come from tested code, never an LLM? Does unknown stay unknown? | Yes. Numbers come from S501's rule and the returns-record rule. Masked, Asleep, mist and "Can't tell yet" are the unknown looks. The returns record is a labelled proxy (decision D-E-moat), never called a moat, and never feeds the mood |
-| **Name check.** Any new name, brand-like word or art? | "Mr Market" (a parable's name) and "Pip's Lemonade": Compliance to check. The figure is an original comic crier; genre convention only. Advisor names: role names only (D-G2) |
+| **Nudge check** | No: no notice, count, sound or price change |
+| **Data check** | Shows the world answer's price, guesses, dates, mood; stores and sends nothing |
+| **Truth check** | Yes: S501's rule; Masked, Asleep, mist are unknown |
+| **Name check** | "Mr Market" (a parable's name); an original crier from plain shapes |
 
 **Game page fields:**
 
 | Field | Answer |
 |---|---|
-| Visual verb + scene | *Weigh his shout.* Mr Market's cart stands on the road at the courtyard gate; a worth post beside it holds your range and his price slides along it. Fact to shape: zone -> pose, prop and scale tilt (Gloomy and Glum tip to worth; Cheery and Giddy tip to price). Unknown look: Masked (mist on the pan) or Asleep (shutters, "Back soon"). Words deleted: the price post's gauge plate, the Realm verdict line, the lit-stall line, the "Storms" paragraph. Courtyard identity 2 -> 3 |
-| Real fact shown visually | Stored price against the three worth guesses (S501's zone). "What changed?" marks the changed object with a "Look here" plank (wall stone, returns ring, flag) |
-| Identity score target (0 to 3) | 3 (courtyard); holding land stays 3 |
-| Main task and taps from a cold load | "Do today's look": 0 on a quiet day, 2 or fewer on a changed day |
-| Plain view | "Mr Market, plain": price and its date; low, middle and high worth guesses with the valuation date; zone; room to be wrong; mood word; the two move lines together, if shown |
-| Key labels in game voice | Buttons: "Weigh it", "Let him talk", "Show me the tower". Lines (made-up numbers): Gloomy "Doom! Gloom! 412 a piece!"; Glum "Meh. 455 a piece."; Cheery "Lovely day! 498 a piece!"; Giddy "Whee! 560 a piece! Everyone wants one!"; Masked "A price? 455. Its worth? Who knows!"; Asleep "Zzz. Back soon." Results: "Caught it: only the price moved." / "Caught it: its walls went brick." / "Caught it: too foggy to tell." / "Missed: its walls are the same as Monday." |
+| Visual verb + scene | *Weigh his shout*, where you arrive; Gloomy and Glum tip the scale to worth, Cheery and Giddy to price |
+| Identity score | 3: the cart identifies the yard |
+| Plain view | "Mr Market, plain": the worth panel's lines |
+| Key labels | "Weigh it", "Let him talk". Lines (example numbers): "Doom! Gloom! 7 a piece!", "Meh. 9 a piece.", "Lovely day! 11 a piece!", "Whee! 13 a piece!", "A price? 9. Its worth? Who knows!", "Zzz. Back soon." |
 
 ## Out of scope
 
-- The mood thresholds and the staleness days (S501), and the returns-record rule itself.
-- The practice yard's four days (S102), the handover (S103), pinning a why and the bell (S104), the look-back (S106).
-- The holdings import screen and the nightly frame store.
-- Any sound or notice.
+- "What changed?", the Book page, price-move lines, nightly frames: S105.
+- His cart at holding lands (S103); "room to be wrong" (browser maths); sound.
 
 ## Clarifications log
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | | Do all mood changes open the card, or only into Gloomy or Giddy? Game Director prefers all; Economy to say in S501 | Recommended (RULINGS R21): only a crossing into Gloomy or Giddy. Fewer interruptions; it is an anti-nudge safeguard in S501 | open | AC8 |
-| 2 | | Is the price-move line shown at all, even in the Plain view? (README decision 5) | Recommended (R19, D-G5): Plain view only, always paired with the worth-move line | open | AC9 |
-| 3 | | Does a chosen answer on the card write a dated journal line? Economy says yes; the Game Director's gate writes nothing | Recommended (R20): yes, one dated journal line and no reward; closing the card writes nothing | open | |
-| 4 | | Whose answer choices: the Game Director's or Economy's? | Recommended (R22): the Game Director's set, where "Can't tell yet" counts as right; S501 aligns | open | |
-| 5 | 2026-12-10 | S501 is over its word budget; which of its cart rules belong here? | S501-AC10, AC11, AC13, AC14, AC15 become AC18 to AC21; S501-AC12 was already AC9; S501-AC16's Practice board is S102's. "Stored frame" is defined here once. Which mood changes count: S501-AC23 (row 1 stays open for Faiz) | sources: S501 rev 2, spec-writing skill | AC18 to AC21 |
+| 1 to 4 | | Card questions | To S105; no price-move line here | main session | AC25 |
+| 5 | 2026-12-10 | S501's cart rules? | AC18 to AC21 | S501 rev 2 | AC18 to AC21 |
+| 6 | 2026-12-11 | Over budget? | Card split to S105 | S701 | rev 3 |
+| 7 | 2026-12-11 | Which tower? | One a day, name order | recommended; Faiz to confirm | AC28 |
+| 8 | 2026-12-11 | A "Sample" board? | No: S302's badge | recommended; Faiz to confirm | AC26 |
+| 9 | 2026-12-11 | Old price on Asleep? | S401 drops it; the reason shows | S401 | AC29 |
 
 ## Revisions
 
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
-| 1 | | First version | | #N |
-| 2 | 2026-12-10 | Cart quiet rules moved in from S501; "stored frame" defined | Added AC18 to AC21 | the S501 spec PR |
+| 1 | | First version | | seed |
+| 2 | 2026-12-10 | Cart rules from S501 | Added AC18 to AC21 | the S501 spec PR |
+| 3 | 2026-12-11 | Card to S105; yard, marker, spoken text, tower pick | Retired AC3, AC4, AC6 to AC11, AC14, AC16, AC20; added AC22, AC23, AC25 to AC29 | the spec PR |
