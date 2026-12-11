@@ -67,7 +67,7 @@ none (the app's API does not change; the scripts read GitHub's public REST answe
 
 The made-up task and spec IDs in tests are built at run time (`f"S{n}-T1"`), as `test_check_ac_coverage.py`
 does (S001 plan), so the coverage scan never sees an ID no spec defines. The S601-AC15 test that
-pins `nightly-alert`'s `needs` is updated in T2 to include `protection`.
+pins `nightly-alert`'s `needs` is updated in T2 to include `nightly-protection`.
 
 ## Reviewers this plan needs
 
