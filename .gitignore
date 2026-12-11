@@ -19,6 +19,7 @@ node_modules/
 frontend/dist/
 frontend/test-results/
 frontend/nightly-server.json
+frontend/nightly-timing.json
 frontend/playwright-report/
 frontend/perf/out/
 # Signed-in cookie jar from the Playwright setup project (S601-AC11): never committed, never uploaded

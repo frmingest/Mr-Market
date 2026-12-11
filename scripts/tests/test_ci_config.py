@@ -180,15 +180,36 @@ class NightlyServer(unittest.TestCase):
         self.assertIn("--host 127.0.0.1 --port 8000", job)
         self.assertNotRegex(job, r"railway|SMOKE_BASE_URL|https://")
         self.assertNotIn("MM_FAKE_API", job)
-        self.assertRegex(job, r"npx playwright test[^\n]*--project=slow[^\n]*--project=timing")
+        self.assertRegex(job, r"npx playwright test --project=slow ")
+        self.assertRegex(job, r"npx playwright test --project=timing ")
         self.assertIn("--world-timings", job)
         self.assertIn("scripts/e2e_summary.py", job)
         self.assertNotIn("continue-on-error", job, "report-only through the script, never a switched-off step")
         # No cookie in an artifact: traces off, and only the report and the timings are uploaded.
         self.assertRegex(job, r"--project=timing[^\n]*--trace=off")
+        self.assertRegex(job, r"--project=slow[^\n]*--trace=off")
         upload = job.split("name: nightly-server-report", 1)[1]
         self.assertNotRegex(upload, r"frontend/test-results\s*$|frontend/test-results/?\n", "the whole test-results folder is uploaded")
         self.assertIn("frontend/test-results/world-ms.json", upload)
+
+    def test_s601_ac12_slow_step_names_an_empty_run_and_the_gate_bites_nightly(self) -> None:
+        job = self.found["nightly-server"]
+        slow = re.search(r"npx playwright test --project=slow [^\n]*", job)
+        self.assertIsNotNone(slow)
+        assert slow is not None
+        self.assertIn("--pass-with-no-tests", slow.group(0))
+        self.assertIn("./e2e/support/slowGate.ts", slow.group(0))
+        self.assertRegex(job, r"npx playwright test --project=selftest-nightly")
+        config = (ROOT / "frontend" / "playwright.config.ts").read_text(encoding="utf-8")
+        self.assertRegex(config, r'name: "selftest-nightly", testMatch: "selftest/nightly/\*\.spec\.ts"')
+        gate = (ROOT / "frontend" / "e2e" / "selftest" / "nightly" / "slow-gate.spec.ts").read_text(encoding="utf-8")
+        self.assertIn("S601-AC12: no @slow test fails the slow step, naming it", gate)
+
+    def test_s601_ac14_first_slow_journey_exists_and_runs_nightly_only(self) -> None:
+        spec = (ROOT / "frontend" / "e2e" / "journeys" / "owner-session.spec.ts").read_text(encoding="utf-8")
+        self.assertIn("S601-AC14: sign in, open the world answer, sign out", spec)
+        self.assertIn('tag: "@slow"', spec)
+        self.assertIn("frontend/nightly-server.json", self.found["nightly-server"].split("name: nightly-server-report", 1)[1])
 
     def test_s601_ac13_nightly_keeps_visual_only(self) -> None:
         job = self.found["nightly"]
@@ -197,7 +218,8 @@ class NightlyServer(unittest.TestCase):
 
     def test_s601_ac13_timing_project_runs_the_world_timing_spec(self) -> None:
         config = (ROOT / "frontend" / "playwright.config.ts").read_text(encoding="utf-8")
-        self.assertRegex(config, r'name: "timing", testMatch: "nightly/\*\*/\*\.spec\.ts", grep: /@slow/')
+        # testIgnore: the gate's self-test lives in selftest/nightly/ and names "@slow" in its titles.
+        self.assertRegex(config, r'name: "timing", testMatch: "nightly/\*\*/\*\.spec\.ts", testIgnore: "selftest/\*\*", grep: /@slow/')
         spec = (ROOT / "frontend" / "e2e" / "nightly" / "world-timing.spec.ts").read_text(encoding="utf-8")
         self.assertIn("S601-AC13: 100 world requests give a p95 in the summary", spec)
         self.assertIn("@slow", spec)

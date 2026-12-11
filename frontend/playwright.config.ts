@@ -63,6 +63,8 @@ export default defineConfig({
     },
     // No `stack` dependency: the inner tests build their own pages and need neither the backend nor the built app.
     { name: "selftest", testMatch: "selftest/*.spec.ts", timeout: 90_000, use: { baseURL: FRONTEND } },
+    // S601-AC12: the slow-step gate's inner runs. Nightly (job nightly-server); no stack, like `selftest`.
+    { name: "selftest-nightly", testMatch: "selftest/nightly/*.spec.ts", timeout: 90_000, use: { baseURL: FRONTEND } },
     { name: "journeys", testMatch: "journeys/**/*.spec.ts", timeout: 90_000, grepInvert: /@slow|@visual/, ...PRE_MERGE },
     {
       name: "phone",
@@ -75,7 +77,7 @@ export default defineConfig({
     },
     { name: "slow", testMatch: "journeys/**/*.spec.ts", grep: /@slow/, timeout: 600_000, ...PRE_MERGE },
     // S601-AC13: the nightly real-server leg's world timing (job nightly-server). Signed in like the pre-merge projects.
-    { name: "timing", testMatch: "nightly/**/*.spec.ts", grep: /@slow/, timeout: 300_000, ...PRE_MERGE },
+    { name: "timing", testMatch: "nightly/**/*.spec.ts", testIgnore: "selftest/**", grep: /@slow/, timeout: 300_000, ...PRE_MERGE },
     { name: "visual", testMatch: "visual/**/*.spec.ts", timeout: 120_000, ...PRE_MERGE },
     {
       // Read-only: the spec aborts every non-GET (S001-AC10). A phone screen, as Faiz's first look is on his phone.

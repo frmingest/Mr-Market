@@ -570,15 +570,29 @@ jobs:
             sleep 2
           done
           echo "::error::The stack did not come up"; tail -n 40 /tmp/backend.log 2>/dev/null || true; exit 1
-      - name: Slow journeys and the world timing
+      - name: Slow-step gate bites (S601-AC12)
+        timeout-minutes: 3
+        working-directory: frontend
+        run: npx playwright test --project=selftest-nightly --reporter=list,github
+      - name: Slow journeys (whole runs in one go)
+        # --pass-with-no-tests hands an empty step to slowGate.ts, which fails it naming the cause (S601-AC12).
+        if: ${{ !cancelled() }}
         timeout-minutes: 20
         working-directory: frontend
         env:
           TEST_OWNER_PASSPHRASE: ${{ secrets.E2E_OWNER_PASSPHRASE }}
           PLAYWRIGHT_JSON_OUTPUT_NAME: nightly-server.json
-          WORLD_TIMINGS_FILE: test-results/world-ms.json
         # Trace off: a trace of a signed-in request holds the session cookie, and this job uploads its results.
-        run: npx playwright test --project=slow --project=timing --reporter=list,github,json --trace=off
+        run: npx playwright test --project=slow --pass-with-no-tests --reporter=list,github,json,./e2e/support/slowGate.ts --trace=off
+      - name: World timing
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        working-directory: frontend
+        env:
+          TEST_OWNER_PASSPHRASE: ${{ secrets.E2E_OWNER_PASSPHRASE }}
+          PLAYWRIGHT_JSON_OUTPUT_NAME: nightly-timing.json
+          WORLD_TIMINGS_FILE: test-results/world-ms.json
+        run: npx playwright test --project=timing --reporter=list,github,json --trace=off
       - name: World p95 in the run summary (S601-AC13, report only)
         # Under 100 samples, or no file, the summary says "not measured", never 0.
         if: ${{ !cancelled() }}
@@ -595,6 +609,7 @@ jobs:
           # The two files only: never test-results/, where a trace or screenshot of a signed-in page could land.
           path: |
             frontend/nightly-server.json
+            frontend/nightly-timing.json
             frontend/test-results/world-ms.json
           if-no-files-found: ignore
           retention-days: 14
