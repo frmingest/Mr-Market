@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -135,7 +136,7 @@ def github(token: str | None):
     def fetch(url: str):
         req = urllib.request.Request(url)
         if token:
-            req.add_header("Authorization", f"Bearer {token}")
+            req.add_unredirected_header("Authorization", f"Bearer {token}")
         req.add_header("Accept", "application/vnd.github+json")
         req.add_header("X-GitHub-Api-Version", "2022-11-28")
         try:
@@ -151,6 +152,9 @@ def main(argv=None, fetch=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY") or "frmingest/Mr-Market")
     args = parser.parse_args(argv)
+    if not re.fullmatch(r"[\w.-]+/[\w.-]+", args.repo):
+        print(f"protection unknown: --repo {args.repo!r} is not owner/name")
+        return 1
     verdict = check(fetch or github(os.environ.get("GH_TOKEN")), args.repo)
     if verdict.unknown:
         print(f"protection unknown: {verdict.unknown}")
