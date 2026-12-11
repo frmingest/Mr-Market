@@ -1,6 +1,6 @@
 # S302 tasks: The world's towers drawn, and Practice when the town is made up
 
-Spec: `specs/302-world-towers/specification.md`, rev 1. Plan: `specs/302-world-towers/plan.md`.
+Spec: `specs/302-world-towers/specification.md`, rev 2. Plan: `specs/302-world-towers/plan.md`.
 
 ## Tasks
 
