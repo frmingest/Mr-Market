@@ -69,7 +69,7 @@ Reuse: the daily frame job entry in `reuse-parts/backend/app/jobs/runs.py` lines
 
 | AC | Level | Test name | Fixture or data |
 |---|---|---|---|
-| S403-AC1 | integration | "S403-AC1: the job stores one frame whose moods and walls match the world answer" | `seed_town`, a fixed `now` |
+| S403-AC1 | integration | "S403-AC1: the job stores one frame whose moods and walls match the world answer, Masked and Asleep as fog" | `seed_town`, a fixed `now` |
 | S403-AC2 | unit | "S403-AC2: an entry has exactly the tower id and six facts; a wall's deciding number is dropped" | sample town world |
 | S403-AC3 | unit | "S403-AC3: unmeasured facts, a fog or dateless wall's date, and Masked or Asleep moods stay fog" | sample town |
 | S403-AC4 | integration, unit | "S403-AC4: a second run stores nothing and leaves the row unchanged"; "S403-AC4: no update or delete names world_frames" (source scan) | SQLite |
