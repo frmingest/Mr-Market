@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { glbJson, glbNodeBox } from "../../engine/assets/glbJson";
 import { MODEL_FILES } from "../../engine/assets/modelFiles";
-import { DRESSING, HORIZON, WALL_OUTER, type DressingPiece } from "./dressing";
+import { DRESSING, HORIZON, STALL, STALL_GOODS, WALL_OUTER, type DressingPiece } from "./dressing";
 
 const boxOf = (p: DressingPiece) => {
   const b = glbNodeBox(glbJson(MODEL_FILES[p.group].file), p.node);
@@ -60,5 +60,32 @@ describe("S303-AC6: dressing carries no fact", () => {
   it("S303-AC6: the list is fixed data, frozen, with finite numbers", () => {
     expect(Object.isFrozen(DRESSING)).toBe(true);
     for (const p of DRESSING) for (const n of [p.x, p.y, p.z, p.turn, p.scale]) expect(Number.isFinite(n)).toBe(true);
+  });
+});
+
+describe("S303-AC5: the stall shows goods, not money", () => {
+  it("S303-AC5: the stall corner has pieces, and every one is a node of the stall file on the goods list", () => {
+    expect(STALL.length).toBeGreaterThan(0);
+    for (const p of DRESSING.filter((d) => d.group === "stall")) {
+      expect(STALL_GOODS, p.node).toContain(p.node);
+      expect(glbNodeBox(glbJson(MODEL_FILES.stall.file), p.node), p.node).not.toBeNull();
+    }
+  });
+  it("S303-AC5: no coin, bar, scale or key is on the goods list, though the file holds them", () => {
+    for (const n of STALL_GOODS) expect(n).not.toMatch(/coin|gold|silver|_bars|scale|key|chest|box_small_decorated/i);
+    const nodes = (glbJson(MODEL_FILES.stall.file).nodes ?? []).map((n) => n.name ?? "");
+    expect(nodes.some((n) => /coin|gold|silver|scale|key/i.test(n)), "the denied pieces exist, so the list matters").toBe(true);
+  });
+  it("S303-AC5: every flag in the yard is blue or yellow", () => {
+    for (const p of DRESSING.filter((d) => /flag|banner/i.test(d.node))) expect(p.node).toMatch(/^(flag|banner)_(blue|yellow)$/);
+  });
+  it("S303-AC5: a stall piece stacked on the pallet stands on its top, not in the air", () => {
+    const raised = STALL.filter((p) => p.y > 0);
+    for (const p of raised) {
+      const pallet = STALL.find((q) => q.node === "pallet" && q.x === p.x && q.z === p.z);
+      expect(pallet, p.node).toBeDefined();
+      const top = glbNodeBox(glbJson(MODEL_FILES.stall.file), "pallet")!;
+      expect(p.y).toBeCloseTo(top.h * pallet!.scale, 1);
+    }
   });
 });

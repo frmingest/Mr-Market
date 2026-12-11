@@ -17,7 +17,7 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
   - `places/practice-yard/dressing.ts` with the horizon ring and its test (decisions 4, 5); `world/Dressing.tsx` with one `StaticBatch` per file (decision 8).
 - [x] S303-T4 Plants and props along the edges (S303-AC4) · after: T3 · 3 h · world-builder · #N
   - Forest and scenery pieces in the side strips and south corners, solid boxes joined to the walker (decision 9); the clearance tests against the 32-tower rows, spawn and boxes.
-- [ ] S303-T5 The stall corner (S303-AC5) · after: T4 · 2 h · world-builder · #N
+- [x] S303-T5 The stall corner (S303-AC5) · after: T4 · 2 h · world-builder · #N
   - Stall goods in the west strip, shadows on desktop only; the allow-list test (goods only, never coin, bar, scale or key; flags blue or yellow).
 - [ ] S303-T6 Models never hold the yard back, and the full count (S303-AC6 e2e, S303-AC7, S303-AC8) · after: T2, T5 · 3 h · world-builder · #N
   - e2e: held model files (shapes walk first), a blocked file (shapes stay, no line, no page error), sample and empty towns dressed alike, five model files of 2 MB or less on a cold load; the scene test's measured numbers in the PR.
