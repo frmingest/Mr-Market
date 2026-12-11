@@ -110,7 +110,7 @@ def github_issue(repo: str, token: str | None):
         req.add_header("Accept", "application/vnd.github+json")
         req.add_header("X-GitHub-Api-Version", "2022-11-28")
         if token:
-            req.add_header("Authorization", f"Bearer {token}")
+            req.add_unredirected_header("Authorization", f"Bearer {token}")
         try:
             with urllib.request.urlopen(req, timeout=30) as resp:
                 status = getattr(resp, "status", 200)
@@ -134,6 +134,9 @@ def main(argv=None) -> int:
     ap.add_argument("--body-file", required=True)
     ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY") or "frmingest/Mr-Market")
     args = ap.parse_args(argv)
+    if not re.fullmatch(r"[\w.-]+/[\w.-]+", args.repo):
+        print(f"- --repo {args.repo!r} is not owner/name")
+        return 1
     try:
         with open(args.body_file, encoding="utf-8") as fh:
             body = fh.read()
