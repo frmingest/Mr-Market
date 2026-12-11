@@ -2,7 +2,7 @@
 """The board's rules (S002), pure: no network, no git. Standard library only.
 
 Labels: the one list in `.github/labels.json` and where else a label is named (S002-AC1, S002-AC6).
-The plan against GitHub (labels, milestones, issues) joins this file in S002-T2.
+The plan against GitHub (S002-AC2 to S002-AC4): labels, milestones from the roadmap, each open issue.
 """
 
 from __future__ import annotations
@@ -121,3 +121,178 @@ def unknown(path: str, named: list[tuple[int, str]], known: set[str]) -> list[Pr
     return [Problem(path, n, f"names label '{name}', which {list_path} lacks",
                     f"Add '{name}' to {list_path}, or use a label the list has")
             for n, name in named if name not in known]
+
+
+# The plan (S002-AC2 to S002-AC4). Inputs are plain data from GitHub's REST answers and repo files; no I/O here.
+
+SPRINT_HEADING = re.compile(r"^## Sprint (\d+): (.+?)\s*$")
+TRAILING_BRACKET = re.compile(r"\s*\([^()]*\)\s*$")
+ROADMAP_ROW = re.compile(r"^\|\s*Roadmap sprint\s*\|(.*)\|\s*$")
+SPRINT_IN_ROW = re.compile(r"\bSprint (\d+)\b")
+KIND_SHAPES = (
+    ("spec", re.compile(r"^Spec: S\d{3}\b")),
+    ("task", re.compile(r"^S\d{3}-T\d+:")),
+    ("bug", re.compile(r"^Bug:")),
+    ("decision", re.compile(r"^Decide:")),
+)
+AREA_BY_HUNDREDS = {0: "area:ci-ops", 1: "area:game", 2: "area:game", 3: "area:3d", 4: "area:backend",
+                    5: "area:economy", 6: "area:ci-ops", 7: "area:ci-ops", 8: "area:ci-ops", 9: "area:compliance"}
+
+
+@dataclass(frozen=True)
+class Sprint:
+    number: int
+    title: str
+    description: str
+
+
+@dataclass(frozen=True)
+class Change:
+    """One write the apply will make. `what` is the plan line; `payload` is the request body."""
+
+    kind: str  # label.create, label.update, milestone.create, milestone.update, issue.labels, issue.milestone
+    target: str  # label name, milestone title or issue number
+    payload: dict
+    what: str
+
+
+@dataclass
+class Plan:
+    changes: list[Change]
+    notes: list[str]  # "extra" and "not placed" lines: shown, never applied, never fail the run
+
+
+def plan_labels(wanted: list[Label], github: list[dict]) -> Plan:
+    """Create what is missing, update a changed colour or description, list what GitHub has extra. Never delete."""
+    have = {str(g["name"]).lower(): g for g in github}
+    changes: list[Change] = []
+    for label in wanted:
+        now = have.get(label.name.lower())
+        if now is None:
+            changes.append(Change("label.create", label.name,
+                                  {"name": label.name, "color": label.color, "description": label.description},
+                                  f"create label {label.name}"))
+            continue
+        changed = [field for field, old, new in (("colour", str(now.get("color") or "").lower().lstrip("#"), label.color),
+                                                 ("description", now.get("description") or "", label.description))
+                   if old != new]
+        if changed:
+            changes.append(Change("label.update", str(now["name"]),
+                                  {"color": label.color, "description": label.description},
+                                  f"update label {now['name']} ({', '.join(changed)})"))
+    wanted_names = {label.name.lower() for label in wanted}
+    notes = [f"extra label {g['name']}" for g in github if str(g["name"]).lower() not in wanted_names]
+    return Plan(changes, notes)
+
+
+def paragraph(lines: list[str], start: int) -> str:
+    out: list[str] = []
+    for line in lines[start:]:
+        if not line.strip() or line.startswith(("#", "|")):
+            break
+        out.append(line.strip())
+    return " ".join(out)
+
+
+def parse_sprints(path: str, text: str) -> tuple[list[Sprint], list[Problem]]:
+    """Each `## Sprint N: name` heading with its **Goal.** and **Done test.** paragraphs (S002-AC3)."""
+    lines = text.splitlines()
+    sprints: list[Sprint] = []
+    problems: list[Problem] = []
+    heads = [(i, m) for i, line in enumerate(lines) if (m := SPRINT_HEADING.match(line))]
+    for k, (i, m) in enumerate(heads):
+        end = next((j for j in range(i + 1, len(lines)) if lines[j].startswith("## ")), len(lines))
+        found: dict[str, str] = {}
+        for j in range(i + 1, end):
+            for key in ("Goal.", "Done test."):
+                if lines[j].startswith(f"**{key}**"):
+                    found[key] = paragraph(lines, j).replace("**", "")
+        missing = [key.rstrip(".").lower() for key in ("Goal.", "Done test.") if key not in found]
+        if missing:
+            problems.append(Problem(path, i + 1, f"sprint heading has no {' and no '.join(missing)}",
+                                    "Add a paragraph starting **Goal.** and one starting **Done test.**"))
+            continue
+        title = f"Sprint {m.group(1)}: {TRAILING_BRACKET.sub('', m.group(2))}"
+        sprints.append(Sprint(int(m.group(1)), title, f"{found['Goal.']}\n\n{found['Done test.']}"))
+    return sprints, problems
+
+
+def sprint_number(title: str) -> int | None:
+    m = re.match(r"^Sprint (\d+):", title)
+    return int(m.group(1)) if m else None
+
+
+def plan_milestones(sprints: list[Sprint], github: list[dict]) -> Plan:
+    """One milestone per sprint, matched by its `Sprint N:` prefix. Only create and description updates."""
+    have = {n: g for g in github if (n := sprint_number(str(g.get("title", "")))) is not None}
+    changes: list[Change] = []
+    for sprint in sprints:
+        now = have.get(sprint.number)
+        if now is None:
+            changes.append(Change("milestone.create", sprint.title,
+                                  {"title": sprint.title, "description": sprint.description},
+                                  f"create milestone {sprint.title}"))
+        elif (now.get("description") or "").replace("\r\n", "\n").strip() != sprint.description:
+            changes.append(Change("milestone.update", str(now["number"]), {"description": sprint.description},
+                                  f"update milestone {now['title']} (description)"))
+    return Plan(changes, [])
+
+
+def roadmap_sprint(spec_text: str) -> int | None:
+    """The first `Sprint N` in a spec's "Roadmap sprint" row; None when the row names none ("Sprint N")."""
+    for line in spec_text.splitlines():
+        m = ROADMAP_ROW.match(line)
+        if m:
+            found = SPRINT_IN_ROW.search(m.group(1))
+            return int(found.group(1)) if found else None
+    return None
+
+
+def kind_of(title: str) -> str | None:
+    return next((kind for kind, shape in KIND_SHAPES if shape.match(title)), None)
+
+
+def spec_of(title: str) -> str | None:
+    m = re.search(r"S(\d{3})(?=\b|-)", title)
+    return m.group(1) if m else None
+
+
+def plan_issues(issues: list[dict], specs: dict[str, str], sprints: list[Sprint]) -> Plan:
+    """Kind, area and sprint for each open issue, from repo facts only (S002-AC4).
+
+    `specs` maps a spec number ("303") to its specification.md text. Adds labels, sets an empty milestone; never
+    removes a label or changes a set milestone. Pull requests are skipped.
+    """
+    titles = {s.number: s.title for s in sprints}
+    changes: list[Change] = []
+    notes: list[str] = []
+    for issue in sorted(issues, key=lambda i: i["number"]):
+        if "pull_request" in issue:
+            continue
+        n = issue["number"]
+        title = str(issue.get("title", ""))
+        kind = kind_of(title)
+        if kind is None:
+            notes.append(f"#{n} not placed: the title has no known shape (Spec:, SNNN-Tn:, Bug:, Decide:)")
+            continue
+        names = {str(lab["name"]) for lab in issue.get("labels", [])}
+        add = [] if kind in names else [kind]
+        number = spec_of(title)
+        if number is not None and not any(name.startswith("area:") for name in names):
+            add.append(AREA_BY_HUNDREDS[int(number[0])])
+        if add:
+            changes.append(Change("issue.labels", str(n), {"labels": add}, f"#{n} add {', '.join(add)}"))
+        if kind not in ("spec", "task") or issue.get("milestone"):
+            continue
+        assert number is not None  # the spec and task shapes carry a number
+        text = specs.get(number)
+        sprint = roadmap_sprint(text) if text is not None else None
+        if text is None:
+            notes.append(f"#{n} not placed: S{number} has no spec folder")
+        elif sprint is None:
+            notes.append(f"#{n} not placed: S{number}'s Roadmap sprint row names no Sprint N")
+        elif sprint not in titles:
+            notes.append(f"#{n} not placed: the roadmap has no Sprint {sprint} heading")
+        else:
+            changes.append(Change("issue.milestone", str(n), {"sprint": sprint}, f"#{n} milestone {titles[sprint]}"))
+    return Plan(changes, notes)
