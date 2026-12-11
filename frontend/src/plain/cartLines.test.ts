@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { cartWords } from "../data/words/cart";
+import { moodWords } from "../data/words/mood";
+import { priceText, shoutLine, spokenText, weighLines, type CartTowerFacts } from "./cartLines";
+
+// Made-up numbers and names only (rule 9); the values are strings, as the world answer sends them.
+const tower = (over: Partial<CartTowerFacts> = {}): CartTowerFacts => ({
+  name: "Pip's Lemonade",
+  mood: { value: "glum", reason: null },
+  price: { amount: "9", currency: "COIN", as_of: "2026-11-30", reason: null },
+  worth_range: { low: "8", middle: "10", high: "12", currency: "COIN", as_of: "2026-10-15", reason: null },
+  ...over,
+});
+
+describe("cartLines", () => {
+  it("S101-AC1: his line carries the stored price as text, unformatted", () => {
+    expect(shoutLine(tower())).toBe("Meh. 9 COIN a piece.");
+    expect(shoutLine(tower({ mood: { value: "giddy" }, price: { amount: "13.50", currency: "COIN" } }))).toBe("Whee! 13.50 COIN a piece!");
+    expect(priceText({ amount: "0.0010", currency: "COIN" })).toBe("0.0010 COIN");
+  });
+  it("S101-AC2: Masked makes up no number", () => {
+    expect(shoutLine(tower({ mood: { value: "masked" } }))).toBe("A price? 9 COIN. Its worth? Who knows!");
+    expect(shoutLine(tower({ mood: { value: "masked" }, price: { amount: null, reason: "no price stored" } }))).toBe("Its worth? Who knows!");
+  });
+  it("S101-AC29: Asleep shows no price", () => {
+    const t = tower({ mood: { value: "asleep", reason: "Price is 9 days old" }, price: { amount: null, reason: "price is older than 5 days" } });
+    expect(shoutLine(t)).toBe("Zzz. Back soon.");
+    expect(weighLines(t)[1]).toBe("Price: price is older than 5 days");
+    expect(spokenText(t)).toBe("Mr Market, Pip's Lemonade: Back soon. Price is 9 days old");
+  });
+  it("S101-AC5: the weigh lines: name, price and date, three guesses and date, S501's label", () => {
+    expect(weighLines(tower())).toEqual([
+      "Pip's Lemonade",
+      "Price: 9 COIN, on 2026-11-30",
+      "Worth guesses: low 8, middle 10, high 12 COIN, on 2026-10-15",
+      "Some room",
+    ]);
+  });
+  it("S101-AC5: a missing part shows the answer's reason, never a made-up value", () => {
+    const t = tower({ mood: { value: "masked", reason: "No worth guess yet" }, worth_range: { low: null, middle: null, high: null, reason: "no worth range stored" } });
+    expect(weighLines(t)[2]).toBe("Worth guesses: no worth range stored");
+    const noDate = weighLines(tower({ price: { amount: "9", currency: "COIN", as_of: null } }));
+    expect(noDate[1]).toBe("Price: 9 COIN, on date not stored");
+  });
+  it("S101-AC27: the spoken text is the name, then S501's label, then the line when there is no reason", () => {
+    expect(spokenText(tower())).toBe(`Mr Market, Pip's Lemonade: ${moodWords.glum.label}. ${moodWords.glum.line}`);
+  });
+  it("S101-AC25: no line holds a price change or a percentage", () => {
+    const move = /%|(^|\s)[+-]\s?\d|\b(change[ds]?|rose|fell|gain(ed|s)?|los[st]|since|daily|weekly|yesterday|up|down)\b/i;
+    const out = (["gloomy", "glum", "cheery", "giddy", "masked", "asleep"] as const).flatMap((v) => {
+      const t = tower({ mood: { value: v } });
+      return [shoutLine(t), spokenText(t), ...weighLines(t)];
+    });
+    for (const s of out) expect(s, s).not.toMatch(move);
+    expect(cartWords.weigh.title).not.toMatch(move);
+  });
+});

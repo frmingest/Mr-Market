@@ -31,3 +31,23 @@ data/words/mood.ts masked.label: No worth guess yet
 data/words/mood.ts masked.line: No worth guess yet.
 data/words/mood.ts asleep.label: Back soon
 data/words/mood.ts asleep.line: No fresh price.
+data/words/cart.ts name: Mr Market
+data/words/cart.ts weighIt: Weigh it
+data/words/cart.ts letHimTalk: Let him talk
+data/words/cart.ts shout.gloomy: Doom! Gloom! {price} a piece!
+data/words/cart.ts shout.glum: Meh. {price} a piece.
+data/words/cart.ts shout.cheery: Lovely day! {price} a piece!
+data/words/cart.ts shout.giddy: Whee! {price} a piece!
+data/words/cart.ts shout.masked: A price? {price}. Its worth? Who knows!
+data/words/cart.ts shout.maskedNoPrice: Its worth? Who knows!
+data/words/cart.ts shout.asleep: Zzz. Back soon.
+data/words/cart.ts empty: No towers to price yet
+data/words/cart.ts unreachable: Couldn't reach the market today.
+data/words/cart.ts weigh.title: Weigh his price
+data/words/cart.ts weigh.plainTitle: Mr Market, plain
+data/words/cart.ts weigh.price: Price: {price}, on {date}
+data/words/cart.ts weigh.worth: Worth guesses: low {low}, middle {middle}, high {high} {currency}, on {date}
+data/words/cart.ts weigh.noPrice: Price: {reason}
+data/words/cart.ts weigh.noWorth: Worth guesses: {reason}
+data/words/cart.ts weigh.noDate: date not stored
+data/words/cart.ts weigh.noReason: not known
