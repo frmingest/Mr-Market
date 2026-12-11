@@ -66,6 +66,18 @@ class CiConfig(unittest.TestCase):
             assert end is not None
             self.assertIn("::warning::", self.ci[m.start() : end.start()], f"guard on {m.group(1)} prints no warning")
 
+    def test_s701_ac9_hygiene_runs_the_spec_checker_against_origin_main(self) -> None:
+        hygiene = jobs(self.ci)["hygiene"]
+        self.assertIn("fetch-depth: 0", hygiene)
+        step = re.search(r"(?m)^\s+run: python3 scripts/check_specs\.py (.*)$", hygiene)
+        self.assertIsNotNone(step, "the hygiene job does not run scripts/check_specs.py")
+        assert step is not None
+        args = step.group(1)
+        self.assertIn("--base origin/main", args)
+        self.assertIn('--summary "$GITHUB_STEP_SUMMARY"', args)
+        self.assertNotIn("--all", args)  # changed files only (S701 clarification 1)
+        self.assertNotIn("|| ", args)  # a failure fails the job and so "CI passed"
+
     def test_s601_ac10_fixture_check_has_no_skip_guard(self) -> None:
         backend = jobs(self.ci)["backend"]
         step = re.search(r"(?ms)^      - name: The demo world the browser tests use[^\n]*\n(.*?)(?=^      - |\Z)", backend)

@@ -149,6 +149,7 @@ fails "CI passed", so it never reaches Faiz's merge by accident.
 | 2 | 2026-12-10 | Does an open clarification fail? | No, report only: merged specs keep rows that Faiz's merge answers | main session; Faiz confirms by merge | AC8 |
 | 3 | 2026-12-10 | Which copy runs, against which base? | The PR's copy, like the frozen-file check, comparing with `origin/main` | main session | AC9 |
 | 4 | 2026-12-10 | Count words how? | As `wc -w`, as every spec PR has | practice | AC1 |
+| 5 | 2026-12-11 | In AC5, which spec must define a task line's ID? | The spec the ID belongs to: S901's tasks name S001-AC18, which S001 defines | main session, S701-T2 review | none |
 
 ## Revisions
 
