@@ -130,6 +130,8 @@ doc carries any other status line.
 **A spec is Ready** when: under 1,500 words; every AC has an ID and Given / When / Then; empty, unknown, error and
 first-visit states each have an AC or a reason; the nudge, data, truth and name checks are answered (a new name is
 checked against real brands before any art); out of scope is listed; no open question in the log.
+CI checks the parts a machine can on every spec file a change touches: `python3 scripts/check_specs.py` (S701; `--all`
+judges every spec).
 
 **A task is Ready** when: it is in a merged `tasks.md`; 4 hours or less; what it waits on is merged; its tests are
 named in the plan; its Task issue exists and no other session holds it.
