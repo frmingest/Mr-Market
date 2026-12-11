@@ -18,6 +18,8 @@ Columns for every row: source, author, licence, licence text file, date fetched,
 | Kenney Impact Sounds 1.0, RPG Audio (9 `.ogg` files, unmodified, renamed) | Kenney | CC0 1.0 | `frontend/public/audio/LICENSE-Kenney-Impact-Sounds.txt`, `LICENSE-Kenney-RPG-Audio.txt` | `frontend/public/audio/CREDITS.md` |
 | Kenney Particle Pack (fx sprites) | Kenney | CC0 1.0 (per file name; CREDITS not opened) | `frontend/public/fx/LICENSE-Kenney-Particle-Pack.txt` | `frontend/public/fx/CREDITS.md` (not opened) |
 
+Since S303-T1 (2026-12-11) this repo keeps only six of these licence texts: Adventurers (for `Rogue_Hooded.glb` alone), Medieval Hexagon, Dungeon Remastered, Forest Nature, RPG Tools Bits and Resource Bits. The other rows describe Aladdin only (Skeletons, Medieval Builder, Fantasy Weapons, Restaurant Bits, the Kenney kits); none of their files are here.
+
 Record quality: good. Each model table names source URL, fetch date and modifications (`frontend/public/models/CREDITS.md`). The import script `scripts/import-pack.mjs` is said to stop when a pack has no CC0 text (CREDITS.md); I did not open the script.
 
 Note: the "free packs assessment" (`docs/game/game3d-free-3d-packs-assessment-2026-10-31.md`) set the rule "CC0 or equivalent, free, no AI-generation". It also lists Quaternius as unresolved (its licence needed a check before use) and the De Alpe Siege Engine Pack as blocked (no licence line). I saw no Quaternius or De Alpe file in `frontend/public/models/`. Re-check before anyone adds them.

@@ -20,5 +20,4 @@ describe("fitting a model", () => {
     expect(fitToHeight({ x: 0, y: 1, z: 0 }, { x: 1, y: 1, z: 1 }, 2)).toEqual({ scale: 1, offset: [0, 0, 0] });
     expect(fitToHeight({ x: 0, y: 0, z: 0 }, { x: 1, y: NaN, z: 1 }, 2).scale).toBe(1);
   });
-
 });
