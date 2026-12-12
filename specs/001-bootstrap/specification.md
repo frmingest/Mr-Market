@@ -42,12 +42,7 @@ deploy, and a read-only live test. Later features then reuse a proven road.
 - **Then** "CI passed" is green, CI and pre-commit config hold no FILL marker, and no job was switched off (except D-038's nightly visual report)
 - Checked by: unit (FILL search) and CI
 
-### S001-AC4 [manual] (US2): `main` is protected
-
-- **Given** protection switched on by Faiz
-- **When** anyone pushes straight to `main`
-- **Then** GitHub refuses: a PR is required and "include administrators" is on
-- Who looks: Faiz. Evidence: `gh api repos/frmingest/Mr-Market/branches/main/protection` output
+### S001-AC4 (US2): retired in rev 3, replaced by S003-AC1 to S003-AC4 (the rule set, checked nightly)
 
 ### S001-AC5 [manual] (US2): "CI passed" is required
 
@@ -209,3 +204,4 @@ deploy, and a read-only live test. Later features then reuse a proven road.
 |---|---|---|---|---|
 | 1 | | First version | | #N |
 | 2 | 2026-12-06 | Login closes the root (S901) | AC8, AC15 retired; AC18, AC19 added | the S901 spec PR |
+| 3 | 2026-12-11 | Protection is a rule set; S003 checks it nightly | AC4 retired, replaced by S003-AC1 to AC4 | the S003-T1 PR |
