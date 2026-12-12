@@ -181,13 +181,21 @@ The board holds Spec, Task, Bug and Decision issues and all PRs (the Project's a
 closed issues and merged PRs to Done. Agents cannot set Project fields (Aladdin
 `docs/ops/github-projects-workflow-2026-11-12.md`, "Limits"), so nothing depends on a hand-moved Status column.
 
+Every label lives in `.github/labels.json` (S002). CI's board check (`scripts/check_board.py`) fails when a form,
+a script or this table names a label the file lacks, or when this table leaves one out.
+
 | Label | Use |
 |---|---|
 | `spec`, `task`, `bug`, `decision` | kind of issue, set by the forms |
 | `owner:faiz`, `owner:claude` | who must act |
 | `in-progress` | a session holds this Task issue |
-| `area:game`, `area:3d`, `area:backend`, `area:economy`, `area:ci-ops`, `area:docs`, `area:compliance` | part of the app |
+| `backlog` | set by the forms; not yet picked for a sprint |
+| `area:game`, `area:3d`, `area:backend`, `area:economy`, `area:ci-ops`, `area:docs`, `area:compliance` | part of the app, by spec number: 1xx and 2xx game, 3xx 3d, 4xx backend, 5xx economy, 9xx compliance, the rest ci-ops; docs by hand |
 | `no-issue` | docs-only typo or link fix |
+| `constitution` | a PR that changes only the constitution |
+| `chore` | no behaviour change |
+| `accessibility` | a barrier for people with disabilities |
+| `nightly-red` | the nightly run is red (the nightly alert opens one issue, or adds the run link to the open one) |
 
 Views: Sprint (open Task issues of the milestone), Needs Faiz (open spec PRs, `owner:faiz`, decisions), Backlog
 (Spec issues without a milestone), History (closed milestones).
