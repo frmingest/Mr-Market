@@ -37,6 +37,8 @@ def store_frame(session: Session, frame: FrameV1, built_at: datetime) -> bool:
         session.commit()
     except IntegrityError:
         session.rollback()
+        if read_frame(session, frame.day) is None:
+            raise  # not the unique day: a real failure, never "already stored"
         return False
     return True
 

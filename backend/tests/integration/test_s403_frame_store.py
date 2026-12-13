@@ -90,6 +90,19 @@ def test_s403_ac4_a_time_without_a_zone_is_refused(session: Session) -> None:
     assert row_bytes(session) == []
 
 
+def test_s403_ac4_another_integrity_failure_is_not_already_stored(
+    session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from sqlalchemy.exc import IntegrityError
+
+    def broken_commit() -> None:
+        raise IntegrityError("INSERT", {}, Exception("NOT NULL failed"))
+
+    monkeypatch.setattr(session, "commit", broken_commit)
+    with pytest.raises(IntegrityError):
+        store_frame(session, frame_for(DAY), NIGHT)
+
+
 _SQL_WRITE = re.compile(
     r"\b(UPDATE\s+world_frames|DELETE\s+FROM\s+world_frames)\b", re.IGNORECASE
 )
