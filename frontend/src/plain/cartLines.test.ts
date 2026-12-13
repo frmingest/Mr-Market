@@ -74,6 +74,13 @@ describe("cartLines", () => {
     expect(e).toEqual({ name: null, line: "No towers to price yet", spoken: "Mr Market: No towers to price yet", weigh: null });
     expect(slateFor(null, null)).toBeNull();
   });
+  it("S101-AC5: a masked tower with no price shows no price on the slate or in the panel, only the reason", () => {
+    const t = tower({ mood: { value: "masked", reason: "No worth guess yet" }, price: { amount: null, reason: "no price stored" } });
+    const s = slateFor("masked", t)!;
+    expect(s.line).toBe("Its worth? Who knows!");
+    expect(s.weigh![1]).toBe("Price: no price stored");
+    expect(`${s.line} ${s.weigh![1]}`).not.toMatch(/\d/);
+  });
   it("S101-AC27: the slate's spoken sentence is the spoken text", () => {
     expect(slateFor("glum", tower())!.spoken).toBe(spokenText(tower()));
   });

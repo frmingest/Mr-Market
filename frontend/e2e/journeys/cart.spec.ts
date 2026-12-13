@@ -38,17 +38,21 @@ test("S101-AC5: Weigh it opens the worth panel in one tap, and Let him talk clos
   await expect(page.getByRole("button", { name: "Weigh it" })).toBeFocused();
 });
 
-test("S101-AC5: for Masked and Asleep the panel shows the answer's reason in place of what is missing", async ({ page }) => {
-  await serve(page, [byMood("asleep")]);
-  await page.goto("/");
-  await worldReady(page);
-  await page.getByRole("button", { name: "Weigh it" }).click();
-  const panel = page.getByRole("dialog", { name: "Weigh his price" });
-  await expect(panel).toContainText("Price: price is older than 5 days");
-  await expect(panel).toContainText("Back soon");
-  await page.keyboard.press("Escape");
-  await expect(panel).toHaveCount(0);
-});
+for (const [mood, missing] of [
+  ["asleep", ["Price: price is older than 5 days", "Back soon"]],
+  ["masked", ["Worth guesses: no worth range stored"]],
+] as const) {
+  test(`S101-AC5: for ${mood} the panel shows the answer's reason in place of what is missing`, async ({ page }) => {
+    await serve(page, [byMood(mood)]);
+    await page.goto("/");
+    await worldReady(page);
+    await page.getByRole("button", { name: "Weigh it" }).click();
+    const panel = page.getByRole("dialog", { name: "Weigh his price" });
+    for (const line of missing) await expect(panel).toContainText(line);
+    await page.keyboard.press("Escape");
+    await expect(panel).toHaveCount(0);
+  });
+}
 
 test("S101-AC27: the cart reads Mr Market, the tower's name, then S501's spoken text", async ({ page }) => {
   const t = byMood("masked");
