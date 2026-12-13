@@ -47,7 +47,7 @@ describe("cartParts", () => {
     expect(ids("empty")).not.toContain("head");
     expect(cartParts("unreachable").map((p) => p.id)).toEqual(["mist-patch"]);
   });
-  it("S101-AC1: few materials, so the batch keeps the cart to 8 draws or fewer", () => {
+  it("S101-AC1: seven materials at most, so the batch joins the cart into a few draws (the e2e scene test counts them)", () => {
     for (const l of LOOKS) expect(new Set(cartParts(l).map((p) => p.material)).size, l).toBeLessThanOrEqual(7);
   });
   it("S101-AC1: every part has a real size and place; ids are unique", () => {

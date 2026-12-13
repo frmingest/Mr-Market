@@ -115,10 +115,10 @@ function props(p: CartPose, head: Vec3): Part[] {
       );
     if (prop === "whistleNote")
       out.push(
-        part("note-head", "sphere", [0.08, 0, 0], [head[0] + 0.4, head[1] + 0.25, head[2] + 0.1], "slate"),
-        part("note-stem", "box", [0.03, 0.25, 0.03], [head[0] + 0.47, head[1] + 0.37, head[2] + 0.1], "slate"),
+        part("note-head", "sphere", [0.12, 0, 0], [head[0] + 0.45, head[1] + 0.3, head[2] + 0.1], "slate"),
+        part("note-stem", "box", [0.04, 0.38, 0.04], [head[0] + 0.55, head[1] + 0.48, head[2] + 0.1], "slate"),
       );
-    if (prop === "mask") out.push(part("mask", "box", [0.4, 0.12, 0.06], [head[0], head[1] + 0.04, head[2] + 0.2], "slate"));
+    if (prop === "mask") out.push(part("mask", "box", [0.5, 0.18, 0.1], [head[0], head[1] + 0.04, head[2] + 0.2], "slate"));
   }
   return out;
 }
@@ -138,7 +138,7 @@ export function cartParts(look: CartLook): Part[] {
   const out = cart(p.scale);
   if (p.props.includes("mistPan")) {
     const pan = out.find((x) => x.id === "scale-pan-worth")!;
-    out.push(part("mist-pan", "sphere", [0.4, 0, 0], pan.at, "mist"));
+    out.push(part("mist-pan", "sphere", [0.5, 0, 0], pan.at, "mist"));
   }
   if (p.hidden) {
     // Asleep: shutters across the cart's front with a "Back soon" board; he is behind them, not drawn (AC29).

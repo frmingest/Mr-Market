@@ -104,13 +104,13 @@ export async function figureAt(page: Page): Promise<{ x: number; z: number } | n
 }
 
 /** Towers the yard drew (S302-AC1); null before the world answer arrives or before the hook is installed. */
+export async function towerCount(page: Page): Promise<number | null> {
+  return page.evaluate(() => (window as unknown as { __mm?: MmHook }).__mm?.towerCount?.() ?? null);
+}
+
 /** Mr Market's look id from the hook (S101); "none" before the answer or with no hook. */
 export async function cartLook(page: Page): Promise<string> {
   return page.evaluate(() => (window as unknown as { __mm?: MmHook }).__mm?.cart?.() ?? "none");
-}
-
-export async function towerCount(page: Page): Promise<number | null> {
-  return page.evaluate(() => (window as unknown as { __mm?: MmHook }).__mm?.towerCount?.() ?? null);
 }
 
 /** The yard's models (S303-AC7): "loading", "drawn" or "failed"; null before the hook is installed. */
