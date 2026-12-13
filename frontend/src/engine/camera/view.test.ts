@@ -99,6 +99,13 @@ describe("view", () => {
     expect(setViewKey(k, "KeyQ", true)).toBe(true);
     expect(k.left).toBe(true);
     expect(setViewKey(k, "ArrowUp", true)).toBe(false);
+    // typing in a text field is the field's, not the view's; letting go still counts
+    expect(setViewKey(k, "KeyE", true, "INPUT")).toBe(false);
+    expect(setViewKey(k, "KeyE", true, "textarea")).toBe(false);
+    expect(k.right).toBe(false);
+    expect(setViewKey(k, "KeyQ", false, "INPUT")).toBe(true);
+    expect(k.left).toBe(false);
+    expect(setViewKey(k, "KeyR", true, "CANVAS")).toBe(true);
     releaseViewKeys(k);
     expect(k).toEqual(newViewKeys());
   });

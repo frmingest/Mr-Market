@@ -86,10 +86,16 @@ export function viewKeyOf(code: string | undefined): keyof ViewKeys | null {
   }
 }
 
-/** Sets a view key from a key event's code. Returns true if the key is one of the view's. */
-export function setViewKey(k: ViewKeys, code: string | undefined, on: boolean): boolean {
+const FIELDS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
+
+/**
+ * Sets a view key from a key event's code. Returns true if the key is one of the view's. A key pressed while a text
+ * field has focus (`tag`, the target's tag name) is the field's, never the view's; letting a key go always counts.
+ */
+export function setViewKey(k: ViewKeys, code: string | undefined, on: boolean, tag?: string): boolean {
   const id = viewKeyOf(code);
   if (!id) return false;
+  if (on && typeof tag === "string" && FIELDS.has(tag.toUpperCase())) return false;
   k[id] = on;
   return true;
 }

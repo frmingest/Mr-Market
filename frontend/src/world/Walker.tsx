@@ -24,7 +24,7 @@ export function Walker({ boxes, blobShadow }: { boxes: readonly Box[]; blobShado
     const down = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (keyDown(keys, keyIdOf(e.code, e.key))) e.preventDefault();
-      else if (setViewKey(shared.viewKeys, e.code, true)) e.preventDefault();
+      else if (setViewKey(shared.viewKeys, e.code, true, (e.target as Element | null)?.tagName)) e.preventDefault();
     };
     const up = (e: KeyboardEvent) => {
       if (keyUp(keys, keyIdOf(e.code, e.key))) e.preventDefault();
