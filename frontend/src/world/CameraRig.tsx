@@ -1,9 +1,11 @@
 // The camera follows the figure from behind and above, far enough back that the framing fits in portrait too.
-// The offset is the pure `cameraOffset`; the follow is eased by `followStep`, or snapped under reduced motion.
+// The offset is the pure `cameraOffset`, turned, tilted and zoomed by the player's view (S304-AC5, AC7); held view keys
+// change the view each frame. The follow is eased by `followStep`, or snapped under reduced motion; the view never glides.
 import { useFrame } from "@react-three/fiber";
 import { useMemo } from "react";
 import { PerspectiveCamera } from "three";
 import { cameraOffset, followStep, type Vec2, type Vec3 } from "../engine/camera/cameraFit";
+import { keyView } from "../engine/camera/view";
 import { reducedMotion, shared } from "./hookBridge";
 
 export const FOV = 50;
@@ -23,7 +25,8 @@ export function CameraRig() {
     } else {
       followStep(focus, target, delta);
     }
-    cameraOffset(size.width / size.height, FOV, offset);
+    keyView(shared.view, shared.viewKeys, delta);
+    cameraOffset(size.width / size.height, FOV, offset, shared.view);
     camera.position.set(focus.x + offset.x, offset.y, focus.z + offset.z);
     camera.lookAt(focus.x, 0, focus.z);
     const cam = camera as PerspectiveCamera;

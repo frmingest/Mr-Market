@@ -19,6 +19,7 @@ import { test as base, expect, type Locator, type Page, type TestInfo } from "@p
  *   activeLoops(): number                  running animation loops (must be 0 under reduced motion)
  *   towerCount(): number | null            towers drawn in the yard; null before the world answer (S302)
  *   models(): "loading" | "drawn" | "failed"   the yard's models (S303); loading until every mounted group is in
+ *   view(): { yaw, pitch, zoom } | null    the camera's view round the hero, in degrees (S304); read-only, never set
  */
 
 /** Known console noise. Each entry says why. Keep it short: an entry that hides a real problem is worse than a red test. */
@@ -42,6 +43,7 @@ type MmHook = {
   activeLoops?: () => number | null;
   towerCount?: () => number | null;
   models?: () => string;
+  view?: () => { yaw: number; pitch: number; zoom: number } | null;
 };
 
 export class Taps {
@@ -109,6 +111,11 @@ export async function towerCount(page: Page): Promise<number | null> {
 /** The yard's models (S303-AC7): "loading", "drawn" or "failed"; null before the hook is installed. */
 export async function modelsState(page: Page): Promise<string | null> {
   return page.evaluate(() => (window as unknown as { __mm?: MmHook }).__mm?.models?.() ?? null);
+}
+
+/** The camera's view round the hero (S304): yaw and pitch in degrees, zoom times the fit distance; null if unknown. */
+export async function viewOf(page: Page): Promise<{ yaw: number; pitch: number; zoom: number } | null> {
+  return page.evaluate(() => (window as unknown as { __mm?: MmHook }).__mm?.view?.() ?? null);
 }
 
 /** Put a save in local storage before the app's scripts run (only when the key is missing, so a reload keeps it). */

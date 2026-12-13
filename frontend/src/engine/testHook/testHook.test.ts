@@ -9,6 +9,7 @@ const src = (over: Partial<HookSource> = {}): HookSource => ({
   activeLoops: () => 0,
   towerCount: () => 30,
   models: () => "drawn",
+  view: () => ({ yaw: 0, pitch: 50, zoom: 1 }),
   ...over,
 });
 
@@ -28,11 +29,11 @@ describe("testHook", () => {
     r = true;
     expect(h.ready).toBe(true);
   });
-  it("S301-AC8: the hook is frozen and refuses writes to all seven keys (S302 adds towerCount, S303 models)", () => {
+  it("S301-AC8: the hook is frozen and refuses writes to all eight keys (S302 adds towerCount, S303 models, S304 view)", () => {
     const h = buildHook(src());
     expect(Object.isFrozen(h)).toBe(true);
-    expect(Object.keys(h).sort()).toEqual(["activeLoops", "models", "place", "position", "ready", "stats", "towerCount"]);
-    for (const k of ["ready", "place", "stats", "position", "activeLoops", "towerCount", "models"]) {
+    expect(Object.keys(h).sort()).toEqual(["activeLoops", "models", "place", "position", "ready", "stats", "towerCount", "view"]);
+    for (const k of ["ready", "place", "stats", "position", "activeLoops", "towerCount", "models", "view"]) {
       expect(() => {
         (h as unknown as Record<string, unknown>)[k] = 1;
       }).toThrow();
@@ -67,9 +68,27 @@ describe("testHook", () => {
     expect(buildHook(src({ activeLoops: () => -1 })).activeLoops()).toBeNull();
     expect(buildHook(src({ activeLoops: () => 2 })).activeLoops()).toBe(2);
   });
-  it("S301-AC8: holds no fact: only the seven keys, numbers and status ids", () => {
+  it("S301-AC8: holds no fact: only the eight keys, numbers and status ids", () => {
     const h = buildHook(src());
-    expect(JSON.stringify({ s: h.stats(), p: h.position(), l: h.activeLoops(), pl: h.place, r: h.ready, t: h.towerCount(), m: h.models() })).not.toMatch(/holding|price|value|owner/i);
+    expect(
+      JSON.stringify({ s: h.stats(), p: h.position(), l: h.activeLoops(), pl: h.place, r: h.ready, t: h.towerCount(), m: h.models(), v: h.view() }),
+    ).not.toMatch(/holding|price|value|owner/i);
+  });
+  it("S304-AC8: view is a frozen copy in degrees; changing it never turns the camera", () => {
+    const real = { yaw: 10, pitch: 40, zoom: 1.2 };
+    const h = buildHook(src({ view: () => real }));
+    const v = h.view() as { yaw: number };
+    expect(v).toEqual({ yaw: 10, pitch: 40, zoom: 1.2 });
+    expect(Object.isFrozen(v)).toBe(true);
+    expect(() => {
+      v.yaw = 99;
+    }).toThrow();
+    expect(real.yaw).toBe(10);
+  });
+  it("S304-AC8: a view part that is not a finite number makes the whole view unknown (null)", () => {
+    for (const bad of [{ yaw: NaN, pitch: 50, zoom: 1 }, { yaw: 0, pitch: Infinity, zoom: 1 }, { yaw: 0, pitch: 50, zoom: NaN }]) {
+      expect(buildHook(src({ view: () => bad })).view()).toBeNull();
+    }
   });
   it("S303-AC7: models is loading, drawn or failed; a broken source reads as loading, never drawn", () => {
     expect(buildHook(src()).models()).toBe("drawn");

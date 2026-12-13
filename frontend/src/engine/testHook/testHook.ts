@@ -14,6 +14,8 @@ export interface HookSource {
   towerCount(): number | null;
   /** The yard's models (S303 plan decision 10): a status id like `place`, never a fact. */
   models(): string;
+  /** The camera's view round the hero in degrees and times the fit distance (S304 plan decision 11): never a fact. */
+  view(): { yaw: number; pitch: number; zoom: number };
 }
 export interface Hook {
   readonly ready: boolean;
@@ -26,6 +28,8 @@ export interface Hook {
   towerCount(): number | null;
   /** "loading", "drawn" or "failed"; anything else from the source reads as "loading", never "drawn". */
   models(): ModelsState;
+  /** A frozen copy of the view, or null when any part of it is not a finite number. Read-only: no setter. */
+  view(): Readonly<{ yaw: number; pitch: number; zoom: number }> | null;
 }
 
 const num = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
@@ -56,6 +60,10 @@ export function buildHook(src: HookSource): Hook {
     models() {
       const s = src.models();
       return MODEL_STATES.includes(s) ? (s as ModelsState) : "loading";
+    },
+    view() {
+      const v = src.view();
+      return num(v.yaw) && num(v.pitch) && num(v.zoom) ? Object.freeze({ yaw: v.yaw, pitch: v.pitch, zoom: v.zoom }) : null;
     },
   };
   return Object.freeze(hook);
