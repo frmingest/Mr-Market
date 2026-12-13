@@ -18,7 +18,7 @@ test.beforeEach(() => {
   test.skip(FAKE_API, "no gated server, so no signed-in root");
 });
 
-async function serve(page: Page, towers: unknown[], extra: Record<string, unknown> = {}) {
+async function serve(page: Page, towers: readonly unknown[], extra: Record<string, unknown> = {}) {
   await page.unroute("**/api/world");
   await page.route("**/api/world", (route) => route.fulfill({ json: { ...sample, ...extra, towers } }));
 }
@@ -97,15 +97,21 @@ test("S101-AC15: no world answer, mist and one line", async ({ page }) => {
   await expect(slate).toHaveAttribute("aria-label", "Mr Market: Couldn't reach the market today.");
   await expect(page.getByRole("button", { name: "Weigh it" }), "nothing to weigh").toHaveCount(0);
   await expect.poll(async () => (await drawStats(page))?.draws ?? 0, { message: "the yard still opens" }).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Plain view" }).click();
+  await expect(page.getByTestId("cart-plain"), "the same one line in the Plain view, no price or name").toContainText(
+    "Couldn't reach the market today.",
+  );
+  expect(await page.getByTestId("cart-plain").innerText()).not.toMatch(/\d/);
 });
 
-test("S101-AC18: a minute at the cart changes nothing; a new price shows only on a reload", async ({ page }) => {
+test("S101-AC18: a minute at the cart, or half an hour away, changes nothing; a new price shows only on a reload", async ({ page }) => {
   const t = byMood("glum");
   await serve(page, [t]);
   let worldReads = 0;
   page.on("request", (r) => {
     if (new URL(r.url()).pathname === "/api/world") worldReads++;
   });
+  await page.clock.install();
   await page.goto("/");
   await worldReady(page);
   await expect.poll(() => cartLook(page)).toBe("glum");
@@ -116,8 +122,16 @@ test("S101-AC18: a minute at the cart changes nothing; a new price shows only on
 
   const moved = { ...t, price: { ...t.price, amount: "77" }, mood: { ...byMood("giddy").mood } };
   await serve(page, [moved]);
-  await page.clock.install();
+  const away = (hidden: boolean) =>
+    page.evaluate((h) => {
+      Object.defineProperty(document, "visibilityState", { value: h ? "hidden" : "visible", configurable: true });
+      Object.defineProperty(document, "hidden", { value: h, configurable: true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    }, hidden);
   await page.clock.fastForward("01:00");
+  await away(true);
+  await page.clock.fastForward("30:00");
+  await away(false);
 
   expect(worldReads, "no fetch while he waits").toBe(reads);
   expect(await cartLook(page)).toBe("glum");
@@ -131,18 +145,25 @@ test("S101-AC18: a minute at the cart changes nothing; a new price shows only on
   await expect(page.getByTestId("cart-slate")).toContainText("77");
 });
 
-test("S101-AC22: nothing opens by itself", async ({ page }) => {
-  const sent = writes(page);
-  await page.goto("/");
-  await worldReady(page);
-  await expect.poll(() => cartLook(page)).not.toBe("none");
-  const before = await storage(page);
-  await page.waitForTimeout(3_000);
-  await expect(page.getByRole("dialog")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Weigh it" })).toHaveAttribute("aria-expanded", "false");
-  expect(sent, "nothing sent").toEqual([]);
-  expect(await storage(page), "nothing stored").toBe(before);
-});
+for (const [label, towers] of [
+  ["the sample town", null],
+  ["one asleep tower", [byMood("asleep")]],
+] as const) {
+  test(`S101-AC22: nothing opens by itself, with ${label}`, async ({ page }) => {
+    if (towers) await serve(page, towers);
+    const sent = writes(page);
+    await page.clock.install();
+    await page.goto("/");
+    await worldReady(page);
+    await expect.poll(() => cartLook(page)).not.toBe("none");
+    const before = await storage(page);
+    await page.clock.fastForward("05:00");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Weigh it" })).toHaveAttribute("aria-expanded", "false");
+    expect(sent, "nothing sent").toEqual([]);
+    expect(await storage(page), "nothing stored").toBe(before);
+  });
+}
 
 test("S101-AC25: no price change in any cart string, on the slate, the panel or the Plain view", async ({ page }) => {
   const move = /%|(^|\s)[+-]\s?\d|\b(change[ds]?|rose|fell|gain(ed|s)?|los[st]|since|daily|weekly|yesterday|up|down)\b/i;
@@ -174,4 +195,5 @@ test("S101-AC26: sample mode, one Practice marker; the cart works as on real num
   await worldReady(page);
   await page.getByRole("button", { name: "Weigh it" }).click();
   expect(await cartText(page), "the same words on real numbers").toBe(text);
+  await expect(page.getByTestId("practice-badge"), "no marker at all on real numbers").toHaveCount(0);
 });
