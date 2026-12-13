@@ -20,7 +20,7 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
 - [x] S304-T4 Turn the view with the wheel button and scroll (S304-AC5, S304-AC7 wheel) · after: T3 · 2 h · world-builder · #189
   - `world/ViewControls.tsx` for the middle button and the wheel, browser scroll stopped (decision 6).
   - e2e on desktop: middle drag turns and tilts each way, the page does not scroll, scroll zooms.
-- [ ] S304-T5 Turn the view on the phone, and the hint (S304-AC6, S304-AC7 pinch, S304-AC10) · after: T4 · 3 h · world-builder · #N
+- [x] S304-T5 Turn the view on the phone, and the hint (S304-AC6, S304-AC7 pinch, S304-AC10) · after: T4 · 3 h · world-builder · #190
   - Pure `engine/camera/viewGestures.ts` (decision 7); touch in `ViewControls.tsx`, `touch-action: none` on the
     canvas; `viewHintDesktop` and `viewHintPhone` words and the second hint line (decision 12).
   - e2e at 390 x 844 with touch: one finger turns while the stick walks; pinch zooms; the hint by tier.

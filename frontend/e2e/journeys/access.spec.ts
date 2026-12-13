@@ -10,8 +10,10 @@ test.beforeEach(() => {
   test.skip(FAKE_API, "no gated server, so no sign-in and no signed-in root");
 });
 
-// The place, then "Practice" while the town is made up (S302-AC5: the demo stack runs in sample mode), then how to move.
-const NAME = /^Practice yard\. (Practice\. )?Walk with the arrow keys or the stick\.$/;
+// The place, then "Practice" while the town is made up (S302-AC5: the demo stack runs in sample mode), then how to move,
+// then how to turn the view (S304-AC10, desktop or phone words).
+const NAME =
+  /^Practice yard\. (Practice\. )?Walk with the arrow keys or the stick\. (Hold the wheel and drag to look around \(Q, E, R, F\)\. Scroll to come closer \(\+, -\)|Drag the yard to look around\. Pinch to come closer)\.$/;
 
 test("S301-AC7: the canvas names the place and how to move; a polite live region says the name once", async ({ page, taps }) => {
   await taps.coldLoad("/");
