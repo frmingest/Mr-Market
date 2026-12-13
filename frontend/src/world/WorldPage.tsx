@@ -13,6 +13,8 @@ import { PracticeBadge } from "../hud/PracticeBadge";
 import { nextView, type View } from "../hud/plainViewLogic";
 import { TouchStick } from "../hud/TouchStick";
 import { PlainPage } from "../plain/PlainPage";
+import { cartPlain, slateFor } from "../plain/cartLines";
+import { CartSlate } from "../hud/CartSlate";
 import { yardWords } from "../places/practice-yard/words";
 import { CanvasName } from "./CanvasName";
 import { TowerReason } from "./TowerReason";
@@ -81,6 +83,8 @@ export default function WorldPage() {
   useEffect(() => {
     shared.cart = cart.look ?? "none";
   }, [cart]);
+  const slate = useMemo(() => slateFor(cart.look, cart.tower), [cart]);
+  const plainCart = useMemo(() => cartPlain(slate), [slate]);
 
   useEffect(() => {
     resetShared();
@@ -133,6 +137,7 @@ export default function WorldPage() {
         </StartGuard>
       ) : null}
       <TowerReason placed={town.layout.placed} where={figureSpot} />
+      <CartSlate slate={slate} />
       {tier === "phone" ? <TouchStick wish={shared.stick} /> : null}
     </main>
   );
@@ -140,7 +145,7 @@ export default function WorldPage() {
   // One tree shape for every view, so the control keeps focus and the live region keeps its one announcement.
   return (
     <>
-      {view === "plain" || open === "plain" ? <PlainPage town={plainTown} /> : yard}
+      {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} /> : yard}
       {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} /> : null}
       <PracticeBadge show={town.practice} />
       <DevOverlay read={readStats} plain={view === "plain" || open === "plain"} />
