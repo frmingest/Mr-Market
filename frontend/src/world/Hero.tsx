@@ -7,7 +7,7 @@ import { AnimationMixer, type AnimationAction } from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MODEL_FILES } from "../engine/assets/modelFiles";
 import { withEmbeddedTextures } from "../engine/assets/embeddedTextures";
-import { heroClip, type HeroClipName } from "./heroClip";
+import { heroClip, heroPace, type HeroClipName } from "./heroClip";
 import { prepareHero, setHeroShadow } from "./heroPrepare";
 import { reducedMotion, shared } from "./hookBridge";
 
@@ -39,7 +39,7 @@ export function Hero({ castShadow, speed }: { castShadow: boolean; speed: { valu
   );
 
   useFrame((_, delta) => {
-    const want = heroClip(speed.value, reducedMotion());
+    const want = heroClip(speed.value, reducedMotion(), current.current);
     if (want.clip !== current.current) {
       const next = actions.get(want.clip);
       const prev = current.current ? actions.get(current.current) : undefined;
@@ -53,6 +53,9 @@ export function Hero({ castShadow, speed }: { castShadow: boolean; speed: { valu
       }
       current.current = want.clip;
     }
+    // Feet keep pace with the ground (S304-AC3): the clip plays at the ground speed over its own speed.
+    const action = actions.get(want.clip);
+    if (action) action.timeScale = heroPace(want.clip, speed.value);
     if (want.loop) shared.loops.start(LOOP);
     else shared.loops.stop(LOOP);
     mixer.update(want.play ? delta : 0);

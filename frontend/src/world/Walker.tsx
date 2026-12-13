@@ -13,8 +13,8 @@ import { shared } from "./hookBridge";
 
 export function Walker({ boxes, blobShadow }: { boxes: readonly Box[]; blobShadow: boolean }) {
   const group = useRef<Group>(null);
-  // Ground speed, eased over about a tenth of a second, so a frame with no fixed step never reads as standing.
-  const speed = useMemo(() => ({ value: 0, x: shared.mover.x, z: shared.mover.z }), []);
+  // Ground speed, read from the mover's velocity (S304 T2): exact, no lag, and a frame with no fixed step keeps it.
+  const speed = useMemo(() => ({ value: 0 }), []);
   const keys = useMemo(() => newKeys(), []);
   const wish = useMemo<Vec2>(() => ({ x: 0, z: 0 }), []);
 
@@ -47,12 +47,7 @@ export function Walker({ boxes, blobShadow }: { boxes: readonly Box[]; blobShado
       wish.z = st.z;
     }
     advanceMover(m, wish.x, wish.z, delta, boxes);
-    if (delta > 0) {
-      const measured = Math.hypot(m.x - speed.x, m.z - speed.z) / delta;
-      speed.value += (measured - speed.value) * Math.min(1, delta * 10);
-    }
-    speed.x = m.x;
-    speed.z = m.z;
+    speed.value = Math.hypot(m.vx, m.vz);
     const g = group.current;
     if (g) {
       g.position.x = m.x;
