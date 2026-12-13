@@ -48,4 +48,16 @@ describe("town view", () => {
     expect(townView({ kind: "ready", world: sample }).practice).toBe(true);
     expect(townView({ kind: "ready", world: { ...sample, mode: "real" } }).practice).toBe(false);
   });
+
+  it("S201-AC17: the town says whether any clear tower and any fog tower stand", () => {
+    const fog = { value: null, reason: "no price" };
+    const known = sample.towers[0]!;
+    const mixed = { ...sample, towers: [known, { ...known, id: "F", size: fog }] };
+    expect(townView({ kind: "ready", world: mixed })).toMatchObject({ anyClear: true, anyFog: true });
+    expect(townView({ kind: "ready", world: { ...sample, towers: [known] } })).toMatchObject({ anyClear: true, anyFog: false });
+    expect(townView({ kind: "ready", world: { ...sample, towers: [{ ...known, size: fog }] } })).toMatchObject({ anyClear: false, anyFog: true });
+    for (const load of [{ kind: "pending" }, { kind: "failed" }] as const) {
+      expect(townView(load)).toMatchObject({ anyClear: false, anyFog: false });
+    }
+  });
 });
