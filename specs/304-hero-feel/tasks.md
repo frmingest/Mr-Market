@@ -7,7 +7,7 @@ Spec: `specs/304-hero-feel/specification.md`, rev 1. Plan: `specs/304-hero-feel/
 One task is one branch and one PR against `main`, in this order. Each starts with its failing test, named
 `S304-ACn: ...`. A box is ticked in the task's own PR. No task edits `ci.yml` or `.claude/`.
 
-- [ ] S304-T1 The hero starts, stops and turns with weight (S304-AC1, S304-AC2) · after: none · 2 h · world-builder · #N
+- [x] S304-T1 The hero starts, stops and turns with weight (S304-AC1, S304-AC2) · after: none · 2 h · world-builder · #186
   - Velocity, `ACCEL`, `DECEL` and the wall rule in `engine/move/mover.ts`; `TURN_RATE` 24 (plan decisions 1, 2).
   - S301-AC2 unit tests reworded to measure at speed; S301-AC10 tests pass instant rates (decision 3).
 - [ ] S304-T2 Feet keep pace with the ground (S304-AC3) · after: none · 2 h · world-builder · #N

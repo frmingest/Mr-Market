@@ -28,7 +28,7 @@ Biggest risk: the yard's draw caps; the cart is batched to 8 draws or fewer. Und
 | 5 | Poses are still: no animation loop, so reduced motion needs no branch and `activeLoops` is unchanged | An idle bob | AC27; no frame cost; motion can come in a later spec | 3D 31 |
 | 6 | The cart spot joins `places/practice-yard/plan.ts`: x 2, z 7 (about 3.6 m from the spawn, inside the camera's 5 m fit radius), facing the arrival camera, with a 2.4 by 1.6 m collider. A unit test proves it overlaps no tower row, dressing box or yard box, and sits inside the start camera's view from `cameraOffset` | The yard's gate (there is none) | AC23: 0 taps to see him | C8 |
 | 7 | The slate is HTML over the canvas (`hud/CartSlate.tsx`), not 3D text: the tower's name and his line. Its accessible name is "Mr Market", the tower's name, then S501's spoken text from `data/words/mood.ts` (label, then the answer's reason, else the line). No live region: it changes only on a reload | 3D text with a font file | Readable, no font asset, screen readers get one fixed sentence (AC27, AC18) | C6 |
-| 8 | "Weigh it" (`hud/WeighPanel.tsx`) opens a dialog; focus moves to its heading; "Let him talk" and Escape close it and return focus. Its lines come from a pure `weighLines(tower)`: price and date; low, middle and high with currency and date; S501's label; each missing part shows the answer's reason. The Plain view adds "Mr Market, plain" with the same lines | A 3D worth post with a sliding price (needs placing a price between guesses: browser maths) | One tap (AC5); one source for both views | C1, C2 |
+| 8 | "Weigh it" (`hud/WeighPanel.tsx`) opens a dialog; focus moves to its heading; "Let him talk" and Escape close it and return focus. Its lines come from a pure `weighLines(tower)` in `plain/cartLines.ts`: price and date; low, middle and high with currency and date; S501's label; each missing part shows the answer's reason. The Plain view adds "Mr Market, plain" with the same lines | A 3D worth post with a sliding price (needs placing a price between guesses: browser maths) | One tap (AC5); one source for both views | C1, C2 |
 | 9 | Unreachable: no cart; one mist disc at the cart spot (1 draw) and a HUD line "Couldn't reach the market today." | Only the HUD line | AC15's mist patch | C2 |
 | 10 | The test hook gains `cart(): string`, the look id only (like `models()`), never a name or number | Full tower on the hook | S301-AC8: the hook holds no fact | C8 |
 | 11 | Browser tests fulfil `/api/world` from the sample town, filtered to one tower per look where a test needs a given look; no new fixture file | New fixture files | S402's checked-in copy already holds all six moods | C9 |
@@ -45,7 +45,7 @@ None. The world answer (S401) already carries mood, price, worth range and dates
 
 | Item | Change | Budget effect |
 |---|---|---|
-| `world/cartLogic.ts`, `world/cartPoses.ts`, `world/weighLines.ts` (+ tests) | New, pure | none |
+| `world/cartLogic.ts`, `world/cartPoses.ts`, `plain/cartLines.ts` (+ tests) | New, pure | none |
 | `world/MrMarket.tsx`, `world/YardScene.tsx` | New figure and cart; mounted in the yard | at most 8 draws, about 3,000 triangles |
 | `hud/CartSlate.tsx`, `hud/WeighPanel.tsx`, `hud/hud.css` | New HUD; buttons 44 px | none |
 | `plain/YardPlain.tsx` | "Mr Market, plain" block | none |
