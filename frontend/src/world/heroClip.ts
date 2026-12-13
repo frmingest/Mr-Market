@@ -1,7 +1,7 @@
 // Which clip the hero plays and at what pace (S303-AC2, S304-AC3; S303 plan decision 7, S304 plan decision 4).
 // Pure: the caller passes the speed and the preference. Still: Idle, a named loop, or a still pose under reduced
-// motion. Moving: Walking_A when slow (a part-tilted stick), Running_A at full speed (the 4 m/s walk reads as a jog). Moving plays its clip under reduced motion too: it follows
-// the player's own input, not an ambient loop (3D standard rule 31).
+// motion. Moving: Walking_A when slow (a part-tilted stick), Running_A at full speed (the 4 m/s walk reads as a jog).
+// Moving plays its clip under reduced motion too: it follows the player's own input, not an ambient loop (3D rule 31).
 
 export type HeroClipName = "Idle" | "Walking_A" | "Running_A";
 
@@ -44,7 +44,7 @@ export function heroClip(speed: number, reduced: boolean | undefined, current?: 
   return speed >= (current === "Running_A" ? RUN_UNTIL : RUN_FROM) ? RUN : WALK;
 }
 
-/** How fast a clip plays (its time scale): ground speed over the clip's own speed, held in PACE_MIN to PACE_MAX. Idle plays at 1. */
+/** A clip's time scale: ground speed over the clip's own speed, held in PACE_MIN to PACE_MAX. Idle plays at 1. */
 export function heroPace(clip: HeroClipName, speed: number): number {
   if (clip === "Idle") return 1;
   const s = Number.isFinite(speed) && speed > 0 ? speed : 0;

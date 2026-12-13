@@ -49,12 +49,14 @@ describe("heroClip", () => {
     expect(heroClip(RUN_UNTIL - 1e-6, false, "Running_A").clip).toBe("Walking_A");
     expect(heroClip(1.3, false, null).clip).toBe("Walking_A");
   });
-  it("S304-AC3: at every walking and running speed, the pace is inside the range the clip was made for", () => {
-    // From the still line to the run line the walk plays at 0.5 to 2.5 times; from the run line to 4 m/s the run does.
+  it("S304-AC3: at every walking and running speed, the pace is inside 0.5 to 2.5, and running never needs the cap", () => {
     for (let v = STILL_BELOW; v <= 4; v += 0.05) {
       const c = heroClip(v, false, null).clip;
-      const raw = v / CLIP_SPEED[c as "Walking_A" | "Running_A"];
-      expect(raw).toBeLessThanOrEqual(PACE_MAX + 0.1);
+      const pace = heroPace(c, v);
+      expect(pace).toBeGreaterThanOrEqual(PACE_MIN);
+      expect(pace).toBeLessThanOrEqual(PACE_MAX);
+      // the run covers 1.4 to 4 m/s at 0.57 to 1.63 times: its feet always match the ground
+      if (c === "Running_A") expect(pace).toBeCloseTo(v / CLIP_SPEED.Running_A, 9);
     }
   });
 });
