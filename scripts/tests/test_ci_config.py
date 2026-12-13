@@ -244,7 +244,6 @@ class NightlyServer(unittest.TestCase):
         self.assertIn("@slow", spec)
 
 
-
 class NightlyProtection(unittest.TestCase):
     """S003-AC4 (plan decision 5): the protection check runs every night and by hand; a red night alerts."""
 
