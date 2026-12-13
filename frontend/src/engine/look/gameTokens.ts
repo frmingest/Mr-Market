@@ -14,6 +14,13 @@ export const colours = {
   wallRotted: "#3f3520",
   wallNotApplicable: "#6f8fb3",
   fog: "#f2f4f6",
+  // S101: Mr Market and his cart (plan decision 4). Mist is the fog token, see-through.
+  crierCoat: "#3c5a73",
+  crierSkin: "#e9c8a8",
+  cartWood: "#8a5a35",
+  slate: "#33363b",
+  rainCloud: "#9aa1a8",
+  jugglingBall: "#d8dde2",
 } as const;
 
 export type ColourToken = keyof typeof colours;
