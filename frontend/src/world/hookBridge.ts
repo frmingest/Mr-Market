@@ -34,6 +34,8 @@ export function resetShared(): void {
   m.z = yardPlan.spawn.z;
   m.heading = 0;
   m.accum = 0;
+  m.vx = 0;
+  m.vz = 0;
   shared.stick.x = 0;
   shared.stick.z = 0;
   shared.frameStats.reset();

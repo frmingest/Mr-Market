@@ -1,0 +1,22 @@
+[
+  {"name": "spec", "color": "1d76db", "description": "Kind: a spec, from idea to verified live (S002)"},
+  {"name": "task", "color": "0e8a16", "description": "Kind: one task from a merged tasks.md; one PR closes it"},
+  {"name": "bug", "color": "d73a4a", "description": "Kind: something is wrong, misleading or broken"},
+  {"name": "decision", "color": "fbca04", "description": "Kind: a question only Faiz can answer"},
+  {"name": "owner:faiz", "color": "d93f0b", "description": "Faiz must act"},
+  {"name": "owner:claude", "color": "c5def5", "description": "A Claude session must act"},
+  {"name": "in-progress", "color": "5319e7", "description": "A session holds this Task issue"},
+  {"name": "backlog", "color": "f9d0c4", "description": "Set by the forms; not yet picked for a sprint"},
+  {"name": "area:game", "color": "bfd4f2", "description": "Game design and player experience (S1xx, S2xx)"},
+  {"name": "area:3d", "color": "bfd4f2", "description": "3D world (S3xx)"},
+  {"name": "area:backend", "color": "bfd4f2", "description": "Architecture and backend (S4xx)"},
+  {"name": "area:economy", "color": "bfd4f2", "description": "Economy and numbers (S5xx)"},
+  {"name": "area:ci-ops", "color": "bfd4f2", "description": "Process, quality, CI and agents (S0xx, S6xx, S7xx, S8xx)"},
+  {"name": "area:docs", "color": "bfd4f2", "description": "Docs only; set by hand"},
+  {"name": "area:compliance", "color": "bfd4f2", "description": "Compliance and security (S9xx)"},
+  {"name": "no-issue", "color": "ededed", "description": "Docs-only typo or link fix; the PR needs no issue"},
+  {"name": "constitution", "color": "b60205", "description": "A PR that changes only specs/constitution.md"},
+  {"name": "chore", "color": "5319e7", "description": "No behaviour change"},
+  {"name": "accessibility", "color": "f143ab", "description": "Barrier affecting people with disabilities"},
+  {"name": "nightly-red", "color": "b60205", "description": "The nightly run is red (opened by the nightly alert)"}
+]

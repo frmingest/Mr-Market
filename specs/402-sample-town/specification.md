@@ -115,10 +115,10 @@ The world can run on a sample town of 30 made-up companies, Pip's Lemonade among
 
 | Check | Answer |
 |---|---|
-| **Nudge check.** Does this make the owner more likely to trade, check more often, or act on a price move? | No. Made-up companies, prices that never move, no alert. |
-| **Data check.** What real data does it show, store or send? | None. One new server setting; no new vendor. |
-| **Truth check.** Does every number come from tested code? Does unknown stay unknown? | Yes: S401's rules; every fog case present (AC4). |
-| **Name check.** Any new name, brand-like word or art? | Made-up names only (AC3), checked against real brands before any art. |
+| **Nudge check** | No. Made-up companies, prices that never move, no alert. |
+| **Data check** | None. One new server setting; no new vendor. |
+| **Truth check** | Yes: S401's rules; every fog case present (AC4). |
+| **Name check** | Made-up names only (AC3), checked against real brands before any art. |
 
 ## Out of scope
 
@@ -151,3 +151,4 @@ None open.
 |---|---|---|---|---|
 | 1 | 2026-12-06 | First version, split from S401; Clarify answers applied | AC1 to AC9 | the spec PR |
 | 2 | 2026-12-10 | References to retired S501 criteria point at live ones: price age S501-AC19, `COIN` S501-AC20 | none | the S501 spec PR |
+| 3 | 2026-12-11 | Checks table: template prompts dropped, answers unchanged (word budget) | none | the S201 spec PR |

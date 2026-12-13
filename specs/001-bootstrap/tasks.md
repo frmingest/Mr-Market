@@ -49,7 +49,7 @@ What each task holds:
 - **S001-T4.** Add `scripts/tests/test_s001_gate.py`, `scripts/pr_links.py` and its tests. Create `evidence.md`. Its lines are
   evidence by Faiz, not part of this task:
   - the AC2 line, when Faiz has named the kit run's test result;
-  - the AC4 and AC5 lines, when Faiz has switched protection on (S003) and pasted the `gh api` output;
+  - the AC5 line, when Faiz has switched protection on and pasted the `gh api` output (AC4 is retired in rev 3);
   - the AC11 and AC12 lines, at `/verify`. AC12 needs a deploy that passes AC8 and AC9.
 
   T4 can merge with any of these lines still missing. While the spec is not Done, the coverage script only warns.
@@ -59,15 +59,15 @@ What each task holds:
 Tests in `scripts/tests` are methods of a `unittest.TestCase` class named `test_s001_acN_...`, because CI runs
 `python3 -m unittest discover`. Vitest collects only `frontend/src/**`.
 
-Each criterion is proved in exactly one place: one task, or evidence by Faiz for AC2, AC4, AC5, AC11 and AC12. "Also" names earlier parts that help.
+Each criterion is proved in exactly one place: one task, or evidence by Faiz for AC2, AC5, AC11 and AC12. "Also" names earlier parts that help.
 
 | AC | Proved by | Level | Test file, or who looks and the evidence line | Also |
 |---|---|---|---|---|
 | S001-AC1 | S001-T4 | unit (CI "Specs and hygiene") | `scripts/tests/test_s001_gate.py` | |
 | S001-AC2 [manual] | evidence by Faiz | manual | Faiz. `evidence.md`: "S001-AC2, date, Faiz: kit run was PR #2; its test result" | |
 | S001-AC3 | S001-T1 | unit and CI | `scripts/tests/test_ci_config.py` | |
-| S001-AC4 [manual] | evidence by Faiz, after S003 | manual | Faiz. `evidence.md`: "S001-AC4, date, Faiz: `gh api repos/frmingest/Mr-Market/branches/main/protection` output, PR required, admins included" | S003 switches it on |
-| S001-AC5 [manual] | evidence by Faiz, after S003 | manual | Faiz. `evidence.md`: "S001-AC5, date, Faiz: same output, 'CI passed' is the required check" | S003 |
+| S001-AC4 | retired in rev 3 | none | Replaced by S003-AC1 to AC4 (the rule set, checked nightly). The 2026-12-06 evidence line stays as history | S003 |
+| S001-AC5 [manual] | evidence exists (2026-12-06) | manual | Faiz. The `evidence.md` line of 2026-12-06 names the rule set's required check "CI passed". Protection was on before S003 | |
 | S001-AC6 | S001-T4 | unit and CI "PR check" | `scripts/tests/test_s001_gate.py` | |
 | S001-AC7 | S001-T4 | unit, plus the CI PR check on T1's PR | `scripts/tests/test_pr_links.py` | T1 is that PR |
 | S001-AC18 | S001-T3 | e2e smoke | `frontend/e2e/smoke/smoke.spec.ts` | T1: `frontend/e2e/journeys/login.spec.ts` |
@@ -81,7 +81,7 @@ Each criterion is proved in exactly one place: one task, or evidence by Faiz for
 | S001-AC16 | S001-T3 | e2e smoke | `frontend/e2e/smoke/smoke.spec.ts` | T1: `frontend/e2e/journeys/login.spec.ts` |
 | S001-AC17 | S001-T2 | CI (gitleaks, bundle scan) and unit | `scripts/tests/test_ci_config.py` (Dockerfile takes no key argument) | T1: gitleaks job and `scan_bundle.py` green. The scan passes although the Dockerfile still has `VITE_API_KEY`: CI builds without the Dockerfile, and the hello code reads no `VITE_*` value |
 
-The [manual] criteria (AC2, AC4, AC5, AC11, AC12) go on Sprint 0's look-and-judge list. `check_ac_coverage.py` counts a
+The [manual] criteria (AC2, AC5, AC11, AC12) go on Sprint 0's look-and-judge list. `check_ac_coverage.py` counts a
 [manual] criterion as covered when any line of `evidence.md` names its ID. A missing line is an error only when
 `/verify` runs the check with `--done S001` (D-061). A ticked task never fails on a manual criterion. So
 `evidence.md` must hold the AC11 and AC12 lines before the Spec issue closes as verified live, not before.

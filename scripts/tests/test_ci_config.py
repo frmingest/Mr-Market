@@ -78,6 +78,13 @@ class CiConfig(unittest.TestCase):
         self.assertNotIn("--all", args)  # changed files only (S701 clarification 1)
         self.assertNotIn("|| ", args)  # a failure fails the job and so "CI passed"
 
+    def test_s002_ac1_hygiene_runs_the_board_check(self) -> None:
+        hygiene = jobs(self.ci)["hygiene"]
+        step = re.search(r"(?m)^\s+run: python3 scripts/check_board\.py(.*)$", hygiene)
+        self.assertIsNotNone(step, "the hygiene job does not run scripts/check_board.py")
+        assert step is not None
+        self.assertNotIn("|| ", step.group(1))  # a failure fails the job and so "CI passed"
+
     def test_s601_ac10_fixture_check_has_no_skip_guard(self) -> None:
         backend = jobs(self.ci)["backend"]
         step = re.search(r"(?ms)^      - name: The demo world the browser tests use[^\n]*\n(.*?)(?=^      - |\Z)", backend)
