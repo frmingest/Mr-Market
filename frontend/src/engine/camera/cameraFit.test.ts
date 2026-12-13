@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FIT_RADIUS, cameraOffset, followStep } from "./cameraFit";
+import { newView } from "./view";
 
 const FOV = 50; // degrees, vertical
 
@@ -88,5 +89,39 @@ describe("camera follow", () => {
     followStep(cam, t, 100, 6);
     expect(cam.x).toBeLessThanOrEqual(5);
     expect(cam.x).toBeGreaterThan(4.99);
+  });
+
+  it("S304-AC8: the start view gives exactly S301's offset", () => {
+    for (const aspect of [390 / 844, 1, 16 / 9]) {
+      const a = { x: 0, y: 0, z: 0 };
+      const b = { x: 0, y: 0, z: 0 };
+      cameraOffset(aspect, FOV, a);
+      cameraOffset(aspect, FOV, b, newView());
+      expect(b).toEqual(a);
+    }
+  });
+
+  it("S304-AC5: the view turns the offset round the figure, tilts it and keeps its distance times the zoom", () => {
+    const base = { x: 0, y: 0, z: 0 };
+    cameraOffset(1, FOV, base);
+    const d0 = Math.hypot(base.x, base.y, base.z);
+    const o = { x: 0, y: 0, z: 0 };
+    cameraOffset(1, FOV, o, { yaw: 90, pitch: 50, zoom: 1 });
+    expect(o.x).toBeCloseTo(base.z, 9); // a quarter turn left puts the camera on +x
+    expect(o.z).toBeCloseTo(0, 9);
+    expect(o.y).toBeCloseTo(base.y, 9);
+    cameraOffset(1, FOV, o, { yaw: -30, pitch: 20, zoom: 1.6 });
+    expect(Math.hypot(o.x, o.y, o.z)).toBeCloseTo(d0 * 1.6, 9);
+    expect(Math.atan2(o.y, Math.hypot(o.x, o.z)) * (180 / Math.PI)).toBeCloseTo(20, 9);
+    expect(o.x).toBeLessThan(0); // yaw below 0: the camera has swung left
+  });
+
+  it("S304-AC7: the camera always looks at the figure, so it stays mid-frame at any zoom, in portrait too", () => {
+    // The rig aims at the figure; zooming out keeps FIT_RADIUS in frame, zooming in keeps the figure at the centre.
+    for (const zoom of [1, 1.6]) {
+      const o = { x: 0, y: 0, z: 0 };
+      cameraOffset(390 / 844, FOV, o, { yaw: 123, pitch: 20, zoom });
+      expect(inView(o, 390 / 844)).toBe(true);
+    }
   });
 });

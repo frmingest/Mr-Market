@@ -14,6 +14,8 @@ export interface HookSource {
   towerCount(): number | null;
   /** The yard's models (S303 plan decision 10): a status id like `place`, never a fact. */
   models(): string;
+  /** The camera's view round the hero in degrees and times the fit distance (S304 plan decision 11): never a fact. */
+  view(): { yaw: number; pitch: number; zoom: number };
   /** Mr Market's look (S101 plan decision 10): a look id, never a name or a number. Optional for older sources. */
   cart?(): string;
 }
@@ -28,6 +30,8 @@ export interface Hook {
   towerCount(): number | null;
   /** "loading", "drawn" or "failed"; anything else from the source reads as "loading", never "drawn". */
   models(): ModelsState;
+  /** A frozen copy of the view, or null when any part of it is not a finite number. Read-only: no setter. */
+  view(): Readonly<{ yaw: number; pitch: number; zoom: number }> | null;
   /** One of the cart's eight look ids, or "none" before the answer or when the source gives no known id. */
   cart(): string;
 }
@@ -61,6 +65,10 @@ export function buildHook(src: HookSource): Hook {
     models() {
       const s = src.models();
       return MODEL_STATES.includes(s) ? (s as ModelsState) : "loading";
+    },
+    view() {
+      const v = src.view();
+      return num(v.yaw) && num(v.pitch) && num(v.zoom) ? Object.freeze({ yaw: v.yaw, pitch: v.pitch, zoom: v.zoom }) : null;
     },
     cart() {
       const s = src.cart?.();

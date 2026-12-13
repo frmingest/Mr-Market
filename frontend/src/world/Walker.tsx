@@ -1,9 +1,11 @@
-// Holds the figure: reads the arrow keys, steps the pure mover, and puts the group where it says.
+// Holds the figure: reads the arrow keys and the view keys (S304-AC5, AC7), turns the wish by the view (S304-AC4),
+// steps the pure mover, and puts the group where it says.
 // Nothing is allocated in the frame callback: the vectors are made once.
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import type { Group } from "three";
-import { keyDown, keyIdOf, keysToVector, keyUp, newKeys, releaseAll, type Vec2 } from "../engine/move/input";
+import { keyDown, keyIdOf, keysToVector, keyUp, newKeys, releaseAll, rotateWish, type Vec2 } from "../engine/move/input";
+import { releaseViewKeys, setViewKey } from "../engine/camera/view";
 import { advanceMover, type Box } from "../engine/move/mover";
 import { colours } from "../engine/look/gameTokens";
 import { Figure } from "./Figure";
@@ -22,11 +24,16 @@ export function Walker({ boxes, blobShadow }: { boxes: readonly Box[]; blobShado
     const down = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey) return;
       if (keyDown(keys, keyIdOf(e.code, e.key))) e.preventDefault();
+      else if (setViewKey(shared.viewKeys, e.code, true, (e.target as Element | null)?.tagName)) e.preventDefault();
     };
     const up = (e: KeyboardEvent) => {
       if (keyUp(keys, keyIdOf(e.code, e.key))) e.preventDefault();
+      else if (setViewKey(shared.viewKeys, e.code, false)) e.preventDefault();
     };
-    const drop = () => releaseAll(keys);
+    const drop = () => {
+      releaseAll(keys);
+      releaseViewKeys(shared.viewKeys);
+    };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
     window.addEventListener("blur", drop);
@@ -46,6 +53,7 @@ export function Walker({ boxes, blobShadow }: { boxes: readonly Box[]; blobShado
       wish.x = st.x;
       wish.z = st.z;
     }
+    rotateWish(wish, shared.view.yaw);
     advanceMover(m, wish.x, wish.z, delta, boxes);
     speed.value = Math.hypot(m.vx, m.vz);
     const g = group.current;

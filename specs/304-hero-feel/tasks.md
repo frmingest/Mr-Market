@@ -13,7 +13,7 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
 - [x] S304-T2 Feet keep pace with the ground (S304-AC3) · after: T1 · 2 h · world-builder · #187
   - Measure both clips' own speed at 1.6 m with a throwaway script, deleted before review; `heroPace` and `RUN_FROM`
     1.4 in `world/heroClip.ts`; `timeScale` in `Hero.tsx`; S303-AC2's clip tests moved to 1.4 (decision 4). Measured numbers in the PR.
-- [ ] S304-T3 The view, its keys, and walking that follows it (S304-AC4, S304-AC5 keys, S304-AC7 keys, S304-AC8, S304-AC9) · after: T1 · 3 h · world-builder · #N
+- [x] S304-T3 The view, its keys, and walking that follows it (S304-AC4, S304-AC5 keys, S304-AC7 keys, S304-AC8, S304-AC9) · after: T1 · 3 h · world-builder · #188
   - Pure `engine/camera/view.ts`, the view in `cameraOffset`, `rotateWish`; Q, E, R, F, + and - in the Walker;
     `shared.view` and its reset; hook key `view` and the `testHook.test.ts` key lists (decisions 5, 8 to 11).
   - e2e on desktop: keys turn the view, walking follows it, reload starts behind the hero.

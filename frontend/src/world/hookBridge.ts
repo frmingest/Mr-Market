@@ -2,6 +2,7 @@
 // Also the one place the test hook is installed from (S301-AC8). The hook module is a dynamic import
 // written inline under the MODE check, so a production build drops it, and the name `__mm` with it.
 import { newModelStatus } from "../engine/assets/modelStatus";
+import { newView, newViewKeys, releaseViewKeys, resetView } from "../engine/camera/view";
 import { newLoopCounter } from "../engine/motion/motion";
 import { newMover } from "../engine/move/mover";
 import { newFrameStats, readFrameStats } from "../engine/perf/frameStats";
@@ -17,6 +18,10 @@ export const shared = {
   mover: newMover(yardPlan.spawn.x, yardPlan.spawn.z),
   /** The thumb stick's wish, written by hud/TouchStick, read by the Walker. */
   stick: { x: 0, z: 0 },
+  /** The player's view round the hero (S304 plan decision 9): changed by input, read by the camera and the Walker. */
+  view: newView(),
+  /** Held view keys, written by the Walker's key handler, applied by the camera each frame. */
+  viewKeys: newViewKeys(),
   frameStats: newFrameStats(),
   /** True only when a test asked for a failed start (set by the gated hook module; always false in production). */
   failStart: false,
@@ -40,6 +45,8 @@ export function resetShared(): void {
   m.vz = 0;
   shared.stick.x = 0;
   shared.stick.z = 0;
+  resetView(shared.view);
+  releaseViewKeys(shared.viewKeys);
   shared.frameStats.reset();
   shared.towerCount = null;
   shared.models.reset();
@@ -62,6 +69,7 @@ export function installTestHook(): Promise<void> {
           return r.known ? { draws: r.draws, triangles: r.triangles } : null;
         },
         position: () => ({ x: shared.mover.x, z: shared.mover.z }),
+        view: () => ({ yaw: shared.view.yaw, pitch: shared.view.pitch, zoom: shared.view.zoom }),
         activeLoops: () => shared.loops.count(),
         towerCount: () => shared.towerCount,
         models: () => shared.models.state(),
