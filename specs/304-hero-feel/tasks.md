@@ -10,7 +10,7 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
 - [x] S304-T1 The hero starts, stops and turns with weight (S304-AC1, S304-AC2) · after: none · 2 h · world-builder · #186
   - Velocity, `ACCEL`, `DECEL` and the wall rule in `engine/move/mover.ts`; `TURN_RATE` 24 (plan decisions 1, 2).
   - S301-AC2 unit tests reworded to measure at speed; S301-AC10 tests pass instant rates (decision 3).
-- [ ] S304-T2 Feet keep pace with the ground (S304-AC3) · after: none · 2 h · world-builder · #N
+- [x] S304-T2 Feet keep pace with the ground (S304-AC3) · after: T1 · 2 h · world-builder · #187
   - Measure both clips' own speed at 1.6 m with a throwaway script, deleted before review; `heroPace` and `RUN_FROM`
     1.4 in `world/heroClip.ts`; `timeScale` in `Hero.tsx`; S303-AC2's clip tests moved to 1.4 (decision 4). Measured numbers in the PR.
 - [x] S304-T3 The view, its keys, and walking that follows it (S304-AC4, S304-AC5 keys, S304-AC7 keys, S304-AC8, S304-AC9) · after: T1 · 3 h · world-builder · #188

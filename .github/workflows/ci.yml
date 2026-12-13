@@ -619,9 +619,26 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  nightly-protection:
+    name: Nightly protection check (main's rule set, S003)
+    # Reads how GitHub protects main and fails when any part is gone or cannot be read (S003-AC1 to AC4). Read only.
+    # Nightly and by hand; never on a PR, so a changed setting cannot turn a PR red. The "nightly" prefix keeps it out of
+    # "CI passed" (scripts/ci_passed.py). A red night reaches nightly-alert; a run by hand shows its reasons here only.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: The protection on main is as set
+        run: python3 scripts/check_protection.py
+
   nightly-alert:
     name: Nightly alert (one issue per red night)
-    needs: [nightly, nightly-server]
+    needs: [nightly, nightly-server, nightly-protection]
     if: failure() && github.event_name == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 3

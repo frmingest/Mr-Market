@@ -14,4 +14,6 @@ export const yardPlan = {
     { x: 9, z: 7, w: 3, d: 5 },
   ] as readonly BoxCollider[],
   spawn: { x: 0, z: 10 },
+  /** Mr Market's cart (S101 plan decision 6): a few steps ahead of the spawn, in the arrival view; its footprint is a collider. */
+  cart: { x: 2, z: 7, w: 2.4, d: 1.6 },
 } as const;

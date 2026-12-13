@@ -67,6 +67,11 @@ class CiPassed(unittest.TestCase):
         ids = job_ids(CI.read_text(encoding="utf-8"))
         self.assertEqual(decide(needs(), "push", ids), [])
 
+    def test_s003_ac4_a_pr_run_passes_with_the_nightly_protection_job(self) -> None:
+        ids = job_ids(CI.read_text(encoding="utf-8"))
+        self.assertIn("nightly-protection", ids)
+        self.assertEqual(decide(needs(), "pull_request", ids), [])
+
     def test_s601_ac6_cli_reads_files(self) -> None:
         import json
         import ci_passed

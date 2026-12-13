@@ -173,7 +173,7 @@ class NightlyAlert(unittest.TestCase):
         job = jobs(self.ci)["nightly-alert"]
         self.assertIn("issues: write", job)
         self.assertIn("contents: read", job)
-        self.assertRegex(job, r"needs:\s*\[nightly, nightly-server\]")
+        self.assertRegex(job, r"needs:\s*\[nightly, nightly-server, nightly-protection\]")
         self.assertIn("failure() && github.event_name == 'schedule'", job)
         self.assertIn("GH_TOKEN: ${{ github.token }}", job)
         self.assertIn("scripts/nightly_issue.py", job)
@@ -242,6 +242,32 @@ class NightlyServer(unittest.TestCase):
         spec = (ROOT / "frontend" / "e2e" / "nightly" / "world-timing.spec.ts").read_text(encoding="utf-8")
         self.assertIn("S601-AC13: 100 world requests give a p95 in the summary", spec)
         self.assertIn("@slow", spec)
+
+
+class NightlyProtection(unittest.TestCase):
+    """S003-AC4 (plan decision 5): the protection check runs every night and by hand; a red night alerts."""
+
+    def setUp(self) -> None:
+        self.ci = CI.read_text(encoding="utf-8")
+        self.found = jobs(self.ci)
+
+    def test_s003_ac4_protection_job_runs_nightly_and_by_hand_and_alerts(self) -> None:
+        job = self.found.get("nightly-protection", "")
+        self.assertIn("scripts/check_protection.py", job)
+        self.assertIn("github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'", job)
+        self.assertIn("GH_TOKEN: ${{ github.token }}", job)
+        self.assertIn("contents: read", job)
+        self.assertNotIn("write", job)
+        self.assertRegex(job, r"timeout-minutes:\s*2\b")
+        alert = self.found["nightly-alert"]
+        self.assertIn("nightly-protection", re.search(r"needs:\s*\[([^\]]*)\]", alert).group(1))
+        # A run by hand shows its reasons in that run only: the alert stays schedule-only.
+        self.assertIn("failure() && github.event_name == 'schedule'", alert)
+
+    def test_s003_ac4_the_schedule_and_by_hand_triggers_exist(self) -> None:
+        on = self.ci.split("\njobs:\n", 1)[0]
+        self.assertIn("schedule:", on)
+        self.assertIn("workflow_dispatch:", on)
 
 
 if __name__ == "__main__":

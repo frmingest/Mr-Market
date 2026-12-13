@@ -20,6 +20,7 @@ import { test as base, expect, type Locator, type Page, type TestInfo } from "@p
  *   towerCount(): number | null            towers drawn in the yard; null before the world answer (S302)
  *   models(): "loading" | "drawn" | "failed"   the yard's models (S303); loading until every mounted group is in
  *   view(): { yaw, pitch, zoom } | null    the camera's view round the hero, in degrees (S304); read-only, never set
+ *   cart(): string                         Mr Market's look id (S101): gloomy ... asleep, empty, unreachable, or none
  */
 
 /** Known console noise. Each entry says why. Keep it short: an entry that hides a real problem is worse than a red test. */
@@ -44,6 +45,7 @@ type MmHook = {
   towerCount?: () => number | null;
   models?: () => string;
   view?: () => { yaw: number; pitch: number; zoom: number } | null;
+  cart?: () => string;
 };
 
 export class Taps {
@@ -106,6 +108,11 @@ export async function figureAt(page: Page): Promise<{ x: number; z: number } | n
 /** Towers the yard drew (S302-AC1); null before the world answer arrives or before the hook is installed. */
 export async function towerCount(page: Page): Promise<number | null> {
   return page.evaluate(() => (window as unknown as { __mm?: MmHook }).__mm?.towerCount?.() ?? null);
+}
+
+/** Mr Market's look id from the hook (S101); "none" before the answer or with no hook. */
+export async function cartLook(page: Page): Promise<string> {
+  return page.evaluate(() => (window as unknown as { __mm?: MmHook }).__mm?.cart?.() ?? "none");
 }
 
 /** The yard's models (S303-AC7): "loading", "drawn" or "failed"; null before the hook is installed. */
