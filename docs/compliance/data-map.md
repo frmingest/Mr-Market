@@ -54,7 +54,7 @@ Rule: a new flow out needs a row here, a row in `third-party-register.md`, and a
 | Store | What | Region | Backup |
 |---|---|---|---|
 | Postgres on the host | all tables above | UNKNOWN - owner: Faiz (check Railway dashboard) | UNKNOWN - owner: Faiz |
-| Browser local storage | UI settings only, no holdings | owner's device | n/a |
+| Browser local storage | UI settings only, no holdings. `mm.guide` (S201): the newcomer guide's finished step names and a skipped flag; never sent, kept until the browser clears it | owner's device | n/a |
 | Logs | no request bodies, no holdings, no tokens | host | UNKNOWN - owner: Faiz |
 | Git | made-up name list and sample town file, no real data | the repository | n/a |
 
