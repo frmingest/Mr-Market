@@ -17,7 +17,7 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
   - Pure `engine/camera/view.ts`, the view in `cameraOffset`, `rotateWish`; Q, E, R, F, + and - in the Walker;
     `shared.view` and its reset; hook key `view` and the `testHook.test.ts` key lists (decisions 5, 8 to 11).
   - e2e on desktop: keys turn the view, walking follows it, reload starts behind the hero.
-- [ ] S304-T4 Turn the view with the wheel button and scroll (S304-AC5, S304-AC7 wheel) · after: T3 · 2 h · world-builder · #N
+- [x] S304-T4 Turn the view with the wheel button and scroll (S304-AC5, S304-AC7 wheel) · after: T3 · 2 h · world-builder · #189
   - `world/ViewControls.tsx` for the middle button and the wheel, browser scroll stopped (decision 6).
   - e2e on desktop: middle drag turns and tilts each way, the page does not scroll, scroll zooms.
 - [ ] S304-T5 Turn the view on the phone, and the hint (S304-AC6, S304-AC7 pinch, S304-AC10) · after: T4 · 3 h · world-builder · #N
