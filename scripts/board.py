@@ -65,7 +65,8 @@ def get_all(call: Call, path: str) -> list[dict]:
     page = 1
     while True:
         batch = call("GET", f"{path}{sep}per_page=100&page={page}", None)
-        assert isinstance(batch, list)
+        if not isinstance(batch, list):
+            raise Refused(f"unexpected reply to GET {path}")
         items += batch
         if len(batch) < 100:
             return items

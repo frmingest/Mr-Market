@@ -119,6 +119,17 @@ class Apply(unittest.TestCase):
         self.assertNotIn("DELETE", {m for m, _, _ in github.calls})
         self.assertEqual(lines[-1], "Board apply: 9 change(s) made.")
 
+    def test_s002_ac5_apply_makes_exactly_the_planned_changes(self):
+        _, planned = self.run_board(FakeGitHub())
+        _, done = self.run_board(FakeGitHub(), "--apply")
+        self.assertEqual([x.removeprefix("plan: ") for x in planned if x.startswith("plan: ")],
+                         [x.removeprefix("done: ") for x in done if x.startswith("done: ")])
+
+    def test_s002_ac5_an_error_reply_is_a_refusal(self):
+        code, lines = self.run_board(lambda method, path, payload=None: {"message": "Bad credentials"})
+        self.assertEqual(code, 1)
+        self.assertIn("unexpected reply to GET repos/o/r/labels", lines[-1])
+
     def test_s002_ac5_second_plan_is_empty(self):
         github = FakeGitHub()
         self.assertEqual(self.run_board(github, "--apply")[0], 0)
