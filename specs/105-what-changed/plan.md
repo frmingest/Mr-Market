@@ -60,7 +60,7 @@ Plain view: the card is HTML text itself. The `/plain` page shows none.
 
 ## Dependencies
 
-- Merged first: S501 (on `main`); S403-T1 before T1; S403-T2 and S403-T4 before T2; S101-T3 before T4.
+- Needed first: S501 (on `main`); S403-T1 before T1; S403-T2 and S403-T4 before T2; S101-T3 before T4.
 - New libraries or services: none.
 - Settings or env vars: none.
 
