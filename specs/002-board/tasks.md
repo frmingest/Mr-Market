@@ -32,4 +32,6 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
 
 ## Found while building
 
-None yet.
+- Plan decisions 8 and 11 show a "not placed" line for a Bug or Decision issue with no spec number, and short
+  milestone names. AC4 wins: such an issue gets its kind label silently, and lines print the full milestone title.
+  The plan wording is fixed at the next S002 revision.

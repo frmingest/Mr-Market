@@ -173,7 +173,7 @@ def plan_labels(wanted: list[Label], github: list[dict]) -> Plan:
                                   {"name": label.name, "color": label.color, "description": label.description},
                                   f"create label {label.name}"))
             continue
-        changed = [field for field, old, new in (("colour", str(now.get("color") or "").lower().lstrip("#"), label.color),
+        changed = [field for field, old, new in (("colour", str(now.get("color") or "").lower().lstrip("#"), label.color.lower()),
                                                  ("description", now.get("description") or "", label.description))
                    if old != new]
         if changed:
@@ -224,7 +224,10 @@ def sprint_number(title: str) -> int | None:
 
 def plan_milestones(sprints: list[Sprint], github: list[dict]) -> Plan:
     """One milestone per sprint, matched by its `Sprint N:` prefix. Only create and description updates."""
-    have = {n: g for g in github if (n := sprint_number(str(g.get("title", "")))) is not None}
+    have: dict[int, dict] = {}
+    for g in sorted(github, key=lambda m: int(m.get("number", 0))):  # two with one prefix: the older one counts
+        if (n := sprint_number(str(g.get("title", "")))) is not None:
+            have.setdefault(n, g)
     changes: list[Change] = []
     for sprint in sprints:
         now = have.get(sprint.number)
@@ -253,7 +256,7 @@ def kind_of(title: str) -> str | None:
 
 
 def spec_of(title: str) -> str | None:
-    m = re.search(r"S(\d{3})(?=\b|-)", title)
+    m = re.search(r"\bS(\d{3})(?=\b|-)", title)
     return m.group(1) if m else None
 
 
@@ -284,8 +287,7 @@ def plan_issues(issues: list[dict], specs: dict[str, str], sprints: list[Sprint]
             changes.append(Change("issue.labels", str(n), {"labels": add}, f"#{n} add {', '.join(add)}"))
         if kind not in ("spec", "task") or issue.get("milestone"):
             continue
-        assert number is not None  # the spec and task shapes carry a number
-        text = specs.get(number)
+        text = specs.get(number) if number is not None else None
         sprint = roadmap_sprint(text) if text is not None else None
         if text is None:
             notes.append(f"#{n} not placed: S{number} has no spec folder")
