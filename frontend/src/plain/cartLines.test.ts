@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cartWords } from "../data/words/cart";
 import { moodWords } from "../data/words/mood";
-import { priceText, shoutLine, spokenText, weighLines, type CartTowerFacts } from "./cartLines";
+import { cartPlain, priceText, shoutLine, slateFor, spokenText, weighLines, type CartTowerFacts } from "./cartLines";
 
 // Made-up numbers and names only (rule 9); the values are strings, as the world answer sends them.
 const tower = (over: Partial<CartTowerFacts> = {}): CartTowerFacts => ({
@@ -64,5 +64,29 @@ describe("cartLines", () => {
     });
     for (const s of out) expect(s, s).not.toMatch(move);
     expect(cartWords.weigh.title).not.toMatch(move);
+  });
+  it("S101-AC28: the slate names the tower; no towers is the empty line with nothing to weigh", () => {
+    const s = slateFor("glum", tower())!;
+    expect(s.name).toBe("Pip's Lemonade");
+    expect(s.line).toBe("Meh. 9 COIN a piece.");
+    expect(s.weigh).toEqual(weighLines(tower()));
+    const e = slateFor("empty", null)!;
+    expect(e).toEqual({ name: null, line: "No towers to price yet", spoken: "Mr Market: No towers to price yet", weigh: null });
+    expect(slateFor(null, null)).toBeNull();
+  });
+  it("S101-AC5: a masked tower with no price shows no price on the slate or in the panel, only the reason", () => {
+    const t = tower({ mood: { value: "masked", reason: "No worth guess yet" }, price: { amount: null, reason: "no price stored" } });
+    const s = slateFor("masked", t)!;
+    expect(s.line).toBe("Its worth? Who knows!");
+    expect(s.weigh![1]).toBe("Price: no price stored");
+    expect(`${s.line} ${s.weigh![1]}`).not.toMatch(/\d/);
+  });
+  it("S101-AC27: the slate's spoken sentence is the spoken text", () => {
+    expect(slateFor("glum", tower())!.spoken).toBe(spokenText(tower()));
+  });
+  it("S101-AC5: the Plain view repeats the worth panel's lines under Mr Market, plain", () => {
+    expect(cartPlain(slateFor("glum", tower()))).toEqual({ title: "Mr Market, plain", lines: weighLines(tower()) });
+    expect(cartPlain(slateFor("empty", null))).toEqual({ title: "Mr Market, plain", lines: ["No towers to price yet"] });
+    expect(cartPlain(null)).toBeNull();
   });
 });

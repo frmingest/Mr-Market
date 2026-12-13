@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEAD_ZONE, keyDown, keyIdOf, keyUp, keysToVector, newKeys, stickToVector } from "./input";
+import { DEAD_ZONE, keyDown, keyIdOf, keyUp, keysToVector, newKeys, stickToVector, rotateWish } from "./input";
 
 const out = () => ({ x: 9, z: 9 });
 
@@ -126,5 +126,29 @@ describe("stick", () => {
     }
     stickToVector(Number.NaN, 5, 100, v);
     expect(v).toEqual({ x: 0, z: 0 });
+  });
+
+  it("S304-AC4: up walks away from the camera and right to the screen's right, at any turn of the view", () => {
+    for (const yaw of [0, 45, 90, -90, 180, -135, 17]) {
+      const a = (yaw * Math.PI) / 180;
+      // the camera stands at (sin, cos) times its distance from the figure, so away from it is (-sin, -cos)
+      const up = rotateWish({ x: 0, z: -1 }, yaw);
+      expect(up.x).toBeCloseTo(-Math.sin(a), 9);
+      expect(up.z).toBeCloseTo(-Math.cos(a), 9);
+      const right = rotateWish({ x: 1, z: 0 }, yaw);
+      // the screen's right is the away way turned a quarter clockwise seen from above
+      expect(right.x).toBeCloseTo(Math.cos(a), 9);
+      expect(right.z).toBeCloseTo(-Math.sin(a), 9);
+      const half = rotateWish({ x: 0.3, z: -0.4 }, yaw);
+      expect(Math.hypot(half.x, half.z)).toBeCloseTo(0.5, 9); // a part-tilted stick keeps its strength
+    }
+  });
+
+  it("S304-AC4: the start view and a bad yaw leave the wish as it is, in place", () => {
+    const w = { x: 0.2, z: -0.7 };
+    expect(rotateWish(w, 0)).toBe(w);
+    expect(w).toEqual({ x: 0.2, z: -0.7 });
+    rotateWish(w, NaN);
+    expect(w).toEqual({ x: 0.2, z: -0.7 });
   });
 });

@@ -5,6 +5,8 @@ Tests of scripts/pr_links.py (standard library only). The pure functions take te
 
 from __future__ import annotations
 
+import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -164,6 +166,68 @@ class CommandLine(unittest.TestCase):
             self.assertEqual(len(errors), 1)
             self.assertIn("could not read", errors[0])
             self.assertIn("origin/main", errors[0])
+
+
+STEP = "A task PR names the current rev and ticks its box"
+
+
+def ci_step(name: str) -> str:
+    """The `run:` block of the named step in ci.yml, as text (no YAML parser, like test_ci_config.py)."""
+    ci = (HERE.parent.parent / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    after = ci.split(f"- name: {name}\n", 1)[1]
+    block = after.split("        run: |\n", 1)[1]
+    lines = []
+    for line in block.splitlines():
+        if line.strip() and not line.startswith("          "):
+            break
+        lines.append(line[10:])
+    return "\n".join(lines) + "\n"
+
+
+class CiCall(unittest.TestCase):
+    """S003-AC9: the rev and tick check judges a task PR the way the PR check job calls it."""
+
+    def call(self, spec_on_base: str, tasks_in_pr: str, body_text: str) -> subprocess.CompletedProcess:
+        with tempfile.TemporaryDirectory() as d:
+            work = Path(d) / "repo"
+            folder = work / "specs" / "001-bootstrap"
+            folder.mkdir(parents=True)
+            git = ["git", "-C", str(work), "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+            subprocess.run(["git", "init", "-q", str(work)], check=True)
+            (folder / "specification.md").write_text(spec_on_base, encoding="utf-8")
+            (folder / "tasks.md").write_text(TASKS_OPEN, encoding="utf-8")
+            subprocess.run([*git, "add", "-A"], check=True)
+            subprocess.run([*git, "commit", "-q", "-m", "base"], check=True)
+            subprocess.run([*git, "update-ref", "refs/remotes/origin/main", "HEAD"], check=True)
+            (folder / "tasks.md").write_text(tasks_in_pr, encoding="utf-8")  # the PR's own tick
+            tmp = Path(d) / "tmp"
+            tmp.mkdir()
+            (tmp / "pr_links.py").write_text((HERE.parent / "pr_links.py").read_text(encoding="utf-8"), encoding="utf-8")
+            (tmp / "body.md").write_text(body_text, encoding="utf-8")
+            script = ci_step(STEP).replace("${{ github.base_ref }}", "main").replace("/tmp/", f"{tmp}/")
+            env = {**os.environ, "GITHUB_WORKSPACE": str(work)}
+            return subprocess.run(["bash", "-e", "-c", script], cwd=work, env=env, capture_output=True, text=True, check=False)
+
+    def test_s003_ac9_a_current_rev_and_a_ticked_box_pass(self) -> None:
+        done = self.call(SPEC, TASKS_TICKED, body())
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("PR links: pass", done.stdout)
+
+    def test_s003_ac9_a_stale_rev_fails_and_is_named(self) -> None:
+        done = self.call(SPEC, TASKS_TICKED, body(spec="S001, rev 1"))
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("rev 1", done.stdout)
+        self.assertIn("newest Revisions row on main is rev 2", done.stdout)
+
+    def test_s003_ac9_an_unticked_box_fails_and_is_named(self) -> None:
+        done = self.call(SPEC, TASKS_OPEN, body())
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("S001-T3", done.stdout)
+
+    def test_s003_ac9_a_body_with_no_task_line_skips_the_check(self) -> None:
+        done = self.call(SPEC, TASKS_OPEN, "Kind: spec\nSpec: S001, rev 1\nTask: none (spec PR)\n\nRefs #3\n")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("skipped", done.stdout)
 
 
 if __name__ == "__main__":

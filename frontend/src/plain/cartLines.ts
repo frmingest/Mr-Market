@@ -76,3 +76,31 @@ export function weighLines(t: CartTowerFacts): string[] {
       : fill(cartWords.weigh.noWorth, { reason: reasonOr(r.reason ?? t.mood.reason) });
   return [t.name, priceLine, worthLine, moodWords[moodOf(t.mood.value)].label];
 }
+
+export interface SlateWords {
+  /** The tower's name; null for the empty cart or the unreachable market. */
+  readonly name: string | null;
+  /** His shouted line, or the empty or unreachable line. */
+  readonly line: string;
+  /** The screen reader's sentence (AC27): "Mr Market", the name, then S501's spoken text. */
+  readonly spoken: string;
+  /** The worth panel's lines (AC5); null when there is nothing to weigh. */
+  readonly weigh: readonly string[] | null;
+}
+
+/** The look ids the slate knows besides S501's six: no towers, or no world answer. */
+export type CartState = MoodValue | "empty" | "unreachable";
+
+/** The slate for the cart's look (AC28, AC15): the tower's words, the empty cart's line, or the unreachable line. */
+export function slateFor(look: CartState | null, tower: CartTowerFacts | null): SlateWords | null {
+  if (look === null) return null;
+  if (look === "unreachable") return { name: null, line: cartWords.unreachable, spoken: `${cartWords.name}: ${cartWords.unreachable}`, weigh: null };
+  if (look === "empty" || tower === null) return { name: null, line: cartWords.empty, spoken: `${cartWords.name}: ${cartWords.empty}`, weigh: null };
+  return { name: tower.name, line: shoutLine(tower), spoken: spokenText(tower), weigh: weighLines(tower) };
+}
+
+/** "Mr Market, plain" (plan decision 8): the worth panel's lines, or the slate's one line when there is nothing to weigh. */
+export function cartPlain(slate: SlateWords | null): { title: string; lines: readonly string[] } | null {
+  if (slate === null) return null;
+  return { title: cartWords.weigh.plainTitle, lines: slate.weigh ?? [slate.line] };
+}

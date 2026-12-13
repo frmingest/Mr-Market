@@ -433,23 +433,45 @@ jobs:
 
   pr-check:
     name: PR check (template, spec link)
-    # Runs the hook's own file against the PR body. The script comes from the BASE branch, so a PR cannot weaken its judge.
+    # Runs the hook's own file against the PR body. Every judge comes from the BASE branch, so a PR cannot weaken it.
+    # S003: it also reads the issue the PR closes (read only) and, for a task PR, the rev and the ticked box.
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 2
+    permissions:
+      contents: read
+      issues: read # S003-AC5 to AC7: the issue's title and state
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Take the checker from the base branch
-        run: git show "origin/${{ github.base_ref }}:.claude/hooks/check_pr.py" > /tmp/check_pr.py
-      - name: Check the PR body and title
+      - name: Take the checkers from the base branch
+        run: |
+          git show "origin/${{ github.base_ref }}:.claude/hooks/check_pr.py" > /tmp/check_pr.py
+          git show "origin/${{ github.base_ref }}:scripts/check_linked_issue.py" > /tmp/check_linked_issue.py
+          git show "origin/${{ github.base_ref }}:scripts/pr_links.py" > /tmp/pr_links.py
+      - name: Write the PR body to a file
         env:
           BODY: ${{ github.event.pull_request.body }}
+        run: printf '%s' "$BODY" > /tmp/body.md
+      - name: Check the PR body and title
+        env:
           TITLE: ${{ github.event.pull_request.title }}
+        run: python3 /tmp/check_pr.py --body-file /tmp/body.md --title "$TITLE" --base "origin/${{ github.base_ref }}"
+      - name: The issue it closes is the right one (S003-AC5 to AC7)
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 /tmp/check_linked_issue.py --body-file /tmp/body.md
+      - name: A task PR names the current rev and ticks its box
+        # S003-AC9: pr_links.py (S001-AC13, AC14) only for a body with a `Task:` line; the spec comes from the base.
+        if: ${{ !cancelled() }}
         run: |
-          printf '%s' "$BODY" > /tmp/body.md
-          python3 /tmp/check_pr.py --body-file /tmp/body.md --title "$TITLE" --base "origin/${{ github.base_ref }}"
+          if grep -qE '^Task:[[:space:]]*S[0-9]{3}-T[0-9]+' /tmp/body.md; then
+            python3 /tmp/pr_links.py --body-file /tmp/body.md --root "$GITHUB_WORKSPACE" --base "origin/${{ github.base_ref }}"
+          else
+            echo "No Task: line, so the rev and tick check is skipped"
+          fi
 
   ci-passed:
     name: CI passed
@@ -619,9 +641,26 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  nightly-protection:
+    name: Nightly protection check (main's rule set, S003)
+    # Reads how GitHub protects main and fails when any part is gone or cannot be read (S003-AC1 to AC4). Read only.
+    # Nightly and by hand; never on a PR, so a changed setting cannot turn a PR red. The "nightly" prefix keeps it out of
+    # "CI passed" (scripts/ci_passed.py). A red night reaches nightly-alert; a run by hand shows its reasons here only.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: The protection on main is as set
+        run: python3 scripts/check_protection.py
+
   nightly-alert:
     name: Nightly alert (one issue per red night)
-    needs: [nightly, nightly-server]
+    needs: [nightly, nightly-server, nightly-protection]
     if: failure() && github.event_name == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 3
