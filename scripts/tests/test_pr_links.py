@@ -168,7 +168,6 @@ class CommandLine(unittest.TestCase):
             self.assertIn("origin/main", errors[0])
 
 
-
 STEP = "A task PR names the current rev and ticks its box"
 
 

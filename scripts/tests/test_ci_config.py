@@ -270,7 +270,6 @@ class NightlyProtection(unittest.TestCase):
         self.assertIn("workflow_dispatch:", on)
 
 
-
 class PrCheckIssueAndLinks(unittest.TestCase):
     """S003-AC8 (plan decision 9): the PR check job runs the issue check and the rev and tick check from the base."""
 
@@ -287,7 +286,12 @@ class PrCheckIssueAndLinks(unittest.TestCase):
         self.assertNotIn("python3 scripts/", self.job, "every judge comes from the base branch")
         self.assertIn("GH_TOKEN: ${{ github.token }}", self.job)
         self.assertIn("issues: read", self.job)
-        self.assertNotIn("write", self.job)
+        self.assertNotIn(": write", self.job)
+        # The body and title reach the shell only through env, never interpolated into a run line.
+        self.assertNotRegex(self.job, r"run:[^\n]*github\.event\.pull_request")
+        self.assertIn("BODY: ${{ github.event.pull_request.body }}", self.job)
+        # A failed earlier step never hides the later judges.
+        self.assertEqual(self.job.count("if: ${{ !cancelled() }}"), 2)
 
     def test_s003_ac8_ci_passed_still_waits_for_pr_check(self) -> None:
         body = jobs(CI.read_text(encoding="utf-8"))["ci-passed"]
