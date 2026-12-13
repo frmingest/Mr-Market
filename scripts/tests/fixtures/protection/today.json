@@ -1,0 +1,35 @@
+{
+  "rules": [
+    {
+      "type": "deletion",
+      "ruleset_id": 28697033
+    },
+    {
+      "type": "non_fast_forward",
+      "ruleset_id": 28697033
+    },
+    {
+      "type": "pull_request",
+      "ruleset_id": 28697033
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "required_status_checks": [
+          {
+            "context": "CI passed"
+          }
+        ]
+      },
+      "ruleset_id": 28697033
+    }
+  ],
+  "rulesets": {
+    "28697033": {
+      "id": 28697033,
+      "name": "Protect main",
+      "enforcement": "active",
+      "bypass_actors": []
+    }
+  }
+}

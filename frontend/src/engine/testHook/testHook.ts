@@ -14,6 +14,8 @@ export interface HookSource {
   towerCount(): number | null;
   /** The yard's models (S303 plan decision 10): a status id like `place`, never a fact. */
   models(): string;
+  /** Mr Market's look (S101 plan decision 10): a look id, never a name or a number. Optional for older sources. */
+  cart?(): string;
 }
 export interface Hook {
   readonly ready: boolean;
@@ -26,10 +28,13 @@ export interface Hook {
   towerCount(): number | null;
   /** "loading", "drawn" or "failed"; anything else from the source reads as "loading", never "drawn". */
   models(): ModelsState;
+  /** One of the cart's eight look ids, or "none" before the answer or when the source gives no known id. */
+  cart(): string;
 }
 
 const num = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
 const MODEL_STATES: readonly string[] = ["loading", "drawn", "failed"];
+const CART_LOOKS: readonly string[] = ["gloomy", "glum", "cheery", "giddy", "masked", "asleep", "empty", "unreachable"];
 
 export function buildHook(src: HookSource): Hook {
   const hook: Hook = {
@@ -56,6 +61,10 @@ export function buildHook(src: HookSource): Hook {
     models() {
       const s = src.models();
       return MODEL_STATES.includes(s) ? (s as ModelsState) : "loading";
+    },
+    cart() {
+      const s = src.cart?.();
+      return typeof s === "string" && CART_LOOKS.includes(s) ? s : "none";
     },
   };
   return Object.freeze(hook);

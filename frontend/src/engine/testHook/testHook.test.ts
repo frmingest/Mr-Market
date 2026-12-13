@@ -9,6 +9,7 @@ const src = (over: Partial<HookSource> = {}): HookSource => ({
   activeLoops: () => 0,
   towerCount: () => 30,
   models: () => "drawn",
+  cart: () => "glum",
   ...over,
 });
 
@@ -28,11 +29,11 @@ describe("testHook", () => {
     r = true;
     expect(h.ready).toBe(true);
   });
-  it("S301-AC8: the hook is frozen and refuses writes to all seven keys (S302 adds towerCount, S303 models)", () => {
+  it("S301-AC8: the hook is frozen and refuses writes to all eight keys (S302 adds towerCount, S303 models, S101 cart)", () => {
     const h = buildHook(src());
     expect(Object.isFrozen(h)).toBe(true);
-    expect(Object.keys(h).sort()).toEqual(["activeLoops", "models", "place", "position", "ready", "stats", "towerCount"]);
-    for (const k of ["ready", "place", "stats", "position", "activeLoops", "towerCount", "models"]) {
+    expect(Object.keys(h).sort()).toEqual(["activeLoops", "cart", "models", "place", "position", "ready", "stats", "towerCount"]);
+    for (const k of ["ready", "place", "stats", "position", "activeLoops", "towerCount", "models", "cart"]) {
       expect(() => {
         (h as unknown as Record<string, unknown>)[k] = 1;
       }).toThrow();
@@ -67,9 +68,15 @@ describe("testHook", () => {
     expect(buildHook(src({ activeLoops: () => -1 })).activeLoops()).toBeNull();
     expect(buildHook(src({ activeLoops: () => 2 })).activeLoops()).toBe(2);
   });
-  it("S301-AC8: holds no fact: only the seven keys, numbers and status ids", () => {
+  it("S301-AC8: holds no fact: only the eight keys, numbers and status ids", () => {
     const h = buildHook(src());
-    expect(JSON.stringify({ s: h.stats(), p: h.position(), l: h.activeLoops(), pl: h.place, r: h.ready, t: h.towerCount(), m: h.models() })).not.toMatch(/holding|price|value|owner/i);
+    expect(JSON.stringify({ s: h.stats(), p: h.position(), l: h.activeLoops(), pl: h.place, r: h.ready, t: h.towerCount(), m: h.models(), c: h.cart() })).not.toMatch(/holding|price|value|owner/i);
+  });
+  it("S101-AC1: cart is one of the eight look ids; anything else, or no source, reads as none", () => {
+    expect(buildHook(src()).cart()).toBe("glum");
+    for (const l of ["gloomy", "glum", "cheery", "giddy", "masked", "asleep", "empty", "unreachable"]) expect(buildHook(src({ cart: () => l })).cart()).toBe(l);
+    expect(buildHook(src({ cart: () => "Pip's Lemonade" })).cart()).toBe("none");
+    expect(buildHook(src({ cart: undefined })).cart()).toBe("none");
   });
   it("S303-AC7: models is loading, drawn or failed; a broken source reads as loading, never drawn", () => {
     expect(buildHook(src()).models()).toBe("drawn");

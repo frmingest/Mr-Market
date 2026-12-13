@@ -25,6 +25,8 @@ export const shared = {
   towerCount: null as number | null,
   /** The yard's models (S303 plan decision 10): loading, drawn or failed. */
   models: newModelStatus(),
+  /** Mr Market's look id (S101): "none" before the world answer. */
+  cart: "none" as string,
 };
 
 /** A fresh visit to the yard: the figure at the spawn, no frame known yet. */
@@ -34,11 +36,14 @@ export function resetShared(): void {
   m.z = yardPlan.spawn.z;
   m.heading = 0;
   m.accum = 0;
+  m.vx = 0;
+  m.vz = 0;
   shared.stick.x = 0;
   shared.stick.z = 0;
   shared.frameStats.reset();
   shared.towerCount = null;
   shared.models.reset();
+  shared.cart = "none";
 }
 
 /** Resolves once the hook is in place (at once in production), so the world starts after a test's failure flag is read. */
@@ -60,6 +65,7 @@ export function installTestHook(): Promise<void> {
         activeLoops: () => shared.loops.count(),
         towerCount: () => shared.towerCount,
         models: () => shared.models.state(),
+        cart: () => shared.cart,
       }),
     );
   });

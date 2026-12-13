@@ -23,6 +23,7 @@ import { LiveName } from "./LiveName";
 import { PerfProbe } from "./PerfProbe";
 import { townPlain } from "./townPlainLogic";
 import { townView } from "./townView";
+import { cartLook, cartTower } from "./cartLogic";
 import { useWorld } from "./useWorld";
 import { WorldLabel } from "./WorldLabel";
 import { YardScene } from "./YardScene";
@@ -72,6 +73,14 @@ export default function WorldPage() {
   useEffect(() => {
     shared.towerCount = town.towerCount;
   }, [town]);
+  // Mr Market's tower and look (S101-AC28): one tower a day, from the answer's own date; the browser judges no amount.
+  const cart = useMemo(() => {
+    const tower = load.kind === "ready" ? cartTower(load.world.towers, load.world.as_of) : null;
+    return { tower, look: cartLook(load.kind, tower) };
+  }, [load]);
+  useEffect(() => {
+    shared.cart = cart.look ?? "none";
+  }, [cart]);
 
   useEffect(() => {
     resetShared();
@@ -116,7 +125,7 @@ export default function WorldPage() {
             }}
             camera={{ fov: FOV, near: 0.1, far: 200, position: [0, 15, 12] }}
           >
-            <YardScene tier={tier} shadowMapSize={settings.shadowMapSize} towers={town.layout} />
+            <YardScene tier={tier} shadowMapSize={settings.shadowMapSize} towers={town.layout} cart={cart.look} />
             <CameraRig />
             <CanvasName name={canvasName(yardWords.name, shellWords.walkHint, town.practice ? shellWords.practice : undefined)} />
             <PerfProbe tier={tier} onStep={setStep} onReady={() => policy.current?.ready()} />

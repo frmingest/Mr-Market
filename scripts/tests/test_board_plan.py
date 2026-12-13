@@ -67,6 +67,10 @@ class Labels(unittest.TestCase):
         self.assertEqual(plan.notes, ["extra label wontfix"])
         self.assertEqual({c.kind for c in plan.changes}, {"label.create", "label.update"})
 
+    def test_s002_ac2_colour_case_never_plans_an_update(self):
+        plan = plan_labels([Label("spec", "1D76DB", "d")], [{"name": "spec", "color": "1d76db", "description": "d"}])
+        self.assertEqual(plan.changes, [])
+
     def test_s002_ac2_nothing_to_do_when_github_matches(self):
         plan = plan_labels([Label("spec", "1d76db", "d")], [{"name": "spec", "color": "1d76db", "description": "d"}])
         self.assertEqual((plan.changes, plan.notes), ([], []))
@@ -106,6 +110,11 @@ class Milestones(unittest.TestCase):
             self.assertFalse({"state", "due_on"} & set(change.payload), change)
             if change.kind == "milestone.update":
                 self.assertEqual(set(change.payload), {"description"})
+
+    def test_s002_ac3_two_milestones_with_one_prefix_never_make_a_third(self):
+        github = [{"number": 8, "title": "Sprint 1: copy", "description": "x"},
+                  {"number": 4, "title": "Sprint 1: Walking skeleton", "description": SPRINTS[0].description}]
+        self.assertEqual(plan_milestones(SPRINTS[:1], github).changes, [])
 
     def test_s002_ac3_missing_done_test_fails_with_its_line(self):
         _, problems = parse_sprints("roadmap.md", ROADMAP.replace("**Done test.** Faiz walks in it.", ""))
@@ -154,6 +163,10 @@ class Issues(unittest.TestCase):
             "#3 not placed: S101's Roadmap sprint row names no Sprint N",
             "#4 not placed: the roadmap has no Sprint 9 heading"])
         self.assertEqual([c.what for c in plan.changes], ["#2 add spec, area:backend"])
+
+    def test_s002_ac4_a_spec_number_must_start_a_word(self):
+        plan = self.plan(issue(3, "Bug: PASS100 fails", ("bug",)))
+        self.assertEqual((plan.changes, plan.notes), ([], []))
 
     def test_s002_ac4_pull_requests_skipped(self):
         plan = self.plan(issue(9, "S303-T1: loader", pull_request={"url": "x"}))
