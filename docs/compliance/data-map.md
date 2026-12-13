@@ -32,6 +32,7 @@ Owner of the data and of this file: Faiz. Not legal advice.
 | price point: value, currency, date, source | `price_points` (`Numeric`) | public market data | yes | yes | UNKNOWN - owner: Faiz |
 | statement line (net debt, EBITDA, interest cover, equity, total assets): value, currency, date, source; NULL means unknown | `financial_facts` (`Numeric`) | public filings | yes | yes | until deleted |
 | worth range: low, middle, high, currency, date, source, rule version | `worth_ranges` (`Numeric`) | derived | yes | yes | until deleted |
+| nightly frame: day, shape and rule versions, built-at time, and per tower its id, mood, wall, statement date, returns record, thesis flag and analysis date (each known with source and date, or fog with a reason); no price, amount, name or ticker | `world_frames` (`JSON` payload) | derived, personal (what Faiz owns, by company id) | yes (S105 compares two nights) | yes | all kept until a thinning spec (S403 plan decision 8) |
 | game state (rooms opened, settings) | `game_state` | low | yes | yes | until deleted |
 
 Today's Aladdin tables for comparison (opened 2026-12-02): `backend/app/models/holding.py`, `portfolio.py`, `account.py` (has `account_number`), `document.py`, `llm_prompt_log.py` (30 days retention default, `backend/app/config/settings.py:71`).
