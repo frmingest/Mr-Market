@@ -15,7 +15,7 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
   - `hud/GuideLine.tsx`, its CSS, the wire in `WorldPage.tsx` (decisions 6 to 8, 11).
   - e2e: the first line within 10 s; Skip by click, Enter and phone tap; other keys do not skip; reduced motion,
     live region and focus.
-- [ ] S201-T3 Walking the guide in a browser, and coming back (S201-AC18, S201-AC21, S201-AC22 e2e, S201-AC26 e2e; also opening the Plain view early ends the guide) · after: T2 · 3 h · world-builder · #N
+- [x] S201-T3 Walking the guide in a browser, and coming back (S201-AC18, S201-AC21, S201-AC22 e2e, S201-AC26 e2e; also opening the Plain view early ends the guide) · after: T2 · 3 h · world-builder · #217
   - `e2e/support/walk.ts` (decision 12); the steps by the shortest route; reloads with a seeded key; request and
     storage log; blocked storage; the saved sign-in state holds no `mm.guide` (plan risk 4).
 - [ ] S201-T4 The tap script and the yard's word count (S201-AC23 e2e, S201-AC24) · after: T3 · 2 h · world-builder · #N
