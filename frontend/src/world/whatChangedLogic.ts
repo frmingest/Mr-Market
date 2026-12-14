@@ -43,6 +43,9 @@ export interface ShownCard {
 const has = (o: object, k: unknown): boolean => typeof k === "string" && Object.prototype.hasOwnProperty.call(o, k);
 const isPick = (v: unknown): v is Pick => PICKS.includes(v as Pick);
 const isFact = (v: unknown): v is FactKey => FACTS.includes(v as FactKey);
+function isSlot(v: unknown): v is 0 | 1 | 2 {
+  return v === 0 || v === 1 || v === 2;
+}
 
 /** The UTC weekday of a `YYYY-MM-DD` day, or null when it is not a real date. Day 0 (1970-01-01) was a Thursday. */
 export function weekday(day: string | null | undefined): Weekday | null {
@@ -134,9 +137,6 @@ export interface LookStorage {
 }
 
 const browserStorage = (): LookStorage => window.localStorage;
-function isSlot(v: unknown): v is 0 | 1 | 2 {
-  return v === 0 || v === 1 || v === 2;
-}
 
 /** A stored value as a last look; anything else is no last look (so no card, S105-AC2). */
 export function parseLastLook(raw: string | null): LastLook | null {
