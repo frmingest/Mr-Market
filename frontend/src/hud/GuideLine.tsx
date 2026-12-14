@@ -1,10 +1,12 @@
 // The newcomer's guide line and its Skip button (S201-AC16, AC19, AC20, AC25; plan decisions 6 to 8, 11).
-// The rules are pure (places/practice-yard/guide.ts). This file looks at the yard 10 times a second (TowerReason
-// looks 4 times; at 4 a slow machine missed S201-AC18's 0.5 s now and then) and keeps the one browser key.
-// What the figure stands next to comes from the world page (world/nearestTower's nearKind), as hud/ may not
-// import world/. It binds no key: Skip is a native button, so no other key can skip.
+// The rules are pure (places/practice-yard/guide.ts). This file hears from the frame loop when what the figure
+// stands next to changes, and draws the new line in that same frame (S201-AC18's 0.5 s holds however slow the
+// frames are; a 100 ms poll fell behind 2-frame-a-second software GL in nightly #255). It keeps the one browser key.
+// What the figure stands next to comes from the world page (world/NearWatch), as hud/ may not import world/.
+// It binds no key: Skip is a native button, so no other key can skip.
 // No transition: the line swaps in place for everyone, so reduced motion needs no second path.
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { ended, nextStep, observe, skip, type GuideProgress, type Near, type Town } from "../places/practice-yard/guide";
 import { loadGuide, saveGuide } from "../places/practice-yard/guideStore";
 import { yardWords } from "../places/practice-yard/words";
@@ -14,11 +16,14 @@ const LINE_ID = "guide-line";
 export function GuideLine({
   town,
   nearNow,
+  watchNear,
   plainOpen,
 }: {
   town: Town;
   /** What the figure stands next to right now. */
   nearNow: () => Near;
+  /** Calls `listen` from the frame loop each time that changes; returns the call that stops it. */
+  watchNear: (listen: (near: Near) => void) => () => void;
   plainOpen: boolean;
 }) {
   const [progress, setProgress] = useState<GuideProgress>(() => loadGuide());
@@ -42,15 +47,18 @@ export function GuideLine({
   const over = ended(progress);
   useEffect(() => {
     if (over || plainOpen || town.status !== "ready") return;
-    const id = window.setInterval(() => {
-      const now = nearNow();
+    const look = (now: Near) => {
       const before = wasNear.current;
       wasNear.current = now;
       setNear(now);
       setProgress((p) => observe(p, { near: now, wasNear: before, plainOpen: false }));
-    }, 100);
-    return () => window.clearInterval(id);
-  }, [over, plainOpen, town.status, nearNow]);
+    };
+    look(nearNow());
+    // A change comes in the middle of a frame: draw the line now, not after the next frame.
+    return watchNear((now) => {
+      if (now !== wasNear.current) flushSync(() => look(now));
+    });
+  }, [over, plainOpen, town.status, nearNow, watchNear]);
 
   if (plainOpen) return null;
   const step = nextStep(progress, town, near);
