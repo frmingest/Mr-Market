@@ -37,19 +37,18 @@ async function settledStats(page: Page) {
 }
 
 /**
- * The most draws and triangles seen over `ms`, read about every 100 ms. A cap is about the worst frame, and this ends
- * on time even when something in the yard moves and the count never holds still.
+ * The most draws and triangles over `reads` readings about 200 ms apart. A cap is about the worst frame, and a fixed
+ * count of readings ends on time even when something in the yard moves and the count never holds still (on CI one
+ * reading at desktop size can itself take a second, so a time window could hold only one).
  */
-async function peakStats(page: Page, ms = 1000) {
+async function peakStats(page: Page, reads = 3) {
   let peak = { draws: 0, triangles: 0 };
-  let seen = 0;
-  for (const end = Date.now() + ms; Date.now() < end; await page.waitForTimeout(100)) {
+  for (let i = 0; i < reads; i += 1) {
+    if (i > 0) await page.waitForTimeout(200);
     const s = await drawStats(page);
     expect(s, "the hook knows the numbers; unknown is never a pass").not.toBeNull();
     peak = { draws: Math.max(peak.draws, s!.draws), triangles: Math.max(peak.triangles, s!.triangles) };
-    seen += 1;
   }
-  expect(seen, "the numbers were read more than once").toBeGreaterThan(1);
   return peak;
 }
 
@@ -129,7 +128,7 @@ async function countEverySide(page: Page, info: import("@playwright/test").TestI
     const v = (await viewOf(page))!;
     info.annotations.push({
       type: "draw-calls",
-      description: `${PLACE} ${tier}, view ${side} (yaw ${v.yaw.toFixed(0)}, tilt 20, zoom 1.6): most in 1 s ${stats.draws} of ${DRAW_CAP[tier]}, ${stats.triangles} triangles (headless count)`,
+      description: `${PLACE} ${tier}, view ${side} (yaw ${v.yaw.toFixed(0)}, tilt 20, zoom 1.6): most of 3 readings ${stats.draws} of ${DRAW_CAP[tier]}, ${stats.triangles} triangles (headless count)`,
     });
     expect(stats.draws, `${tier} draws seen from the ${side}`).toBeLessThanOrEqual(DRAW_CAP[tier]);
     expect(stats.triangles, `${tier} triangles seen from the ${side}`).toBeLessThanOrEqual(TRIANGLE_CAP);
