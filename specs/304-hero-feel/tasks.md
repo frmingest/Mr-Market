@@ -24,7 +24,7 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
   - Pure `engine/camera/viewGestures.ts` (decision 7); touch in `ViewControls.tsx`, `touch-action: none` on the
     canvas; `viewHintDesktop` and `viewHintPhone` words and the second hint line (decision 12).
   - e2e at 390 x 844 with touch: one finger turns while the stick walks; pinch zooms; the hint by tier.
-- [ ] S304-T6 Within budget from every side (S304-AC11) · after: T3 · 1 h · world-builder · #N
+- [x] S304-T6 Within budget from every side (S304-AC11) · after: T3 · 1 h · world-builder · #191
   - Scene test: turn with keys to four sides at the lowest tilt and furthest zoom; S303-AC8's caps each time.
     Measured numbers in the PR.
 - [ ] S304-T7 Faiz walks and turns the view (S304-AC12) · manual, no code PR · after: T1 to T6, deploy · 0.5 h · #N
