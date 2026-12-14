@@ -154,9 +154,14 @@ test("S303-AC8: practice-yard with models and the sample town, desktop", async (
   await countTown(page, info, "desktop");
 });
 
-test("S304-AC11: four sides, low tilt, far zoom: within the caps, desktop", async ({ page }, info) => {
-  await countTown(page, info, "desktop");
-  await countEverySide(page, info, "desktop");
+test.describe("desktop at 720 x 450", () => {
+  // Same 16:10 shape as the 1440 x 900 default, so the camera sees the same yard and the same draws; a quarter of the
+  // pixels, because software WebGL on the CI runner pays per pixel and four sides at that size ran past the limit.
+  test.use({ viewport: { width: 720, height: 450 } });
+  test("S304-AC11: four sides, low tilt, far zoom: within the caps, desktop", async ({ page }, info) => {
+    await countTown(page, info, "desktop");
+    await countEverySide(page, info, "desktop");
+  });
 });
 
 test.describe("phone at 390 px", () => {
