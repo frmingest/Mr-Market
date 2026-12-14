@@ -62,30 +62,31 @@ test("S101-AC12: no write request from the cart, and nothing stored, when the ow
   expect(await storage(page), "nothing stored by weighing").toBe(before);
 });
 
-test("S101-AC13: the cart plays no sound and shows no count, for every look", async ({ page }) => {
-  await page.addInitScript(() => {
-    const w = window as unknown as { __sounds: number; AudioContext?: unknown; Audio?: unknown };
-    w.__sounds = 0;
-    const count = (C: unknown) =>
-      typeof C === "function"
-        ? new Proxy(C as new (...a: unknown[]) => object, { construct: (t, a) => (w.__sounds++, new t(...a)) })
-        : C;
-    w.AudioContext = count(w.AudioContext);
-    w.Audio = count(w.Audio);
-  });
-  for (const mood of MOODS) {
+// One test per look: six cold loads in one test ran past the 90 s limit on the CI runner.
+for (const mood of MOODS) {
+  test(`S101-AC13: the cart plays no sound and shows no count, for ${mood}`, async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __sounds: number; AudioContext?: unknown; Audio?: unknown };
+      w.__sounds = 0;
+      const count = (C: unknown) =>
+        typeof C === "function"
+          ? new Proxy(C as new (...a: unknown[]) => object, { construct: (t, a) => (w.__sounds++, new t(...a)) })
+          : C;
+      w.AudioContext = count(w.AudioContext);
+      w.Audio = count(w.Audio);
+    });
     await serve(page, [byMood(mood)]);
     await page.goto("/");
     await worldReady(page);
     await expect.poll(() => cartLook(page)).toBe(mood);
     await page.getByRole("button", { name: "Weigh it" }).click();
     const text = await cartText(page);
-    expect(text, `${mood}: no "3 of 9" count`).not.toMatch(/\d+\s*(of|\/)\s*\d+/);
-    expect(text, `${mood}: no visits, days, streaks or reads`).not.toMatch(/\b(visit(s|ed)?|streak|days? in a row|read \d|\d+ (days|times))\b/i);
-  }
-  expect(await page.evaluate(() => (window as unknown as { __sounds: number }).__sounds), "no sound made").toBe(0);
-  expect(await page.locator("audio, video").count()).toBe(0);
-});
+    expect(text, 'no "3 of 9" count').not.toMatch(/\d+\s*(of|\/)\s*\d+/);
+    expect(text, "no visits, days, streaks or reads").not.toMatch(/\b(visit(s|ed)?|streak|days? in a row|read \d|\d+ (days|times))\b/i);
+    expect(await page.evaluate(() => (window as unknown as { __sounds: number }).__sounds), "no sound made").toBe(0);
+    expect(await page.locator("audio, video").count()).toBe(0);
+  });
+}
 
 test("S101-AC15: no world answer, mist and one line", async ({ page }) => {
   await page.route("**/api/world", (route) => route.abort("internetdisconnected"));
@@ -165,20 +166,20 @@ for (const [label, towers] of [
   });
 }
 
-test("S101-AC25: no price change in any cart string, on the slate, the panel or the Plain view", async ({ page }) => {
-  const move = /%|(^|\s)[+-]\s?\d|\b(change[ds]?|rose|fell|gain(ed|s)?|los[st]|since|daily|weekly|yesterday|up|down)\b/i;
-  for (const mood of MOODS) {
+for (const mood of MOODS) {
+  test(`S101-AC25: no price change in any cart string, on the slate, the panel or the Plain view, for ${mood}`, async ({ page }) => {
+    const move = /%|(^|\s)[+-]\s?\d|\b(change[ds]?|rose|fell|gain(ed|s)?|los[st]|since|daily|weekly|yesterday|up|down)\b/i;
     await serve(page, [byMood(mood)]);
     await page.goto("/");
     await worldReady(page);
     await expect.poll(() => cartLook(page)).toBe(mood);
     await page.getByRole("button", { name: "Weigh it" }).click();
-    expect(await cartText(page), `${mood}: slate and panel`).not.toMatch(move);
+    expect(await cartText(page), "slate and panel").not.toMatch(move);
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Plain view" }).click();
-    expect(await page.getByTestId("cart-plain").innerText(), `${mood}: Plain view`).not.toMatch(move);
-  }
-});
+    expect(await page.getByTestId("cart-plain").innerText(), "Plain view").not.toMatch(move);
+  });
+}
 
 test("S101-AC26: sample mode, one Practice marker; the cart works as on real numbers", async ({ page }) => {
   await page.goto("/");
