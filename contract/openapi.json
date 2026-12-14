@@ -57,6 +57,225 @@
         "title": "Fact",
         "type": "object"
       },
+      "FrameEntry": {
+        "additionalProperties": false,
+        "properties": {
+          "analysis_date": {
+            "$ref": "#/components/schemas/FrameFact"
+          },
+          "mood": {
+            "$ref": "#/components/schemas/FrameMood"
+          },
+          "returns_record": {
+            "$ref": "#/components/schemas/FrameFact"
+          },
+          "statement_date": {
+            "$ref": "#/components/schemas/FrameFact"
+          },
+          "thesis_flag": {
+            "$ref": "#/components/schemas/FrameFact"
+          },
+          "tower": {
+            "title": "Tower",
+            "type": "string"
+          },
+          "wall": {
+            "$ref": "#/components/schemas/FrameFact"
+          }
+        },
+        "required": [
+          "tower",
+          "mood",
+          "wall",
+          "statement_date",
+          "returns_record",
+          "thesis_flag",
+          "analysis_date"
+        ],
+        "title": "FrameEntry",
+        "type": "object"
+      },
+      "FrameFact": {
+        "additionalProperties": false,
+        "description": "One fact of a tower on one night: known (value, source, as-of) or fog (reason).",
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "title": "FrameFact",
+        "type": "object"
+      },
+      "FrameMood": {
+        "additionalProperties": false,
+        "description": "Mr Market's mood that night. The four moods are known; Masked and Asleep are fog.",
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source"
+          },
+          "value": {
+            "enum": [
+              "gloomy",
+              "glum",
+              "cheery",
+              "giddy",
+              "masked",
+              "asleep"
+            ],
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "title": "FrameMood",
+        "type": "object"
+      },
+      "FrameRules": {
+        "additionalProperties": false,
+        "properties": {
+          "mood": {
+            "title": "Mood",
+            "type": "string"
+          },
+          "world_rules": {
+            "title": "World Rules",
+            "type": "string"
+          }
+        },
+        "required": [
+          "world_rules",
+          "mood"
+        ],
+        "title": "FrameRules",
+        "type": "object"
+      },
+      "FrameV1": {
+        "additionalProperties": false,
+        "properties": {
+          "day": {
+            "format": "date",
+            "title": "Day",
+            "type": "string"
+          },
+          "entries": {
+            "items": {
+              "$ref": "#/components/schemas/FrameEntry"
+            },
+            "title": "Entries",
+            "type": "array"
+          },
+          "frame_version": {
+            "const": "frame_v1",
+            "enum": [
+              "frame_v1"
+            ],
+            "title": "Frame Version",
+            "type": "string"
+          },
+          "rules_version": {
+            "$ref": "#/components/schemas/FrameRules"
+          }
+        },
+        "required": [
+          "frame_version",
+          "day",
+          "rules_version",
+          "entries"
+        ],
+        "title": "FrameV1",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
       "MoneyFact": {
         "additionalProperties": false,
         "description": "An amount (decimal string) and its currency.",
@@ -369,6 +588,46 @@
         "title": "Tower",
         "type": "object"
       },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
       "WorldStateV1": {
         "additionalProperties": false,
         "properties": {
@@ -433,6 +692,70 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/frames/latest": {
+      "get": {
+        "operationId": "get_latest_frame_api_frames_latest_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FrameV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No snapshot: none yet, none that night, or sample mode"
+          }
+        },
+        "summary": "Get Latest Frame"
+      }
+    },
+    "/api/frames/{day}": {
+      "get": {
+        "operationId": "get_frame_api_frames__day__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "day",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "Day",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FrameV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No snapshot: none yet, none that night, or sample mode"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Frame"
+      }
+    },
     "/api/world": {
       "get": {
         "operationId": "get_world_api_world_get",

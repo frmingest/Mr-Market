@@ -1,9 +1,9 @@
-"""Write or check `contract/openapi.json`, the fixed shape of the world answer (S401-AC2).
+"""Write or check `contract/openapi.json`, the fixed shape of the world answer (S401-AC2) and the frames (S403).
 
     python -m scripts.export_openapi           write the file
     python -m scripts.export_openapi --check   exit 1 if the file is not what the code gives now
 
-The document holds the world route only, built from its own router: no settings, no database, no secret is read.
+The document holds the world and frame routes only, built from its own router: no settings, no database, no secret is read.
 Keys are sorted and the text ends with one newline, so the same code always gives the same bytes.
 """
 
@@ -16,6 +16,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
+from app.api import frames as frames_api
 from app.api import world as world_api
 
 CONTRACT = Path(__file__).resolve().parents[2] / "contract" / "openapi.json"
@@ -24,6 +25,7 @@ CONTRACT = Path(__file__).resolve().parents[2] / "contract" / "openapi.json"
 def build_contract() -> str:
     application = FastAPI(title="Mr Market world", version="1")
     application.include_router(world_api.router)
+    application.include_router(frames_api.router)
     return (
         json.dumps(application.openapi(), indent=2, sort_keys=True, ensure_ascii=False)
         + "\n"

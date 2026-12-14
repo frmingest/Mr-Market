@@ -1,6 +1,6 @@
 """The statement watcher (S401-T5 writes, S402-T3 reads): a listener on every SQL statement an engine runs.
 
-Default: fails any INSERT, UPDATE or DELETE that names a world-facts table as a whole word.
+Default: fails any INSERT, UPDATE or DELETE that names a world-facts or frame table as a whole word.
 `reads=True`: fails any statement at all that names one, selects included (S402-AC6).
 S901's session bookkeeping uses the sessions table, which is not a world table, so it passes either way.
 """
@@ -14,9 +14,11 @@ from sqlalchemy import event
 from sqlalchemy.engine import Engine
 
 from app.models.world_facts import WORLD_TABLES
+from app.models.world_frames import FRAME_TABLES
 
 _WRITE = re.compile(r"^\s*(INSERT|UPDATE|DELETE)\b", re.IGNORECASE)
-_WORDS = re.compile(r"\b(" + "|".join(WORLD_TABLES) + r")\b", re.IGNORECASE)
+_WATCHED = WORLD_TABLES + FRAME_TABLES  # S403: the frame table is watched too
+_WORDS = re.compile(r"\b(" + "|".join(_WATCHED) + r")\b", re.IGNORECASE)
 
 
 def names_world_table(statement: str) -> bool:
