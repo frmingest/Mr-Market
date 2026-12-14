@@ -9,7 +9,7 @@ Which lines are still to come, and when, is in `tasks.md` (section "AC coverage"
 ## Lines
 
 - S601-AC4, 2026-12-14, Faiz (his sign-off is merging the PR that adds this line; recorded by Claude): the first five
-  task pull requests merged after S601-T10 (PR #147, merged 2026-12-11 04:59 UTC), each timed from the push that
+  task pull requests merged after S601-T10, the last S601 code task (PR #147, merged 2026-12-11 04:59 UTC), each timed from the push that
   started its last CI run (the run's start) to the "CI passed" job's end, read from the run's jobs through the
   GitHub API. Median 3 min 0 s (target under 10); slowest 6 min 54 s (limit 12). No shard was split, no cap raised.
 
