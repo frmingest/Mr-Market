@@ -120,3 +120,8 @@ test("S304-AC7: scrolling the wheel comes closer (up) or steps back (down), and 
   await expect.poll(async () => (await viewOf(page))?.zoom ?? 1, { message: "a long scroll down stops at 1.6" }).toBe(1.6);
   expect(await page.evaluate(() => [window.scrollX, window.scrollY]), "the page does not scroll").toEqual([0, 0]);
 });
+
+test("S304-AC10: on desktop the hint names the wheel and the view keys", async ({ page, taps }) => {
+  await taps.coldLoad("/");
+  await expect(page.locator(".world-hint")).toContainText("Hold the wheel and drag to look around (Q, E, R, F). Scroll to come closer (+, -).");
+});

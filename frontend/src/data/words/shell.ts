@@ -2,6 +2,9 @@
 export const shellWords = {
   plainView: "Plain view",
   walkHint: "Walk with the arrow keys or the stick.",
+  // S304-AC10: the view's controls and keys, by tier.
+  viewHintDesktop: "Hold the wheel and drag to look around (Q, E, R, F). Scroll to come closer (+, -).",
+  viewHintPhone: "Drag the yard to look around. Pinch to come closer.",
   overlay: { draws: "draw calls", triangles: "triangles", fps: "fps" },
   // S302-AC5: on screen the whole time the town is made up.
   practice: "Practice",

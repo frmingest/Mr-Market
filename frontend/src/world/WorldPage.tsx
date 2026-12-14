@@ -67,6 +67,7 @@ export default function WorldPage() {
   const [step, setStep] = useState(0);
   const tier = useMemo(() => chooseTier({ coarsePointer: window.matchMedia("(pointer: coarse)").matches }), []);
   const settings = tierSettings(tier, step, window.devicePixelRatio);
+  const viewHint = tier === "phone" ? shellWords.viewHintPhone : shellWords.viewHintDesktop;
 
   const [armed, setArmed] = useState(false);
   const [open, setOpen] = useState<View>("yard");
@@ -116,7 +117,11 @@ export default function WorldPage() {
   const yard = (
     <main className="world">
       <WorldLabel name={yardWords.name} />
-      <p className="world-hint">{shellWords.walkHint}</p>
+      <p className="world-hint">
+        {shellWords.walkHint}
+        <br />
+        {viewHint}
+      </p>
       {town.line ? (
         <p className="world-town-line" data-testid="town-line">
           {town.line}
@@ -138,7 +143,7 @@ export default function WorldPage() {
             <YardScene tier={tier} shadowMapSize={settings.shadowMapSize} towers={town.layout} cart={cart.look} />
             <CameraRig />
             <ViewControls />
-            <CanvasName name={canvasName(yardWords.name, shellWords.walkHint, town.practice ? shellWords.practice : undefined)} />
+            <CanvasName name={canvasName(yardWords.name, `${shellWords.walkHint} ${viewHint}`, town.practice ? shellWords.practice : undefined)} />
             <PerfProbe tier={tier} onStep={setStep} onReady={() => policy.current?.ready()} />
           </Canvas>
         </StartGuard>

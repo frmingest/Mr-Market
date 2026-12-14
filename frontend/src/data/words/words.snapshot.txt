@@ -8,6 +8,8 @@ places/practice-yard/words.ts guide.plain: Open the Plain view to see every towe
 places/practice-yard/words.ts guide.skip: Skip
 data/words/shell.ts plainView: Plain view
 data/words/shell.ts walkHint: Walk with the arrow keys or the stick.
+data/words/shell.ts viewHintDesktop: Hold the wheel and drag to look around (Q, E, R, F). Scroll to come closer (+, -).
+data/words/shell.ts viewHintPhone: Drag the yard to look around. Pinch to come closer.
 data/words/shell.ts overlay.draws: draw calls
 data/words/shell.ts overlay.triangles: triangles
 data/words/shell.ts overlay.fps: fps

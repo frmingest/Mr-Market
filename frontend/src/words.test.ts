@@ -28,6 +28,11 @@ describe("words", () => {
     expect(shellWords.walkHint).toBe("Walk with the arrow keys or the stick.");
     expect(shellWords.plainView).toBe("Plain view");
   });
+  it("S304-AC10: the view hints name the controls and their keys, by tier", () => {
+    expect(shellWords.viewHintDesktop).toBe("Hold the wheel and drag to look around (Q, E, R, F). Scroll to come closer (+, -).");
+    expect(shellWords.viewHintPhone).toBe("Drag the yard to look around. Pinch to come closer.");
+    for (const k of ["Q", "E", "R", "F", "+", "-"]) expect(shellWords.viewHintDesktop).toContain(k);
+  });
   it("S301-AC4: the overlay labels are draw calls, triangles and fps", () => {
     expect(shellWords.overlay).toEqual({ draws: "draw calls", triangles: "triangles", fps: "fps" });
   });
