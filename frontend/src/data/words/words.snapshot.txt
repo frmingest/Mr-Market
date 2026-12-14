@@ -59,3 +59,44 @@ data/words/cart.ts weigh.noPrice: Price: {reason}
 data/words/cart.ts weigh.noWorth: Worth guesses: {reason}
 data/words/cart.ts weigh.noDate: date not stored
 data/words/cart.ts weigh.noReason: not known
+data/words/whatChanged.ts question: He was {was} on {weekday}. Now he's {now}. What changed?
+data/words/whatChanged.ts answers.price: Only the price
+data/words/whatChanged.ts answers.business: The business
+data/words/whatChanged.ts answers.fog: Can't tell yet
+data/words/whatChanged.ts close: Close
+data/words/whatChanged.ts moods.gloomy: Gloomy
+data/words/whatChanged.ts moods.glum: Glum
+data/words/whatChanged.ts moods.cheery: Cheery
+data/words/whatChanged.ts moods.giddy: Giddy
+data/words/whatChanged.ts weekdays.sunday: Sunday
+data/words/whatChanged.ts weekdays.monday: Monday
+data/words/whatChanged.ts weekdays.tuesday: Tuesday
+data/words/whatChanged.ts weekdays.wednesday: Wednesday
+data/words/whatChanged.ts weekdays.thursday: Thursday
+data/words/whatChanged.ts weekdays.friday: Friday
+data/words/whatChanged.ts weekdays.saturday: Saturday
+data/words/whatChanged.ts caught: Caught it: {what}
+data/words/whatChanged.ts missed: Missed: {what}
+data/words/whatChanged.ts what.price: only the price moved.
+data/words/whatChanged.ts what.fog: too foggy to tell.
+data/words/whatChanged.ts what.same: its walls are the same as {weekday}.
+data/words/whatChanged.ts what.wall: its walls went {value}.
+data/words/whatChanged.ts what.returnsRecord: its returns record went {value}.
+data/words/whatChanged.ts what.newReport: a new report landed.
+data/words/whatChanged.ts what.thesisFlag: its thesis flag is not what it was.
+data/words/whatChanged.ts what.newAnalysis: a new analysis landed.
+data/words/whatChanged.ts what.intoFog.wall: its walls went into fog.
+data/words/whatChanged.ts what.intoFog.returnsRecord: its returns record went into fog.
+data/words/whatChanged.ts what.intoFog.statementDate: its report date went into fog.
+data/words/whatChanged.ts what.intoFog.thesisFlag: its thesis flag went into fog.
+data/words/whatChanged.ts what.intoFog.analysisDate: its analysis date went into fog.
+data/words/whatChanged.ts what.otherWord.wall: its walls are not what they were.
+data/words/whatChanged.ts what.otherWord.returnsRecord: its returns record is not what it was.
+data/words/whatChanged.ts walls.basalt: basalt
+data/words/whatChanged.ts walls.granite: granite
+data/words/whatChanged.ts walls.brick: brick
+data/words/whatChanged.ts walls.timber: timber
+data/words/whatChanged.ts walls.rotted: rotted
+data/words/whatChanged.ts returnsTiers.strong: Strong
+data/words/whatChanged.ts returnsTiers.mixed: Mixed
+data/words/whatChanged.ts returnsTiers.thin: Thin
