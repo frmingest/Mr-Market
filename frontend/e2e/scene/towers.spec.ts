@@ -36,6 +36,23 @@ async function settledStats(page: Page) {
   return stats!;
 }
 
+/**
+ * The most draws and triangles seen over `ms`, read about every 100 ms. A cap is about the worst frame, and this ends
+ * on time even when something in the yard moves and the count never holds still.
+ */
+async function peakStats(page: Page, ms = 1000) {
+  let peak = { draws: 0, triangles: 0 };
+  let seen = 0;
+  for (const end = Date.now() + ms; Date.now() < end; await page.waitForTimeout(100)) {
+    const s = await drawStats(page);
+    expect(s, "the hook knows the numbers; unknown is never a pass").not.toBeNull();
+    peak = { draws: Math.max(peak.draws, s!.draws), triangles: Math.max(peak.triangles, s!.triangles) };
+    seen += 1;
+  }
+  expect(seen, "the numbers were read more than once").toBeGreaterThan(1);
+  return peak;
+}
+
 type View = { yaw: number; pitch: number; zoom: number };
 /** Done when the view's `field` sits inside any of the closed ranges. Plain data, so the page's CSP needs no eval. */
 type Mark = { field: keyof View; ranges: Array<[number, number]> };
@@ -58,26 +75,61 @@ async function holdUntil(page: Page, key: string, done: Mark, what: string) {
   expect(await viewOf(page), what).not.toBeNull();
 }
 
+/** The middle of the canvas, where a drag or a wheel lands on the yard. */
+async function canvasMiddle(page: Page) {
+  const box = (await page.locator("canvas").boundingBox())!;
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+/** A 300 px wheel-button drag to the left: at 0.3 degrees a pixel, the camera swings a quarter turn right (yaw +90). */
+async function quarterTurnLeft(page: Page, at: { x: number; y: number }, reached: Mark, side: string) {
+  await page.mouse.move(at.x + 150, at.y);
+  await page.mouse.down({ button: "middle" });
+  await page.mouse.move(at.x - 150, at.y, { steps: 5 });
+  await page.mouse.up({ button: "middle" });
+  await expect
+    .poll(async () => {
+      const v = await viewOf(page);
+      return v !== null && reached.ranges.some(([lo, hi]) => v[reached.field] >= lo && v[reached.field] <= hi);
+    }, { message: `a drag turns the view to the ${side}` })
+    .toBe(true);
+}
+
 /**
  * S304-AC11: the view turned to each of four sides at the lowest tilt and the furthest zoom; S303-AC8's caps each time.
- * Turning is by Q at 90 degrees a second, so each side is a quarter turn on from the last.
+ * On desktop the wheel button and the wheel do it: a drag turns at once, whatever the frame rate (software WebGL at
+ * desktop size is slow, and a held key turns by the frame). The phone has no mouse, so it holds Q at 90 degrees a
+ * second. Either way each side is a quarter turn on from the last.
  */
 async function countEverySide(page: Page, info: import("@playwright/test").TestInfo, tier: Tier) {
-  await holdUntil(page, "KeyF", { field: "pitch", ranges: [[20, 20]] }, "F lowers the camera to 20 degrees");
-  await holdUntil(page, "Minus", { field: "zoom", ranges: [[1.6, 1.6]] }, "- steps back to 1.6");
+  const mouse = tier === "desktop" ? await canvasMiddle(page) : null;
+  if (mouse) {
+    await page.mouse.move(mouse.x, mouse.y);
+    await page.mouse.wheel(0, 5000);
+    await page.mouse.down({ button: "middle" });
+    await page.mouse.move(mouse.x, mouse.y - 200, { steps: 5 });
+    await page.mouse.up({ button: "middle" });
+    await expect.poll(() => viewOf(page), { message: "the wheel steps back to 1.6; a drag up lowers the camera to 20" }).toEqual(
+      expect.objectContaining({ pitch: 20, zoom: 1.6 }),
+    );
+  } else {
+    await holdUntil(page, "KeyF", { field: "pitch", ranges: [[20, 20]] }, "F lowers the camera to 20 degrees");
+    await holdUntil(page, "Minus", { field: "zoom", ranges: [[1.6, 1.6]] }, "- steps back to 1.6");
+  }
   const sides: Array<[string, Mark | null]> = [
     ["behind", null],
-    ["left", { field: "yaw", ranges: [[90, 180]] }],
-    ["front", { field: "yaw", ranges: [[179, 180], [-180, -90]] }],
-    ["right", { field: "yaw", ranges: [[-90, -1]] }],
+    ["left", { field: "yaw", ranges: [[89, 180]] }],
+    ["front", { field: "yaw", ranges: [[179, 180], [-180, -91]] }],
+    ["right", { field: "yaw", ranges: [[-91, -1]] }],
   ];
   for (const [side, reached] of sides) {
-    if (reached) await holdUntil(page, "KeyQ", reached, `Q turns the view to the ${side}`);
-    const stats = await settledStats(page);
+    if (reached && mouse) await quarterTurnLeft(page, mouse, reached, side);
+    else if (reached) await holdUntil(page, "KeyQ", reached, `Q turns the view to the ${side}`);
+    const stats = await peakStats(page);
     const v = (await viewOf(page))!;
     info.annotations.push({
       type: "draw-calls",
-      description: `${PLACE} ${tier}, view ${side} (yaw ${v.yaw.toFixed(0)}, tilt 20, zoom 1.6): ${stats.draws} of ${DRAW_CAP[tier]}, ${stats.triangles} triangles (headless count)`,
+      description: `${PLACE} ${tier}, view ${side} (yaw ${v.yaw.toFixed(0)}, tilt 20, zoom 1.6): most in 1 s ${stats.draws} of ${DRAW_CAP[tier]}, ${stats.triangles} triangles (headless count)`,
     });
     expect(stats.draws, `${tier} draws seen from the ${side}`).toBeLessThanOrEqual(DRAW_CAP[tier]);
     expect(stats.triangles, `${tier} triangles seen from the ${side}`).toBeLessThanOrEqual(TRIANGLE_CAP);
