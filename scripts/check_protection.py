@@ -116,8 +116,13 @@ def _get_json(fetch, url: str):
         raise Unreadable(f"GitHub's answer for {url} is not JSON") from exc
 
 
-def check(fetch, repo: str) -> Verdict:
-    """Fetch both answers with `fetch(url) -> (status, body_text)`, then judge them."""
+def check(fetch, repo: str, public_fetch=None) -> Verdict:
+    """Fetch both answers with `fetch(url) -> (status, body_text)`, then judge them.
+
+    The workflow's own token is not an admin, and GitHub leaves `bypass_actors` out of a rule set answered to it (the
+    first nightly run, 2026-12-14). The repository is public, so a rule set answered without it is read again with
+    `public_fetch` (no token), which does list them. Still missing, or that read fails: unknown, never "on".
+    """
     try:
         rules = _get_json(fetch, f"{API}/repos/{repo}/rules/branches/main")
         if not isinstance(rules, list):
@@ -126,7 +131,11 @@ def check(fetch, repo: str) -> Verdict:
         for rule in rules:
             rid = str(_need(rule, "ruleset_id", "a rule"))
             if rid not in rulesets:
-                rulesets[rid] = _get_json(fetch, f"{API}/repos/{repo}/rulesets/{rid}")
+                url = f"{API}/repos/{repo}/rulesets/{rid}"
+                rs = _get_json(fetch, url)
+                if isinstance(rs, dict) and "bypass_actors" not in rs and public_fetch is not None:
+                    rs = _get_json(public_fetch, url)
+                rulesets[rid] = rs
     except Unreadable as exc:
         return Verdict(unknown=str(exc))
     return judge(rules, rulesets)
@@ -148,14 +157,16 @@ def github(token: str | None):
     return fetch
 
 
-def main(argv=None, fetch=None) -> int:
+def main(argv=None, fetch=None, public_fetch=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY") or "frmingest/Mr-Market")
     args = parser.parse_args(argv)
     if not re.fullmatch(r"[\w.-]+/[\w.-]+", args.repo):
         print(f"protection unknown: --repo {args.repo!r} is not owner/name")
         return 1
-    verdict = check(fetch or github(os.environ.get("GH_TOKEN")), args.repo)
+    if fetch is None:
+        fetch, public_fetch = github(os.environ.get("GH_TOKEN")), public_fetch or github(None)
+    verdict = check(fetch, args.repo, public_fetch)
     if verdict.unknown:
         print(f"protection unknown: {verdict.unknown}")
         return 1
