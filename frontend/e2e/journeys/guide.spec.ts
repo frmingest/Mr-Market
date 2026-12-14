@@ -1,5 +1,5 @@
 import { FAKE_API } from "../../playwright.auth";
-import { expect, test, towerCount, worldReady } from "../support/fixtures";
+import { expect, seedSave, test, towerCount, worldReady } from "../support/fixtures";
 
 /**
  * S201-AC1, AC16, AC19, AC20 and AC25: the newcomer's guide line and its Skip button in the yard (S201-T2).
@@ -125,4 +125,33 @@ test.describe("reduced motion and a screen reader", () => {
     expect(box.width, "Skip is at least a 44 px target").toBeGreaterThanOrEqual(44);
     expect(box.height).toBeGreaterThanOrEqual(44);
   });
+});
+
+/** Words a person sees on the page: the visible text, split on spaces. */
+async function visibleWords(page: import("@playwright/test").Page): Promise<string[]> {
+  return (await page.locator("body").innerText()).split(/\s+/).filter((w) => w.length > 0);
+}
+
+test("S201-AC23: the guide adds 6 words or fewer to the cold-load yard @phone", async ({ page, browser }, info) => {
+  await page.goto("/");
+  await worldReady(page);
+  await expect(line(page)).toHaveText(FIRST);
+  await expect.poll(() => towerCount(page)).toBe(30);
+  const withGuide = await visibleWords(page);
+
+  // The same yard for a browser that skipped the guide: a fresh context with the skip saved, same sign-in.
+  const other = await browser.newContext({ storageState: await page.context().storageState(), viewport: page.viewportSize(), hasTouch: info.project.use.hasTouch, isMobile: info.project.use.isMobile });
+  const plain = await other.newPage();
+  await seedSave(plain, KEY, { v: 1, done: [], skipped: true });
+  await plain.goto("/");
+  await worldReady(plain);
+  await expect.poll(() => towerCount(plain)).toBe(30);
+  await expect(plain.getByRole("button", { name: "Skip" })).toHaveCount(0);
+  const without = await visibleWords(plain);
+  await other.close();
+
+  const added = withGuide.length - without.length;
+  info.annotations.push({ type: "words", description: `cold-load yard: ${withGuide.length} words with the guide, ${without.length} without` });
+  expect(added, `the guide added: ${withGuide.join(" ")}`).toBeLessThanOrEqual(6);
+  expect(added, "the guide's line and Skip are counted").toBeGreaterThan(0);
 });
