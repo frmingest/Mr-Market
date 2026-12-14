@@ -57,3 +57,9 @@ export function nextStep(progress: GuideProgress, town: Town, near: Near): Step 
   }
   return null;
 }
+
+/** The guide is over: skipped, or the Plain view was opened (S201-AC17, AC19). */
+export const ended = (p: GuideProgress): boolean => p.skipped || p.done.includes("plain");
+
+/** Skip: the guide goes for good; the steps done stay as they were (S201-AC19). */
+export const skip = (p: GuideProgress): GuideProgress => (p.skipped ? p : { done: p.done, skipped: true });

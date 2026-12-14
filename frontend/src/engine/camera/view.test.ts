@@ -14,6 +14,7 @@ import {
   resetView,
   setViewKey,
   viewKeyOf,
+  wheelPixels,
   wheelZoom,
 } from "./view";
 
@@ -138,6 +139,12 @@ describe("view", () => {
     const p = newView();
     pinchZoom(p, 100, 125);
     expect(p.zoom).toBeCloseTo(0.8, 9);
+  });
+
+  it("S304-AC7: wheel lines and pages count as 16 and 400 pixels", () => {
+    expect(wheelPixels(-100, 0)).toBe(-100);
+    expect(wheelPixels(3, 1)).toBe(48);
+    expect(wheelPixels(-1, 2)).toBe(-400);
   });
 
   it("S304-AC7: a wheel or pinch that is not a usable number changes nothing", () => {
