@@ -68,5 +68,10 @@ describe("S306 run pace", () => {
     expect(heroClip(RUN_SPEED, false).clip).toBe("Running_A");
     expect(heroPace("Running_A", RUN_SPEED)).toBeCloseTo(RUN_SPEED / CLIP_SPEED.Running_A, 9);
     expect(heroPace("Running_A", RUN_SPEED)).toBeLessThan(PACE_MAX);
+    // Any run speed up to 6 m/s: the pace follows the ground and never reaches the hold.
+    for (const v of [RUN_FROM, 2, 3, 4, 5, RUN_SPEED]) {
+      expect(heroPace("Running_A", v)).toBeCloseTo(v / CLIP_SPEED.Running_A, 9);
+      expect(heroPace("Running_A", v)).toBeLessThan(PACE_MAX);
+    }
   });
 });

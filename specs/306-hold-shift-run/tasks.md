@@ -12,7 +12,7 @@ A box is ticked in the task's own PR. No task edits `ci.yml` or `.claude/`.
     `topSpeed(keys.run)` in `world/Walker.tsx` (plan decisions 1 to 3).
   - Pace test against `PACE_MAX` (decision 4); `runHintDesktop` words, snapshot, words test, the desktop canvas
     name and its S301-AC7 pattern (decision 5).
-  - e2e on desktop: one second of Shift and up covers at least 1.2 times the ground of up alone.
+  - e2e on desktop: one second of Shift and up covers at least 1.2 times the ground of a walk alone (arrow key, no Shift).
 - [ ] S306-T2 Faiz runs round the yard (S306-AC6) · manual, no code PR · after: T1, deploy · 0.25 h · #257
   - Faiz's look-and-judge line in `evidence.md`.
 
