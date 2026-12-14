@@ -19,6 +19,7 @@ import { yardWords } from "../places/practice-yard/words";
 import { CanvasName } from "./CanvasName";
 import { TowerReason } from "./TowerReason";
 import { CameraRig, FOV } from "./CameraRig";
+import { ViewControls } from "./ViewControls";
 import { canvasName } from "./accessLogic";
 import { installTestHook, resetShared, shared } from "./hookBridge";
 import { LiveName } from "./LiveName";
@@ -131,6 +132,7 @@ export default function WorldPage() {
           >
             <YardScene tier={tier} shadowMapSize={settings.shadowMapSize} towers={town.layout} cart={cart.look} />
             <CameraRig />
+            <ViewControls />
             <CanvasName name={canvasName(yardWords.name, shellWords.walkHint, town.practice ? shellWords.practice : undefined)} />
             <PerfProbe tier={tier} onStep={setStep} onReady={() => policy.current?.ready()} />
           </Canvas>
