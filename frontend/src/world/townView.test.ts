@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { WorldState } from "../api/world";
-import { townView } from "./townView";
+import { guideTown, townView } from "./townView";
 
 const sample: WorldState = JSON.parse(
   readFileSync(new URL("../../../fixtures/worlds/sample-town.json", import.meta.url), "utf8"),
@@ -47,5 +47,30 @@ describe("town view", () => {
   it("sample mode is marked practice; real mode is not", () => {
     expect(townView({ kind: "ready", world: sample }).practice).toBe(true);
     expect(townView({ kind: "ready", world: { ...sample, mode: "real" } }).practice).toBe(false);
+  });
+
+  it("S201-AC17: the town says whether any clear tower and any fog tower stand", () => {
+    const fog = { value: null, reason: "no price" };
+    const known = sample.towers[0]!;
+    const mixed = { ...sample, towers: [known, { ...known, id: "F", size: fog }] };
+    expect(townView({ kind: "ready", world: mixed })).toMatchObject({ anyClear: true, anyFog: true });
+    expect(townView({ kind: "ready", world: { ...sample, towers: [known] } })).toMatchObject({ anyClear: true, anyFog: false });
+    expect(townView({ kind: "ready", world: { ...sample, towers: [{ ...known, size: fog }] } })).toMatchObject({ anyClear: false, anyFog: true });
+    for (const load of [{ kind: "pending" }, { kind: "failed" }] as const) {
+      expect(townView(load)).toMatchObject({ anyClear: false, anyFog: false });
+    }
+  });
+});
+
+describe("the town as the guide sees it", () => {
+  const seen = (load: Parameters<typeof townView>[0]) => guideTown(load, townView(load));
+  it("S201-AC17: pending and signed out are loading, a failed answer is failed", () => {
+    expect(seen({ kind: "pending" }).status).toBe("loading");
+    expect(seen({ kind: "signedOut" }).status).toBe("loading");
+    expect(seen({ kind: "failed" }).status).toBe("failed");
+  });
+  it("S201-AC17: no towers is empty; the sample town is ready with clear and fog towers", () => {
+    expect(seen({ kind: "ready", world: withTowers(0) }).status).toBe("empty");
+    expect(seen({ kind: "ready", world: sample })).toEqual({ status: "ready", anyClear: true, anyFog: true });
   });
 });

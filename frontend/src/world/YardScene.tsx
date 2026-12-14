@@ -6,16 +6,36 @@ import type { Tier } from "../engine/tier/tier";
 import { dressingBoxes } from "../places/practice-yard/dressing";
 import { yardPlan } from "../places/practice-yard/plan";
 import { yardBoxes } from "./colliders";
+import type { CartLook } from "./cartLogic";
 import { Dressing } from "./Dressing";
+import { MrMarket } from "./MrMarket";
 import type { TowerLayout } from "./towerLayout";
 import { Towers } from "./Towers";
 import { Walker } from "./Walker";
 
 const BOX_HEIGHT = 1.5;
 
-export function YardScene({ tier, shadowMapSize, towers }: { tier: Tier; shadowMapSize: 0 | 1024; towers: TowerLayout }) {
+/** The cart's footprint from the yard plan (S101 plan decision 6), as a mover box. */
+function cartCollider() {
+  const c = yardPlan.cart;
+  return { minX: c.x - c.w / 2, maxX: c.x + c.w / 2, minZ: c.z - c.d / 2, maxZ: c.z + c.d / 2 };
+}
+
+export function YardScene({
+  tier,
+  shadowMapSize,
+  towers,
+  cart = null,
+}: {
+  tier: Tier;
+  shadowMapSize: 0 | 1024;
+  towers: TowerLayout;
+  /** Mr Market's look (S101); null before the world answer, so no cart and no cart collider yet. */
+  cart?: CartLook | null;
+}) {
   const boxes = useMemo(() => yardBoxes(yardPlan), []);
-  const walkBoxes = useMemo(() => [...boxes, ...towers.boxes, ...dressingBoxes()], [boxes, towers]);
+  const cartBox = cart !== null && cart !== "unreachable";
+  const walkBoxes = useMemo(() => [...boxes, ...towers.boxes, ...dressingBoxes(), ...(cartBox ? [cartCollider()] : [])], [boxes, towers, cartBox]);
   const solid = boxes.length - 4; // the plan's own boxes come first; the four walls follow
   const sun = shadowMapSize > 0;
   return (
@@ -53,6 +73,7 @@ export function YardScene({ tier, shadowMapSize, towers }: { tier: Tier; shadowM
       })}
       <Towers placed={towers.placed} shadows={tier === "desktop"} />
       <Dressing shadows={tier === "desktop"} />
+      <MrMarket look={cart} shadows={tier === "desktop"} />
       <Walker boxes={walkBoxes} blobShadow={tier === "phone"} />
     </>
   );

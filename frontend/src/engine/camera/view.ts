@@ -131,6 +131,15 @@ export function keyView(v: View, k: ViewKeys, dt: number): View {
   return v;
 }
 
+/** WheelEvent.deltaMode 1 (lines) and 2 (pages) in pixels. */
+export const WHEEL_LINE_PX = 16;
+export const WHEEL_PAGE_PX = 400;
+
+/** A wheel event's deltaY in pixels, whatever its deltaMode (0 pixels, 1 lines, 2 pages). */
+export function wheelPixels(deltaY: number, deltaMode: number): number {
+  return deltaMode === 1 ? deltaY * WHEEL_LINE_PX : deltaMode === 2 ? deltaY * WHEEL_PAGE_PX : deltaY;
+}
+
 /** A wheel scroll of `deltaY` pixels (WheelEvent.deltaY): up (negative) comes closer. */
 export function wheelZoom(v: View, deltaY: number): View {
   if (!Number.isFinite(deltaY)) return v;

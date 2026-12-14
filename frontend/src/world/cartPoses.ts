@@ -26,7 +26,7 @@ const pose = (p: CartPose): CartPose => Object.freeze({ ...p, props: Object.free
 
 export const CART_POSES: Readonly<Record<MoodValue, CartPose>> = Object.freeze({
   gloomy: pose({ bodyLean: 0.5, headDown: 0.5, arms: "down", onCart: false, hidden: false, props: ["rainCloud"], scale: "worth" }),
-  glum: pose({ bodyLean: 0.15, headDown: 0.6, arms: "pockets", onCart: false, hidden: false, props: [], scale: "worth" }),
+  glum: pose({ bodyLean: 0.2, headDown: 0.85, arms: "pockets", onCart: false, hidden: false, props: [], scale: "worth" }),
   cheery: pose({ bodyLean: 0, headDown: -0.1, arms: "akimbo", onCart: false, hidden: false, props: ["whistleNote"], scale: "price" }),
   giddy: pose({ bodyLean: -0.1, headDown: -0.3, arms: "raised", onCart: true, hidden: false, props: ["jugglingBalls"], scale: "price" }),
   masked: pose({ bodyLean: 0, headDown: 0, arms: "folded", onCart: false, hidden: false, props: ["mask", "mistPan"], scale: "level" }),

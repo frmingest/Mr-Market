@@ -8,21 +8,27 @@ import { newStartPolicy, type StartPolicy } from "../engine/start/startPolicy";
 import { chooseTier, tierSettings } from "../engine/tier/tier";
 import { shellWords } from "../data/words/shell";
 import { DevOverlay } from "../hud/DevOverlay";
+import { GuideLine } from "../hud/GuideLine";
 import { PlainViewButton } from "../hud/PlainViewButton";
 import { PracticeBadge } from "../hud/PracticeBadge";
 import { nextView, type View } from "../hud/plainViewLogic";
 import { TouchStick } from "../hud/TouchStick";
 import { PlainPage } from "../plain/PlainPage";
+import { cartPlain, slateFor } from "../plain/cartLines";
+import { CartSlate } from "../hud/CartSlate";
 import { yardWords } from "../places/practice-yard/words";
 import { CanvasName } from "./CanvasName";
 import { TowerReason } from "./TowerReason";
+import { nearKind } from "./nearestTower";
 import { CameraRig, FOV } from "./CameraRig";
+import { ViewControls } from "./ViewControls";
 import { canvasName } from "./accessLogic";
 import { installTestHook, resetShared, shared } from "./hookBridge";
 import { LiveName } from "./LiveName";
 import { PerfProbe } from "./PerfProbe";
 import { townPlain } from "./townPlainLogic";
-import { townView } from "./townView";
+import { guideTown, townView } from "./townView";
+import { cartLook, cartTower } from "./cartLogic";
 import { useWorld } from "./useWorld";
 import { WorldLabel } from "./WorldLabel";
 import { YardScene } from "./YardScene";
@@ -61,6 +67,7 @@ export default function WorldPage() {
   const [step, setStep] = useState(0);
   const tier = useMemo(() => chooseTier({ coarsePointer: window.matchMedia("(pointer: coarse)").matches }), []);
   const settings = tierSettings(tier, step, window.devicePixelRatio);
+  const viewHint = tier === "phone" ? shellWords.viewHintPhone : shellWords.viewHintDesktop;
 
   const [armed, setArmed] = useState(false);
   const [open, setOpen] = useState<View>("yard");
@@ -69,9 +76,22 @@ export default function WorldPage() {
   const load = useWorld();
   const town = useMemo(() => townView(load), [load]);
   const plainTown = useMemo(() => townPlain(load), [load]);
+  // The newcomer's guide (S201): the town's state and what the figure stands next to, by S302's one reach.
+  const guideSees = useMemo(() => guideTown(load, town), [load, town]);
+  const nearNow = useCallback(() => nearKind(figureSpot(), town.layout.placed), [town]);
   useEffect(() => {
     shared.towerCount = town.towerCount;
   }, [town]);
+  // Mr Market's tower and look (S101-AC28): one tower a day, from the answer's own date; the browser judges no amount.
+  const cart = useMemo(() => {
+    const tower = load.kind === "ready" ? cartTower(load.world.towers, load.world.as_of) : null;
+    return { tower, look: cartLook(load.kind, tower) };
+  }, [load]);
+  useEffect(() => {
+    shared.cart = cart.look ?? "none";
+  }, [cart]);
+  const slate = useMemo(() => slateFor(cart.look, cart.tower), [cart]);
+  const plainCart = useMemo(() => cartPlain(slate), [slate]);
 
   useEffect(() => {
     resetShared();
@@ -97,7 +117,11 @@ export default function WorldPage() {
   const yard = (
     <main className="world">
       <WorldLabel name={yardWords.name} />
-      <p className="world-hint">{shellWords.walkHint}</p>
+      <p className="world-hint">
+        {shellWords.walkHint}
+        <br />
+        {viewHint}
+      </p>
       {town.line ? (
         <p className="world-town-line" data-testid="town-line">
           {town.line}
@@ -116,14 +140,16 @@ export default function WorldPage() {
             }}
             camera={{ fov: FOV, near: 0.1, far: 200, position: [0, 15, 12] }}
           >
-            <YardScene tier={tier} shadowMapSize={settings.shadowMapSize} towers={town.layout} />
+            <YardScene tier={tier} shadowMapSize={settings.shadowMapSize} towers={town.layout} cart={cart.look} />
             <CameraRig />
-            <CanvasName name={canvasName(yardWords.name, shellWords.walkHint, town.practice ? shellWords.practice : undefined)} />
+            <ViewControls />
+            <CanvasName name={canvasName(yardWords.name, `${shellWords.walkHint} ${viewHint}`, town.practice ? shellWords.practice : undefined)} />
             <PerfProbe tier={tier} onStep={setStep} onReady={() => policy.current?.ready()} />
           </Canvas>
         </StartGuard>
       ) : null}
       <TowerReason placed={town.layout.placed} where={figureSpot} />
+      <CartSlate slate={slate} />
       {tier === "phone" ? <TouchStick wish={shared.stick} /> : null}
     </main>
   );
@@ -131,7 +157,8 @@ export default function WorldPage() {
   // One tree shape for every view, so the control keeps focus and the live region keeps its one announcement.
   return (
     <>
-      {view === "plain" || open === "plain" ? <PlainPage town={plainTown} /> : yard}
+      {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} /> : yard}
+      {view === "world" ? <GuideLine town={guideSees} nearNow={nearNow} plainOpen={open === "plain"} /> : null}
       {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} /> : null}
       <PracticeBadge show={town.practice} />
       <DevOverlay read={readStats} plain={view === "plain" || open === "plain"} />

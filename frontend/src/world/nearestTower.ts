@@ -40,3 +40,13 @@ export function fogReasonNear(
   const t = nearestTower(pos, placed);
   return t && t.fog && t.reason ? `${t.name}: ${t.reason}` : null;
 }
+
+/** What the figure stands next to, by the same reach: the nearest tower's fog flag, or none (S201 plan decision 4). */
+export function nearKind(
+  pos: { readonly x: number; readonly z: number } | null,
+  placed: readonly PlacedTower[],
+): "none" | "clear" | "fog" {
+  if (!pos) return "none";
+  const t = nearestTower(pos, placed);
+  return t === null ? "none" : t.fog ? "fog" : "clear";
+}
