@@ -1,5 +1,11 @@
 places/practice-yard/words.ts name: Practice yard
 places/practice-yard/words.ts empty: Nothing here yet
+places/practice-yard/words.ts guide.reach: Walk up to a tower.
+places/practice-yard/words.ts guide.read: Height is size. Colour is the wall.
+places/practice-yard/words.ts guide.findFog: Find a tower in fog.
+places/practice-yard/words.ts guide.fog: Fog means nobody knows yet.
+places/practice-yard/words.ts guide.plain: Open the Plain view to see every tower.
+places/practice-yard/words.ts guide.skip: Skip
 data/words/shell.ts plainView: Plain view
 data/words/shell.ts walkHint: Walk with the arrow keys or the stick.
 data/words/shell.ts viewHintDesktop: Hold the wheel and drag to look around (Q, E, R, F). Scroll to come closer (+, -).

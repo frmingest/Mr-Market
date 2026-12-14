@@ -16,6 +16,8 @@ export interface HookSource {
   models(): string;
   /** The camera's view round the hero in degrees and times the fit distance (S304 plan decision 11): never a fact. */
   view(): { yaw: number; pitch: number; zoom: number };
+  /** Mr Market's look (S101 plan decision 10): a look id, never a name or a number. Optional for older sources. */
+  cart?(): string;
 }
 export interface Hook {
   readonly ready: boolean;
@@ -30,10 +32,13 @@ export interface Hook {
   models(): ModelsState;
   /** A frozen copy of the view, or null when any part of it is not a finite number. Read-only: no setter. */
   view(): Readonly<{ yaw: number; pitch: number; zoom: number }> | null;
+  /** One of the cart's eight look ids, or "none" before the answer or when the source gives no known id. */
+  cart(): string;
 }
 
 const num = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
 const MODEL_STATES: readonly string[] = ["loading", "drawn", "failed"];
+const CART_LOOKS: readonly string[] = ["gloomy", "glum", "cheery", "giddy", "masked", "asleep", "empty", "unreachable"];
 
 export function buildHook(src: HookSource): Hook {
   const hook: Hook = {
@@ -64,6 +69,10 @@ export function buildHook(src: HookSource): Hook {
     view() {
       const v = src.view();
       return num(v.yaw) && num(v.pitch) && num(v.zoom) ? Object.freeze({ yaw: v.yaw, pitch: v.pitch, zoom: v.zoom }) : null;
+    },
+    cart() {
+      const s = src.cart?.();
+      return typeof s === "string" && CART_LOOKS.includes(s) ? s : "none";
     },
   };
   return Object.freeze(hook);

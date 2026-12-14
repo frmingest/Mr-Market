@@ -5,14 +5,11 @@
 // their own elements, so their fingers never reach the canvas.
 import { useThree } from "@react-three/fiber";
 import { useEffect } from "react";
-import { dragView, pinchZoom, wheelZoom } from "../engine/camera/view";
+import { dragView, pinchZoom, wheelPixels, wheelZoom } from "../engine/camera/view";
 import { newGesture, newTouches, touchEnd, touchMove, touchStart } from "../engine/camera/viewGestures";
 import { shared } from "./hookBridge";
 
 const MIDDLE = 1;
-/** WheelEvent.deltaMode: 0 pixels, 1 lines, 2 pages. Lines and pages are turned into pixels. */
-const LINE_PX = 16;
-const PAGE_PX = 400;
 
 export function ViewControls() {
   const canvas = useThree((s) => s.gl.domElement);
@@ -64,8 +61,7 @@ export function ViewControls() {
     const wheel = (e: WheelEvent) => {
       if (e.ctrlKey) return; // a pinch on a trackpad, or Ctrl+wheel page zoom: the browser's, not ours
       e.preventDefault();
-      const px = e.deltaMode === 1 ? e.deltaY * LINE_PX : e.deltaMode === 2 ? e.deltaY * PAGE_PX : e.deltaY;
-      wheelZoom(shared.view, px);
+      wheelZoom(shared.view, wheelPixels(e.deltaY, e.deltaMode));
     };
 
     canvas.addEventListener("pointerdown", down);

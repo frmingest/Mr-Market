@@ -34,7 +34,7 @@ def test_world_tables_migration_up_down_up_empty(cfg: Config) -> None:
     url = os.environ["DATABASE_URL"]
     command.upgrade(cfg, "head")
     assert set(WORLD_TABLES) <= tables(url)
-    command.downgrade(cfg, "-1")
+    command.downgrade(cfg, "0001")
     assert not set(WORLD_TABLES) & tables(url)
     assert {"owner_sessions", "login_failures"} <= tables(url)
     command.upgrade(cfg, "head")

@@ -2,13 +2,21 @@
 // the Plain view the player opens from the yard (S301-AC7, AC11). The Plain view button is not here: it lives in the
 // world page, so one control serves both views.
 import type { TownPlainProps } from "./TownPlain";
-import { YardPlain } from "./YardPlain";
+import { YardPlain, type CartPlainProps } from "./YardPlain";
 import "./plain.css";
 
-export function PlainPage({ placeId = "practice-yard", town = null }: { placeId?: string; town?: TownPlainProps | null }) {
+export function PlainPage({
+  placeId = "practice-yard",
+  town = null,
+  cart = null,
+}: {
+  placeId?: string;
+  town?: TownPlainProps | null;
+  cart?: CartPlainProps | null;
+}) {
   return (
     <main className="plain">
-      <YardPlain placeId={placeId} town={town} />
+      <YardPlain placeId={placeId} town={town} cart={cart} />
     </main>
   );
 }

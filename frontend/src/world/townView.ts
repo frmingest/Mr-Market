@@ -11,6 +11,9 @@ export interface TownView {
   readonly towerCount: number | null;
   /** True only when the answer says the town is made up (S302-AC5 uses it). */
   readonly practice: boolean;
+  /** Any placed tower is clear, or in fog: the guide skips a step the town cannot show (S201-AC17). */
+  readonly anyClear: boolean;
+  readonly anyFog: boolean;
 }
 
 const NONE = towerLayout([]);
@@ -19,9 +22,9 @@ export function townView(load: WorldLoad): TownView {
   switch (load.kind) {
     case "pending":
     case "signedOut":
-      return { layout: NONE, line: null, towerCount: null, practice: false };
+      return { layout: NONE, line: null, towerCount: null, practice: false, anyClear: false, anyFog: false };
     case "failed":
-      return { layout: NONE, line: shellWords.townFailed, towerCount: 0, practice: false };
+      return { layout: NONE, line: shellWords.townFailed, towerCount: 0, practice: false, anyClear: false, anyFog: false };
     case "ready": {
       const layout = towerLayout(load.world.towers);
       const line =
@@ -30,7 +33,14 @@ export function townView(load: WorldLoad): TownView {
           : layout.overflow > 0
             ? shellWords.townOverflow.replace("{n}", String(layout.overflow))
             : null;
-      return { layout, line, towerCount: layout.placed.length, practice: load.world.mode === "sample" };
+      return {
+        layout,
+        line,
+        towerCount: layout.placed.length,
+        practice: load.world.mode === "sample",
+        anyClear: layout.placed.some((t) => !t.fog),
+        anyFog: layout.placed.some((t) => t.fog),
+      };
     }
   }
 }

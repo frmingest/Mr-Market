@@ -89,6 +89,11 @@ test("S304-AC5: holding the wheel button and dragging turns and tilts the view; 
   await expect.poll(async () => (await viewOf(page))?.yaw ?? 0, { message: "a drag right swings the camera left: yaw -30" }).toBeCloseTo(-30, 5);
   await page.mouse.move(m.x + 100, m.y + 50, { steps: 5 });
   await expect.poll(async () => (await viewOf(page))?.pitch ?? 0, { message: "a drag down raises the camera: pitch 60" }).toBeCloseTo(60, 5);
+  // And back the other way: left and up undo it.
+  await page.mouse.move(m.x, m.y, { steps: 5 });
+  await expect.poll(async () => await viewOf(page), { message: "a drag left and up turns and tilts back" }).toEqual(
+    expect.objectContaining({ pitch: expect.closeTo(50, 5), yaw: expect.closeTo(0, 5) }),
+  );
   await page.mouse.up({ button: "middle" });
   const held = (await viewOf(page))!;
 

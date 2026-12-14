@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MOVER_RADIUS } from "../engine/move/mover";
 import { yardPlan } from "../places/practice-yard/plan";
 import { yardBoxes } from "./colliders";
-import { edgeDistance, fogReasonNear, nearestTower } from "./nearestTower";
+import { edgeDistance, fogReasonNear, nearKind, nearestTower } from "./nearestTower";
 import { CAPACITY, FOG_FOOTPRINT, towerLayout } from "./towerLayout";
 import type { TowerFacts } from "./towerLooks";
 
@@ -94,6 +94,16 @@ describe("nearest tower", () => {
     expect(fogReasonNear(null, mixed)).toBeNull();
     const named = towerLayout([{ ...town(1, 1)[0]!, name: "Pip's Lemonade" }]).placed;
     expect(fogReasonNear({ x: named[0]!.x, z: named[0]!.z + 1.5 }, named)).toBe("Pip's Lemonade: no price");
+  });
+
+  it("S201-AC17: next to says clear, fog or none, by the same 2 m reach", () => {
+    const mixed = towerLayout(town(2, 2)).placed; // T0 fog, T1 known
+    const [fogT, knownT] = mixed;
+    expect(nearKind({ x: fogT!.x, z: fogT!.z + 1.5 }, mixed)).toBe("fog");
+    expect(nearKind({ x: knownT!.x + 1.2, z: knownT!.z }, mixed)).toBe("clear");
+    expect(nearKind({ x: 0, z: 10 }, mixed)).toBe("none");
+    expect(nearKind(null, mixed)).toBe("none");
+    expect(nearKind({ x: knownT!.x + knownT!.side / 2 + 2.01, z: knownT!.z }, [knownT!])).toBe("none");
   });
 
   it("an unknown position finds no tower", () => {
