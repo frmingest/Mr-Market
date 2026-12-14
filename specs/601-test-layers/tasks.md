@@ -37,7 +37,7 @@ Each task is one PR; its tests come first, named by criterion. "Faiz clicks" mea
   `world-timing.spec.ts` reads the header S401's plan names once it exists, else Playwright's measured duration.
 - [x] S601-T10 First slow journey and the slow-step gate (S601-AC12, S601-AC14) · after: S601-T4, S601-T9; waits: S401-T5 · 3 h · Faiz clicks · #67
   `owner-session.spec.ts` and `slowGate.ts` per decision 8; the AC12 inner run is `slowGate.ts`'s test.
-- [ ] S601-T11 Five-run timing evidence (S601-AC4) · after: S601-T1 to S601-T10 · 1 h · #N
+- [x] S601-T11 Five-run timing evidence (S601-AC4) · after: S601-T1 to S601-T10 · 1 h · #59
   Evidence only, no builder code. The main session records the next five PRs merged to `main` after T10 in
   `evidence.md` (decision 11). AC4 stays on the look-and-judge list.
 
