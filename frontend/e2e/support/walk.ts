@@ -7,6 +7,8 @@ import { figureAt } from "./fixtures";
 /**
  * Walking the figure in a browser test (S201 plan decision 12). There is no teleport and the hook stays read-only:
  * the helper holds arrow keys toward a spot, reads the hook's position every 100 ms, and lets go within 0.3 m.
+ * It fails when the figure gets no closer for 20 s. On CI's software renderer the figure walks about 0.4 m/s
+ * (frame time past the mover's step cap is dropped), so a walk to the towers, 17 m or more, is a nightly @slow test.
  * The hero moves with weight (S304), so a step past the spot is walked back. The view starts behind the hero at
  * turn 0, so ArrowUp walks toward -z and ArrowLeft toward -x (S301-AC2).
  */
@@ -32,7 +34,9 @@ async function sample(page: Page): Promise<Sample> {
 }
 
 /** Walks one axis to `to`, holding the key toward it; walks back after a step past it. */
-async function walkAxis(page: Page, axis: "x" | "z", to: number, log: Sample[], stop: number): Promise<void> {
+async function walkAxis(page: Page, axis: "x" | "z", to: number, log: Sample[]): Promise<void> {
+  let best = Infinity;
+  let stop = Date.now() + GIVE_UP_MS;
   for (;;) {
     let s = await sample(page);
     log.push(s);
@@ -43,8 +47,12 @@ async function walkAxis(page: Page, axis: "x" | "z", to: number, log: Sample[], 
     await page.keyboard.down(key);
     try {
       do {
+        if (Math.abs(gap) < best - 0.1) {
+          best = Math.abs(gap);
+          stop = Date.now() + GIVE_UP_MS;
+        }
         if (Date.now() > stop) {
-          throw new Error(`walk: no closer than ${Math.abs(gap).toFixed(2)} m to ${axis} = ${to} after 20 s (blocked?)`);
+          throw new Error(`walk: no closer than ${Math.abs(gap).toFixed(2)} m to ${axis} = ${to} for 20 s (blocked?)`);
         }
         await page.waitForTimeout(STEP_MS);
         s = await sample(page);
@@ -63,9 +71,8 @@ async function walkAxis(page: Page, axis: "x" | "z", to: number, log: Sample[], 
 export async function walkTo(page: Page, x: number, z: number): Promise<Sample[]> {
   if (!(await figureAt(page))) throw new Error("walk: the hook does not know where the figure is");
   const log: Sample[] = [];
-  const stop = Date.now() + GIVE_UP_MS;
-  await walkAxis(page, "x", x, log, stop);
-  await walkAxis(page, "z", z, log, stop);
+  await walkAxis(page, "x", x, log);
+  await walkAxis(page, "z", z, log);
   log.push(await sample(page));
   return log;
 }

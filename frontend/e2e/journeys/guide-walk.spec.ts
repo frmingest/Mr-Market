@@ -10,6 +10,7 @@ import { firstAt, firstOff, layoutOf, sampleAnswer, sampleLayout, straightSpots,
  * S201-AC18, AC21, AC22 (e2e) and AC26 (e2e): walking the newcomer's guide in a browser, and coming back (S201-T3).
  * The demo stack runs in sample mode, so the yard holds the 30-tower sample town; the walk's spots come from the same
  * layout the page draws (plan decision 12). Every project starts signed in, with no guide key saved.
+ * The two walks are @slow (nightly): CI's software renderer walks the figure at about 0.4 m/s, see walk.ts.
  */
 
 const KEY = "mm.guide";
@@ -80,7 +81,7 @@ async function linesAre(page: Page, want: readonly string[]): Promise<void> {
  * To walk the steps in the order they are listed (reach, read, find fog, fog, Plain view), this test serves the
  * sample town's own towers reordered: its first 8 clear towers fill the far row, then 1 fog tower starts the next.
  */
-test("S201-AC17: clear first, the steps come in order, each line within 0.5 s of the walk", async ({ page, taps }) => {
+test("S201-AC17: clear first, the steps come in order, each line within 0.5 s of the walk", { tag: "@slow" }, async ({ page, taps }) => {
   const sample = sampleAnswer();
   const looks = sampleLayout();
   const clearIds = looks.filter((t) => !t.fog).slice(0, 8).map((t) => t.id);
@@ -116,7 +117,7 @@ test("S201-AC17: clear first, the steps come in order, each line within 0.5 s of
   await linesAre(page, [G.reach, G.read, G.findFog, G.fog, G.plain]);
 });
 
-test("S201-AC18: the shortest route in the sample town, straight north and back; each line within 0.5 s; no count or cheer", async ({ page, taps }) => {
+test("S201-AC18: the shortest route in the sample town, straight north and back; each line within 0.5 s; no count or cheer", { tag: "@slow" }, async ({ page, taps }) => {
   const placed = sampleLayout();
   const w = straightSpots(placed, START);
   expect(nearKind(w.gap, placed), "the gap spot is next to the clear row").toBe("clear");
