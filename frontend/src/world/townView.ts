@@ -2,6 +2,7 @@
 // The towers to draw, the one plain line under the yard (or none), and the count the test hook reports.
 import { shellWords } from "../data/words/shell";
 import { towerLayout, type TowerLayout } from "./towerLayout";
+import type { Town } from "../places/practice-yard/guide";
 import type { WorldLoad } from "./worldLoad";
 
 export interface TownView {
@@ -43,4 +44,10 @@ export function townView(load: WorldLoad): TownView {
       };
     }
   }
+}
+
+/** The town as the newcomer's guide sees it (S201-AC17): no line while loading, failed or empty. */
+export function guideTown(load: WorldLoad, view: TownView): Town {
+  const status = load.kind === "failed" ? "failed" : load.kind !== "ready" ? "loading" : view.towerCount === 0 ? "empty" : "ready";
+  return { status, anyClear: view.anyClear, anyFog: view.anyFog };
 }

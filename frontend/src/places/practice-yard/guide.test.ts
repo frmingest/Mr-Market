@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FRESH, STEPS, nextStep, observe, type GuideProgress, type Near, type Step, type Town } from "./guide";
+import { FRESH, STEPS, ended, nextStep, observe, skip, type GuideProgress, type Near, type Step, type Town } from "./guide";
 
 const ready: Town = { status: "ready", anyClear: true, anyFog: true };
 const progress = (done: Step[], skipped = false): GuideProgress => ({ done, skipped });
@@ -100,5 +100,21 @@ describe("guide: one teacher", () => {
             states++;
           }
     expect(states).toBe(32 * 2 * 16 * 3);
+  });
+});
+
+describe("guide: skip and the end", () => {
+  const some: GuideProgress = { done: ["reach", "read"], skipped: false };
+  it("S201-AC19: skip keeps the steps done and hides every line for good", () => {
+    const s = skip(some);
+    expect(s).toEqual({ done: ["reach", "read"], skipped: true });
+    expect(nextStep(s, { status: "ready", anyClear: true, anyFog: true }, "fog")).toBeNull();
+    expect(skip(s), "skipping twice changes nothing").toBe(s);
+  });
+  it("S201-AC17: the guide is over once skipped or once the Plain view was opened, not before", () => {
+    expect(ended(FRESH)).toBe(false);
+    expect(ended(some)).toBe(false);
+    expect(ended(skip(some))).toBe(true);
+    expect(ended({ done: ["plain"], skipped: false })).toBe(true);
   });
 });
