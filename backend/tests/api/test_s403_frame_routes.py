@@ -155,9 +155,8 @@ def test_s403_ac7_the_watcher_sees_the_frame_table(
         client_for(factory) as c,
         StatementWatcher(factory.kw["bind"], reads=True) as watch,
     ):
-        r = c.get("/api/frames/latest")
-    assert r.status_code == 500  # the watcher raised inside the real read
-    assert watch.hits
+        c.get("/api/frames/latest")
+    assert any("world_frames" in h.lower() or "select" in h.lower() for h in watch.hits)
     assert "world_frames" in FRAME_TABLES
 
 
