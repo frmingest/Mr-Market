@@ -33,6 +33,11 @@ describe("words", () => {
     expect(shellWords.viewHintPhone).toBe("Drag the yard to look around. Pinch to come closer.");
     for (const k of ["Q", "E", "R", "F", "+", "-"]) expect(shellWords.viewHintDesktop).toContain(k);
   });
+  it("S306-AC5: the run is named in four words, desktop only", () => {
+    expect(shellWords.runHintDesktop).toBe("Hold Shift to run.");
+    expect(shellWords.viewHintDesktop).not.toContain("Shift");
+    expect(shellWords.viewHintPhone).not.toContain("Shift");
+  });
   it("S301-AC4: the overlay labels are draw calls, triangles and fps", () => {
     expect(shellWords.overlay).toEqual({ draws: "draw calls", triangles: "triangles", fps: "fps" });
   });

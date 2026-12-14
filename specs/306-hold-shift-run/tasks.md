@@ -7,7 +7,7 @@ Spec: `specs/306-hold-shift-run/specification.md`, rev 1. Plan: `specs/306-hold-
 One task is one branch and one PR against `main`. Each starts with its failing test, named `S306-ACn: ...`.
 A box is ticked in the task's own PR. No task edits `ci.yml` or `.claude/`.
 
-- [ ] S306-T1 Hold Shift to run, and the canvas name says so (S306-AC1, S306-AC2, S306-AC3, S306-AC4, S306-AC5) · after: none · 2 h · world-builder · #N
+- [x] S306-T1 Hold Shift to run, and the canvas name says so (S306-AC1, S306-AC2, S306-AC3, S306-AC4, S306-AC5) · after: none · 2 h · world-builder · #N
   - `RUN_SPEED`, `topSpeed` in `engine/move/mover.ts`; `run` and the `Shift` key id in `engine/move/input.ts`;
     `topSpeed(keys.run)` in `world/Walker.tsx` (plan decisions 1 to 3).
   - Pace test against `PACE_MAX` (decision 4); `runHintDesktop` words, snapshot, words test, the desktop canvas

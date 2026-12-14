@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { RUN_SPEED } from "../engine/move/mover";
 import { CLIP_SPEED, heroClip, heroPace, PACE_MAX, PACE_MIN, RUN_FROM, RUN_UNTIL, STILL_BELOW } from "./heroClip";
 
 describe("heroClip", () => {
@@ -58,5 +59,14 @@ describe("heroClip", () => {
       // the run covers 1.4 to 4 m/s at 0.57 to 1.63 times: its feet always match the ground
       if (c === "Running_A") expect(pace).toBeCloseTo(v / CLIP_SPEED.Running_A, 9);
     }
+  });
+});
+
+describe("S306 run pace", () => {
+  it("S306-AC3: the run clip's pace at 6 m/s stays under the 2.5 hold", () => {
+    expect(RUN_SPEED / CLIP_SPEED.Running_A).toBeLessThan(PACE_MAX);
+    expect(heroClip(RUN_SPEED, false).clip).toBe("Running_A");
+    expect(heroPace("Running_A", RUN_SPEED)).toBeCloseTo(RUN_SPEED / CLIP_SPEED.Running_A, 9);
+    expect(heroPace("Running_A", RUN_SPEED)).toBeLessThan(PACE_MAX);
   });
 });

@@ -1,4 +1,4 @@
-// The mover (S301-AC2, S301-AC10, S304-AC1, S304-AC2; 3D standard rules 6 and 29; S301 plan decision 14, S304 plan
+// The mover (S301-AC2, S301-AC10, S304-AC1, S304-AC2, S306-AC1, S306-AC2; 3D standard rules 6 and 29; S301 plan decision 14, S304 plan
 // decisions 1 to 3). A 0.35 m circle against boxes in XZ, a fixed 1/60 s step, at most 3 steps per drawn frame.
 // Speed builds and falls at constant rates (weight); a new way is taken at a faster rate.
 // Pure and allocation free: it writes into the state it is given. No three.js here.
@@ -32,6 +32,12 @@ export interface MoverRates {
 
 export const MOVER_RADIUS = 0.35;
 export const WALK_SPEED = 4;
+/** Top speed while Shift is held: 1.5 times the walk, as fast as the run clip keeps pace (S306 plan decisions 1, 4). */
+export const RUN_SPEED = 6;
+/** The top speed for a held (true) or let-go (false) Shift. The mover's weight eases between them. */
+export function topSpeed(run: boolean): number {
+  return run ? RUN_SPEED : WALK_SPEED;
+}
 export const STEP_S = 1 / 60;
 export const MAX_STEPS = 3;
 /** How fast the heading eases, per second (higher is quicker): a half turn is within 10 degrees by 0.15 s. */

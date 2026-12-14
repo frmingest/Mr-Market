@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEAD_ZONE, keyDown, keyIdOf, keyUp, keysToVector, newKeys, stickToVector, rotateWish } from "./input";
+import { DEAD_ZONE, keyDown, keyIdOf, keyUp, keysToVector, newKeys, releaseAll, stickToVector, rotateWish } from "./input";
 
 const out = () => ({ x: 9, z: 9 });
 
@@ -150,5 +150,48 @@ describe("stick", () => {
     expect(w).toEqual({ x: 0.2, z: -0.7 });
     rotateWish(w, NaN);
     expect(w).toEqual({ x: 0.2, z: -0.7 });
+  });
+});
+
+describe("S306 Shift", () => {
+  it("S306-AC4: Shift alone gives no wish and is not ours to stop", () => {
+    const k = newKeys();
+    const v = out();
+    expect(keyIdOf("ShiftLeft", "Shift")).toBe("Shift");
+    expect(keyIdOf("ShiftRight", "Shift")).toBe("Shift");
+    expect(keyDown(k, "Shift")).toBe(false);
+    expect(k.run).toBe(true);
+    keysToVector(k, v);
+    expect(v).toEqual({ x: 0, z: 0 });
+    expect(keyUp(k, "Shift")).toBe(false);
+    expect(k.run).toBe(false);
+  });
+
+  it("S306-AC4: Shift first, then W, runs; Shift let go while still, then W, walks", () => {
+    const k = newKeys();
+    const v = out();
+    keyDown(k, "Shift");
+    keyDown(k, "KeyW");
+    keysToVector(k, v);
+    expect(v).toEqual({ x: 0, z: -1 });
+    expect(k.run).toBe(true);
+    keyUp(k, "KeyW");
+    keyUp(k, "Shift");
+    keyDown(k, "KeyW");
+    expect(k.run).toBe(false);
+    // Letting go of Shift with W still down walks on.
+    keyDown(k, "Shift");
+    keyUp(k, "Shift");
+    keysToVector(k, v);
+    expect(v).toEqual({ x: 0, z: -1 });
+    expect(k.run).toBe(false);
+  });
+
+  it("S306-AC4: release-all ends the run and the walk", () => {
+    const k = newKeys();
+    keyDown(k, "Shift");
+    keyDown(k, "ArrowUp");
+    releaseAll(k);
+    expect(k).toEqual(newKeys());
   });
 });

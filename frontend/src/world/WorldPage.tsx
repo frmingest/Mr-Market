@@ -68,6 +68,8 @@ export default function WorldPage() {
   const tier = useMemo(() => chooseTier({ coarsePointer: window.matchMedia("(pointer: coarse)").matches }), []);
   const settings = tierSettings(tier, step, window.devicePixelRatio);
   const viewHint = tier === "phone" ? shellWords.viewHintPhone : shellWords.viewHintDesktop;
+  // S306-AC5: the run is named for screen readers on desktop only; the visible hint adds no word.
+  const nameHint = tier === "phone" ? `${shellWords.walkHint} ${viewHint}` : `${shellWords.walkHint} ${viewHint} ${shellWords.runHintDesktop}`;
 
   const [armed, setArmed] = useState(false);
   const [open, setOpen] = useState<View>("yard");
@@ -143,7 +145,7 @@ export default function WorldPage() {
             <YardScene tier={tier} shadowMapSize={settings.shadowMapSize} towers={town.layout} cart={cart.look} />
             <CameraRig />
             <ViewControls />
-            <CanvasName name={canvasName(yardWords.name, `${shellWords.walkHint} ${viewHint}`, town.practice ? shellWords.practice : undefined)} />
+            <CanvasName name={canvasName(yardWords.name, nameHint, town.practice ? shellWords.practice : undefined)} />
             <PerfProbe tier={tier} onStep={setStep} onReady={() => policy.current?.ready()} />
           </Canvas>
         </StartGuard>
