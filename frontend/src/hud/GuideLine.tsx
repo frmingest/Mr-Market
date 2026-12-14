@@ -1,7 +1,8 @@
 // The newcomer's guide line and its Skip button (S201-AC16, AC19, AC20, AC25; plan decisions 6 to 8, 11).
-// The rules are pure (places/practice-yard/guide.ts); this file only looks at the yard 4 times a second, like
-// TowerReason, and keeps the one browser key. What the figure stands next to comes from the world page
-// (world/nearestTower's nearKind), as hud/ may not import world/. It binds no key: Skip is a native button, so no other key can skip.
+// The rules are pure (places/practice-yard/guide.ts). This file looks at the yard 10 times a second (TowerReason
+// looks 4 times; at 4 a slow machine missed S201-AC18's 0.5 s now and then) and keeps the one browser key.
+// What the figure stands next to comes from the world page (world/nearestTower's nearKind), as hud/ may not
+// import world/. It binds no key: Skip is a native button, so no other key can skip.
 // No transition: the line swaps in place for everyone, so reduced motion needs no second path.
 import { useEffect, useRef, useState } from "react";
 import { ended, nextStep, observe, skip, type GuideProgress, type Near, type Town } from "../places/practice-yard/guide";
@@ -47,7 +48,7 @@ export function GuideLine({
       wasNear.current = now;
       setNear(now);
       setProgress((p) => observe(p, { near: now, wasNear: before, plainOpen: false }));
-    }, 250);
+    }, 100);
     return () => window.clearInterval(id);
   }, [over, plainOpen, town.status, nearNow]);
 

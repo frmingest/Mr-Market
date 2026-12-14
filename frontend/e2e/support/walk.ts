@@ -72,29 +72,35 @@ export async function walkTo(page: Page, x: number, z: number): Promise<Sample[]
 
 /** The sample town as the yard places it: the same layout the page draws, from the same fixture. */
 export function sampleLayout(): readonly PlacedTower[] {
+  return layoutOf(sampleAnswer().towers);
+}
+
+/**
+ * The shortest route in the sample town (S201-AC18): from the start, straight north through the 1 m gap between the
+ * two middle fog towers of the row nearest the start, to a spot between that row and the clear row behind it, then
+ * back south. The test checks each spot's kind with `nearKind`, so a changed layout fails loudly.
+ */
+export function straightSpots(placed: readonly PlacedTower[], start: { x: number; z: number }) {
+  const fogRowZ = Math.max(...placed.filter((t) => t.fog).map((t) => t.z));
+  const clearRowZ = Math.max(...placed.filter((t) => !t.fog && t.z < fogRowZ).map((t) => t.z));
+  return { gap: { x: start.x, z: clearRowZ + 1.2 }, away: { x: start.x, z: fogRowZ + 5.3 } };
+}
+
+/** A tower list's layout, as the yard places it. */
+export const layoutOf = (towers: readonly unknown[]) => towerLayout(towers as never).placed;
+
+/** The sample town's answer, for a test that serves a changed town. */
+export function sampleAnswer(): { towers: { id: string }[] } & Record<string, unknown> {
   const file = new URL("../../../fixtures/worlds/sample-town.json", import.meta.url);
-  return towerLayout(JSON.parse(readFileSync(file, "utf8"))["/world"].towers).placed;
-}
-
-/** How far out from a tower's edge the figure stands: inside the 2 m reach, clear of the mover's 0.35 m radius. */
-const OUT = 1;
-
-/** The fog tower nearest the start's side (largest z, then nearest x), and a spot 1 m south of it. */
-export function fogSpot(placed: readonly PlacedTower[], start: { x: number; z: number }) {
-  const fog = placed.filter((t) => t.fog);
-  const t = fog.reduce((a, b) => (b.z > a.z || (b.z === a.z && Math.abs(b.x - start.x) < Math.abs(a.x - start.x)) ? b : a));
-  return { tower: t, x: t.x, z: t.z + t.side / 2 + OUT };
-}
-
-/** The clear tower at the west end of the row nearest the start, and a spot 1 m west of it, outside the grid. */
-export function clearSpot(placed: readonly PlacedTower[]) {
-  const westX = Math.min(...placed.map((t) => t.x));
-  const west = placed.filter((t) => !t.fog && t.x === westX);
-  const t = west.reduce((a, b) => (b.z > a.z ? b : a));
-  return { tower: t, x: t.x - t.side / 2 - OUT, z: t.z };
+  return JSON.parse(readFileSync(file, "utf8"))["/world"];
 }
 
 /** The first sample at which the figure stood next to `kind` (or, for "none", next to nothing). */
 export function firstAt(log: readonly Sample[], placed: readonly PlacedTower[], kind: "none" | "clear" | "fog"): Sample | null {
   return log.find((s) => nearKind(s, placed) === kind) ?? null;
+}
+
+/** The first sample at which the figure no longer stood next to `kind`. */
+export function firstOff(log: readonly Sample[], placed: readonly PlacedTower[], kind: "clear" | "fog"): Sample | null {
+  return log.find((s) => nearKind(s, placed) !== kind) ?? null;
 }
