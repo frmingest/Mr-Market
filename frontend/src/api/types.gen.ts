@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/api/frames/latest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Latest Frame */
+        get: operations["get_latest_frame_api_frames_latest_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/frames/{day}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Frame */
+        get: operations["get_frame_api_frames__day__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/world": {
         parameters: {
             query?: never;
@@ -38,6 +72,77 @@ export interface components {
             source?: string | null;
             /** Value */
             value: string | null;
+        };
+        /** FrameEntry */
+        FrameEntry: {
+            analysis_date: components["schemas"]["FrameFact"];
+            mood: components["schemas"]["FrameMood"];
+            returns_record: components["schemas"]["FrameFact"];
+            statement_date: components["schemas"]["FrameFact"];
+            thesis_flag: components["schemas"]["FrameFact"];
+            /** Tower */
+            tower: string;
+            wall: components["schemas"]["FrameFact"];
+        };
+        /**
+         * FrameFact
+         * @description One fact of a tower on one night: known (value, source, as-of) or fog (reason).
+         */
+        FrameFact: {
+            /** As Of */
+            as_of?: string | null;
+            /** Reason */
+            reason?: string | null;
+            /** Source */
+            source?: string | null;
+            /** Value */
+            value: string | null;
+        };
+        /**
+         * FrameMood
+         * @description Mr Market's mood that night. The four moods are known; Masked and Asleep are fog.
+         */
+        FrameMood: {
+            /** As Of */
+            as_of?: string | null;
+            /** Reason */
+            reason?: string | null;
+            /** Source */
+            source?: string | null;
+            /**
+             * Value
+             * @enum {string}
+             */
+            value: "gloomy" | "glum" | "cheery" | "giddy" | "masked" | "asleep";
+        };
+        /** FrameRules */
+        FrameRules: {
+            /** Mood */
+            mood: string;
+            /** World Rules */
+            world_rules: string;
+        };
+        /** FrameV1 */
+        FrameV1: {
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /** Entries */
+            entries: components["schemas"]["FrameEntry"][];
+            /**
+             * Frame Version
+             * @constant
+             * @enum {string}
+             */
+            frame_version: "frame_v1";
+            rules_version: components["schemas"]["FrameRules"];
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
         };
         /**
          * MoneyFact
@@ -125,6 +230,19 @@ export interface components {
             wall: components["schemas"]["Fact"];
             worth_range: components["schemas"]["RangeFact"];
         };
+        /** ValidationError */
+        ValidationError: {
+            /** Context */
+            ctx?: Record<string, never>;
+            /** Input */
+            input?: unknown;
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+        };
         /** WorldStateV1 */
         WorldStateV1: {
             /** As Of */
@@ -151,6 +269,71 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_latest_frame_api_frames_latest_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FrameV1"];
+                };
+            };
+            /** @description No snapshot: none yet, none that night, or sample mode */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_frame_api_frames__day__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                day: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FrameV1"];
+                };
+            };
+            /** @description No snapshot: none yet, none that night, or sample mode */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_world_api_world_get: {
         parameters: {
             query?: never;
