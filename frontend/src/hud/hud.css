@@ -15,3 +15,9 @@
 .weigh-panel h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
 .weigh-panel ul { margin: 0 0 0.5rem; padding-left: 1.1rem; overflow-wrap: anywhere; }
 @media (pointer: coarse) { .cart-slate { bottom: calc(11rem + env(safe-area-inset-bottom, 0px)); } }
+/* S201: the newcomer's guide line and Skip, top centre under the Practice badge. No transition: the line swaps in place. */
+.guide { position: fixed; top: calc(2.75rem + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 0.5rem; width: max-content; max-width: calc(100vw - 1rem); box-sizing: border-box; padding: 0.25rem 0.25rem 0.25rem 0.75rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+.guide:not(.guide-on) { padding: 0; border: 0; background: none; pointer-events: none; } /* the empty live region stays in the tree, so its first line is said */
+.guide-line { margin: 0; }
+.guide-skip { flex: none; min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; }
+body:has(.guide-on) .world-town-line { top: calc(6.5rem + env(safe-area-inset-top, 0px)); }
