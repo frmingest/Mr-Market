@@ -46,14 +46,19 @@ async function oneTeacher(page: Page): Promise<void> {
   await expect(page.getByTestId("guide").locator("li, ol, ul, progress, meter"), "no checklist or progress").toHaveCount(0);
 }
 
-/** S201-AC18: the line for a step shows within 0.5 s of the walk reaching the place that finishes it. */
-async function lineFollows(page: Page, want: string, reached: Sample | null, why: string, passed = false): Promise<void> {
+/**
+ * S201-AC18: the line for a step shows within 0.5 s of the walk reaching the place that finishes it.
+ * The step happened after the walk's last look before `reached` and by `reached`; the page draws the line in the frame
+ * the figure gets there, so the line is often recorded before `reached` and never before that earlier look.
+ */
+async function lineFollows(page: Page, want: string, log: readonly Sample[], reached: Sample | null, why: string, passed = false): Promise<void> {
   expect(reached, `the walk reached the place: ${why}`).not.toBeNull();
   // A line the walk went on past (`passed`) is checked in the record only; otherwise it is on screen now.
   if (!passed) await expect(line(page)).toHaveText(want);
-  const shown = (await linesSeen(page)).find((l) => l.text === want && l.t >= reached!.t - 250);
+  const i = log.indexOf(reached!);
+  const since = i > 0 ? log[i - 1]!.t : reached!.t - 250;
+  const shown = (await linesSeen(page)).find((l) => l.text === want && l.t > since);
   expect(shown, `"${want}" was recorded`).toBeTruthy();
-  // The walk reads the spot every 100 ms, so the step finished up to 100 ms before `reached`; the line may lead it a little.
   expect(shown!.t - reached!.t, `"${want}" within 0.5 s of ${why}`).toBeLessThanOrEqual(500);
   await oneTeacher(page);
 }
@@ -104,13 +109,13 @@ test("S201-AC17: clear first, the steps come in order, each line within 0.5 s of
   await expect(line(page)).toHaveText(G.reach);
 
   let log = await walkTo(page, clearSpot.x, clearSpot.z);
-  await lineFollows(page, G.read, firstAt(log, placed, "clear"), "standing next to a clear tower");
+  await lineFollows(page, G.read, log, firstAt(log, placed, "clear"), "standing next to a clear tower");
   log = await walkTo(page, away.x, away.z);
-  await lineFollows(page, G.findFog, firstOff(log, placed, "clear"), "leaving the clear tower");
+  await lineFollows(page, G.findFog, log, firstOff(log, placed, "clear"), "leaving the clear tower");
   log = await walkTo(page, fogSpot.x, fogSpot.z);
-  await lineFollows(page, G.fog, firstAt(log, placed, "fog"), "standing next to fog");
+  await lineFollows(page, G.fog, log, firstAt(log, placed, "fog"), "standing next to fog");
   log = await walkTo(page, fogSpot.x, away.z);
-  await lineFollows(page, G.plain, firstOff(log, placed, "fog"), "leaving the fog");
+  await lineFollows(page, G.plain, log, firstOff(log, placed, "fog"), "leaving the fog");
 
   await plainEnds(page, taps);
   await taps.expectAtMost(2, "finish the guide (walks not counted)");
@@ -129,12 +134,12 @@ test("S201-AC18: the shortest route in the sample town, straight north and back;
 
   // Through the fog row: next to fog, the fog line comes first (S201-AC17); past it, next to the clear row, read.
   const up = await walkTo(page, w.gap.x, w.gap.z);
-  await lineFollows(page, G.fog, firstAt(up, placed, "fog"), "reaching the fog row", true);
-  await lineFollows(page, G.read, firstAt(up.slice(up.indexOf(firstAt(up, placed, "fog")!)), placed, "clear"), "leaving the fog");
+  await lineFollows(page, G.fog, up, firstAt(up, placed, "fog"), "reaching the fog row", true);
+  await lineFollows(page, G.read, up, firstAt(up.slice(up.indexOf(firstAt(up, placed, "fog")!)), placed, "clear"), "leaving the fog");
 
   // Back south through the gap: leaving the clear row ends read.
   const down = await walkTo(page, w.away.x, w.away.z);
-  await lineFollows(page, G.plain, firstOff(down, placed, "clear"), "leaving the clear row");
+  await lineFollows(page, G.plain, down, firstOff(down, placed, "clear"), "leaving the clear row");
 
   await plainEnds(page, taps);
   await linesAre(page, [G.reach, G.fog, G.read, G.plain]);
