@@ -159,6 +159,7 @@ test.describe("desktop at 720 x 450", () => {
   // pixels, because software WebGL on the CI runner pays per pixel and four sides at that size ran past the limit.
   test.use({ viewport: { width: 720, height: 450 } });
   test("S304-AC11: four sides, low tilt, far zoom: within the caps, desktop", async ({ page }, info) => {
+    test.setTimeout(90_000); // four sides at software-WebGL speed: 42 s seen on CI against the 60 s default
     await countTown(page, info, "desktop");
     await countEverySide(page, info, "desktop");
   });
@@ -170,6 +171,7 @@ test.describe("phone at 390 px", () => {
     await countTown(page, info, "phone");
   });
   test("S304-AC11: four sides, low tilt, far zoom: within the caps, phone", async ({ page }, info) => {
+    test.setTimeout(90_000); // four sides at software-WebGL speed: 42 s seen on CI against the 60 s default
     await countTown(page, info, "phone");
     await countEverySide(page, info, "phone");
   });
