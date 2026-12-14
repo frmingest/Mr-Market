@@ -172,5 +172,54 @@ class Unknown(unittest.TestCase):
         self.assertIn("offline", check(raising, "o/r").unknown)
 
 
+class TokenHidesBypass(unittest.TestCase):
+    """The workflow token's answer has no `bypass_actors`; the public read without a token decides."""
+
+    def setUp(self):
+        self.rules, self.rulesets = today()
+        self.hidden = copy.deepcopy(self.rulesets)
+        del self.hidden[RULESET_ID]["bypass_actors"]
+
+    def run_main(self, public_fetch):
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = main(["--repo", "o/r"], fetch=fake_fetch(self.rules, self.hidden), public_fetch=public_fetch)
+        return code, out.getvalue()
+
+    def test_s003_ac1_public_read_with_no_bypass_passes(self):
+        code, text = self.run_main(fake_fetch(self.rules, self.rulesets))
+        self.assertEqual(code, 0, text)
+        self.assertIn(f"{PARTS[5]}: on", text)
+
+    def test_s003_ac2_public_read_names_a_bypass_entry(self):
+        added = copy.deepcopy(self.rulesets)
+        added[RULESET_ID]["bypass_actors"] = [{"actor_type": "RepositoryRole", "bypass_mode": "always"}]
+        code, text = self.run_main(fake_fetch(self.rules, added))
+        self.assertEqual(code, 1)
+        self.assertIn(f"{PARTS[5]}: OFF", text)
+        self.assertIn("1 bypass entries", text)
+
+    def test_s003_ac3_public_read_missing_or_failing_is_unknown(self):
+        cases = {
+            "public answer also hides it": fake_fetch(self.rules, self.hidden),
+            "public answer 404": lambda url: (404, "{}"),
+        }
+        for name, public in cases.items():
+            with self.subTest(name):
+                code, text = self.run_main(public)
+                self.assertEqual(code, 1)
+                self.assertTrue(text.startswith("protection unknown: "), text)
+                self.assertNotIn(": on", text)
+
+    def test_s003_ac1_token_answer_with_bypass_is_not_read_again(self):
+        def must_not_run(url):
+            raise AssertionError(f"public read of {url}")
+
+        out = io.StringIO()
+        with redirect_stdout(out):
+            code = main(["--repo", "o/r"], fetch=fake_fetch(self.rules, self.rulesets), public_fetch=must_not_run)
+        self.assertEqual(code, 0, out.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()
