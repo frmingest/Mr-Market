@@ -20,6 +20,8 @@ import { yardWords } from "../places/practice-yard/words";
 import { CanvasName } from "./CanvasName";
 import { TowerReason } from "./TowerReason";
 import { nearKind } from "./nearestTower";
+import { NearWatch } from "./NearWatch";
+import type { NearKind } from "./nearWatch";
 import { CameraRig, FOV } from "./CameraRig";
 import { ViewControls } from "./ViewControls";
 import { canvasName } from "./accessLogic";
@@ -81,6 +83,15 @@ export default function WorldPage() {
   // The newcomer's guide (S201): the town's state and what the figure stands next to, by S302's one reach.
   const guideSees = useMemo(() => guideTown(load, town), [load, town]);
   const nearNow = useCallback(() => nearKind(figureSpot(), town.layout.placed), [town]);
+  // The frame loop says when that changes, in the frame it happens (plan decision 6); the guide listens while on.
+  const nearListener = useRef<((near: NearKind) => void) | null>(null);
+  const nearChanged = useCallback((near: NearKind) => nearListener.current?.(near), []);
+  const watchNear = useCallback((listen: (near: NearKind) => void) => {
+    nearListener.current = listen;
+    return () => {
+      if (nearListener.current === listen) nearListener.current = null;
+    };
+  }, []);
   useEffect(() => {
     shared.towerCount = town.towerCount;
   }, [town]);
@@ -143,6 +154,7 @@ export default function WorldPage() {
             camera={{ fov: FOV, near: 0.1, far: 200, position: [0, 15, 12] }}
           >
             <YardScene tier={tier} shadowMapSize={settings.shadowMapSize} towers={town.layout} cart={cart.look} />
+            <NearWatch placed={town.layout.placed} onChange={nearChanged} />
             <CameraRig />
             <ViewControls />
             <CanvasName name={canvasName(yardWords.name, nameHint, town.practice ? shellWords.practice : undefined)} />
@@ -160,7 +172,7 @@ export default function WorldPage() {
   return (
     <>
       {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} /> : yard}
-      {view === "world" ? <GuideLine town={guideSees} nearNow={nearNow} plainOpen={open === "plain"} /> : null}
+      {view === "world" ? <GuideLine town={guideSees} nearNow={nearNow} watchNear={watchNear} plainOpen={open === "plain"} /> : null}
       {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} /> : null}
       <PracticeBadge show={town.practice} />
       <DevOverlay read={readStats} plain={view === "plain" || open === "plain"} />
