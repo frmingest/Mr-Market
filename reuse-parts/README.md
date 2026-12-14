@@ -18,5 +18,5 @@ Not in `backend/`: 44 files that already resolve on their own, plus the empty `_
 code), `scripts/assets/` (7 asset scripts), `e2e/regression/`, `e2e/support/guard.ts`, `e2e/scene/example-scene.spec.ts`,
 `e2e/journeys/taps.spec.ts` and the old `e2e/setup/stack.setup.ts` (copied, then rewritten in `frontend/`). They import
 three, rapier, gltf-transform or a `support/api.ts` that does not exist, and `example-scene.spec.ts` names S001 criteria for
-a made-up yard. CI ignores this folder. Same way back: `git mv` the file, add what it imports, make its test pass.
+a made-up yard. CI ignores this folder. `taps.spec.ts` went back in S201-T4. Same way back: `git mv` the file, add what it imports, make its test pass.
 `frontend/public/models/` stays where it is: Vite's `publicDir` is off until S301.
