@@ -8,13 +8,14 @@ import json
 import sys
 import unittest
 from contextlib import redirect_stdout
+from unittest import mock
 from pathlib import Path
 
 sys.path[:0] = [
     str(Path(__file__).resolve().parent),
     str(Path(__file__).resolve().parent.parent),
 ]
-from check_protection import PARTS, check, judge, main
+from check_protection import PARTS, check, github, judge, main
 
 TODAY = json.loads((Path(__file__).parent / "fixtures" / "protection" / "today.json").read_text())
 RULESET_ID = "28697033"
@@ -210,6 +211,21 @@ class TokenHidesBypass(unittest.TestCase):
                 self.assertEqual(code, 1)
                 self.assertTrue(text.startswith("protection unknown: "), text)
                 self.assertNotIn(": on", text)
+
+    def test_s003_ac1_second_read_sends_no_key(self):
+        sent = []
+
+        class Answer(io.BytesIO):
+            status = 200
+
+        def fake_urlopen(req, timeout):
+            sent.append(req.get_header("Authorization") or req.unredirected_hdrs.get("Authorization"))
+            return Answer(b"{}")
+
+        with mock.patch("check_protection.urllib.request.urlopen", fake_urlopen):
+            github("t0ken")("https://api.github.com/x")
+            github(None)("https://api.github.com/x")
+        self.assertEqual(sent, ["Bearer t0ken", None])
 
     def test_s003_ac1_token_answer_with_bypass_is_not_read_again(self):
         def must_not_run(url):
