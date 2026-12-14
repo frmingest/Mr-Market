@@ -127,7 +127,7 @@ test.describe("reduced motion and a screen reader", () => {
   });
 });
 
-/** Words a person sees on the page: the visible text, split on spaces. */
+/** Words a person sees on the page: the visible text, split on spaces. Text drawn in the 3D canvas is not counted. */
 async function visibleWords(page: import("@playwright/test").Page): Promise<string[]> {
   return (await page.locator("body").innerText()).split(/\s+/).filter((w) => w.length > 0);
 }

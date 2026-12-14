@@ -28,7 +28,8 @@ const ROWS: Row[] = [
     url: "/",
     limit: 1,
     walks: true,
-    // The shortest route in the sample town (S201-AC18): fog, read, then the Plain view.
+    // The shortest route in the sample town (S201-AC18): fog, read, then the Plain view. The player also holds
+    // arrow keys for the two walks (about 27 m); AC24 counts taps beside holds, so the limit is the one click.
     steps: [{ walk: route.gap }, { walk: route.away }, { click: { role: "button", name: "Plain view" } }],
   },
   {
