@@ -33,6 +33,8 @@ test("S201-AC16: the first line shows within 10 s of scene ready, after 0 taps @
   await taps.expectAtMost(0, "see the first guide line");
   await expect(skip(page)).toBeVisible();
   await expect(page.getByTestId("guide-line"), "one guide line, no second guide").toHaveCount(1);
+  const top = (await page.getByTestId("guide").boundingBox())!;
+  expect(top.y + top.height, "the line sits at the top of the screen").toBeLessThan(page.viewportSize()!.height / 4);
 });
 
 test("S201-AC19: one click or tap on Skip hides the guide for good in this browser @phone", async ({ page, taps, isMobile }) => {
@@ -68,6 +70,7 @@ test("S201-AC19: tabbing to Skip and pressing Enter hides the guide for good", a
   await taps.press("Enter", "skip the guide");
   await taps.expectAtMost(1, "skip the guide by keys");
   await expect(skip(page)).toHaveCount(0);
+  await expect(page.getByTestId("guide"), "the keyboard keeps its place: focus is not dropped to the page").toBeFocused();
   await expect(line(page)).toHaveText("");
 
   await page.reload();

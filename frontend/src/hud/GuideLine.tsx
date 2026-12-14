@@ -4,12 +4,11 @@
 // (world/nearestTower's nearKind), as hud/ may not import world/. It binds no key: Skip is a native button, so no other key can skip.
 // No transition: the line swaps in place for everyone, so reduced motion needs no second path.
 import { useEffect, useRef, useState } from "react";
-import { nextStep, observe, type GuideProgress, type Near, type Town } from "../places/practice-yard/guide";
+import { ended, nextStep, observe, skip, type GuideProgress, type Near, type Town } from "../places/practice-yard/guide";
 import { loadGuide, saveGuide } from "../places/practice-yard/guideStore";
 import { yardWords } from "../places/practice-yard/words";
 
 const LINE_ID = "guide-line";
-const ended = (p: GuideProgress) => p.skipped || p.done.includes("plain");
 
 export function GuideLine({
   town,
@@ -25,6 +24,7 @@ export function GuideLine({
   const [near, setNear] = useState<Near>("none");
   const wasNear = useRef<Near>("none");
   const saved = useRef(progress);
+  const box = useRef<HTMLDivElement>(null);
 
   // Write the one key only when a step is done or the guide is skipped (observe keeps the same object otherwise).
   useEffect(() => {
@@ -55,7 +55,8 @@ export function GuideLine({
   const step = nextStep(progress, town, near);
   const line = step === null ? null : yardWords.guide[step];
   return (
-    <div className={line ? "guide guide-on" : "guide"} data-testid="guide">
+    // The box stays mounted when Skip goes, and takes the focus, so a keyboard player keeps their place.
+    <div ref={box} tabIndex={-1} className={line ? "guide guide-on" : "guide"} data-testid="guide">
       <p id={LINE_ID} className="guide-line" role="status" aria-live="polite" data-testid="guide-line">
         {line ?? ""}
       </p>
@@ -65,7 +66,10 @@ export function GuideLine({
           className="guide-skip"
           aria-describedby={LINE_ID}
           data-testid="guide-skip"
-          onClick={() => setProgress((p) => ({ done: p.done, skipped: true }))}
+          onClick={() => {
+            box.current?.focus();
+            setProgress(skip);
+          }}
         >
           {yardWords.guide.skip}
         </button>

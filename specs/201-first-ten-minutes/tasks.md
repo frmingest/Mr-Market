@@ -11,7 +11,7 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
   - Pure `places/practice-yard/guide.ts` (`observe`, `nextStep`) and `guideStore.ts` (`parseGuide`, `loadGuide`,
     `saveGuide`); `nearKind` in `world/nearestTower.ts`; `anyClear`, `anyFog` in `townView` (plan decisions 1 to 5).
   - `yardWords.guide` and the voice test; words snapshot updated (decisions 9, 10).
-- [x] S201-T2 The guide line and Skip in the yard (S201-AC1, S201-AC16, S201-AC19, S201-AC20, S201-AC25) · after: T1 · 3 h · world-builder · #N
+- [x] S201-T2 The guide line and Skip in the yard (S201-AC1, S201-AC16, S201-AC19, S201-AC20, S201-AC25) · after: T1 · 3 h · world-builder · #216
   - `hud/GuideLine.tsx`, its CSS, the wire in `WorldPage.tsx` (decisions 6 to 8, 11).
   - e2e: the first line within 10 s; Skip by click, Enter and phone tap; other keys do not skip; reduced motion,
     live region and focus.
