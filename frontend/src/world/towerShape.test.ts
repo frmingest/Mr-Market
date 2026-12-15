@@ -54,6 +54,9 @@ describe("S307 keeps", () => {
       expect(k.door.bottom).toBe(PLINTH.height);
       expect(k.door.height).toBeGreaterThan(0.5);
       expect(k.door.bottom + k.door.height).toBeLessThanOrEqual(k.band.bottom - 0.05 + 1e-9);
+      // The drawn door is one shared piece, DOOR.height tall: it must clear the band on every keep too.
+      expect(k.door.height).toBe(DOOR.height);
+      expect(PLINTH.height + DOOR.height).toBeLessThanOrEqual(k.band.bottom - 0.05 + 1e-9);
     }
   });
 
