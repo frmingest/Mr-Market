@@ -1,6 +1,39 @@
 {
   "components": {
     "schemas": {
+      "ChangedFact": {
+        "additionalProperties": false,
+        "properties": {
+          "fact": {
+            "enum": [
+              "wall",
+              "returns_record",
+              "statement_date",
+              "thesis_flag",
+              "analysis_date"
+            ],
+            "title": "Fact",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "fact",
+          "value"
+        ],
+        "title": "ChangedFact",
+        "type": "object"
+      },
       "Fact": {
         "additionalProperties": false,
         "description": "A word-valued fact: size, wall or mood.",
@@ -628,6 +661,104 @@
         "title": "ValidationError",
         "type": "object"
       },
+      "WhatChangedCard": {
+        "additionalProperties": false,
+        "properties": {
+          "changed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChangedFact"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "now": {
+            "enum": [
+              "gloomy",
+              "giddy"
+            ],
+            "title": "Now",
+            "type": "string"
+          },
+          "right": {
+            "enum": [
+              "price",
+              "business",
+              "fog"
+            ],
+            "title": "Right",
+            "type": "string"
+          },
+          "tower": {
+            "title": "Tower",
+            "type": "string"
+          },
+          "was": {
+            "enum": [
+              "gloomy",
+              "glum",
+              "cheery",
+              "giddy"
+            ],
+            "title": "Was",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tower",
+          "was",
+          "now",
+          "right",
+          "changed"
+        ],
+        "title": "WhatChangedCard",
+        "type": "object"
+      },
+      "WhatChangedV1": {
+        "additionalProperties": false,
+        "properties": {
+          "cards": {
+            "items": {
+              "$ref": "#/components/schemas/WhatChangedCard"
+            },
+            "title": "Cards",
+            "type": "array"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since"
+          },
+          "today": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Today"
+          }
+        },
+        "required": [
+          "today",
+          "since",
+          "cards"
+        ],
+        "title": "WhatChangedV1",
+        "type": "object"
+      },
       "WorldStateV1": {
         "additionalProperties": false,
         "properties": {
@@ -754,6 +885,56 @@
           }
         },
         "summary": "Get Frame"
+      }
+    },
+    "/api/what-changed": {
+      "get": {
+        "operationId": "get_what_changed_api_what_changed_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "since",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Since"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatChangedV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No snapshots in sample mode"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get What Changed"
       }
     },
     "/api/world": {
