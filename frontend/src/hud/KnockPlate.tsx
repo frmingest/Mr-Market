@@ -1,0 +1,49 @@
+// The plate by the tower next to the hero (S107-AC1, AC2, AC7; plan decisions 4 and 5). HTML over the canvas, no 3D.
+// K, a click and a tap all call the one `onKnock` (player-experience rule 13). It hides while the card is open and
+// takes focus back when the card closes (S107-AC4).
+import { useEffect, useRef } from "react";
+import { knockWords } from "../data/words/knock";
+import { isKnockKey, knockLabel } from "./knockPlateLogic";
+import "./hud.css";
+
+export function KnockPlate({
+  name,
+  phone,
+  cardOpen,
+  onKnock,
+}: {
+  name: string | null;
+  phone: boolean;
+  cardOpen: boolean;
+  onKnock: () => void;
+}) {
+  const button = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+
+  useEffect(() => {
+    if (wasOpen.current && !cardOpen) button.current?.focus();
+    wasOpen.current = cardOpen;
+  }, [cardOpen]);
+
+  useEffect(() => {
+    if (name === null) return;
+    const down = (e: KeyboardEvent) => {
+      const tag = e.target instanceof Element ? e.target.tagName : undefined;
+      if (!isKnockKey(e.code, { alt: e.altKey, ctrl: e.ctrlKey, meta: e.metaKey, shift: e.shiftKey }, tag)) return;
+      e.preventDefault();
+      onKnock();
+    };
+    window.addEventListener("keydown", down);
+    return () => window.removeEventListener("keydown", down);
+  }, [name, onKnock]);
+
+  if (name === null) return null;
+  return (
+    <section hidden={cardOpen} className="knock-plate" data-testid="knock-plate">
+      <p className="knock-plate-name">{name}</p>
+      <button ref={button} type="button" className="knock-button" aria-label={knockLabel(name)} onClick={onKnock}>
+        {phone ? knockWords.knockPhone : knockWords.knockDesktop}
+      </button>
+    </section>
+  );
+}

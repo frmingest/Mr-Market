@@ -36,3 +36,28 @@ body:has(.guide-on) .world-town-line { top: calc(6.5rem + env(safe-area-inset-to
 .what-changed-answers { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
 /* On a phone the card sits where the slate is; like the weigh panel, it takes the slate's place while open. */
 @media (max-width: 40rem), (pointer: coarse) { body:has(.what-changed) .cart-slate { display: none; } }
+/* S107: the knock plate sits bottom centre above the hint; the tower card top centre under the guide, so it never
+   lands on the Weigh panel (bottom centre). On a phone the bottom holds the stick and the slate, so the plate sits where the card opens, under the guide. */
+.knock-plate { position: fixed; left: 50%; bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: 0.5rem; max-width: min(22rem, calc(100vw - 1rem)); box-sizing: border-box; margin: 0; padding: 0.25rem 0.25rem 0.25rem 0.75rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+.knock-plate[hidden] { display: none; }
+.knock-plate-name { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.knock-button { min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; }
+.knock-button:focus-visible, .tower-card h2:focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
+.tower-card { position: fixed; left: 50%; top: calc(6rem + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 4; width: min(26rem, calc(100vw - 1rem)); max-height: 50vh; overflow-y: auto; box-sizing: border-box; padding: 0.75rem 1rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+.tower-card h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.tower-card p { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
+@media (pointer: coarse) { .knock-plate { bottom: auto; top: calc(6rem + env(safe-area-inset-top, 0px)); } }
+/* S107: under the guide line when it shows (it is ~3.4rem tall), as the town line does. */
+.tower-card { top: calc(4rem + env(safe-area-inset-top, 0px)); }
+@media (pointer: coarse) { .knock-plate { top: calc(4rem + env(safe-area-inset-top, 0px)); } }
+body:has(.guide-on) .tower-card { top: calc(6.75rem + env(safe-area-inset-top, 0px)); }
+@media (pointer: coarse) { body:has(.guide-on) .knock-plate { top: calc(6.75rem + env(safe-area-inset-top, 0px)); } }
+@media (max-width: 40rem) {
+  body:has(.guide-on) .tower-card { top: calc(8rem + env(safe-area-inset-top, 0px)); }
+}
+@media (max-width: 40rem) and (pointer: coarse) {
+  body:has(.guide-on) .knock-plate { top: calc(8rem + env(safe-area-inset-top, 0px)); }
+}
+/* The answer's reason, as written, on its own line; only its first letter is shown as a capital. */
+.tower-card-reason { display: block; font-size: 0.95em; }
+.tower-card-reason::first-letter { text-transform: uppercase; }
