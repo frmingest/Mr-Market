@@ -28,7 +28,7 @@ in the sample town). Each day is compared with last week, not with the day befor
 |---|---|---|---|
 | Monday | Gloomy, 3 | Same lemons, same stand, same cups | Only the price |
 | Tuesday | Gloomy, 3 | The fridge broke; Pip borrowed to fix it | It owes more now |
-| Wednesday | Gloomy, 3 | A rainy summer; fewer cups sold | It made less this year |
+| Wednesday | Gloomy, 3 | A rainy summer; fewer cups poured | It made less this year |
 | Thursday | Giddy, 7 | Same lemons, same stand, same cups | Only the price |
 
 Thursday matters: without it, only falls look like moods. 7 is clear of the high guess, never on an edge.
