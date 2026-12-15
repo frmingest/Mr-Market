@@ -12,6 +12,7 @@ import { MrMarket } from "./MrMarket";
 import type { TowerLayout } from "./towerLayout";
 import { Towers } from "./Towers";
 import { Walker } from "./Walker";
+import { YardGround } from "./YardGround";
 
 const BOX_HEIGHT = 1.5;
 
@@ -53,10 +54,7 @@ export function YardScene({
         shadow-camera-top={24}
         shadow-camera-bottom={-24}
       />
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[yardPlan.size, yardPlan.size]} />
-        <meshStandardMaterial color={colours.ground} />
-      </mesh>
+      <YardGround plan={yardPlan} shadows={tier === "desktop"} />
       {boxes.map((b, i) => {
         const h = i < solid ? BOX_HEIGHT : yardPlan.wall.height;
         return (
@@ -67,7 +65,7 @@ export function YardScene({
             receiveShadow={tier === "desktop"}
           >
             <boxGeometry args={[b.maxX - b.minX, h, b.maxZ - b.minZ]} />
-            <meshStandardMaterial color={colours.box} />
+            <meshStandardMaterial color={i < solid ? colours.box : colours.yardStone} />
           </mesh>
         );
       })}
