@@ -13,6 +13,7 @@ import {
   resultLine,
   saveLastLook,
   slotOrder,
+  startCard,
   weekday,
   type LookStorage,
   type Pick,
@@ -196,6 +197,16 @@ describe("what changed: words", () => {
     const code = src.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "").replaceAll("W.what.price", "");
     expect(code).not.toMatch(/\.price\b|\bamount\b|\bworth\b|\bcurrency\b|Date\.now|new Date\(|fetch\(/);
   });
+
+  it("S105-AC6: the card, its hook and its fetch read no price and play no sound or motion", () => {
+    for (const f of ["../hud/WhatChangedCard.tsx", "./useWhatChanged.ts", "../api/whatChanged.ts"]) {
+      const src = readFileSync(fileURLToPath(new URL(f, import.meta.url)), "utf8");
+      const code = src.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
+      expect(code, f).not.toMatch(/\.price\b|\bamount\b|\bworth\b|\bcurrency\b|Audio|\.play\(|confetti|animat|transition|requestAnimationFrame/i);
+    }
+    const css = readFileSync(fileURLToPath(new URL("../hud/hud.css", import.meta.url)), "utf8");
+    for (const rule of css.match(/\.what-changed[^{]*\{[^}]*\}/g) ?? []) expect(rule).not.toMatch(/animation|transition/);
+  });
 });
 
 describe("what changed: the last look", () => {
@@ -230,5 +241,24 @@ describe("what changed: the last look", () => {
     };
     expect(loadLastLook(() => blocked)).toBeNull();
     expect(() => saveLastLook({ day: "2026-12-14", slot: 0 }, () => blocked)).not.toThrow();
+  });
+});
+
+describe("what changed: one load", () => {
+  const look = { day: "2026-12-07", slot: 0 };
+  it("S105-AC1: a counted change for the cart's tower opens its card one slot on, and stores today with that slot", () => {
+    const s = startCard(answer([card({ right: "fog" })]), look, "ash");
+    expect(s.card?.tower).toBe("ash");
+    expect(s.order).toEqual(["price", "fog", "business"]);
+    expect(s.save).toEqual({ day: "2026-12-14", slot: 1 });
+  });
+  it("S105-AC2: no last look, another tower, or an answer for another day opens nothing; the day still moves", () => {
+    expect(startCard(answer([card()], null), null, "ash")).toEqual({ save: { day: "2026-12-14", slot: null }, card: null, order: [] });
+    expect(startCard(answer([card({ tower: "birch" })]), look, "ash")).toEqual({ save: { day: "2026-12-14", slot: 0 }, card: null, order: [] });
+    expect(startCard(answer([card()], "2026-12-01"), look, "ash").card).toBeNull();
+  });
+  it("S105-AC2: no frame yet (today null) stores nothing and opens nothing", () => {
+    expect(startCard({ today: null, since: null, cards: [] }, null, "ash")).toEqual({ save: null, card: null, order: [] });
+    expect(startCard({ today: "2026-12-07", since: null, cards: [] }, look, "ash").save).toBeNull();
   });
 });

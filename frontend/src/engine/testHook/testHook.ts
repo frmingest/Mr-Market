@@ -18,6 +18,8 @@ export interface HookSource {
   view(): { yaw: number; pitch: number; zoom: number };
   /** Mr Market's look (S101 plan decision 10): a look id, never a name or a number. Optional for older sources. */
   cart?(): string;
+  /** The "What changed?" card (S105 plan, Frontend): a state id, never a fact. Optional for older sources. */
+  card?(): string;
 }
 export interface Hook {
   readonly ready: boolean;
@@ -34,10 +36,13 @@ export interface Hook {
   view(): Readonly<{ yaw: number; pitch: number; zoom: number }> | null;
   /** One of the cart's eight look ids, or "none" before the answer or when the source gives no known id. */
   cart(): string;
+  /** "none", "open" or "answered"; anything else from the source, or no source, reads as "none". */
+  card(): string;
 }
 
 const num = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
 const MODEL_STATES: readonly string[] = ["loading", "drawn", "failed"];
+const CARD_STATES: readonly string[] = ["none", "open", "answered"];
 const CART_LOOKS: readonly string[] = ["gloomy", "glum", "cheery", "giddy", "masked", "asleep", "empty", "unreachable"];
 
 export function buildHook(src: HookSource): Hook {
@@ -73,6 +78,10 @@ export function buildHook(src: HookSource): Hook {
     cart() {
       const s = src.cart?.();
       return typeof s === "string" && CART_LOOKS.includes(s) ? s : "none";
+    },
+    card() {
+      const s = src.card?.();
+      return typeof s === "string" && CARD_STATES.includes(s) ? s : "none";
     },
   };
   return Object.freeze(hook);
