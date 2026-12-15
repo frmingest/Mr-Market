@@ -35,13 +35,13 @@ off, not only as a gap. Nothing new is shown and nothing is stored.
 
 ### S308-AC1 (US1): the start view looks out over the town
 
-- **Given** a fresh visit to the yard, on a screen at least as wide as it is tall, or on a taller one
+- **Given** a fresh visit to the yard on a wide screen (width over height 1 or more) or a tall one (under 1)
 - **When** it opens
 - **Then** the view stands behind the hero (turn 0) at S304's lowest tilt, 20 degrees above the ground; its distance
-  is 1.2 times S301's fit distance on a wide screen and 0.7 times on a tall one; the hero stays mid-frame
-- **And** a 6 m keep in the front row, next to the spawn's line, is in the frame from its foot to its top, with at
-  least 2 % of the frame's height to spare, at 1440 by 900 and at 390 by 844; nothing is stored, and the player can
-  still tilt, turn and zoom as S304 lets them
+  is 1.2 times S301's fit distance on a wide screen and 0.7 times on a tall one; the hero's feet are at the frame's centre
+- **And** the front-row tower place nearest the spawn's line (x 1.4 m, z -8.6 m in S302's layout) shows a 6 m keep
+  whole: its foot and its top both sit between 2 % and 98 % of the frame's height, at 1440 by 900 and at 390 by 844;
+  nothing is stored, and the player can still tilt, turn and zoom as S304 lets them
 - **And** this replaces S304-AC8's start view (50 degrees, fit distance)
 - Test level: unit, e2e
 
@@ -49,8 +49,8 @@ off, not only as a gap. Nothing new is shown and nothing is stored.
 
 - **Given** a fog tower
 - **When** the yard draws its haze
-- **Then** the haze is 0.55 opaque at the ground and thins evenly to 0.15 at its 3 m top; its size, place, colour and
-  collider are unchanged and it is still never a keep
+- **Then** the haze box's own shade is 0.55 opaque at the ground and thins evenly to 0.15 at its 3 m top; its size,
+  place, colour and collider are unchanged and it is still never a keep
 - Test level: unit
 
 ### S308-AC3 (US3): a broken crown leans
