@@ -47,7 +47,7 @@ No change to `Towers.tsx`, `YardScene.tsx` or any 3D file.
 
 ## Dependencies
 
-- Merged: S107-T1, T2; S105-T3 words; S501; S402 fixture. No `ci.yml` or `.claude/` change.
+- Depends on: S107-T1, T2; S105-T3 words; S501; S402 fixture. No `ci.yml` or `.claude/` change.
 - New libraries or services: none. Settings Faiz sets: none.
 
 ## Test plan
