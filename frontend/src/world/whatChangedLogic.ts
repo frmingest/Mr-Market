@@ -181,3 +181,23 @@ export function lookMoved(last: LastLook | null, today: string | null | undefine
 export function lookOpened(last: LastLook, slot: number): LastLook {
   return { day: last.day, slot: isSlot(slot) ? slot : null };
 }
+
+/** What one 200 from the route does: the look to store (null: write nothing), and the card with its answer order. */
+export interface CardStart {
+  readonly save: LastLook | null;
+  readonly card: ShownCard | null;
+  readonly order: readonly Pick[];
+}
+
+/**
+ * After a 200 (plan decisions 6 to 8): the day moves to `today`, and a counted change for the cart's tower opens
+ * its card with the right answer one slot on. An answer for another day than the last look's opens nothing.
+ */
+export function startCard(answer: WhatChangedAnswer, last: LastLook | null, cartTowerId: string | null | undefined): CardStart {
+  const moved = lookMoved(last, answer.today);
+  const save = moved && (moved.day !== last?.day || moved.slot !== last?.slot) ? moved : null;
+  const card = last && moved && answer.since === last.day ? cardFor(answer, cartTowerId) : null;
+  if (!card || !moved) return { save, card: null, order: [] };
+  const { slot, order } = slotOrder(card.right, last?.slot);
+  return { save: lookOpened(moved, slot), card, order };
+}

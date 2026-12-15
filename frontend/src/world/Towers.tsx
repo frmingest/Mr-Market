@@ -2,7 +2,7 @@
 // (towerShape.ts); a fog tower stays the plain see-through haze. Every part is instanced across all towers, so 32
 // towers cost one draw per part kind, not one per tower: shafts, base (plinth and door), one per crown kind in use
 // (flat included), and the haze: at most seven. Wall colour rides on each instance (setColorAt). Matrices are set once per layout, never per frame.
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { BoxGeometry, BufferAttribute, type BufferGeometry, Color, Matrix4, type InstancedMesh } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { colours, type ColourToken } from "../engine/look/gameTokens";
@@ -86,6 +86,12 @@ export function Towers({ placed, shadows }: { placed: readonly PlacedTower[]; sh
       crowns: Object.fromEntries(CROWN_KINDS.map((k) => [k, crownGeometry(k)])) as Record<CrownKind, BufferGeometry>,
     }),
     [],
+  );
+  useEffect(
+    () => () => {
+      for (const g of [geo.shaft, geo.base, geo.haze, ...Object.values(geo.crowns)]) g.dispose();
+    },
+    [geo],
   );
   // Rebuilt on every answer (3D 22): a changed wall word moves a tower to its new crown batch, and every batch's
   // matrices and colours are set again, keyed by kind and count.

@@ -11,6 +11,7 @@ const src = (over: Partial<HookSource> = {}): HookSource => ({
   models: () => "drawn",
   view: () => ({ yaw: 0, pitch: 50, zoom: 1 }),
   cart: () => "glum",
+  card: () => "open",
   ...over,
 });
 
@@ -30,11 +31,11 @@ describe("testHook", () => {
     r = true;
     expect(h.ready).toBe(true);
   });
-  it("S301-AC8: the hook is frozen and refuses writes to all nine keys (S302 adds towerCount, S303 models, S101 cart, S304 view)", () => {
+  it("S301-AC8: the hook is frozen and refuses writes to all ten keys (S302 adds towerCount, S303 models, S101 cart, S304 view, S105 card)", () => {
     const h = buildHook(src());
     expect(Object.isFrozen(h)).toBe(true);
-    expect(Object.keys(h).sort()).toEqual(["activeLoops", "cart", "models", "place", "position", "ready", "stats", "towerCount", "view"]);
-    for (const k of ["ready", "place", "stats", "position", "activeLoops", "towerCount", "models", "cart", "view"]) {
+    expect(Object.keys(h).sort()).toEqual(["activeLoops", "card", "cart", "models", "place", "position", "ready", "stats", "towerCount", "view"]);
+    for (const k of ["ready", "place", "stats", "position", "activeLoops", "towerCount", "models", "cart", "card", "view"]) {
       expect(() => {
         (h as unknown as Record<string, unknown>)[k] = 1;
       }).toThrow();
@@ -69,10 +70,10 @@ describe("testHook", () => {
     expect(buildHook(src({ activeLoops: () => -1 })).activeLoops()).toBeNull();
     expect(buildHook(src({ activeLoops: () => 2 })).activeLoops()).toBe(2);
   });
-  it("S301-AC8: holds no fact: only the nine keys, numbers and status ids", () => {
+  it("S301-AC8: holds no fact: only the ten keys, numbers and status ids", () => {
     const h = buildHook(src());
     expect(
-      JSON.stringify({ s: h.stats(), p: h.position(), l: h.activeLoops(), pl: h.place, r: h.ready, t: h.towerCount(), m: h.models(), c: h.cart(), v: h.view() }),
+      JSON.stringify({ s: h.stats(), p: h.position(), l: h.activeLoops(), pl: h.place, r: h.ready, t: h.towerCount(), m: h.models(), c: h.cart(), k: h.card(), v: h.view() }),
     ).not.toMatch(/holding|price|value|owner/i);
   });
   it("S304-AC8: view is a frozen copy in degrees; changing it never turns the camera", () => {
@@ -96,6 +97,11 @@ describe("testHook", () => {
     for (const l of ["gloomy", "glum", "cheery", "giddy", "masked", "asleep", "empty", "unreachable"]) expect(buildHook(src({ cart: () => l })).cart()).toBe(l);
     expect(buildHook(src({ cart: () => "Pip's Lemonade" })).cart()).toBe("none");
     expect(buildHook(src({ cart: undefined })).cart()).toBe("none");
+  });
+  it("S105-AC1: card is none, open or answered; anything else, or no source, reads as none", () => {
+    for (const s of ["none", "open", "answered"]) expect(buildHook(src({ card: () => s })).card()).toBe(s);
+    expect(buildHook(src({ card: () => "Gloomy" })).card()).toBe("none");
+    expect(buildHook(src({ card: undefined })).card()).toBe("none");
   });
   it("S303-AC7: models is loading, drawn or failed; a broken source reads as loading, never drawn", () => {
     expect(buildHook(src()).models()).toBe("drawn");
