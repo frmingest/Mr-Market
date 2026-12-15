@@ -7,7 +7,8 @@ import { drawStats, expect, modelsState, test, towerCount, viewOf, worldReady } 
  * S303-AC8 (was S302-AC9, retired in S302 rev 2): the yard with the 30-tower sample town and its models, counted headless
  * (software WebGL) per tier. Draws stay at or under 70 on desktop and 45 on phone, and triangles at or under 100,000.
  * The demo stack serves the sample town; the test checks that all 30 towers stand and the models are drawn before it
- * counts. These are headless counts, not a real GPU's.
+ * counts. These are headless counts, not a real GPU's. S307-AC4: the same counts hold with every known tower drawn as a
+ * keep (its parts instanced, at most seven tower draws).
  */
 
 const PLACE = "practice-yard";
@@ -150,7 +151,7 @@ async function countTown(page: Page, info: import("@playwright/test").TestInfo, 
   expect(stats.triangles, `${tier} triangles with the models`).toBeLessThanOrEqual(TRIANGLE_CAP);
 }
 
-test("S303-AC8: practice-yard with models and the sample town, desktop", async ({ page }, info) => {
+test("S303-AC8, S307-AC4: practice-yard with models and the sample town's keeps, desktop", async ({ page }, info) => {
   await countTown(page, info, "desktop");
 });
 
@@ -167,7 +168,7 @@ test.describe("desktop at 720 x 450", () => {
 
 test.describe("phone at 390 px", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  test("S303-AC8: practice-yard with models and the sample town, phone", async ({ page }, info) => {
+  test("S303-AC8, S307-AC4: practice-yard with models and the sample town's keeps, phone", async ({ page }, info) => {
     await countTown(page, info, "phone");
   });
   test("S304-AC11: four sides, low tilt, far zoom: within the caps, phone", async ({ page }, info) => {
