@@ -101,3 +101,21 @@ data/words/whatChanged.ts walls.rotted: rotted
 data/words/whatChanged.ts returnsTiers.strong: Strong
 data/words/whatChanged.ts returnsTiers.mixed: Mixed
 data/words/whatChanged.ts returnsTiers.thin: Thin
+data/words/knock.ts knockDesktop: Knock (K)
+data/words/knock.ts knockPhone: Knock
+data/words/knock.ts knockOn: Knock on {name}
+data/words/knock.ts walkOn: Walk on
+data/words/knock.ts walls.basalt: Basalt walls, the strongest.
+data/words/knock.ts walls.granite: Granite walls, strong.
+data/words/knock.ts walls.brick: Brick walls, middling.
+data/words/knock.ts walls.timber: Timber walls, weak.
+data/words/knock.ts walls.rotted: Rotted walls, the weakest.
+data/words/knock.ts walls.not_applicable: No walls to judge.
+data/words/knock.ts sizes.great: A great tower.
+data/words/knock.ts sizes.medium: A medium tower.
+data/words/knock.ts sizes.small: A small tower.
+data/words/knock.ts sizes.tiny: A tiny tower.
+data/words/knock.ts wallsUnknown: Walls: unknown.
+data/words/knock.ts sizeUnknown: Size: unknown.
+data/words/knock.ts noReason: not known
+data/words/knock.ts cart: Mr Market shouts its price at his cart.
