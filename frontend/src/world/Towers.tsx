@@ -1,13 +1,14 @@
 // The towers, drawn from the pure layout (S302-AC1 to AC4; S307-AC1 to AC5, plan decision 4). A known tower is a keep
 // (towerShape.ts); a fog tower stays the plain see-through haze. Every part is instanced across all towers, so 32
 // towers cost one draw per part kind, not one per tower: shafts, base (plinth and door), one per crown kind in use
-// (flat included), and the haze: at most seven. The haze thins toward its top (S308-AC2). Wall colour rides on each instance (setColorAt). Matrices are set once per layout, never per frame.
+// (flat included), and the haze: at most seven. The haze thins toward its top (S308-AC2); a broken crown is built
+// leaning (S308-AC3), in the same batch. Wall colour rides on each instance (setColorAt). Matrices are set once per layout, never per frame.
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { BoxGeometry, BufferAttribute, type BufferGeometry, Color, Matrix4, type InstancedMesh } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { colours, type ColourToken } from "../engine/look/gameTokens";
 import type { PlacedTower } from "./towerLayout";
-import { BAND, CROWN_KINDS, type CrownKind, DOOR, hazeAlpha, keepBatches, keepParts, MERLON, merlons, PLINTH, SHAFT_SIDE } from "./towerShape";
+import { BAND, CROWN_KINDS, type CrownKind, crownLean, DOOR, hazeAlpha, keepBatches, keepParts, MERLON, merlons, PLINTH, SHAFT_SIDE } from "./towerShape";
 
 /** A box of the given size whose bottom centre is at (x, y, z), painted one colour through a vertex colour. */
 function part(w: number, h: number, d: number, x: number, y: number, z: number, colour: ColourToken | null): BufferGeometry {
@@ -35,10 +36,14 @@ function baseGeometry(): BufferGeometry {
 }
 
 /** The band and its battlements, with the band's bottom at y = 0. White, so each tower's wall colour shows through. */
-function crownGeometry(kind: CrownKind): BufferGeometry {
+export function crownGeometry(kind: CrownKind): BufferGeometry {
   const pieces = [part(BAND.side, BAND.height, BAND.side, 0, 0, 0, null)];
   for (const [x, z] of merlons(kind)) pieces.push(part(MERLON.side, MERLON.height, MERLON.side, x, BAND.height, z, null));
-  return mergeGeometries(pieces)!;
+  const g = mergeGeometries(pieces)!;
+  // A broken crown leans, west high, and is shifted so its top and centre stay put (S308-AC3); the others are level.
+  const lean = crownLean(kind);
+  if (lean.angle !== 0) g.rotateZ(-lean.angle).translate(lean.dx, lean.dy, 0);
+  return g;
 }
 
 /**

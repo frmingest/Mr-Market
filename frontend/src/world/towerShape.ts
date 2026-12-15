@@ -55,6 +55,67 @@ export function merlons(kind: CrownKind): ReadonlyArray<readonly [number, number
   return KEEP[kind].map((i) => ALL_MERLONS[i]);
 }
 
+/**
+ * How far each crown leans (S308-AC3, plan decision 4), in degrees about the north-south line, the west side high, so
+ * the tilt shows from the south. Only a broken crown leans: from far off a tilt reads as broken where a gap may not.
+ */
+export const CROWN_LEAN_DEG: Readonly<Record<CrownKind, number>> = { whole: 0, gapped: 0, broken: 8, flat: 0 };
+
+/** A crown's corner points across (x) and up (y), band bottom at y = 0, before any lean: the band and each battlement. */
+export function crownCorners(kind: CrownKind): ReadonlyArray<readonly [number, number]> {
+  const b = BAND.side / 2;
+  const pts: Array<readonly [number, number]> = [
+    [-b, 0],
+    [b, 0],
+    [-b, BAND.height],
+    [b, BAND.height],
+  ];
+  const m = MERLON.side / 2;
+  for (const [x] of merlons(kind)) {
+    for (const dx of [-m, m]) pts.push([x + dx, BAND.height], [x + dx, BAND.height + MERLON.height]);
+  }
+  return pts;
+}
+
+export interface CrownLean {
+  /** Turn about the north-south line, radians; positive raises the west (-x) side. */
+  readonly angle: number;
+  /** Shift across and down after the turn, so the crown is centred and its highest point is where a level one's is. */
+  readonly dx: number;
+  readonly dy: number;
+  /** The leaned crown's extent across and up, after the shift (band bottom at y = 0 before the lean). */
+  readonly minX: number;
+  readonly maxX: number;
+  readonly maxY: number;
+  /** The x of the highest corner after the shift: west of the centre for a lean. */
+  readonly topX: number;
+}
+
+/** The lean of a crown and the shift that keeps its top and centre (S308-AC3). Zero for a level crown. */
+export function crownLean(kind: CrownKind): CrownLean {
+  const a = (CROWN_LEAN_DEG[kind] * Math.PI) / 180;
+  const c = Math.cos(a);
+  const sn = Math.sin(a);
+  const turned = crownCorners(kind).map(([x, y]) => [x * c + y * sn, y * c - x * sn] as const);
+  const xs = turned.map((p) => p[0]);
+  const ys = turned.map((p) => p[1]);
+  const level = kind === "flat" ? BAND.height : BAND.height + MERLON.height;
+  const dx = -(Math.max(...xs) + Math.min(...xs)) / 2;
+  const dy = level - Math.max(...ys);
+  const top = turned.reduce((best, p) => (p[1] > best[1] ? p : best));
+  return {
+    angle: a,
+    dx: round6(dx),
+    dy: round6(dy),
+    minX: round6(Math.min(...xs) + dx),
+    maxX: round6(Math.max(...xs) + dx),
+    maxY: round6(Math.max(...ys) + dy),
+    topX: round6(top[0] + dx),
+  };
+}
+
+const round6 = (n: number): number => Math.round(n * 1e6) / 1e6 + 0;
+
 /** One keep's parts, in world metres. `y` values are the bottom of each part. */
 export interface KeepParts {
   readonly crown: CrownKind;
