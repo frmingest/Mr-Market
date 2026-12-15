@@ -16,6 +16,7 @@ import { TouchStick } from "../hud/TouchStick";
 import { PlainPage } from "../plain/PlainPage";
 import { cartPlain, slateFor } from "../plain/cartLines";
 import { CartSlate } from "../hud/CartSlate";
+import { WhatChangedCard, type CardState } from "../hud/WhatChangedCard";
 import { yardWords } from "../places/practice-yard/words";
 import { CanvasName } from "./CanvasName";
 import { TowerReason } from "./TowerReason";
@@ -31,6 +32,7 @@ import { PerfProbe } from "./PerfProbe";
 import { townPlain } from "./townPlainLogic";
 import { guideTown, townView } from "./townView";
 import { cartLook, cartTower } from "./cartLogic";
+import { useWhatChanged } from "./useWhatChanged";
 import { useWorld } from "./useWorld";
 import { WorldLabel } from "./WorldLabel";
 import { YardScene } from "./YardScene";
@@ -104,6 +106,9 @@ export default function WorldPage() {
     shared.cart = cart.look ?? "none";
   }, [cart]);
   const slate = useMemo(() => slateFor(cart.look, cart.tower), [cart]);
+  // S105: one card for the cart's tower when its mood change counts since the last look; the server judges.
+  const whatChanged = useWhatChanged(load, cart.tower?.id ?? null);
+  const cardShown = useCallback((s: CardState) => void (shared.card = s), []);
   const plainCart = useMemo(() => cartPlain(slate), [slate]);
 
   useEffect(() => {
@@ -164,6 +169,7 @@ export default function WorldPage() {
       ) : null}
       <TowerReason placed={town.layout.placed} where={figureSpot} />
       <CartSlate slate={slate} />
+      <WhatChangedCard words={whatChanged.words} onPick={whatChanged.pick} onClose={whatChanged.close} onState={cardShown} />
       {tier === "phone" ? <TouchStick wish={shared.stick} /> : null}
     </main>
   );
