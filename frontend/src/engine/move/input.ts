@@ -1,4 +1,4 @@
-// Keys and the touch stick, as a wish vector for the mover (S301-AC2; 3D standard rule 34).
+// Keys and the touch stick, as a wish vector for the mover (S301-AC2; 3D standard rule 34), and Shift to run (S306-AC4).
 // Up is -z, right is +x. Writes into the object it is given: no allocation per frame.
 
 export const DEAD_ZONE = 0.12;
@@ -13,6 +13,8 @@ export interface Keys {
   down: boolean;
   left: boolean;
   right: boolean;
+  /** Shift is held: the Walker asks for the run speed (S306). */
+  run: boolean;
 }
 
 /** Which name a key event goes by: letters by their place on the board (code), arrows by key. Missing fields give "". */
@@ -22,7 +24,7 @@ export function keyIdOf(code: string | undefined, key: string | undefined): stri
 }
 
 export function newKeys(): Keys {
-  return { up: false, down: false, left: false, right: false };
+  return { up: false, down: false, left: false, right: false, run: false };
 }
 
 // `key` is KeyboardEvent.key for arrows and KeyboardEvent.code for letters: W, A, S, D match by position, so any layout works.
@@ -44,6 +46,10 @@ function set(k: Keys, key: string, on: boolean): boolean {
     case "KeyD":
       k.right = on;
       return true;
+    case "Shift":
+      // Either Shift key; never ours to stop, so the browser keeps its own Shift (S306 plan decision 2).
+      k.run = on;
+      return false;
     default:
       return false;
   }
@@ -59,7 +65,7 @@ export function keyUp(k: Keys, key: string): boolean {
 }
 
 export function releaseAll(k: Keys): void {
-  k.up = k.down = k.left = k.right = false;
+  k.up = k.down = k.left = k.right = k.run = false;
 }
 
 /** Held keys to a wish of length 0 or 1. Opposite keys cancel. */

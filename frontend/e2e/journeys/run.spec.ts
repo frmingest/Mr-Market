@@ -1,0 +1,46 @@
+import { FAKE_API } from "../../playwright.auth";
+import { expect, figureAt, test } from "../support/fixtures";
+
+/**
+ * S306-AC1 and AC5 on desktop: Shift held runs, and the canvas name says so. The walk is read from the hook's
+ * position, never from pixels. CI's software GL drops frame time past the mover's step cap, so this checks the
+ * ratio of two equal holds; the exact speeds are the unit tests' (engine/move/run.test.ts).
+ */
+
+test.beforeEach(({ isMobile }) => {
+  test.skip(FAKE_API, "no gated server, so no sign-in and no signed-in root");
+  test.skip(isMobile, "Shift is a desktop key");
+});
+
+const HOLD_MS = 1000;
+
+test("S306-AC1: holding Shift covers at least 1.2 times the ground of a walk in the same second", async ({ page, taps }) => {
+  await taps.coldLoad("/");
+  const start = (await figureAt(page))!;
+
+  await page.keyboard.down("ArrowLeft");
+  await page.waitForTimeout(HOLD_MS);
+  await page.keyboard.up("ArrowLeft");
+  await page.waitForTimeout(400); // settle: the walk stops in 0.15 s
+  const walked = (await figureAt(page))!;
+
+  await page.keyboard.down("Shift");
+  await page.keyboard.down("ArrowRight");
+  await page.waitForTimeout(HOLD_MS);
+  await page.keyboard.up("ArrowRight");
+  await page.keyboard.up("Shift");
+  await page.waitForTimeout(400);
+  const ran = (await figureAt(page))!;
+
+  const walk = start.x - walked.x;
+  const runDist = ran.x - walked.x;
+  test.info().annotations.push({ type: "run", description: `walk ${walk.toFixed(2)} m, run ${runDist.toFixed(2)} m in ${HOLD_MS} ms each` });
+  expect(walk, "the walk moved").toBeGreaterThan(0.2);
+  expect(runDist / walk, "a run covers more ground").toBeGreaterThanOrEqual(1.2);
+});
+
+test("S306-AC5: on desktop the canvas name ends with the run, and the visible hint does not name it", async ({ page, taps }) => {
+  await taps.coldLoad("/");
+  await expect(page.locator("canvas")).toHaveAttribute("aria-label", /Hold Shift to run\.$/);
+  await expect(page.locator(".world-hint")).not.toContainText("Shift");
+});

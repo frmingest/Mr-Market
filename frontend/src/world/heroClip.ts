@@ -1,6 +1,7 @@
 // Which clip the hero plays and at what pace (S303-AC2, S304-AC3; S303 plan decision 7, S304 plan decision 4).
 // Pure: the caller passes the speed and the preference. Still: Idle, a named loop, or a still pose under reduced
-// motion. Moving: Walking_A when slow (a part-tilted stick), Running_A at full speed (the 4 m/s walk reads as a jog).
+// motion. Moving: Walking_A when slow (a part-tilted stick), Running_A at full speed (the 4 m/s walk reads as a jog;
+// S306's 6 m/s run plays the same clip faster, pace 2.45).
 // Moving plays its clip under reduced motion too: it follows the player's own input, not an ambient loop (3D rule 31).
 
 export type HeroClipName = "Idle" | "Walking_A" | "Running_A";

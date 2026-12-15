@@ -1,4 +1,4 @@
-// Holds the figure: reads the arrow keys and the view keys (S304-AC5, AC7), turns the wish by the view (S304-AC4),
+// Holds the figure: reads the arrow keys, Shift to run (S306-AC1) and the view keys (S304-AC5, AC7), turns the wish by the view (S304-AC4),
 // steps the pure mover, and puts the group where it says.
 // Nothing is allocated in the frame callback: the vectors are made once.
 import { useFrame } from "@react-three/fiber";
@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef } from "react";
 import type { Group } from "three";
 import { keyDown, keyIdOf, keysToVector, keyUp, newKeys, releaseAll, rotateWish, type Vec2 } from "../engine/move/input";
 import { releaseViewKeys, setViewKey } from "../engine/camera/view";
-import { advanceMover, type Box } from "../engine/move/mover";
+import { advanceMover, topSpeed, type Box } from "../engine/move/mover";
 import { colours } from "../engine/look/gameTokens";
 import { Figure } from "./Figure";
 import { Hero } from "./Hero";
@@ -54,7 +54,7 @@ export function Walker({ boxes, blobShadow }: { boxes: readonly Box[]; blobShado
       wish.z = st.z;
     }
     rotateWish(wish, shared.view.yaw);
-    advanceMover(m, wish.x, wish.z, delta, boxes);
+    advanceMover(m, wish.x, wish.z, delta, boxes, topSpeed(keys.run)); // Shift held runs (S306-AC1)
     speed.value = Math.hypot(m.vx, m.vz);
     const g = group.current;
     if (g) {
