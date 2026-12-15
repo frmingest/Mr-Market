@@ -57,7 +57,8 @@ Thursday matters: without it, only falls look like moods. 7 is clear of the high
 - **Given** a day showing
 - **When** the player picks an answer
 - **Then** a right pick shows "Caught it:" and the reason; a wrong pick shows "Missed:", the reason, and the
-  right answer; no retry, score, tick or count; one tap more moves to the next day
+  right answer; the pick locks; no retry, score, tick or count; one tap more ("Next day", on Thursday "The
+  lessons") moves on
 - Test level: unit (every day, every answer), e2e (one right, one wrong)
 
 ### S102-AC4 (US1): three lessons close it
@@ -72,23 +73,23 @@ Thursday matters: without it, only falls look like moods. 7 is clear of the high
 
 - **Given** the practice file
 - **When** it is checked
-- **Then** last week's guesses and price equal the sample town's Pip's Lemonade; each day's mood is the one
-  S501's zones give for its price against those guesses; no price sits on a guess
+- **Then** last week's guesses and price equal the sample town's Pip's Lemonade as numbers; each day's mood
+  is the one S501-AC2's zones give for its price against those guesses; no price sits on a guess
 - Test level: unit
 
 ### S102-AC6 (US1): nothing stored, sent or rewarded
 
 - **Given** a player who plays all four days, closes, and plays again
 - **When** they play
-- **Then** no request is sent, no browser storage key is written, and the replay starts at Monday; no word
-  counts days, answers or visits
+- **Then** no request is sent, no browser storage key is written by the four days, and the replay starts at
+  Monday; no word counts days, answers or visits
 - Test level: e2e (network and storage watched), unit (words)
 
 ### S102-AC7 (US3): closes and reads aloud
 
 - **Given** the four days open
 - **When** the player presses Esc or "Back to the yard"
-- **Then** it closes and focus returns to the button that opened it; the panel is a dialog named "Mr Market's
+- **Then** it closes, alone (an open tower card stays), and focus returns to the button that opened it; the panel is a dialog named "Mr Market's
   four days"; on a phone the stick hides under it; every fixed line has 12 words or fewer and no banned word
 - Test level: unit (words), e2e (desktop and 390 x 844 touch)
 
