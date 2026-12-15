@@ -33,8 +33,8 @@ wall gets stones along its top, and the ground gets grass patches and a path.
 - **Given** a tower with a known size word and a known wall word
 - **When** the yard draws it
 - **Then** it is a keep: a stone plinth, a shaft in the wall colour, a crown band in the wall colour, and a dark door
-  on its south face, toward the spawn; its top stands at S302's size height (great 6 m, medium 4, small 2.5,
-  tiny 1.5); every part stays inside the 1.6 m footprint; its place, collider and Plain view are unchanged
+  on its south face, toward the spawn; its highest point stands at S302's size height (great 6 m, medium 4, small
+  2.5, tiny 1.5) for every battlement kind, a flat top's band rising to it; every part stays inside the 1.6 m footprint; its place, collider and Plain view are unchanged
 - Test level: unit
 
 ### S307-AC2 (US2): battlements say the wall word
@@ -42,7 +42,8 @@ wall gets stones along its top, and the ground gets grass patches and a path.
 - **Given** a keep
 - **When** its battlements are drawn
 - **Then** basalt, granite and brick keeps have all eight; timber has six, with the east and west middles missing;
-  rotted has three, broken; not applicable has none, a flat top; the same word always gives the same battlements
+  rotted has three, the north-west, south-east and south-west corners; not applicable has none, a flat
+  top; the same word always gives the same battlements
 - Test level: unit
 
 ### S307-AC3 (US1, US2): fog is never a keep
@@ -56,7 +57,8 @@ wall gets stones along its top, and the ground gets grass patches and a path.
 
 - **Given** any town of up to 32 towers
 - **When** the towers are drawn
-- **Then** they take at most seven draws (shafts, bases, one per battlement kind in use, haze); with the 30-tower
+- **Then** they take at most seven draws (shafts, bases, one crown per battlement kind in use, flat included,
+  and haze); a tower whose wall word changes takes its new crown and colour on the next answer; with the 30-tower
   sample town the yard stays under S303-AC8's caps (70 draws desktop, 45 phone, 100,000 triangles), counted headless
 - Test level: unit, e2e
 
@@ -64,8 +66,8 @@ wall gets stones along its top, and the ground gets grass patches and a path.
 
 - **Given** the yard
 - **When** the ground is drawn
-- **Then** it shows two grass tones in soft patches about 4 m across, and a packed-earth path 1.6 m wide from just
-  south of the spawn straight north to the first tower row; it is the same on every load and for every town; it is
+- **Then** it shows two grass tones in soft patches about 4 m across, and a packed-earth path 1.6 m wide from 2 m
+  south of the spawn straight north to z = -7.4, just short of the first tower row; it is the same on every load and for every town; it is
   one draw and carries no fact
 - Test level: unit
 
@@ -73,7 +75,7 @@ wall gets stones along its top, and the ground gets grass patches and a path.
 
 - **Given** the yard's four walls
 - **When** they are drawn
-- **Then** the walls are stone-coloured and a row of stones stands along their top, about one every 1.2 m, one on
+- **Then** the walls are stone-coloured and a row of stones stands along their top, 1.0 to 1.4 m apart, one on
   each corner; it is one draw; the walls' height for colliders and the camera stays 1.2 m
 - Test level: unit
 
