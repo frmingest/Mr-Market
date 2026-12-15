@@ -114,3 +114,13 @@ export function batchCount(b: KeepBatches): number {
 }
 
 const round = (n: number): number => Math.round(n * 1000) / 1000;
+
+/** Fog haze shade (S308-AC2, plan decision 3): opaque enough at the ground to read as fog, thin at the top. */
+export const HAZE_FOOT_ALPHA = 0.55;
+export const HAZE_TOP_ALPHA = 0.15;
+
+/** The haze's opacity at a share of its height, 0 the ground and 1 its top; evenly between, clamped outside. */
+export function hazeAlpha(share: number): number {
+  const t = Number.isFinite(share) ? Math.min(1, Math.max(0, share)) : 0;
+  return round(HAZE_FOOT_ALPHA + (HAZE_TOP_ALPHA - HAZE_FOOT_ALPHA) * t);
+}
