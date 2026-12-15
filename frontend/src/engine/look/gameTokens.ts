@@ -21,6 +21,9 @@ export const colours = {
   slate: "#33363b",
   rainCloud: "#9aa1a8",
   jugglingBall: "#d8dde2",
+  // S307: a keep's plinth and door (plan decision 6).
+  towerPlinth: "#77736b",
+  towerDoor: "#4a3423",
 } as const;
 
 export type ColourToken = keyof typeof colours;
