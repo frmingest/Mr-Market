@@ -46,6 +46,7 @@ type MmHook = {
   models?: () => string;
   view?: () => { yaw: number; pitch: number; zoom: number } | null;
   cart?: () => string;
+  card?: () => string;
 };
 
 export class Taps {
@@ -115,6 +116,11 @@ export async function cartLook(page: Page): Promise<string> {
   return page.evaluate(() => (window as unknown as { __mm?: MmHook }).__mm?.cart?.() ?? "none");
 }
 
+/** The "What changed?" card from the hook (S105): "none", "open" or "answered"; "none" with no hook. */
+export async function cardState(page: Page): Promise<string> {
+  return page.evaluate(() => (window as unknown as { __mm?: MmHook }).__mm?.card?.() ?? "none");
+}
+
 /** The yard's models (S303-AC7): "loading", "drawn" or "failed"; null before the hook is installed. */
 export async function modelsState(page: Page): Promise<string | null> {
   return page.evaluate(() => (window as unknown as { __mm?: MmHook }).__mm?.models?.() ?? null);
@@ -144,7 +150,7 @@ export async function seedSave(page: Page, key: string, save: unknown): Promise<
  */
 const WORLD_FILE = new URL(`../../../fixtures/worlds/${process.env.MM_WORLD ?? "sample-town"}.json`, import.meta.url);
 
-export const test = base.extend<{ problems: string[]; taps: Taps; fakeApi: void }>({
+export const test = base.extend<{ problems: string[]; taps: Taps; fakeApi: void; noNights: void }>({
   fakeApi: [
     async ({ page }, use) => {
       if (process.env.MM_FAKE_API) {
@@ -158,6 +164,20 @@ export const test = base.extend<{ problems: string[]; taps: Taps; fakeApi: void 
           return route.fulfill({ json: world[path] });
         });
       }
+      await use();
+    },
+    { auto: true },
+  ],
+  /**
+   * S105: a test that serves a "real" world talks to a server that would answer /api/what-changed too. The CI stack runs
+   * in sample mode, where that route is a 404, so every test starts with the real server's answer when no night is
+   * stored yet: no cards. A test that routes /api/what-changed itself wins, as its route is added later.
+   */
+  noNights: [
+    // Asks for fakeApi first, so this route is added after its catch-all and wins.
+    async ({ page, fakeApi }, use) => {
+      void fakeApi;
+      await page.route("**/api/what-changed**", (route) => route.fulfill({ json: { today: null, since: null, cards: [] } }));
       await use();
     },
     { auto: true },

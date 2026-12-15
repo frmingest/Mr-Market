@@ -28,3 +28,9 @@ body:has(.guide-on) .world-town-line { top: calc(6.5rem + env(safe-area-inset-to
   .guide { top: calc(3.75rem + env(safe-area-inset-top, 0px)); }
   body:has(.guide-on) .world-town-line { top: calc(7.5rem + env(safe-area-inset-top, 0px)); }
 }
+/* S105: the "What changed?" card, over the weigh panel's spot. No transition (AC6); buttons 44 px or more (AC10). */
+.what-changed { position: fixed; left: 50%; bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 5; width: min(26rem, calc(100vw - 1rem)); max-height: 50vh; overflow-y: auto; box-sizing: border-box; padding: 0.75rem 1rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+.what-changed p { margin: 0 0 0.5rem; }
+.what-changed-line { font-weight: 700; }
+.what-changed-line:focus, .what-changed-result:focus { outline: none; }
+.what-changed-answers { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }

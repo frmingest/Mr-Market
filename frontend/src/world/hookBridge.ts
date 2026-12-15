@@ -32,6 +32,8 @@ export const shared = {
   models: newModelStatus(),
   /** Mr Market's look id (S101): "none" before the world answer. */
   cart: "none" as string,
+  /** The "What changed?" card (S105): "none", "open" or "answered". */
+  card: "none" as string,
 };
 
 /** A fresh visit to the yard: the figure at the spawn, no frame known yet. */
@@ -51,6 +53,7 @@ export function resetShared(): void {
   shared.towerCount = null;
   shared.models.reset();
   shared.cart = "none";
+  shared.card = "none";
 }
 
 /** Resolves once the hook is in place (at once in production), so the world starts after a test's failure flag is read. */
@@ -74,6 +77,7 @@ export function installTestHook(): Promise<void> {
         towerCount: () => shared.towerCount,
         models: () => shared.models.state(),
         cart: () => shared.cart,
+        card: () => shared.card,
       }),
     );
   });
