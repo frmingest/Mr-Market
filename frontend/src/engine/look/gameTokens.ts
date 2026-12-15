@@ -26,8 +26,8 @@ export const colours = {
   towerDoor: "#4a3423",
   // S307: the yard wall's stone, and the ground's two grass tones and its path (plan decision 6).
   yardStone: "#9b968a",
-  groundLight: "#c3cf9f",
-  groundDark: "#a8b88a",
+  groundLight: "#c8d4a2",
+  groundDark: "#9cb07f",
   groundPath: "#c9b48a",
 } as const;
 
