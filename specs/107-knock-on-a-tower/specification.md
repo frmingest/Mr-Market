@@ -28,8 +28,8 @@ for a fact, such as "net debt is 1.8x EBITDA (brick: up to 2.5x)".
 
 - **Given** the yard with towers drawn
 - **When** the hero comes next to a tower, moves to another, or walks out of reach
-- **Then** a plate at the bottom centre shows its name and "Knock (K)" on a desktop, "Knock" on a phone; it follows
-  the nearest tower and is gone out of reach; with no towers, a failed answer or the Plain view open, no plate
+- **Then** a plate shows its name and "Knock (K)" on a desktop, "Knock" on a phone; it follows the nearest
+  tower and is gone out of reach; with no towers, a failed answer or the Plain view open, no plate
 - **And** while the plate shows, the view hint line steps aside, so the screen gains no words; the walk hint stays
 - Test level: unit (choice of tower and words), e2e (walk up, walk away)
 
@@ -54,9 +54,9 @@ for a fact, such as "net debt is 1.8x EBITDA (brick: up to 2.5x)".
 ### S107-AC4 (US2, US3): the card closes, and the walk goes on
 
 - **Given** the tower card open
-- **When** the player presses Esc, presses "Walk on", or walks out of reach
-- **Then** the card closes; focus returns to the Knock button if the plate shows, else to the page body; walking
-  works with the card open; on a phone the stick hides under the card; at most one card is open
+- **When** the player presses Esc or "Walk on", or walks out of reach or next to another tower
+- **Then** the card closes; focus returns to the Knock button if the plate shows, else to the page body; on a
+  desktop walking works with the card open; on a phone the stick hides under the card, so "Walk on" closes it
 - Test level: e2e (desktop keyboard, 390 x 844 touch)
 
 ### S107-AC5 (US2): Mr Market's tower says where his price is
@@ -78,7 +78,7 @@ for a fact, such as "net debt is 1.8x EBITDA (brick: up to 2.5x)".
 ### S107-AC7 (US3): screen reader and words
 
 - **Given** the plate and the card
-- **When** a screen reader reads them
+- **When** read aloud
 - **Then** the Knock button is named "Knock on" and the company's name; the card is a dialog named by the company;
   every fixed line has 12 words or fewer, contains no word on the banned list, and is in the words snapshot
 - Test level: unit (words lint, snapshot), e2e (role and name)
