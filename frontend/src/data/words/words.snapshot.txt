@@ -6,6 +6,35 @@ places/practice-yard/words.ts guide.findFog: Find a tower in fog.
 places/practice-yard/words.ts guide.fog: Fog means nobody knows yet.
 places/practice-yard/words.ts guide.plain: Open the Plain view to see every tower.
 places/practice-yard/words.ts guide.skip: Skip
+places/practice-yard/words.ts fourDays.open: Watch his four days
+places/practice-yard/words.ts fourDays.title: Mr Market's four days
+places/practice-yard/words.ts fourDays.days.monday: Monday
+places/practice-yard/words.ts fourDays.days.tuesday: Tuesday
+places/practice-yard/words.ts fourDays.days.wednesday: Wednesday
+places/practice-yard/words.ts fourDays.days.thursday: Thursday
+places/practice-yard/words.ts fourDays.lastWeek: Last week he was {mood}: {n} coins a piece.
+places/practice-yard/words.ts fourDays.today: Today he is {mood}.
+places/practice-yard/words.ts fourDays.price: {n} coins
+places/practice-yard/words.ts fourDays.ledgerLabel: Pip's ledger:
+places/practice-yard/words.ts fourDays.ledger.same: Same lemons, same stand, same cups.
+places/practice-yard/words.ts fourDays.ledger.fridge: The fridge broke. Pip borrowed to fix it.
+places/practice-yard/words.ts fourDays.ledger.rain: A rainy summer. Fewer cups poured.
+places/practice-yard/words.ts fourDays.question: What changed?
+places/practice-yard/words.ts fourDays.answers.price: Only the price
+places/practice-yard/words.ts fourDays.answers.owes: It owes more now
+places/practice-yard/words.ts fourDays.answers.made: It made less this year
+places/practice-yard/words.ts fourDays.caught: Caught it: {why}
+places/practice-yard/words.ts fourDays.missed: Missed: {why} It was: {right}.
+places/practice-yard/words.ts fourDays.why.monday: only the price moved. The lemonade is the same.
+places/practice-yard/words.ts fourDays.why.tuesday: the fridge left Pip owing more. That is business news.
+places/practice-yard/words.ts fourDays.why.wednesday: fewer cups poured this year. That is business news.
+places/practice-yard/words.ts fourDays.why.thursday: a high price doesn't change the lemonade.
+places/practice-yard/words.ts fourDays.nextDay: Next day
+places/practice-yard/words.ts fourDays.toLessons: The lessons
+places/practice-yard/words.ts fourDays.lessons.0: The price fell. The business did not.
+places/practice-yard/words.ts fourDays.lessons.1: A high price doesn't make better lemonade.
+places/practice-yard/words.ts fourDays.lessons.2: If the business changes, that is news.
+places/practice-yard/words.ts fourDays.back: Back to the yard
 data/words/shell.ts plainView: Plain view
 data/words/shell.ts walkHint: Walk with the arrow keys or the stick.
 data/words/shell.ts viewHintDesktop: Hold the wheel and drag to look around (Q, E, R, F). Scroll to come closer (+, -).
