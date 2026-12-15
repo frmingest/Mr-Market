@@ -20,6 +20,8 @@ export interface HookSource {
   cart?(): string;
   /** The "What changed?" card (S105 plan, Frontend): a state id, never a fact. Optional for older sources. */
   card?(): string;
+  /** The open tower card's tower id (S107 plan decision 9): an id, never a fact. Optional for older sources. */
+  knocked?(): string | null;
 }
 export interface Hook {
   readonly ready: boolean;
@@ -38,6 +40,8 @@ export interface Hook {
   cart(): string;
   /** "none", "open" or "answered"; anything else from the source, or no source, reads as "none". */
   card(): string;
+  /** The open tower card's tower id, or null when none is open or the source gives no usable id. */
+  knocked(): string | null;
 }
 
 const num = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
@@ -82,6 +86,10 @@ export function buildHook(src: HookSource): Hook {
     card() {
       const s = src.card?.();
       return typeof s === "string" && CARD_STATES.includes(s) ? s : "none";
+    },
+    knocked() {
+      const k = src.knocked?.();
+      return typeof k === "string" && k !== "" ? k : null;
     },
   };
   return Object.freeze(hook);

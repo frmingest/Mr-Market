@@ -31,11 +31,11 @@ describe("testHook", () => {
     r = true;
     expect(h.ready).toBe(true);
   });
-  it("S301-AC8: the hook is frozen and refuses writes to all ten keys (S302 adds towerCount, S303 models, S101 cart, S304 view, S105 card)", () => {
+  it("S301-AC8: the hook is frozen and refuses writes to all eleven keys (S302 adds towerCount, S303 models, S101 cart, S304 view, S105 card, S107 knocked)", () => {
     const h = buildHook(src());
     expect(Object.isFrozen(h)).toBe(true);
-    expect(Object.keys(h).sort()).toEqual(["activeLoops", "card", "cart", "models", "place", "position", "ready", "stats", "towerCount", "view"]);
-    for (const k of ["ready", "place", "stats", "position", "activeLoops", "towerCount", "models", "cart", "card", "view"]) {
+    expect(Object.keys(h).sort()).toEqual(["activeLoops", "card", "cart", "knocked", "models", "place", "position", "ready", "stats", "towerCount", "view"]);
+    for (const k of ["ready", "place", "stats", "position", "activeLoops", "towerCount", "models", "cart", "card", "view", "knocked"]) {
       expect(() => {
         (h as unknown as Record<string, unknown>)[k] = 1;
       }).toThrow();
@@ -70,10 +70,10 @@ describe("testHook", () => {
     expect(buildHook(src({ activeLoops: () => -1 })).activeLoops()).toBeNull();
     expect(buildHook(src({ activeLoops: () => 2 })).activeLoops()).toBe(2);
   });
-  it("S301-AC8: holds no fact: only the ten keys, numbers and status ids", () => {
+  it("S301-AC8: holds no fact: only the eleven keys, numbers and status ids", () => {
     const h = buildHook(src());
     expect(
-      JSON.stringify({ s: h.stats(), p: h.position(), l: h.activeLoops(), pl: h.place, r: h.ready, t: h.towerCount(), m: h.models(), c: h.cart(), k: h.card(), v: h.view() }),
+      JSON.stringify({ s: h.stats(), p: h.position(), l: h.activeLoops(), pl: h.place, r: h.ready, t: h.towerCount(), m: h.models(), c: h.cart(), d: h.card(), v: h.view(), k: h.knocked() }),
     ).not.toMatch(/holding|price|value|owner/i);
   });
   it("S304-AC8: view is a frozen copy in degrees; changing it never turns the camera", () => {
@@ -137,5 +137,11 @@ describe("readFailFlag", () => {
     expect(readFailFlag("?mmFail=")).toBeNull();
     expect(readFailFlag("?mmFail=other")).toBeNull();
     expect(readFailFlag("?debug")).toBeNull();
+  });
+  it("S107-AC6: knocked is the open card's tower id, or null when none is open or the source has none", () => {
+    expect(buildHook(src({ knocked: () => "pip" })).knocked()).toBe("pip");
+    expect(buildHook(src({ knocked: () => null })).knocked()).toBeNull();
+    expect(buildHook(src({ knocked: () => "" })).knocked()).toBeNull();
+    expect(buildHook(src({ knocked: undefined })).knocked()).toBeNull();
   });
 });

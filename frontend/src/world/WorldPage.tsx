@@ -17,6 +17,8 @@ import { PlainPage } from "../plain/PlainPage";
 import { cartPlain, slateFor } from "../plain/cartLines";
 import { CartSlate } from "../hud/CartSlate";
 import { WhatChangedCard, type CardState } from "../hud/WhatChangedCard";
+import { KnockPlate } from "../hud/KnockPlate";
+import { TowerCard } from "../hud/TowerCard";
 import { yardWords } from "../places/practice-yard/words";
 import { CanvasName } from "./CanvasName";
 import { TowerReason } from "./TowerReason";
@@ -33,6 +35,7 @@ import { townPlain } from "./townPlainLogic";
 import { guideTown, townView } from "./townView";
 import { cartLook, cartTower } from "./cartLogic";
 import { useWhatChanged } from "./useWhatChanged";
+import { knockCard, knockTarget, towerById } from "./knockLogic";
 import { useWorld } from "./useWorld";
 import { WorldLabel } from "./WorldLabel";
 import { YardScene } from "./YardScene";
@@ -109,6 +112,35 @@ export default function WorldPage() {
   // S105: one card for the cart's tower when its mood change counts since the last look; the server judges.
   const whatChanged = useWhatChanged(load, cart.tower?.id ?? null);
   const cardShown = useCallback((s: CardState) => void (shared.card = s), []);
+  // Knock on a tower (S107, plan decisions 6 to 9): the tower next to the hero, and the one whose card is open.
+  const [nearId, setNearId] = useState<string | null>(null);
+  const [knockedId, setKnockedId] = useState<string | null>(null);
+  useEffect(() => {
+    const look = () => setNearId(knockTarget(figureSpot(), town.layout.placed)?.id ?? null);
+    look();
+    const id = window.setInterval(look, 100);
+    return () => window.clearInterval(id);
+  }, [town]);
+  const towers = load.kind === "ready" ? load.world.towers : null;
+  const nearTower = useMemo(() => (towers ? towerById(towers, nearId) : null), [towers, nearId]);
+  const card = useMemo(() => {
+    const t = towers ? towerById(towers, knockedId) : null;
+    return t ? knockCard(t, cart.tower !== null && cart.tower.id === t.id) : null;
+  }, [towers, knockedId, cart]);
+  // Walking out of reach, or next to another tower, closes the card (S107-AC4).
+  useEffect(() => {
+    if (knockedId !== null && knockedId !== nearId) setKnockedId(null);
+  }, [knockedId, nearId]);
+  const knock = useCallback(() => setKnockedId(nearId), [nearId]);
+  const closeCard = useCallback(() => setKnockedId(null), []);
+  useEffect(() => {
+    shared.knocked = card?.id ?? null;
+    // A phone's stick hides under the card; its wish is let go so the hero stops (plan decision 7).
+    if (card !== null) {
+      shared.stick.x = 0;
+      shared.stick.z = 0;
+    }
+  }, [card]);
   const plainCart = useMemo(() => cartPlain(slate), [slate]);
 
   useEffect(() => {
@@ -137,8 +169,13 @@ export default function WorldPage() {
       <WorldLabel name={yardWords.name} />
       <p className="world-hint">
         {shellWords.walkHint}
-        <br />
-        {viewHint}
+        {/* S107-AC1: the view hint steps aside while a plate shows, so the screen gains no words. */}
+        {nearTower === null ? (
+          <>
+            <br />
+            {viewHint}
+          </>
+        ) : null}
       </p>
       {town.line ? (
         <p className="world-town-line" data-testid="town-line">
@@ -170,7 +207,9 @@ export default function WorldPage() {
       <TowerReason placed={town.layout.placed} where={figureSpot} />
       <CartSlate slate={slate} />
       <WhatChangedCard words={whatChanged.words} onPick={whatChanged.pick} onClose={whatChanged.close} onState={cardShown} />
-      {tier === "phone" ? <TouchStick wish={shared.stick} /> : null}
+      <KnockPlate name={nearTower ? nearTower.name : null} phone={tier === "phone"} cardOpen={card !== null} onKnock={knock} />
+      <TowerCard card={card} onClose={closeCard} />
+      {tier === "phone" && card === null ? <TouchStick wish={shared.stick} /> : null}
     </main>
   );
 

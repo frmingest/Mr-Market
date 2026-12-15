@@ -11,7 +11,7 @@ A box is ticked in the task's own PR. No task edits `ci.yml` or `.claude/`.
   - `world/knockLogic.ts` and test: `knockTarget`, `knockCard` (plan decisions 1, 2, 8).
   - `data/words/knock.ts`, the words snapshot and words test (decision 3).
   - AC8 over `fixtures/worlds/sample-town.json` against `towerPlainLine`.
-- [ ] S107-T2 The plate and the card in the yard (S107-AC1, S107-AC2, S107-AC4, S107-AC6, S107-AC7) · after: T1 · 3 h · world-builder
+- [x] S107-T2 The plate and the card in the yard (S107-AC1, S107-AC2, S107-AC4, S107-AC6, S107-AC7) · after: T1 · 3 h · world-builder
   - `hud/KnockPlate.tsx`, `hud/TowerCard.tsx`, `hud/hud.css` (decisions 4, 5, 10).
   - `world/WorldPage.tsx`: near and open state, the hint line, the stick on a phone (decisions 6, 7).
   - `knocked()` in the hook, `hookBridge.ts`, the S301-AC8 key list (decision 9).
@@ -35,4 +35,8 @@ A box is ticked in the task's own PR. No task edits `ci.yml` or `.claude/`.
 
 ## Found while building
 
-- None yet.
+- hud/ may not import world/ (lint boundary), so the plate's own rules (`isKnockKey`, `knockLabel`) and the card's
+  shape live in `hud/knockPlateLogic.ts`; `world/knockLogic.ts` writes cards in that shape (plan decisions 1 and 4).
+- The knock walks are @slow (nightly): the nearest tower is 16 m from the start. The phone walk sets a 390 x 844
+  touch screen itself, since the phone project skips @slow. Two quick pre-merge tests cover the start and the Plain view.
+- The guide line covers the top of a phone screen, so the card and phone plate drop below it while it shows.

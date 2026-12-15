@@ -34,6 +34,8 @@ export const shared = {
   cart: "none" as string,
   /** The "What changed?" card (S105): "none", "open" or "answered". */
   card: "none" as string,
+  /** The open tower card's tower id (S107 plan decision 9): null when no card is open. */
+  knocked: null as string | null,
 };
 
 /** A fresh visit to the yard: the figure at the spawn, no frame known yet. */
@@ -54,6 +56,7 @@ export function resetShared(): void {
   shared.models.reset();
   shared.cart = "none";
   shared.card = "none";
+  shared.knocked = null;
 }
 
 /** Resolves once the hook is in place (at once in production), so the world starts after a test's failure flag is read. */
@@ -78,6 +81,7 @@ export function installTestHook(): Promise<void> {
         models: () => shared.models.state(),
         cart: () => shared.cart,
         card: () => shared.card,
+        knocked: () => shared.knocked,
       }),
     );
   });
