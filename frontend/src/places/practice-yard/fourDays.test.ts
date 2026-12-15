@@ -53,14 +53,21 @@ describe("Mr Market's four days", () => {
     }
   });
 
-  it("S102-AC3: every answer on every day gets Caught it or Missed with the reason, and a miss names the right answer", () => {
+  it("S102-AC3, S102-AC7: every answer on every day gets Caught it or Missed with the reason, and a miss names the right answer", () => {
     for (let i = 0; i < DAYS.length; i++) {
       for (const pick of ANSWERS) {
         const j = judge(i, pick)!;
         const why = W.why[DAYS[i]!.day];
         expect(j.right).toBe(pick === DAYS[i]!.right);
-        if (j.right) expect(j.line).toBe(`Caught it: ${why}`);
-        else expect(j.line).toBe(`Missed: ${why} It was: ${W.answers[DAYS[i]!.right]}.`);
+        if (j.right) {
+          expect(j.line).toBe(`Caught it: ${why}`);
+          expect(j.answer).toBeNull();
+        } else {
+          expect(j.line).toBe(`Missed: ${why}`);
+          expect(j.answer).toBe(`The answer was: ${W.answers[DAYS[i]!.right]}.`);
+        }
+        // S102-AC7: every line the player reads after a pick, as composed, has 12 words or fewer.
+        for (const l of [j.line, j.answer ?? ""]) expect(l.split(/\s+/).filter(Boolean).length, l).toBeLessThanOrEqual(12);
       }
     }
   });

@@ -73,13 +73,16 @@ export function dayLines(i: number): DayLines | null {
   };
 }
 
-/** The line for a pick: Caught it, or Missed with the right answer. Null for a bad day or an unknown pick. */
-export function judge(i: number, pick: unknown): { readonly right: boolean; readonly line: string } | null {
+/** The line for a pick: Caught it, or Missed plus a second line naming the right answer. Null for a bad day or an unknown pick. */
+export function judge(
+  i: number,
+  pick: unknown,
+): { readonly right: boolean; readonly line: string; readonly answer: string | null } | null {
   if (!isDay(i) || typeof pick !== "string" || !(ANSWERS as readonly string[]).includes(pick)) return null;
   const d = DAYS[i]!;
   const why = W.why[d.day];
-  if (pick === d.right) return { right: true, line: fill(W.caught, "why", why) };
-  return { right: false, line: fill(fill(W.missed, "why", why), "right", W.answers[d.right]) };
+  if (pick === d.right) return { right: true, line: fill(W.caught, "why", why), answer: null };
+  return { right: false, line: fill(W.missed, "why", why), answer: fill(W.rightWas, "right", W.answers[d.right]) };
 }
 
 /** Only Pip's Lemonade's card, and only in practice, opens the four days (S102-AC1). */

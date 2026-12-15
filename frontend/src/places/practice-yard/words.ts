@@ -32,7 +32,9 @@ export const yardWords = {
     question: "What changed?",
     answers: { price: "Only the price", owes: "It owes more now", made: "It made less this year" },
     caught: "Caught it: {why}",
-    missed: "Missed: {why} It was: {right}.",
+    missed: "Missed: {why}",
+    /** A miss names the right answer on its own line, so no line passes 12 words (S102-AC7). */
+    rightWas: "The answer was: {right}.",
     why: {
       monday: "only the price moved. The lemonade is the same.",
       tuesday: "the fridge left Pip owing more. That is business news.",

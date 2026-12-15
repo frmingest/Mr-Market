@@ -24,7 +24,8 @@ places/practice-yard/words.ts fourDays.answers.price: Only the price
 places/practice-yard/words.ts fourDays.answers.owes: It owes more now
 places/practice-yard/words.ts fourDays.answers.made: It made less this year
 places/practice-yard/words.ts fourDays.caught: Caught it: {why}
-places/practice-yard/words.ts fourDays.missed: Missed: {why} It was: {right}.
+places/practice-yard/words.ts fourDays.missed: Missed: {why}
+places/practice-yard/words.ts fourDays.rightWas: The answer was: {right}.
 places/practice-yard/words.ts fourDays.why.monday: only the price moved. The lemonade is the same.
 places/practice-yard/words.ts fourDays.why.tuesday: the fridge left Pip owing more. That is business news.
 places/practice-yard/words.ts fourDays.why.wednesday: fewer cups poured this year. That is business news.
