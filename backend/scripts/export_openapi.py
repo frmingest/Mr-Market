@@ -17,6 +17,7 @@ from pathlib import Path
 from fastapi import FastAPI
 
 from app.api import frames as frames_api
+from app.api import what_changed as what_changed_api
 from app.api import world as world_api
 
 CONTRACT = Path(__file__).resolve().parents[2] / "contract" / "openapi.json"
@@ -26,6 +27,7 @@ def build_contract() -> str:
     application = FastAPI(title="Mr Market world", version="1")
     application.include_router(world_api.router)
     application.include_router(frames_api.router)
+    application.include_router(what_changed_api.router)
     return (
         json.dumps(application.openapi(), indent=2, sort_keys=True, ensure_ascii=False)
         + "\n"

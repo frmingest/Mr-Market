@@ -38,6 +38,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/what-changed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get What Changed */
+        get: operations["get_what_changed_api_what_changed_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/world": {
         parameters: {
             query?: never;
@@ -59,6 +76,16 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ChangedFact */
+        ChangedFact: {
+            /**
+             * Fact
+             * @enum {string}
+             */
+            fact: "wall" | "returns_record" | "statement_date" | "thesis_flag" | "analysis_date";
+            /** Value */
+            value: string | null;
+        };
         /**
          * Fact
          * @description A word-valued fact: size, wall or mood.
@@ -243,6 +270,36 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** WhatChangedCard */
+        WhatChangedCard: {
+            changed: components["schemas"]["ChangedFact"] | null;
+            /**
+             * Now
+             * @enum {string}
+             */
+            now: "gloomy" | "giddy";
+            /**
+             * Right
+             * @enum {string}
+             */
+            right: "price" | "business" | "fog";
+            /** Tower */
+            tower: string;
+            /**
+             * Was
+             * @enum {string}
+             */
+            was: "gloomy" | "glum" | "cheery" | "giddy";
+        };
+        /** WhatChangedV1 */
+        WhatChangedV1: {
+            /** Cards */
+            cards: components["schemas"]["WhatChangedCard"][];
+            /** Since */
+            since: string | null;
+            /** Today */
+            today: string | null;
+        };
         /** WorldStateV1 */
         WorldStateV1: {
             /** As Of */
@@ -317,6 +374,44 @@ export interface operations {
                 };
             };
             /** @description No snapshot: none yet, none that night, or sample mode */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_what_changed_api_what_changed_get: {
+        parameters: {
+            query?: {
+                since?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhatChangedV1"];
+                };
+            };
+            /** @description No snapshots in sample mode */
             404: {
                 headers: {
                     [name: string]: unknown;

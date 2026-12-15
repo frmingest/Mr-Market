@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -68,3 +68,17 @@ def read_latest(session: Session) -> FrameV1 | None:
         select(WorldFrame).order_by(WorldFrame.day.desc()).limit(1)
     ).first()
     return None if row is None else _frame(row)
+
+
+def read_latest_and(
+    session: Session, day: date
+) -> tuple[FrameV1 | None, FrameV1 | None]:
+    """The newest frame and the frame for exactly `day`, in one query (S105 plan decision 5)."""
+    newest = select(func.max(WorldFrame.day)).scalar_subquery()
+    rows = session.scalars(
+        select(WorldFrame).where(or_(WorldFrame.day == newest, WorldFrame.day == day))
+    ).all()
+    by_day = {row.day: row for row in rows}
+    latest = _frame(by_day[max(by_day)]) if by_day else None
+    old = by_day.get(day)
+    return latest, None if old is None else _frame(old)
