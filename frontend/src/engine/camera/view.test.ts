@@ -3,6 +3,7 @@ import { PITCH_DEG } from "./cameraFit";
 import {
   PITCH_MAX,
   PITCH_MIN,
+  START_PITCH,
   ZOOM_MAX,
   ZOOM_MIN,
   dragView,
@@ -12,24 +13,40 @@ import {
   pinchZoom,
   releaseViewKeys,
   resetView,
+  startZoom,
   setViewKey,
   viewKeyOf,
   wheelPixels,
   wheelZoom,
 } from "./view";
 
+/** S301's own framing, which the S304 tests below start from (the start view is S308's). */
+const s301View = () => ({ yaw: 0, pitch: PITCH_DEG, zoom: 1 });
+
 describe("view", () => {
-  it("S304-AC8: the start view is S301's: behind, 50 degrees up, at the fit distance; reset returns to it", () => {
-    expect(newView()).toEqual({ yaw: 0, pitch: PITCH_DEG, zoom: 1 });
-    expect(PITCH_DEG).toBe(50);
-    const v = newView();
+  it("S308-AC1: a fresh view is behind the hero at 20 degrees, 1.2 on a wide screen and 0.7 on a tall one", () => {
+    expect(newView(1440 / 900)).toEqual({ yaw: 0, pitch: 20, zoom: 1.2 });
+    expect(newView(1)).toEqual({ yaw: 0, pitch: 20, zoom: 1.2 });
+    expect(newView(390 / 844)).toEqual({ yaw: 0, pitch: 20, zoom: 0.7 });
+    expect(START_PITCH).toBe(PITCH_MIN);
+    expect(PITCH_DEG).toBe(50); // S301's framing without a view is unchanged
+  });
+
+  it("S308-AC1: a bad aspect counts as wide", () => {
+    for (const bad of [NaN, Infinity, 0, -1]) expect(startZoom(bad)).toBe(1.2);
+  });
+
+  it("S308-AC1: reset returns to the start view for the screen it is given", () => {
+    const v = newView(16 / 9);
     dragView(v, 200, 100);
     wheelZoom(v, 300);
-    expect(resetView(v)).toEqual(newView());
+    expect(resetView(v, 16 / 9)).toEqual(newView(16 / 9));
+    dragView(v, 200, 100);
+    expect(resetView(v, 390 / 844)).toEqual(newView(390 / 844));
   });
 
   it("S304-AC5: a drag right swings the camera left (yaw falls); a drag down raises it (pitch rises)", () => {
-    const v = newView();
+    const v = s301View();
     dragView(v, 100, 0);
     expect(v.yaw).toBeCloseTo(-30, 9);
     expect(v.pitch).toBe(50);
@@ -41,7 +58,7 @@ describe("view", () => {
   });
 
   it("S304-AC5: tilt is kept in 20 to 70 degrees; turn wraps round", () => {
-    const v = newView();
+    const v = s301View();
     dragView(v, 0, 10_000);
     expect(v.pitch).toBe(PITCH_MAX);
     dragView(v, 0, -10_000);
@@ -54,19 +71,19 @@ describe("view", () => {
   });
 
   it("S304-AC5: a drag that is not a finite number changes nothing", () => {
-    const v = newView();
+    const v = s301View();
     for (const [dx, dy] of [
       [NaN, 0],
       [0, Infinity],
       [-Infinity, 3],
     ]) {
       dragView(v, dx, dy);
-      expect(v).toEqual(newView());
+      expect(v).toEqual(s301View());
     }
   });
 
   it("S304-AC5: Q and E turn at 90 degrees a second, R and F tilt at 45, by time", () => {
-    const v = newView();
+    const v = s301View();
     const k = newViewKeys();
     k.left = true;
     keyView(v, k, 0.5);
@@ -112,7 +129,7 @@ describe("view", () => {
   });
 
   it("S304-AC7: + and - zoom by 1.6 times a second, kept in 0.6 to 1.6", () => {
-    const v = newView();
+    const v = s301View();
     const k = newViewKeys();
     k.further = true;
     keyView(v, k, 0.5);
@@ -127,7 +144,7 @@ describe("view", () => {
   });
 
   it("S304-AC7: the wheel: up comes closer, each 100 px is 10 %, kept in 0.6 to 1.6; pinch apart comes closer", () => {
-    const v = newView();
+    const v = s301View();
     wheelZoom(v, -100);
     expect(v.zoom).toBeCloseTo(1 / 1.1, 9);
     wheelZoom(v, 200);
@@ -136,7 +153,7 @@ describe("view", () => {
     expect(v.zoom).toBe(ZOOM_MAX);
     wheelZoom(v, -100_000);
     expect(v.zoom).toBe(ZOOM_MIN);
-    const p = newView();
+    const p = s301View();
     pinchZoom(p, 100, 125);
     expect(p.zoom).toBeCloseTo(0.8, 9);
   });
@@ -148,16 +165,16 @@ describe("view", () => {
   });
 
   it("S304-AC7: a wheel or pinch that is not a usable number changes nothing", () => {
-    const v = newView();
+    const v = s301View();
     wheelZoom(v, NaN);
     pinchZoom(v, 0, 100);
     pinchZoom(v, 100, -1);
     pinchZoom(v, Infinity, 100);
-    expect(v).toEqual(newView());
+    expect(v).toEqual(s301View());
   });
 
   it("S304-AC9: the view has no glide: with no input, frame after frame, nothing changes", () => {
-    const v = newView();
+    const v = s301View();
     dragView(v, 37, -12);
     const held = { ...v };
     const k = newViewKeys();
@@ -169,7 +186,7 @@ describe("view", () => {
   });
 
   it("S304-AC9: every view function writes into the view it is given", () => {
-    const v = newView();
+    const v = s301View();
     const k = newViewKeys();
     expect(dragView(v, 1, 1)).toBe(v);
     expect(keyView(v, k, 0.1)).toBe(v);

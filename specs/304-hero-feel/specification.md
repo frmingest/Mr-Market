@@ -78,12 +78,7 @@ follows the view.
   the page does not scroll or zoom
 - Test level: unit, e2e
 
-### S304-AC8 (US2): every visit starts behind the hero
-
-- **Given** a fresh visit to the yard
-- **When** it opens
-- **Then** the view is S301's: behind and above the hero at 50 degrees, at the fit distance; nothing is stored
-- Test level: unit, e2e
+### S304-AC8 (US2): retired in rev 2, replaced by S308-AC1 (the start view looks out over the town)
 
 ### S304-AC9 (US2): reduced motion
 
@@ -121,7 +116,7 @@ follows the view.
 | Empty | Not applicable: no town read |
 | Unknown data | Not applicable: no fact shown |
 | Error or offline | AC1, AC2: a failed hero model leaves the shape, which moves the same |
-| First visit and return visit | AC8 |
+| First visit and return visit | S308-AC1 (was AC8) |
 | Phone, portrait | AC6, AC7, AC11 |
 | Reduced motion | AC9 |
 | Screen reader | AC10 (the hint joins the canvas name) |
@@ -178,3 +173,4 @@ follows the view.
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-11 | First version | AC1 to AC12 added | the spec PR |
+| 2 | 2026-12-15 | The start view looks out over the town (S308) | AC8 retired | S308-T1's |
