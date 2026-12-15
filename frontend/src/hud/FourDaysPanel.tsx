@@ -76,6 +76,12 @@ export function FourDaysPanel({ onClose, inline = false }: { onClose: () => void
           </div>
           <p className="four-days-result" role="status" data-testid="four-days-result">
             {result !== null ? result.line : ""}
+            {result !== null && result.answer !== null ? (
+              <>
+                <br />
+                {result.answer}
+              </>
+            ) : null}
           </p>
           {result !== null ? (
             <button type="button" className="knock-button" onClick={next}>

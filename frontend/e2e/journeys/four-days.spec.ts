@@ -61,7 +61,7 @@ async function playAll(page: Page, touch: boolean): Promise<void> {
     // AC3: a line, the pick locks, then one tap moves on.
     if (i === 1) {
       await expect(result(page)).toHaveText(/^Missed: /);
-      await expect(result(page)).toContainText(`It was: ${W.answers.owes}.`);
+      await expect(result(page)).toContainText(`The answer was: ${W.answers.owes}.`);
     } else await expect(result(page)).toHaveText(/^Caught it: /);
     for (const b of await answers.all()) await expect(b).toBeDisabled();
     await press(page, i === 3 ? W.toLessons : W.nextDay, touch);

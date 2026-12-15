@@ -77,7 +77,9 @@ body:has(.guide-on) .four-days { top: calc(6.75rem + env(safe-area-inset-top, 0p
 .four-days p { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
 .four-days-shout, .four-days-question, .four-days-result { font-weight: 700; }
 .four-days-answers { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 0.5rem; }
-.four-days-answers .knock-button[aria-pressed="true"] { border: 2px solid CanvasText; }
+/* After a pick the answers lock but stay readable; the pick is bold with a thick border. */
+.four-days-answers .knock-button:disabled { color: CanvasText; opacity: 0.75; }
+.four-days-answers .knock-button[aria-pressed="true"] { border: 3px solid CanvasText; font-weight: 700; opacity: 1; }
 .four-days-result:empty { margin: 0; } /* stays in the tree, so its line is said */
 .four-days-lessons { margin: 0 0 0.5rem; padding-left: 1.25rem; }
 .four-days-back { display: block; margin-top: 0.5rem; }
