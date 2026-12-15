@@ -7,7 +7,7 @@ Spec: `specs/107-knock-on-a-tower/specification.md`, rev 1. Plan: `specs/107-kno
 One task is one branch and one PR against `main`. Each starts with its failing test, named `S107-ACn: ...`.
 A box is ticked in the task's own PR. No task edits `ci.yml` or `.claude/`.
 
-- [ ] S107-T1 The knock's choice and words (S107-AC3, S107-AC5, S107-AC8; unit parts of S107-AC1, S107-AC2, S107-AC6, S107-AC7) · after: none · 2 h · world-builder
+- [x] S107-T1 The knock's choice and words (S107-AC3, S107-AC5, S107-AC8; unit parts of S107-AC1, S107-AC2, S107-AC6, S107-AC7) · after: none · 2 h · world-builder
   - `world/knockLogic.ts` and test: `knockTarget`, `knockCard` (plan decisions 1, 2, 8).
   - `data/words/knock.ts`, the words snapshot and words test (decision 3).
   - AC8 over `fixtures/worlds/sample-town.json` against `towerPlainLine`.
