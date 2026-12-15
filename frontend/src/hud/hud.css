@@ -34,3 +34,5 @@ body:has(.guide-on) .world-town-line { top: calc(6.5rem + env(safe-area-inset-to
 .what-changed-line { font-weight: 700; }
 .what-changed-line:focus, .what-changed-result:focus { outline: none; }
 .what-changed-answers { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+/* On a phone the card sits where the slate is; like the weigh panel, it takes the slate's place while open. */
+@media (max-width: 40rem), (pointer: coarse) { body:has(.what-changed) .cart-slate { display: none; } }
