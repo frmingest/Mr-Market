@@ -148,8 +148,72 @@ export const STALL: readonly DressingPiece[] = Object.freeze([
   piece("stall", "flag_yellow", -18.8, -17.8, 0, FLAG, 1.2),
 ]);
 
+// Grass tufts and pebbles over the open ground (S309-AC2). Clumps on a fixed grid, each cell kept or skipped by a fixed
+// hash, so every load and every town draws the same ground. No clump on the path, near the spawn, the cart, the tower
+// rows, S301's two piles, a solid piece or the wall. Every piece is small and walk-through: none is solid.
+export const SCATTER = { cell: 2.5, keep: 0.5, jitter: 0.7, clump: 0.4, reach: 18.6 } as const;
+/** The 32-tower rows plus 1.4 m (S302's layout: rows of 8 on 2.8 m from z = -17, fog footprint 1.8 m). The test in
+ * world/ checks this against the layout itself. */
+export const TOWER_ROWS_CLEAR = { minX: -12.1, maxX: 12.1, minZ: -19.3, maxZ: -6.3 } as const;
+export const PATH_CLEAR = { halfWidth: 1.6, north: -8.4, south: yardPlan.spawn.z + 3 } as const;
+export const SPAWN_CLEAR = 3.5;
+export const PIECE_CLEAR = 0.8;
+const TUFT_NODES = ["grass_1_a", "grass_1_a", "grass_2_a", "grass_1_a", "grass_2_a", "rock_2_a"] as const;
+const TUFT_SCALE: Record<(typeof TUFT_NODES)[number], number> = { grass_1_a: 1.6, grass_2_a: 1.2, rock_2_a: 1.4 };
+
+/** A whole-number hash to [0, 1): same input, same output, on every machine. */
+function cellHash(ix: number, iz: number, salt: number): number {
+  let h = (Math.imul(ix | 0, 2246822519) ^ Math.imul(iz | 0, 3266489917) ^ Math.imul(salt | 0, 668265263)) | 0;
+  h = Math.imul(h ^ (h >>> 15), 2654435761);
+  h ^= h >>> 13;
+  return (h >>> 0) / 4294967296;
+}
+
+type Rect = { minX: number; maxX: number; minZ: number; maxZ: number };
+const gap = (x: number, z: number, r: Rect) => Math.hypot(Math.max(r.minX - x, 0, x - r.maxX), Math.max(r.minZ - z, 0, z - r.maxZ));
+const rectOf = (c: { x: number; z: number; w: number; d: number }): Rect => ({ minX: c.x - c.w / 2, maxX: c.x + c.w / 2, minZ: c.z - c.d / 2, maxZ: c.z + c.d / 2 });
+
+/** True where a scatter piece may stand. Exported for the tests. */
+export function scatterClear(x: number, z: number): boolean {
+  if (Math.max(Math.abs(x), Math.abs(z)) > SCATTER.reach) return false;
+  if (Math.hypot(x - yardPlan.spawn.x, z - yardPlan.spawn.z) < SPAWN_CLEAR) return false;
+  if (Math.abs(x - yardPlan.spawn.x) < PATH_CLEAR.halfWidth && z > PATH_CLEAR.north && z < PATH_CLEAR.south) return false;
+  if (gap(x, z, TOWER_ROWS_CLEAR) === 0) return false;
+  for (const c of [...yardPlan.colliders, yardPlan.cart]) if (gap(x, z, rectOf(c)) < PIECE_CLEAR) return false;
+  for (const p of [...PLANTS_AND_PROPS, ...STALL]) {
+    const half = p.solid ? Math.max(p.solid.w, p.solid.d) / 2 : 0.3;
+    if (Math.hypot(x - p.x, z - p.z) < half + PIECE_CLEAR) return false;
+  }
+  return true;
+}
+
+function scatter(): DressingPiece[] {
+  const out: DressingPiece[] = [];
+  const n = Math.ceil((2 * SCATTER.reach) / SCATTER.cell);
+  for (let ix = -n; ix <= n; ix += 1) {
+    for (let iz = -n; iz <= n; iz += 1) {
+      if (cellHash(ix, iz, 1) > SCATTER.keep) continue;
+      const cx = ix * SCATTER.cell + (cellHash(ix, iz, 2) - 0.5) * 2 * SCATTER.jitter;
+      const cz = iz * SCATTER.cell + (cellHash(ix, iz, 3) - 0.5) * 2 * SCATTER.jitter;
+      const count = 1 + Math.floor(cellHash(ix, iz, 4) * 3);
+      for (let k = 0; k < count; k += 1) {
+        const a = cellHash(ix, iz, 10 + k) * Math.PI * 2;
+        const x = round2(cx + (k === 0 ? 0 : Math.cos(a) * SCATTER.clump));
+        const z = round2(cz + (k === 0 ? 0 : Math.sin(a) * SCATTER.clump));
+        if (!scatterClear(x, z)) continue;
+        const node = TUFT_NODES[Math.floor(cellHash(ix, iz, 20 + k) * TUFT_NODES.length)];
+        out.push(Object.freeze({ group: "plants", node, x, y: 0, z, turn: round2(a), scale: TUFT_SCALE[node] }));
+      }
+    }
+  }
+  return out;
+}
+const round2 = (n: number): number => Math.round(n * 100) / 100;
+
+export const GROUND_SCATTER: readonly DressingPiece[] = Object.freeze(scatter());
+
 /** Every dressing piece. */
-export const DRESSING: readonly DressingPiece[] = Object.freeze([...HORIZON, ...PLANTS_AND_PROPS, ...STALL]);
+export const DRESSING: readonly DressingPiece[] = Object.freeze([...HORIZON, ...PLANTS_AND_PROPS, ...STALL, ...GROUND_SCATTER]);
 
 /** The solid pieces as mover boxes, joined to the yard's own (plan decision 9). */
 export function dressingBoxes(pieces: readonly DressingPiece[] = DRESSING): Box[] {
