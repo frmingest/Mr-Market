@@ -44,7 +44,7 @@ No new mesh, light or file. The run clip's pace holds at 2.5 times above 6.1 m/s
 
 ## Dependencies
 
-- S304 T1 to T6, S306-T1 merged. T2 replaces S308-T1's start view (PR #294): Faiz closes #294, or it merges first.
+- Needs S304 T1 to T6, S306-T1. T2 replaces S308-T1's start view (PR #294): Faiz closes #294, or it merges first.
 - New libraries or services: none. Settings Faiz sets: none. No `ci.yml` or `.claude/` change.
 
 ## Test plan
