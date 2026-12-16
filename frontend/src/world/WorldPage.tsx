@@ -19,6 +19,8 @@ import { CartSlate } from "../hud/CartSlate";
 import { WhatChangedCard, type CardState } from "../hud/WhatChangedCard";
 import { KnockPlate } from "../hud/KnockPlate";
 import { TowerCard } from "../hud/TowerCard";
+import { FourDaysPanel } from "../hud/FourDaysPanel";
+import { opensFourDays } from "../places/practice-yard/fourDays";
 import { yardWords } from "../places/practice-yard/words";
 import { CanvasName } from "./CanvasName";
 import { TowerReason } from "./TowerReason";
@@ -133,14 +135,22 @@ export default function WorldPage() {
   }, [knockedId, nearId]);
   const knock = useCallback(() => setKnockedId(nearId), [nearId]);
   const closeCard = useCallback(() => setKnockedId(null), []);
+  // S102: Pip's card in practice opens Mr Market's four days; the card stays, covered, until the panel closes.
+  const [fourDays, setFourDays] = useState(false);
+  const openFourDays = useCallback(() => setFourDays(true), []);
+  const closeFourDays = useCallback(() => setFourDays(false), []);
+  const cardExtra = useMemo(
+    () => (opensFourDays(card?.id, town.practice) ? { label: yardWords.fourDays.open, onClick: openFourDays } : null),
+    [card?.id, town.practice, openFourDays],
+  );
   useEffect(() => {
     shared.knocked = card?.id ?? null;
     // A phone's stick hides under the card; its wish is let go so the hero stops (plan decision 7).
-    if (card !== null) {
+    if (card !== null || fourDays) {
       shared.stick.x = 0;
       shared.stick.z = 0;
     }
-  }, [card]);
+  }, [card, fourDays]);
   const plainCart = useMemo(() => cartPlain(slate), [slate]);
 
   useEffect(() => {
@@ -208,15 +218,16 @@ export default function WorldPage() {
       <CartSlate slate={slate} />
       <WhatChangedCard words={whatChanged.words} onPick={whatChanged.pick} onClose={whatChanged.close} onState={cardShown} />
       <KnockPlate name={nearTower ? nearTower.name : null} phone={tier === "phone"} cardOpen={card !== null} onKnock={knock} />
-      <TowerCard card={card} onClose={closeCard} />
-      {tier === "phone" && card === null ? <TouchStick wish={shared.stick} /> : null}
+      <TowerCard card={card} onClose={closeCard} extra={cardExtra} covered={fourDays} />
+      {fourDays ? <FourDaysPanel onClose={closeFourDays} /> : null}
+      {tier === "phone" && card === null && !fourDays ? <TouchStick wish={shared.stick} /> : null}
     </main>
   );
 
   // One tree shape for every view, so the control keeps focus and the live region keeps its one announcement.
   return (
     <>
-      {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} /> : yard}
+      {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} fourDays={town.practice} /> : yard}
       {view === "world" ? <GuideLine town={guideSees} nearNow={nearNow} watchNear={watchNear} plainOpen={open === "plain"} /> : null}
       {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} /> : null}
       <PracticeBadge show={town.practice} />

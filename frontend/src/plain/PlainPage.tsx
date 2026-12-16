@@ -9,14 +9,16 @@ export function PlainPage({
   placeId = "practice-yard",
   town = null,
   cart = null,
+  fourDays = false,
 }: {
   placeId?: string;
   town?: TownPlainProps | null;
   cart?: CartPlainProps | null;
+  fourDays?: boolean;
 }) {
   return (
     <main className="plain">
-      <YardPlain placeId={placeId} town={town} cart={cart} />
+      <YardPlain placeId={placeId} town={town} cart={cart} fourDays={fourDays} />
     </main>
   );
 }

@@ -61,3 +61,25 @@ body:has(.guide-on) .tower-card { top: calc(6.75rem + env(safe-area-inset-top, 0
 /* The answer's reason, as written, on its own line; only its first letter is shown as a capital. */
 .tower-card-reason { display: block; font-size: 0.95em; }
 .tower-card-reason::first-letter { text-transform: uppercase; }
+/* S102: Mr Market's four days, where the tower card sits (the card hides under it). In the Plain view it sits in
+   the page's flow. No transition; buttons 44 px or more. */
+.tower-card .knock-button + .knock-button { margin-left: 0.5rem; }
+.four-days { position: fixed; left: 50%; top: calc(4rem + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 6; width: min(26rem, calc(100vw - 1rem)); max-height: calc(100vh - 6rem); overflow-y: auto; box-sizing: border-box; padding: 0.75rem 1rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+body:has(.guide-on) .four-days { top: calc(6.75rem + env(safe-area-inset-top, 0px)); max-height: calc(100vh - 8.75rem); }
+@media (max-width: 40rem) {
+  body:has(.guide-on) .four-days { top: calc(8rem + env(safe-area-inset-top, 0px)); max-height: calc(100vh - 10rem); }
+}
+.four-days.four-days-inline { position: static; transform: none; max-height: none; margin: 1rem 0; }
+.four-days-title { margin: 0 0 0.25rem; font-size: 0.95rem; }
+.four-days h3 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.four-days h3:focus { outline: none; }
+.four-days h3:focus-visible, .four-days .knock-button:focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
+.four-days p { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
+.four-days-shout, .four-days-question, .four-days-result { font-weight: 700; }
+.four-days-answers { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 0.5rem; }
+/* After a pick the answers lock but stay readable; the pick is bold with a thick border. */
+.four-days-answers .knock-button:disabled { color: CanvasText; opacity: 0.75; }
+.four-days-answers .knock-button[aria-pressed="true"] { border: 3px solid CanvasText; font-weight: 700; opacity: 1; }
+.four-days-result:empty { margin: 0; } /* stays in the tree, so its line is said */
+.four-days-lessons { margin: 0 0 0.5rem; padding-left: 1.25rem; }
+.four-days-back { display: block; margin-top: 0.5rem; }
