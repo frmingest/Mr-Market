@@ -1,4 +1,4 @@
-// The practice yard drawn from its plan: ground, four walls, two boxes, the figure, S302's towers and S303's dressing.
+// The practice yard drawn from its plan: S309's sky, ground, four walls, two boxes, the figure, S302's towers and S303's dressing.
 // Seven fixed meshes plus the figure's four: a draw each, no instancing needed at this size.
 import { useMemo } from "react";
 import { colours } from "../engine/look/gameTokens";
@@ -8,6 +8,8 @@ import { yardPlan } from "../places/practice-yard/plan";
 import { yardBoxes } from "./colliders";
 import type { CartLook } from "./cartLogic";
 import { Dressing } from "./Dressing";
+import { SkyDome } from "./SkyDome";
+import { SUN } from "./skyLook";
 import { MrMarket } from "./MrMarket";
 import type { TowerLayout } from "./towerLayout";
 import { Towers } from "./Towers";
@@ -46,7 +48,8 @@ export function YardScene({
       <directionalLight
         key={shadowMapSize}
         position={[8, 14, 6]}
-        intensity={1.4}
+        color={colours.sunWarm}
+        intensity={SUN.intensity}
         castShadow={sun}
         shadow-mapSize={[shadowMapSize || 1, shadowMapSize || 1]}
         shadow-camera-left={-24}
@@ -54,6 +57,7 @@ export function YardScene({
         shadow-camera-top={24}
         shadow-camera-bottom={-24}
       />
+      <SkyDome />
       <YardGround plan={yardPlan} shadows={tier === "desktop"} />
       {boxes.map((b, i) => {
         const h = i < solid ? BOX_HEIGHT : yardPlan.wall.height;
