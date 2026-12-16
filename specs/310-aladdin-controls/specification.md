@@ -9,14 +9,14 @@
 
 ## In plain words
 
-The hero and the view handle exactly as in Faiz's Aladdin game. Click the yard to take the mouse and look
-round by moving it; Esc lets go. The wheel steps the camera in and out. The hero walks fast, runs faster
-with Shift, starts and stops at once, and jumps with Space. Every number below is Aladdin's (`frmingest/aladdin` at `7ced1af`).
+The hero and the view handle as in Faiz's Aladdin game (`frmingest/aladdin` at `7ced1af`): click the yard and
+move the mouse to look, Esc lets go, the wheel steps in and out, and the hero starts and stops at once.
+Every number below is Aladdin's.
 
 ## User stories
 
-- **S310-US1.** As the owner, I want the hero to move as it does in Aladdin, so the yard feels like the game I know.
-- **S310-US2.** As the owner, I want to look round with the mouse as in Aladdin, so I do not hold a button to turn the view.
+- **S310-US1.** As the owner, I want the hero to move as in Aladdin, so the yard feels like the game I know.
+- **S310-US2.** As the owner, I want to look round with the mouse as in Aladdin, holding no button.
 
 ## Acceptance criteria
 
@@ -24,70 +24,73 @@ with Shift, starts and stops at once, and jumps with Space. Every number below i
 
 - **Given** the hero standing in the open yard
 - **When** a move key is held, then let go, with or without Shift
-- **Then** the hero moves at 6 m/s, or 11 m/s with Shift, from the first 1/60 s step, and stops from
-  the first step after the key is let go; two keys are no faster than one; a part-tilted stick moves at
-  its share of the speed; S301-AC10's edge cases still hold
+- **Then** the hero moves at 6 m/s, or 11 m/s with Shift, from the first 1/60 s step, and stops on the first
+  step after the key is let go; two keys are no faster than one; the stick keeps moving at its share of the
+  speed; S301-AC10 holds
 - Test level: unit, e2e
 
 ### S310-AC2 (US1): turns to face its way as in Aladdin
 
 - **Given** the hero moving
 - **When** the wanted way changes, up to a full reversal
-- **Then** the hero moves the new way at once and its facing eases toward it at Aladdin's rate (12 per second):
-  within 10 degrees of a reversal by 0.25 s, never snapped; standing still it keeps its facing
+- **Then** the hero moves the new way at once, and each 1/60 s step turns its facing a fifth of the way left
+  (Aladdin's rate 12 a second): within 10 degrees of a reversal after 13 steps (0.217 s); standing still it
+  keeps its facing
 - Test level: unit
 
-### S310-AC3 (US1): Space jumps
-
-- **Given** the hero on the ground
-- **When** Space is pressed
-- **Then** the hero leaves the ground at 8.5 m/s and falls under Aladdin's 25 m/s², about 1.45 m at the top and 0.68 s
-  in the air; Space in the air does nothing, held Space jumps again on landing; it walks and is blocked
-  by towers and walls in the air as on the ground; the camera follows it up
-- Test level: unit, e2e
-
-### S310-AC4 (US2): click to capture the mouse and look
+### S310-AC3 (US2): click to capture the mouse and look
 
 - **Given** the yard on a desktop
 - **When** the player clicks the yard with the left button, then moves the mouse
-- **Then** the mouse is captured (pointer lock) and every move turns the view 0.0025 radians a pixel: right turns the view
-  right, down raises the camera; Esc lets go; if the browser refuses the capture, holding the left button and
-  dragging does the same; the middle button no longer turns the view
-- **And** keys still do it (3D standard rule 34): Q, E, R and F as S304 set them
+- **Then** the mouse is captured (pointer lock) and every move turns the view 0.0025 radians a pixel: right
+  turns the view right, down raises the camera; Esc lets go; if the browser refuses the capture, holding the
+  left button and dragging does the same; the middle button no longer turns the view; a click on a HUD
+  button captures nothing
 - Test level: unit, e2e
 
-### S310-AC5 (US2): look up a tower
+### S310-AC4 (US2): look up a tower
 
 - **Given** the view
 - **When** the player tilts it as far as it goes either way
-- **Then** the tilt runs from -1.4 to 1.25 radians; below 0.05 radians the camera height stays at 0.05 and
-  only its aim lifts, so from a tower's foot the player can look up it
+- **Then** the tilt runs from -1.4 to 1.25 radians; below 0.05 radians the camera's own height holds at 0.05
+  and only its aim lifts, so from a tower's foot the player can look up it
 - Test level: unit
+
+### S310-AC5 (US2): keys and fingers still turn the view
+
+- **Given** the yard, desktop or phone
+- **When** the player holds Q, E, R or F, or drags one finger on a phone's yard
+- **Then** Q and E turn the view at pi/2 radians a second, R and F tilt it at pi/4 (rule 34); a
+  finger turns it 0.3 and tilts it 0.2 degrees a pixel while the stick walks under another finger; all
+  within AC4's limits; the view stays where it is left
+- Test level: unit, e2e
 
 ### S310-AC6 (US2): the wheel steps in and out
 
 - **Given** the yard
-- **When** the player turns the wheel one notch, presses + or -, or pinches
-- **Then** a notch moves the camera 0.8 m (toward the hero when scrolled up), whatever the notch's size; the
-  camera stays 3 to 11 m from the hero's head; + and - and the pinch keep S304's rates within those limits;
-  the page does not scroll or zoom
+- **When** the player turns the wheel one notch, holds + or -, or pinches
+- **Then** a notch moves the camera 0.8 m (closer when scrolled up), whatever the notch's size; + and - change
+  the distance 1.6 times a second; a pinch scales it by the fingers' gap; always 3 to 11 m from the hero's
+  head; the page does not scroll or zoom
 - Test level: unit, e2e
 
 ### S310-AC7 (US1, US2): every visit starts as in Aladdin
 
-- **Given** a fresh visit to the yard, any screen shape
+- **Given** a fresh visit to the yard
 - **When** it opens
-- **Then** the camera stands behind the hero, 0.45 radians up, 7 m from a point 1.5 m above its feet, aimed at
-  that point, with a 60-degree view from top to bottom; nothing is stored
-- **And** this replaces S308-AC1's start view
+- **Then** the camera stands behind the hero, 0.45 radians up, aimed at a point 1.5 m above its feet, with a
+  60-degree view from top to bottom; it is 7 m away on a screen at least as wide as tall, and on a taller
+  screen 7 m divided by width over height, at most 11 m (rule 46); it is in place on the first
+  frame, with no fly-in; nothing is stored
 - Test level: unit, e2e
 
 ### S310-AC8 (US1, US2): the camera follows
 
 - **Given** the hero moving, the view turned to any angle
 - **When** frames pass
-- **Then** the camera eases to its place at Aladdin's rate (14 per second); under reduced motion, or an unknown
-  preference, it is in its place every frame (3D standard rule 31); S304-AC4 and AC9 still hold
+- **Then** the camera eases to its place at Aladdin's rate (a share of 1 - e^(-14 t) of the gap); under reduced
+  motion, or an unknown preference, it is in its place every frame (rule 31); S304-AC4 and AC9
+  still hold
 - Test level: unit
 
 ### S310-AC9 (US1): keys let go when they should
@@ -102,77 +105,75 @@ with Shift, starts and stops at once, and jumps with Space. Every number below i
 
 - **Given** the yard on a desktop
 - **When** it opens
-- **Then** the view hint line names the click, Esc, the wheel, Shift and Space in game voice and passes the
-  words lint; the phone's hint is unchanged
+- **Then** the second hint line reads "Click to look around (Q, E, R, F); Esc lets go. Scroll to come closer
+  (+, -)." and passes the words lint; the phone's hint is unchanged
 - Test level: unit (words), e2e
 
 ### S310-AC11 [manual] (US1, US2): it feels like Aladdin
 
 - **Given** the deployed app
-- **When** Faiz walks, runs, jumps and looks round on his desktop
+- **When** Faiz walks, runs and looks round on his desktop
 - **Then** it handles as Aladdin's courtyard does
 - Who looks: Faiz at look-and-judge
 
 ## Criteria this replaces
 
-Each is retired in its own spec by the task PR that changes its code: S304-AC1 and AC2 (weight) by AC1 and
-AC2; S304-AC5 (middle button) by AC4; S304-AC7 (zoom range) by AC6; S304-AC10 (hint) by AC10; the run with
-weight, S306-AC1 to AC4, by AC1, AC2 and AC9; S308-AC1 (start view) by AC7. S304-AC11's draw caps hold at
-S310's lowest camera and furthest distance.
+Each is retired in its own spec by the task PR that changes its code. S304: AC1,
+AC2, AC5 to AC8, AC10 and AC12. S306: AC1 to AC4 and AC6. S308: AC1. S304-AC11's draw caps hold at
+S310's lowest camera and furthest distance. Above about 6 m/s the run clip holds at S304-AC3's 2.5 times,
+so at 11 m/s the feet slide; AC11 judges it.
 
 ## States that are easy to forget
 
 | State | Covered by |
 |---|---|
-| Empty | Not applicable: no town read |
-| Unknown data | Not applicable: no fact shown |
+| Empty, unknown data | Not applicable: no fact shown |
 | Error or offline | AC1: a failed hero model's shape moves the same |
 | First visit and return visit | AC7 |
-| Phone, portrait | AC7 (same start); phone controls stay S304-AC6's |
+| Phone, portrait | AC5, AC7 |
 | Reduced motion | AC8 |
-| Screen reader | AC10 |
+| Screen reader | AC10 (the hint joins the canvas name) |
 
 ## Constraints
 
 - Mover, view and camera are pure and tested (rule 8). No new library (rule 7). Nothing stored.
+- 3D standard rule 29 holds: no jump, flat ground, the thin-wall test at 11 m/s.
 - S303-AC8's draw caps: 70 on desktop, 45 on phone.
 
 ## Dependencies
 
-- **S304**: the view, keys, phone gestures, clip pace. **S306**: Shift. **S308**: the start view it replaces.
+- **S304**: the view, phone gestures, clip pace. **S306**: Shift. **S308**: the start view it replaces.
 
 ## Checks every spec answers
 
 | Check | Answer |
 |---|---|
-| **Nudge check.** | No: no reward, timer or price; moving earns nothing |
-| **Data check.** | No data shown, stored or sent; no new library |
-| **Truth check.** | No number shown; fog still means unknown from any side |
-| **Name check.** | No new name or art; Aladdin is Faiz's own game |
+| **Nudge check.** | No: moving earns nothing |
+| **Data check.** | None shown, stored or sent; no library |
+| **Truth check.** | No number shown; fog unchanged |
+| **Name check.** | No new name or art |
 
 **Game page fields:**
 
 | Field | Answer |
 |---|---|
-| Visual verb + scene | Walk, run, jump and look round the yard |
-| Real fact shown visually | None new |
-| Identity score target (0 to 3) | 2 |
-| Main task and taps from a cold load | Walk: 0 taps after sign-in |
-| Plain view | Unchanged |
-| Key labels in game voice | Desktop: "Click the yard to look around, Esc lets go. Scroll to come closer. Shift runs, Space jumps." |
+| Visual verb + scene | Walk, run and look round the yard |
+| Real fact, identity, taps, Plain view | Unchanged |
+| Key labels in game voice | AC10's line |
 
 ## Out of scope
 
-- Aladdin's E to use, its touch controls, camera collision, a jump clip.
-- The clip pace limit: above about 6 m/s the run clip holds at S304-AC3's 2.5 times; AC11 judges the feet.
+- Aladdin's Space jump: decision D-025 and 3D rule 29 say no jump in v1; changing that is a Decision issue.
+- Aladdin's E to use, its touch look speed and stick run, camera collision.
 
 ## Clarifications log
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-16 | Add Aladdin's Space jump? | Yes, as Aladdin's | open: Faiz answers on the thread card | AC3 |
-| 2 | 2026-12-16 | Keep Q, E, R, F, + and -? | Yes: rule 34 needs a key path for the mouse | main session | AC4, AC6 |
-| 3 | 2026-12-16 | Phone controls too? | No: asked for keyboard and mouse only | main session | Out of scope |
+| 1 | 2026-12-16 | Add Aladdin's Space jump? | Not here (D-025); a yes opens a Decision issue | open: Faiz, thread card | Out of scope |
+| 2 | 2026-12-16 | Keep Q, E, R, F, + and -? | Yes: rule 34 needs a key path for the mouse | main session | AC5, AC6 |
+| 3 | 2026-12-16 | Phone controls too? | No; the phone keeps its gestures, with the new limits | main session | AC5, AC7 |
+| 4 | 2026-12-16 | S308-T1's start view (PR #294)? | Replaced by AC7; recommend closing #294 | open: Faiz decides | AC7 |
 
 ## Revisions
 
