@@ -60,7 +60,7 @@ Every number below is Aladdin's.
 
 - **Given** the yard, desktop or phone
 - **When** the player holds Q, E, R or F, or drags one finger on a phone's yard
-- **Then** Q and E turn the view at pi/2 radians a second, R and F tilt it at pi/4 (rule 34); a
+- **Then** Q turns left and E right at pi/2 radians a second, R raises and F lowers at pi/4 (rule 34); a
   finger turns it 0.3 and tilts it 0.2 degrees a pixel while the stick walks under another finger; all
   within AC4's limits; the view stays where it is left
 - Test level: unit, e2e
