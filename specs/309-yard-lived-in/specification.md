@@ -36,7 +36,8 @@ and sacks. Nothing new is shown or stored.
 - **When** it draws
 - **Then** a sky dome surrounds it: pale at and below the horizon, deepening to blue straight overhead, shade rising
   with height only and the same on every load; it is unlit, never hides anything in the yard and casts or takes no shadow
-- **And** the sun's light is a warm white; its direction and the hemisphere light are unchanged
+- **And** the sun's light is a warm white (a little yellow, at intensity 1.5, was 1.4); its direction and the
+  hemisphere light are unchanged
 - **And** neither the sky nor the sun changes with the town, the cart's mood or the time: the sky shows no fact, and
   there are no clouds (a cloud is Mr Market's gloomy sign)
 - Test level: unit
@@ -57,7 +58,7 @@ and sacks. Nothing new is shown or stored.
 
 - **Given** S301's two boxes (4 by 3 m north-west of the spawn, 3 by 5 m to its east)
 - **When** the props file has loaded
-- **Then** each box is drawn as a pile of crates, barrels and sacks from that file, every piece wholly inside the box's
+- **Then** each box is drawn as a pile of crates, barrels and sacks from the props file, every piece wholly inside the box's
   footprint and at most 2 m tall; the box itself is no longer drawn
 - **And** the box's collider is unchanged, so the figure stops at the same line as before
 - **And** while the file loads, or if it fails, the plain box draws in its place, as today
