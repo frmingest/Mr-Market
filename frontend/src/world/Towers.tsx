@@ -9,7 +9,6 @@ import { colours, type ColourToken } from "../engine/look/gameTokens";
 import type { PlacedTower } from "./towerLayout";
 import { BAND, CROWN_KINDS, type CrownKind, DOOR, hazeAlpha, keepBatches, keepParts, MERLON, merlons, PLINTH, SHAFT_SIDE } from "./towerShape";
 
-
 /** A box of the given size whose bottom centre is at (x, y, z), painted one colour through a vertex colour. */
 function part(w: number, h: number, d: number, x: number, y: number, z: number, colour: ColourToken | null): BufferGeometry {
   const g = new BoxGeometry(w, h, d).toNonIndexed();
