@@ -59,10 +59,11 @@ test("S304-AC7: two fingers pinching apart on the yard come closer @phone", asyn
   ]);
   await send("touchMove", [
     { x: 145, y: 300, id: 1 },
-    { x: 270, y: 300, id: 2 },
+    { x: 255, y: 300, id: 2 },
   ]);
   await send("touchEnd", []);
-  await expect.poll(async () => (await viewOf(page))?.zoom ?? 1, { message: "100 px apart to 125 px: zoom 0.8" }).toBeCloseTo(0.8, 5);
+  // The tall screen's start view is 0.7 (S308-AC1): 100 px apart to 110 px comes 10 % closer.
+  await expect.poll(async () => (await viewOf(page))?.zoom ?? 1, { message: "100 px apart to 110 px: zoom 0.7 / 1.1" }).toBeCloseTo(0.7 / 1.1, 5);
   expect((await viewOf(page))!.yaw, "a pinch does not turn the view").toBe(0);
 });
 
