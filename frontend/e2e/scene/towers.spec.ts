@@ -8,7 +8,8 @@ import { drawStats, expect, modelsState, test, towerCount, viewOf, worldReady } 
  * (software WebGL) per tier. Draws stay at or under 70 on desktop and 45 on phone, and triangles at or under 100,000.
  * The demo stack serves the sample town; the test checks that all 30 towers stand and the models are drawn before it
  * counts. These are headless counts, not a real GPU's. S307-AC4: the same counts hold with every known tower drawn as a
- * keep (its parts instanced, at most seven tower draws).
+ * keep (its parts instanced, at most seven tower draws). S309-AC4: the four-side counts include the sky dome, the
+ * grass and the cargo piles.
  */
 
 const PLACE = "practice-yard";
@@ -159,7 +160,7 @@ test.describe("desktop at 720 x 450", () => {
   // Same 16:10 shape as the 1440 x 900 default, so the camera sees the same yard and the same draws; a quarter of the
   // pixels, because software WebGL on the CI runner pays per pixel and four sides at that size ran past the limit.
   test.use({ viewport: { width: 720, height: 450 } });
-  test("S304-AC11: four sides, low tilt, far zoom: within the caps, desktop", async ({ page }, info) => {
+  test("S304-AC11, S309-AC4: four sides, low tilt, far zoom, with the sky, grass and cargo: within the caps, desktop", async ({ page }, info) => {
     test.setTimeout(90_000); // four sides at software-WebGL speed: 42 s seen on CI against the 60 s default
     await countTown(page, info, "desktop");
     await countEverySide(page, info, "desktop");
@@ -171,7 +172,7 @@ test.describe("phone at 390 px", () => {
   test("S303-AC8, S307-AC4: practice-yard with models and the sample town's keeps, phone", async ({ page }, info) => {
     await countTown(page, info, "phone");
   });
-  test("S304-AC11: four sides, low tilt, far zoom: within the caps, phone", async ({ page }, info) => {
+  test("S304-AC11, S309-AC4: four sides, low tilt, far zoom, with the sky, grass and cargo: within the caps, phone", async ({ page }, info) => {
     test.setTimeout(90_000); // four sides at software-WebGL speed: 42 s seen on CI against the 60 s default
     await countTown(page, info, "phone");
     await countEverySide(page, info, "phone");
