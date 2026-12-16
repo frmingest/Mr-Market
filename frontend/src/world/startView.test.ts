@@ -5,8 +5,9 @@ import { frameShare } from "../engine/camera/cameraFit";
 import { newView } from "../engine/camera/view";
 import { yardPlan } from "../places/practice-yard/plan";
 import { FOV } from "./CameraRig";
-import { FIRST_ROW_Z, PER_ROW, PITCH_X, PITCH_Z, ROWS } from "./towerLayout";
-import { SIZE_HEIGHTS } from "./towerLooks";
+import { FIRST_ROW_Z, PER_ROW, PITCH_X, PITCH_Z, ROWS, towerLayout } from "./towerLayout";
+import { SIZE_HEIGHTS, WALL_LOOKS } from "./towerLooks";
+import { batchCount, keepBatches } from "./towerShape";
 
 const round = (n: number): number => Math.round(n * 1000) / 1000;
 
@@ -36,4 +37,15 @@ describe("start view", () => {
     }
   });
 
+  it("S308-AC4: the start view adds no tower draw: a full town of every look still takes at most seven", () => {
+    const walls = Object.keys(WALL_LOOKS);
+    const town = Array.from({ length: 32 }, (_, i) => ({
+      id: `t${i}`,
+      size: { value: i % 7 === 0 ? null : "great" },
+      wall: { value: walls[i % walls.length] },
+    }));
+    const { placed } = towerLayout(town);
+    expect(placed).toHaveLength(32);
+    expect(batchCount(keepBatches(placed))).toBeLessThanOrEqual(7);
+  });
 });

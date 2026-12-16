@@ -2,7 +2,6 @@
 // distance (zoom, a share of S301's fit distance). Pure and allocation free: every function writes into the view
 // it is given. Angles are in degrees. The view never glides: it changes only when input changes it (AC9).
 
-
 export interface View {
   /** Degrees, in (-180, 180]. 0 stands behind the hero (+z); more turns the view left (the camera swings right). */
   yaw: number;
