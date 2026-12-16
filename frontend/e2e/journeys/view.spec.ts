@@ -81,34 +81,39 @@ async function canvasMiddle(page: import("@playwright/test").Page): Promise<{ x:
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-test("S304-AC5: holding the wheel button and dragging turns and tilts the view; the page does not scroll", async ({ page, taps }) => {
-  await taps.coldLoad("/");
-  const m = await canvasMiddle(page);
-  await page.mouse.move(m.x, m.y);
-  await page.mouse.down({ button: "middle" });
-  await page.mouse.move(m.x + 100, m.y, { steps: 5 });
-  await expect.poll(async () => (await viewOf(page))?.yaw ?? 0, { message: "a drag right swings the camera left: yaw -30" }).toBeCloseTo(-30, 5);
-  await page.mouse.move(m.x + 100, m.y + 50, { steps: 5 });
-  await expect.poll(async () => (await viewOf(page))?.pitch ?? 0, { message: "a drag down raises the camera: pitch 30" }).toBeCloseTo(30, 5);
-  // And back the other way: left and up undo it.
-  await page.mouse.move(m.x, m.y, { steps: 5 });
-  await expect.poll(async () => await viewOf(page), { message: "a drag left and up turns and tilts back" }).toEqual(
-    expect.objectContaining({ pitch: expect.closeTo(20, 5), yaw: expect.closeTo(0, 5) }),
-  );
-  await page.mouse.up({ button: "middle" });
-  const held = (await viewOf(page))!;
+test.describe("desktop at 720 x 450", () => {
+  // Same 16:10 shape as 1440 x 900, a quarter of the pixels: software WebGL on the CI runner pays per pixel, and with
+  // the town in the start view (S308-AC1) this drag test ran past 90 s at full size.
+  test.use({ viewport: { width: 720, height: 450 } });
+  test("S304-AC5: holding the wheel button and dragging turns and tilts the view; the page does not scroll", async ({ page, taps }) => {
+    await taps.coldLoad("/");
+    const m = await canvasMiddle(page);
+    await page.mouse.move(m.x, m.y);
+    await page.mouse.down({ button: "middle" });
+    await page.mouse.move(m.x + 100, m.y, { steps: 5 });
+    await expect.poll(async () => (await viewOf(page))?.yaw ?? 0, { message: "a drag right swings the camera left: yaw -30" }).toBeCloseTo(-30, 5);
+    await page.mouse.move(m.x + 100, m.y + 50, { steps: 5 });
+    await expect.poll(async () => (await viewOf(page))?.pitch ?? 0, { message: "a drag down raises the camera: pitch 30" }).toBeCloseTo(30, 5);
+    // And back the other way: left and up undo it.
+    await page.mouse.move(m.x, m.y, { steps: 5 });
+    await expect.poll(async () => await viewOf(page), { message: "a drag left and up turns and tilts back" }).toEqual(
+      expect.objectContaining({ pitch: expect.closeTo(20, 5), yaw: expect.closeTo(0, 5) }),
+    );
+    await page.mouse.up({ button: "middle" });
+    const held = (await viewOf(page))!;
 
-  // Released: moving the mouse no longer turns the view, and it stays where it was left.
-  await page.mouse.move(m.x - 200, m.y - 100, { steps: 5 });
-  await page.waitForTimeout(200);
-  expect(await viewOf(page), "the view stays where it was left").toEqual(held);
-  expect(await page.evaluate(() => [window.scrollX, window.scrollY]), "the page does not scroll").toEqual([0, 0]);
+    // Released: moving the mouse no longer turns the view, and it stays where it was left.
+    await page.mouse.move(m.x - 200, m.y - 100, { steps: 5 });
+    await page.waitForTimeout(200);
+    expect(await viewOf(page), "the view stays where it was left").toEqual(held);
+    expect(await page.evaluate(() => [window.scrollX, window.scrollY]), "the page does not scroll").toEqual([0, 0]);
 
-  // A plain left drag is not the view's.
-  await page.mouse.down();
-  await page.mouse.move(m.x + 100, m.y, { steps: 5 });
-  await page.mouse.up();
-  expect(await viewOf(page)).toEqual(held);
+    // A plain left drag is not the view's.
+    await page.mouse.down();
+    await page.mouse.move(m.x + 100, m.y, { steps: 5 });
+    await page.mouse.up();
+    expect(await viewOf(page)).toEqual(held);
+  });
 });
 
 test("S304-AC7: scrolling the wheel comes closer (up) or steps back (down), and the page does not scroll", async ({ page, taps }) => {
