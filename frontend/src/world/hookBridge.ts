@@ -14,12 +14,17 @@ export function reducedMotion(): boolean | undefined {
   return typeof window.matchMedia === "function" ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : undefined;
 }
 
+/** The screen's width over height, read once per visit for the start view (S308-AC1); 1 when unknown. */
+export function screenAspect(): number {
+  return typeof window !== "undefined" && window.innerHeight > 0 ? window.innerWidth / window.innerHeight : 1;
+}
+
 export const shared = {
   mover: newMover(yardPlan.spawn.x, yardPlan.spawn.z),
   /** The thumb stick's wish, written by hud/TouchStick, read by the Walker. */
   stick: { x: 0, z: 0 },
   /** The player's view round the hero (S304 plan decision 9): changed by input, read by the camera and the Walker. */
-  view: newView(),
+  view: newView(screenAspect()),
   /** Held view keys, written by the Walker's key handler, applied by the camera each frame. */
   viewKeys: newViewKeys(),
   frameStats: newFrameStats(),
@@ -49,7 +54,7 @@ export function resetShared(): void {
   m.vz = 0;
   shared.stick.x = 0;
   shared.stick.z = 0;
-  resetView(shared.view);
+  resetView(shared.view, screenAspect());
   releaseViewKeys(shared.viewKeys);
   shared.frameStats.reset();
   shared.towerCount = null;

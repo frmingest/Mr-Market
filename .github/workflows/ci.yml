@@ -176,16 +176,17 @@ jobs:
         run: python3 ../scripts/check_bundle_size.py dist --limit-kb 500 --summary "$GITHUB_STEP_SUMMARY"
 
   e2e:
-    name: E2E shard ${{ matrix.shard }}/3 (Playwright, demo stack)
+    name: E2E shard ${{ matrix.shard }}/4 (Playwright, demo stack)
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     # Aladdin's single E2E job took 14 to 21 minutes (six runs, 2026-12-01 and -02) and hit its 20-minute cap twice in
-    # one day. Here: three shards, each under 8 minutes of tests. A shard that needs more is split, never given more time.
+    # one day. Here: four shards, each under 8 minutes of tests. A shard that needs more is split, never given more time.
+    # Split from three to four on 2026-12-17: as tests grew, shards ran past the 8-minute step.
     timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     services:
       postgres:
         image: postgres:16
@@ -295,7 +296,7 @@ jobs:
         env:
           # The `stack` setup project signs in with it (S601-AC11). Never printed; the setup records nothing.
           TEST_OWNER_PASSPHRASE: ${{ secrets.E2E_OWNER_PASSPHRASE }}
-        run: npx playwright test --project=scene --project=no-webgl --project=journeys --project=phone --project=selftest --shard=${{ matrix.shard }}/3
+        run: npx playwright test --project=scene --project=no-webgl --project=journeys --project=phone --project=selftest --shard=${{ matrix.shard }}/4
       - name: Stack logs
         if: failure()
         run: tail -n 80 /tmp/backend.log 2>/dev/null || true

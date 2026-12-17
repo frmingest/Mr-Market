@@ -140,6 +140,8 @@ async function countTown(page: Page, info: import("@playwright/test").TestInfo, 
   await page.goto("/");
   await worldReady(page);
   await expect(page.locator("canvas")).toHaveAttribute("data-tier", tier);
+  // S308-AC4: counted at the start view, which looks out over the whole town (20 degrees; 1.2 wide, 0.7 tall).
+  expect(await viewOf(page), "the start view").toEqual({ yaw: 0, pitch: 20, zoom: tier === "desktop" ? 1.2 : 0.7 });
   await expect.poll(() => towerCount(page), { message: "the sample town stands" }).toBe(30);
   await expect.poll(() => modelsState(page), { message: "the models are drawn", timeout: 30_000 }).toBe("drawn");
   // The towers draw on the frame after the answer: wait until the count includes them and holds.
@@ -151,7 +153,7 @@ async function countTown(page: Page, info: import("@playwright/test").TestInfo, 
   expect(stats.triangles, `${tier} triangles with the models`).toBeLessThanOrEqual(TRIANGLE_CAP);
 }
 
-test("S303-AC8, S307-AC4: practice-yard with models and the sample town's keeps, desktop", async ({ page }, info) => {
+test("S303-AC8, S307-AC4, S308-AC4: practice-yard with models and the sample town's keeps at the start view, desktop", async ({ page }, info) => {
   await countTown(page, info, "desktop");
 });
 
@@ -168,7 +170,7 @@ test.describe("desktop at 720 x 450", () => {
 
 test.describe("phone at 390 px", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  test("S303-AC8, S307-AC4: practice-yard with models and the sample town's keeps, phone", async ({ page }, info) => {
+  test("S303-AC8, S307-AC4, S308-AC4: practice-yard with models and the sample town's keeps at the start view, phone", async ({ page }, info) => {
     await countTown(page, info, "phone");
   });
   test("S304-AC11: four sides, low tilt, far zoom: within the caps, phone", async ({ page }, info) => {

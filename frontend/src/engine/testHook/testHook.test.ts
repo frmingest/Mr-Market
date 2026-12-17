@@ -76,7 +76,7 @@ describe("testHook", () => {
       JSON.stringify({ s: h.stats(), p: h.position(), l: h.activeLoops(), pl: h.place, r: h.ready, t: h.towerCount(), m: h.models(), c: h.cart(), d: h.card(), v: h.view(), k: h.knocked() }),
     ).not.toMatch(/holding|price|value|owner/i);
   });
-  it("S304-AC8: view is a frozen copy in degrees; changing it never turns the camera", () => {
+  it("S308-AC1: view is a frozen copy in degrees; changing it never turns the camera", () => {
     const real = { yaw: 10, pitch: 40, zoom: 1.2 };
     const h = buildHook(src({ view: () => real }));
     const v = h.view() as { yaw: number };
@@ -87,7 +87,7 @@ describe("testHook", () => {
     }).toThrow();
     expect(real.yaw).toBe(10);
   });
-  it("S304-AC8: a view part that is not a finite number makes the whole view unknown (null)", () => {
+  it("S308-AC1: a view part that is not a finite number makes the whole view unknown (null)", () => {
     for (const bad of [{ yaw: NaN, pitch: 50, zoom: 1 }, { yaw: 0, pitch: Infinity, zoom: 1 }, { yaw: 0, pitch: 50, zoom: NaN }]) {
       expect(buildHook(src({ view: () => bad })).view()).toBeNull();
     }

@@ -1,5 +1,5 @@
 import { FAKE_API } from "../../playwright.auth";
-import { expect, figureAt, test } from "../support/fixtures";
+import { expect, figureAt, test, viewOf } from "../support/fixtures";
 
 /**
  * S306-AC1 and AC5 on desktop: Shift held runs, and the canvas name says so. The walk is read from the hook's
@@ -16,6 +16,11 @@ const HOLD_MS = 1000;
 
 test("S306-AC1: holding Shift covers at least 1.2 times the ground of a walk in the same second", async ({ page, taps }) => {
   await taps.coldLoad("/");
+  // The start view looks out over the whole town (S308-AC1), which slows software GL's frames past the mover's step
+  // cap and makes the two holds uneven. Looking down from 70 degrees draws what this test drew before S308.
+  await page.keyboard.down("KeyR");
+  await expect.poll(async () => (await viewOf(page))?.pitch ?? 0, { message: "R raises the camera to 70" }).toBe(70);
+  await page.keyboard.up("KeyR");
   const start = (await figureAt(page))!;
 
   await page.keyboard.down("ArrowLeft");

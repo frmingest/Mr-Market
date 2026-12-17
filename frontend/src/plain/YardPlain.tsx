@@ -1,4 +1,7 @@
 // The yard's Plain view: its name and what is in it, as words. It only draws what the logic files return.
+import { useState } from "react";
+import { FourDaysPanel } from "../hud/FourDaysPanel";
+import { yardWords } from "../places/practice-yard/words";
 import { TownPlain, type TownPlainProps } from "./TownPlain";
 import { plainRowsFor } from "./yardPlainLogic";
 
@@ -11,13 +14,17 @@ export function YardPlain({
   placeId = "practice-yard",
   town = null,
   cart = null,
+  fourDays = false,
 }: {
   placeId?: string;
   town?: TownPlainProps | null;
   /** "Mr Market, plain" (S101 plan decision 8); null before the world answer. */
   cart?: CartPlainProps | null;
+  /** The practice town: Mr Market's four days at Pip's Lemonade can be played here (S102-AC1, plan decision 6). */
+  fourDays?: boolean;
 }) {
   const v = plainRowsFor(placeId);
+  const [playing, setPlaying] = useState(false);
   return (
     <>
       <h1>{v.title}</h1>
@@ -39,6 +46,12 @@ export function YardPlain({
           </ul>
         </section>
       ) : null}
+      {fourDays ? (
+        <button type="button" className="plain-four-days" onClick={() => setPlaying(true)} aria-expanded={playing}>
+          {yardWords.fourDays.open}
+        </button>
+      ) : null}
+      {fourDays && playing ? <FourDaysPanel inline onClose={() => setPlaying(false)} /> : null}
     </>
   );
 }
