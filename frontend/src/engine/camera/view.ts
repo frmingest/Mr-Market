@@ -1,8 +1,6 @@
-// The player's view round the hero (S304-AC5, AC7, AC8, AC9; S304 plan decision 5): turn (yaw), tilt (pitch) and
+// The player's view round the hero (S304-AC5, AC7, AC9; S308-AC1 start view; S304 plan decision 5): turn (yaw), tilt (pitch) and
 // distance (zoom, a share of S301's fit distance). Pure and allocation free: every function writes into the view
 // it is given. Angles are in degrees. The view never glides: it changes only when input changes it (AC9).
-
-import { PITCH_DEG } from "./cameraFit";
 
 export interface View {
   /** Degrees, in (-180, 180]. 0 stands behind the hero (+z); more turns the view left (the camera swings right). */
@@ -44,15 +42,29 @@ export const KEY_ZOOM_PER_S = 1.6;
 /** The wheel: each 100 px of scroll changes the zoom by 10 %; scrolling up (negative) comes closer. */
 export const WHEEL_STEP = 1.1;
 
-export function newView(): View {
-  return { yaw: 0, pitch: PITCH_DEG, zoom: 1 };
+/**
+ * The start view (S308-AC1, plan decision 1): behind the hero at the lowest tilt, so the town stands in the frame from
+ * the first second. A wide screen (width over height 1 or more) starts a little further out than S301's fit, a tall
+ * one closer, so its camera stays inside the yard wall. A bad aspect counts as wide. S301's own pitch, PITCH_DEG,
+ * stays the framing when no view is given.
+ */
+export const START_PITCH = 20;
+export const START_ZOOM_WIDE = 1.2;
+export const START_ZOOM_TALL = 0.7;
+
+export function startZoom(aspect: number): number {
+  return Number.isFinite(aspect) && aspect > 0 && aspect < 1 ? START_ZOOM_TALL : START_ZOOM_WIDE;
 }
 
-/** Back to the start: behind and above the hero at S301's pitch and distance (AC8). */
-export function resetView(v: View): View {
+export function newView(aspect = 1): View {
+  return { yaw: 0, pitch: START_PITCH, zoom: startZoom(aspect) };
+}
+
+/** Back to the start view for a screen of this aspect (S308-AC1). */
+export function resetView(v: View, aspect = 1): View {
   v.yaw = 0;
-  v.pitch = PITCH_DEG;
-  v.zoom = 1;
+  v.pitch = START_PITCH;
+  v.zoom = startZoom(aspect);
   return v;
 }
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIT_RADIUS, cameraOffset, followStep } from "./cameraFit";
+import { FIT_RADIUS, PITCH_DEG, cameraOffset, followStep, frameShare } from "./cameraFit";
 import { newView } from "./view";
 
 const FOV = 50; // degrees, vertical
@@ -91,14 +91,18 @@ describe("camera follow", () => {
     expect(cam.x).toBeGreaterThan(4.99);
   });
 
-  it("S304-AC8: the start view gives exactly S301's offset", () => {
+  it("S304-AC5: a view at S301's 50 degrees and zoom 1, turned 0, gives exactly S301's offset", () => {
     for (const aspect of [390 / 844, 1, 16 / 9]) {
       const a = { x: 0, y: 0, z: 0 };
       const b = { x: 0, y: 0, z: 0 };
       cameraOffset(aspect, FOV, a);
-      cameraOffset(aspect, FOV, b, newView());
+      cameraOffset(aspect, FOV, b, { yaw: 0, pitch: PITCH_DEG, zoom: 1 });
       expect(b).toEqual(a);
     }
+  });
+
+  it("S308-AC1: a point behind the camera has no place in the frame", () => {
+    expect(frameShare(1, FOV, newView(1), { x: 0, z: 10 }, { x: 0, y: 0, z: 60 })).toBeNull();
   });
 
   it("S304-AC5: the view turns the offset round the figure, tilts it and keeps its distance times the zoom", () => {
