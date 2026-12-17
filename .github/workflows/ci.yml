@@ -181,7 +181,7 @@ jobs:
     runs-on: ubuntu-latest
     # Aladdin's single E2E job took 14 to 21 minutes (six runs, 2026-12-01 and -02) and hit its 20-minute cap twice in
     # one day. Here: four shards, each under 8 minutes of tests. A shard that needs more is split, never given more time.
-    # Split from three to four on 2026-12-17: shards ran past the 8-minute step after the S308 start view slowed frames.
+    # Split from three to four on 2026-12-17: as tests grew, shards ran past the 8-minute step.
     timeout-minutes: 12
     strategy:
       fail-fast: false
