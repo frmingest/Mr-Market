@@ -141,7 +141,7 @@ Owner currency: NOK (log 1). Price day: the Oslo run date. Trading date: the sou
 
 - Rules 1, 2, 7, 8, 9; ET-3, ET-4, ET-7, ET-8, ET-10, ET-13.
 - Needs S404, S401, S501. The job ends before S403's 21:00 UTC frame.
-- This spec PR revises S401: its two-currency-unknown criterion retired, a new one added (AC13).
+- S401 rev 3 lands in S405-T4: its two-currency-unknown criterion retired, a new one added (AC13). This PR changes no S401 file.
 
 ## Checks every spec answers
 
