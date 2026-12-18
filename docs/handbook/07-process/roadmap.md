@@ -101,12 +101,13 @@ fetched each weekday after the Oslo close. A failed or old price shows him Aslee
 
 | Spec | Owner |
 |---|---|
-| **S404** My holdings as towers, at real prices: broker file import (quantity only, no cost basis, file not kept) and the weekday prices and FX job on Railway (yfinance, D-045) | System Architect |
+| **S404** My holdings as towers, at real prices: broker file import (quantity only, no cost basis, file not kept) and the weekday prices and FX job on Railway (yfinance: unlicensed, owner-only, replaced before any sharing, D-045) | System Architect |
 | S9xx Data model minimum (R12 data map: quantity stored, no cost basis), folded into S404's data check | Compliance Officer, System Architect |
 
 **Done test.** Faiz imports his holdings on the live app and sees one tower per holding. Each tower's price comes from
-the last weekday run, with its date. A holding with no price shows Asleep, never a made-up number. No mood shows
-without a worth range. Each shown number has a test named with its AC ID.
+the last weekday run, with its date. A holding with no price, or a price older than the staleness rule, shows Asleep,
+never a made-up number. With no worth range Mr Market is Masked, which is not a mood. Each shown number has a test
+named with its AC ID.
 
 ## Sprint 5: Real walls, real moods (M1)
 
