@@ -6,12 +6,18 @@ to the Game Director: game lines say "see 01-game-design".
 ## In plain words
 
 Sprint 0 sets up the repo and the rules. Sprint 1 puts an empty 3D world live behind a login. Sprints 2 and 3 build the
-sample town: the practice yard and Mr Market's cart. Sprints 4 and 5 bring in Faiz's real holdings and the Book of
-Wisdom. Sprint 6 makes it fast, accessible and safe, and checks whether the method paid. There is no LLM in v1.
+sample town: the practice yard and Mr Market's cart. Sprint 4 brings in Faiz's real holdings and their real prices.
+Sprint 5 brings in filed reports, so walls, worth and Mr Market's mood are real. Sprint 6 adds the Book of Wisdom loop,
+makes it fast, accessible and safe, and checks whether the method paid. There is no LLM in v1.
+
+**Changed on 2026-12-18 (D-065).** Faiz asked to see real economics sooner and allowed bigger sprints. Real prices move
+up to the next sprint, Sprints 4 to 6 are two weeks each, and new yard-look specs pause after the work in flight. What
+is left of Sprints 2 and 3 (mostly Faiz's look-and-judge tasks) runs alongside Sprint 4.
 
 ## How to read this
 
-- A sprint is a roadmap step with a goal and a done test. Aim for one week; close by two weeks at most.
+- A sprint is a roadmap step with a goal and a done test. Sprints 0 to 3 aimed for one week; from Sprint 4 a sprint is
+  two weeks (D-065).
 - The done test is checked on the **live** app, not on a branch ("verified live", [workflow.md](workflow.md)).
 - Spec numbers follow the area ranges in workflow.md. Seed specs ship in `template/specs/`: **S001** (this folder's
   owner), **S101, S201, S301, S401, S501, S601, S901**. Other numbers are placeholders the owning role fixes when the
@@ -88,46 +94,56 @@ check before any art was made.
 **Done test.** The cart shows each mood on sample data and Masked and Asleep when data is missing or stale. Each mood has a
 test named with its AC ID. Nothing rewards opening the app more often or trading.
 
-## Sprint 4: One land per holding (M1)
+## Sprint 4: Real towers, real prices (M1)
 
-**Goal.** Faiz's real holdings become lands. Unknown stays fog. Every number comes from tested code.
+**Goal.** Faiz uploads his broker file and his real holdings stand as towers. Mr Market shouts each one's real price,
+fetched each weekday after the Oslo close. A failed or old price shows him Asleep; with no worth range yet he is Masked.
 
 | Spec | Owner |
 |---|---|
-| S4xx Holdings import (broker CSV) and facts jobs | System Architect |
+| **S404** My holdings as towers, at real prices: broker file import (quantity only, no cost basis, file not kept) and the weekday prices and FX job on Railway (yfinance: unlicensed, owner-only, replaced before any sharing, D-045) | System Architect |
+| S9xx Data model minimum (R12 data map: quantity stored, no cost basis), folded into S404's data check | Compliance Officer, System Architect |
+
+**Done test.** Faiz imports his holdings on the live app and sees one tower per holding. Each tower's price comes from
+the last weekday run, with its date. A holding with no price, or a price older than the staleness rule, shows Asleep,
+never a made-up number. With no worth range Mr Market is Masked, which is not a mood. Each shown number has a test
+named with its AC ID.
+
+## Sprint 5: Real walls, real moods (M1)
+
+**Goal.** Filed reports from Newsweb give each tower its walls and its worth range, so Mr Market's mood and "What
+changed?" work on Faiz's own towers. Unknown stays fog. Moat is fog (R11).
+
+| Spec | Owner |
+|---|---|
+| S4xx Filings job: ESEF reports from Newsweb for held companies, facts parsed and stored with source URL and hash | System Architect |
 | S502 + S504 Rules package, walls and one condition ladder (holdings to world, deterministic) | Economy Lead |
-| S9xx Data model minimum (R12 data map: quantity stored, no cost basis) | Compliance Officer, System Architect |
+| S5xx Worth ranges from stored facts (the app's range, D-006), with the fixed hurdle (D-020) | Economy Lead |
 | S1xx First real land, see 01-game-design | Game Director |
 
-**Done test.** Faiz imports his holdings on the live app and sees one land per holding. A holding with missing data shows
-fog, never a made-up number. Moat is fog (R11). Each shown number has a test named with its AC ID.
+**Done test.** On the live app each held company with filed numbers shows its walls and a real mood; one with thin data
+shows fog or Masked. "What changed?" answers from Faiz's own towers. Nothing rewards opening the app more often or
+trading.
 
-## Sprint 5: The Book of Wisdom and the loop (M1)
+## Sprint 6: Phone, access, trust, and does the method pay? (M1 close)
 
-**Goal.** What the yard taught works on real lands: write your why, see what changed, come back. See 01-game-design.
+**Goal.** What the yard taught works on real lands: write your why, see what changed, come back (see 01-game-design).
+Fast on a phone, usable with a screen reader, Faiz can take his data out and wipe it, and the method is judged.
 
 | Spec | Owner |
 |---|---|
 | S1xx The Book of Wisdom and the loop on real holdings | Game Director |
 | S506 Rewards for knowing, never activity | Economy Lead |
 | S2xx Return visit without streaks | Player Experience Lead |
-
-**Done test.** The loop spec's ACs are verified live. Nothing rewards opening the app more often or trading.
-
-## Sprint 6: Phone, access, trust, and does the method pay? (M1 close)
-
-**Goal.** Fast on a phone, usable with a screen reader, Faiz can take his data out and wipe it, and the method is judged.
-
-| Spec | Owner |
-|---|---|
 | S3xx Phone tier measured on Faiz's phone | 3D Tech Lead |
 | S2xx Screen-reader lines and Plain view for every place | Player Experience Lead |
 | S9xx Export and delete | Compliance Officer |
 | S6xx Visual checks against the live site (read-only) | QA and Test Lead |
 | S703 Method retro: Faiz's minutes per sprint, spec sizes, revisions, rules added and removed | Scrum Master / Product Owner |
 
-**Done test.** The frame rate on Faiz's phone meets the budget at look-and-judge. Export, wipe and import round-trip on
-a test account. The retro answers "did spec-driven work save Faiz time?" with numbers and names one ritual to drop.
+**Done test.** The loop spec's ACs are verified live. The frame rate on Faiz's phone meets the budget at look-and-judge.
+Export, wipe and import round-trip on a test account. Nothing rewards opening the app more often or trading. The retro
+answers "did spec-driven work save Faiz time?" with numbers and names one ritual to drop.
 
 ## Not on this roadmap
 
