@@ -1,15 +1,13 @@
 // The towers, drawn from the pure layout (S302-AC1 to AC4; S307-AC1 to AC5, plan decision 4). A known tower is a keep
 // (towerShape.ts); a fog tower stays the plain see-through haze. Every part is instanced across all towers, so 32
 // towers cost one draw per part kind, not one per tower: shafts, base (plinth and door), one per crown kind in use
-// (flat included), and the haze: at most seven. Wall colour rides on each instance (setColorAt). Matrices are set once per layout, never per frame.
+// (flat included), and the haze: at most seven. The haze thins toward its top (S308-AC2). Wall colour rides on each instance (setColorAt). Matrices are set once per layout, never per frame.
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { BoxGeometry, BufferAttribute, type BufferGeometry, Color, Matrix4, type InstancedMesh } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { colours, type ColourToken } from "../engine/look/gameTokens";
 import type { PlacedTower } from "./towerLayout";
-import { BAND, CROWN_KINDS, type CrownKind, DOOR, keepBatches, keepParts, MERLON, merlons, PLINTH, SHAFT_SIDE } from "./towerShape";
-
-const FOG_OPACITY = 0.55;
+import { BAND, CROWN_KINDS, type CrownKind, DOOR, hazeAlpha, keepBatches, keepParts, MERLON, merlons, PLINTH, SHAFT_SIDE } from "./towerShape";
 
 /** A box of the given size whose bottom centre is at (x, y, z), painted one colour through a vertex colour. */
 function part(w: number, h: number, d: number, x: number, y: number, z: number, colour: ColourToken | null): BufferGeometry {
@@ -43,6 +41,20 @@ function crownGeometry(kind: CrownKind): BufferGeometry {
   return mergeGeometries(pieces)!;
 }
 
+/**
+ * The haze: a unit box standing on y = 0, scaled per fog tower, that thins toward its top (S308-AC2). Its colour is
+ * four wide, so three reads the alpha per vertex; white, so the fog colour rides on each instance.
+ */
+export function hazeGeometry(): BufferGeometry {
+  const g = new BoxGeometry(1, 1, 1).toNonIndexed();
+  g.translate(0, 0.5, 0);
+  const pos = g.getAttribute("position");
+  const rgba = new Float32Array(pos.count * 4);
+  for (let i = 0; i < pos.count; i += 1) rgba.set([1, 1, 1, hazeAlpha(pos.getY(i))], i * 4);
+  g.setAttribute("color", new BufferAttribute(rgba, 4));
+  return g;
+}
+
 interface Item {
   readonly matrix: Matrix4;
   readonly colour: ColourToken | null;
@@ -70,7 +82,6 @@ function Batch({ geometry, items, shadows, fog = false }: { geometry: BufferGeom
         flatShading
         roughness={0.9}
         transparent={fog}
-        opacity={fog ? FOG_OPACITY : 1}
         depthWrite={!fog}
       />
     </instancedMesh>
@@ -82,7 +93,7 @@ export function Towers({ placed, shadows }: { placed: readonly PlacedTower[]; sh
     () => ({
       shaft: shaftGeometry(),
       base: baseGeometry(),
-      haze: part(1, 1, 1, 0, 0, 0, null),
+      haze: hazeGeometry(),
       crowns: Object.fromEntries(CROWN_KINDS.map((k) => [k, crownGeometry(k)])) as Record<CrownKind, BufferGeometry>,
     }),
     [],

@@ -11,7 +11,7 @@ A box is ticked in the task's own PR. No task edits `ci.yml` or `.claude/`.
   - `startView`, `resetView(v, aspect)`, `frameShare` and their tests (plan decisions 1, 2); `hookBridge.ts` passes the aspect.
   - S304 rev 2 retires AC8 in this PR; every `S304-AC8` name is renamed to S308-AC1 (files in decision 5); S304-AC5's drag test reads its start.
   - e2e: `journeys/view.spec.ts` start view; `scene/towers.spec.ts` caps at arrival, named for AC4.
-- [ ] S308-T2 Fog haze thins toward its top (S308-AC2) · after: none · 1 h · world-builder
+- [x] S308-T2 Fog haze thins toward its top (S308-AC2) · after: none · 1 h · world-builder
   - `hazeAlpha` and its test; an exported `hazeGeometry` with its test; `Towers.tsx` builds the haze with vertex alpha (decision 3).
 - [ ] S308-T3 A broken crown leans (S308-AC3) · after: none · 2 h · world-builder
   - `CROWN_LEAN_DEG`, `crownLean` and their tests; `Towers.tsx` builds the broken crown leaning (decision 4).
