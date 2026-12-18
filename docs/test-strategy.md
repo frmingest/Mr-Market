@@ -23,7 +23,7 @@ Background and the reasons behind each rule: the starter kit, `handbook/06-quali
 | L2 integration | API, database, engine together | pytest + test client | 2 min | every PR |
 | L3 contract | the fixture world equals what the backend demo serves; rules as tests | pytest, Playwright `request` | 1 min | every PR |
 | L4 scene | each place opens cold, no console error, draw calls under budget, WebGL-off fallback | Playwright `scene`, `no-webgl` | 3 min per shard | every PR |
-| L5 journeys | one acceptance criterion per test, seeded at its start; tap counts; phone (`@phone`) | Playwright `journeys`, `phone` | 5 min per shard, 90 s per test | every PR, 4 shards |
+| L5 journeys | one acceptance criterion per test, seeded at its start; tap counts; phone (`@phone`) | Playwright `journeys`, `phone` | 5 min per shard, 90 s per test | every PR, 6 shards |
 | L6 nightly | whole runs in one go (`@slow`); screenshots against baselines | Playwright `slow`, `visual` | 40 min | nightly |
 | L7 after deploy | the live site answers and the places open, read-only | Playwright `smoke` | 10 min | each deploy |
 | L8 people | real-GPU look, real phone (frame rate, heat, load), a newcomer playtest | `evidence.md` in the spec | 10 to 30 min | per spec, see section 6 |
