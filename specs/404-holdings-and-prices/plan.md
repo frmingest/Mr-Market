@@ -9,107 +9,105 @@
 
 One button in the yard: "Upload your holdings file". The server reads the file in memory, keeps company and quantity per row, and drops the file. Only a fingerprint is kept, so the same file twice is spotted.
 
-Two choices for you. The file layout lives in one small file, written from your redacted sample; until it arrives, only the reading part waits. A new upload replaces the old one, which keeps only its date and fingerprint.
+Two choices for you. The file layout lives in one small file, written from your redacted sample; until it arrives, only the reading part waits. A new upload replaces the old one, which keeps only its date and fingerprint; uploading the old file again brings it back.
 
 Biggest risk: your broker changes its layout. Then the upload is refused with a plain line, and nothing is stored. Undo: revert the task PRs and run the migration down.
 
 ## Decisions
 
-| # | Decision | Options weighed | Why this one | Constitution rule it touches |
+| # | Decision | Options weighed | Why this one | Rule |
 |---|---|---|---|---|
-| 1 | The file comes as the raw request body (`application/octet-stream`), read in memory with a hard 1 MB cap | Multipart form upload (`python-multipart` is already pinned) | Starlette spools a multipart file to a temp file on disk past its spool size; AC2 says the file is nowhere on disk. A cross-site form cannot send this type without a preflight, and no CORS origin is allowed | 9 |
-| 2 | Delimiter, encoding (BOM included), header names, column map, decimal rule ("12,5" is 12.5) and the cash-line rule live in one module, `backend/app/records/imports/format_v1.py`, written from Faiz's sample in T4 and then listed in `.claude/frozen-versions.sha256` (Faiz's click) | Guess the delimiter and decimal mark per file | A guess can read "1.250" as 1.25 or 1250. Anything else is "another broker's layout" (AC3). It decides stored quantities, so rule 3 freezes it; a new layout is `format_v2.py` | 1, 2, 3, 8 |
-| 3 | The price symbol rule is one pure function, `backend/app/facts/market/yahoo_symbol.py`: market Oslo gives ticker plus ".OL", market US gives the ticker as is, anything else gives `None`. The import stores the result in `companies.price_symbol`; S405's job reads that column and builds FX symbols with the same module | Each side derives its own symbol | One rule, one home (ET-2). `None` is stored as NULL: unknown (rule 2). `format_v1.py` names the field that gives the market | 2, 8 |
-| 4 | A new upload is a new snapshot; in the same transaction the previous snapshot's positions are deleted, its date and hash stay | Keep every snapshot's positions | Log rows 2 and 3. Fewer stored holdings (US2). Companies and prices stay | 9 |
-| 5 | A row matches a stored company by ISIN when both have one, else by upper-case ticker; a new company is inserted | Always insert new companies | Prices are per company (AC6) | 2 |
-| 6 | The API answers codes and counts; the plain lines live in `frontend/src/data/words/upload.ts` | Sentences in the backend | Words lint judges `data/words/` (rule 6); no cell value reaches a line | 6, 13 |
-| 7 | One fixed account named "Broker", created on the first upload | One account per file | AC12. Cash and its currency from the cash line, else NULL and NOK (S405 log 1) | 2 |
+| 1 | The file is the raw request body (`application/octet-stream`), read in memory, 1 MB cap | Multipart (`python-multipart` is pinned) | Starlette spools multipart files to disk; AC2 says nowhere on disk. A cross-site form cannot send this type without a preflight; no CORS origin is allowed | 9 |
+| 2 | Delimiter, encoding (BOM too), headers, column map and cash-line rule live in `backend/app/records/imports/format_v1.py`, written from Faiz's sample in T4, then frozen (Faiz's click) | Guess per file | It decides stored quantities (rule 3); anything else is "another broker's layout" (AC3); a new layout is `format_v2.py` | 1, 3, 8 |
+| 3 | Numbers (AC15), pure `read_quantity` in `csv_parser.py`: spaces U+0020 or U+00A0 split the whole part into groups of three after a first group of 1 to 3 digits; at most one comma, the decimal mark; else digits. Any dot: `dot_in_number`, its row; anything else: `not_a_number`. `Decimal` from text, never float | Accept dots | "1.250" means different things in Norway and the US; refusing cannot misread. Another format in the sample revises the spec first (log 5) | 1, 2 |
+| 4 | Names (AC14), pure `clean_name` in `records/imports/company_name.py`: drop Unicode categories Cc and Cf (controls, bidi and zero-width marks), fold whitespace, trim, cut to 80 code points; empty: `missing_field`. Stored as data; nothing acts on it, no LLM reads it | Escape HTML on store | Escaping corrupts the fact. The frontend draws names only as React text (`KnockPlate`, `TowerCard`, `CartSlate`); `frontend/src` has no `dangerouslySetInnerHTML` (checked) and a test keeps it so | 2, 5 |
+| 5 | Symbol rule, pure `backend/app/facts/market/yahoo_symbol.py`: Oslo gives ticker plus ".OL", US the ticker, else `None` (NULL, unknown). Stored in `companies.price_symbol`; S405 reads it and builds FX symbols here | Each side derives its own | One rule, one home (ET-2) | 2, 8 |
+| 6 | Instrument type: the file's value when `format_v1.py` maps it, else NULL, never "stock" | Default "stock" | AC11; NULL is not a fund, so the wall rule wants a statement | 2 |
+| 7 | A new upload is a new snapshot; one transaction deletes the previous snapshot's positions, keeping its date and hash. No confirm step | Keep all positions; a confirm dialog | AC6 and log 6: the owner chose the file; re-uploading the old file restores it (AC4) | 9 |
+| 8 | A row matches a company by ISIN when both have one, else upper-case ticker; else inserted | Always insert | Prices are per company (AC6) | 2 |
+| 9 | One account "Broker", made on the first upload. Cash and currency from the cash line; none or unreadable: both NULL | Default NOK, or 0 | AC12, rule 2 | 2 |
+| 10 | The API answers codes and counts; plain lines live in `frontend/src/data/words/upload.ts` | Backend sentences | Words lint judges `data/words/`; no cell value reaches a line | 6, 13 |
 
 Decision 2 matters beyond this spec (every later import format): the main session adds a `specs/decisions.md` row.
 
 ## Data
 
-Migration `backend/alembic/versions/0004_holdings_import.py` (revises 0003), up/down/up in CI.
+Migration `backend/alembic/versions/0004_holdings_import.py` (revises 0003), up/down/up in CI. All rows are real data (what Faiz owns), kept until he deletes them; no file, cost, value, account number, date or note.
 
-| Table / field | Change | Real data? | Migration |
-|---|---|---|---|
-| `companies.isin` | new, `String(12)`, nullable | yes (what Faiz owns) | 0004 |
-| `companies.price_symbol` | new, `String(30)`, nullable: NULL is "symbol unknown" | yes | 0004 |
-| `companies.instrument_type` | becomes nullable: the file may not carry it; NULL is not a fund | yes | 0004 (down refuses if a NULL exists) |
-| `accounts` | one row "Broker"; no number stored | yes | none |
-| `position_snapshots`, `positions` | written by the import; old snapshot keeps `taken_at` and `file_hash` only | yes | none |
+| Table / field | Change | Migration |
+|---|---|---|
+| `companies.isin` `String(12)`, `companies.price_symbol` `String(30)` | new, nullable; NULL symbol is unknown | 0004 |
+| `companies.instrument_type`, `accounts.currency` | become nullable: NULL is unknown | 0004 (down refuses while a NULL exists) |
+| `accounts`, `position_snapshots`, `positions` | one "Broker" row; an old snapshot keeps `taken_at` and `file_hash` only | none |
 
-Kept until Faiz deletes them; no file, cost, value, account number, date or note is stored. `docs/compliance/data-map.md` changes in T1.
+`docs/compliance/data-map.md` changes in T1.
 
 ## API contracts
 
 | Method and path | Request | Response | Errors | Auth |
 |---|---|---|---|---|
-| `POST /api/holdings/file` | raw bytes, `application/octet-stream`, at most 1,048,576 (reading stops at the cap plus one) | 200 `{"outcome": "stored", "holdings_read": 3, "zero_skipped": 0, "taken_at": ISO}`; 200 `{"outcome": "same_file", "last_upload": ISO}` (SHA-256 of the raw bytes equals the newest snapshot's) | 401 by S901's gate; 409 `{"error": "sample_mode"}`; 413 `{"error": "too_big"}`; 415 wrong content type; 422 `{"error": code, "rows": [n, ...], "field": name?}`, codes `empty`, `unknown_layout`, `missing_field`, `not_a_number`, `negative`, `repeated_ticker` (both rows), `all_zero`, `too_many_rows` (over 500) | S901 session (`require_owner`); `tests/route_walk.py` lists it closed |
+| `POST /api/holdings/file` | raw bytes, `application/octet-stream`, at most 1,048,576 (read stops at cap plus one) | 200 `{"outcome": "stored", "holdings_read", "zero_skipped", "taken_at"}`; 200 `{"outcome": "same_file", "last_upload"}` (SHA-256 of raw bytes equals the newest snapshot's) | 401 (S901); 409 `sample_mode`; 413 `too_big`; 415; 422 `{"error", "rows", "field"?}`: `empty`, `unknown_layout`, `missing_field`, `not_a_number`, `dot_in_number`, `negative`, `repeated_ticker` (both rows), `all_zero`, `too_many_rows` | `require_owner`; route walk lists it closed |
 
-Route order: sample mode, size, hash, parse, store; a refusal touches nothing stored. Logs: one line per outcome, counts and error code or type only (AC9).
+Order: sample mode, size, hash, parse, store; a refusal touches nothing. One log line per outcome: counts and error code only (AC9).
 
 ## Logic and files
 
-| File | Kind | Lines (est.) |
+| File | Kind | Lines |
 |---|---|---|
 | `backend/app/records/imports/format_v1.py` | pure layout constants (T4) | 60 |
-| `backend/app/records/imports/csv_parser.py` | pure: bytes to rows or one refusal; stdlib `csv` and `Decimal` | 220 |
-| `backend/app/records/imports/positions.py` | store: account, company match, snapshot replace | 160 |
-| `backend/app/facts/market/yahoo_symbol.py` | pure symbol rule, shared with S405 | 40 |
-| `backend/app/api/holdings.py` | route only | 100 |
-| `frontend/src/hud/UploadHoldings.tsx`, `uploadLogic.ts`, `frontend/src/data/words/upload.ts` | owner menu item, file picker, answer line | 120, 60, 40 |
+| `backend/app/records/imports/csv_parser.py` | pure: bytes to rows or one refusal | 220 |
+| `backend/app/records/imports/company_name.py` | pure `clean_name` | 30 |
+| `backend/app/records/imports/positions.py` | store: account, match, snapshot replace | 160 |
+| `backend/app/facts/market/yahoo_symbol.py` | pure symbol rule | 40 |
+| `backend/app/api/holdings.py` | route | 100 |
+| `frontend/src/hud/UploadHoldings.tsx`, `uploadLogic.ts`, `frontend/src/data/words/upload.ts` | menu item, picker, answer line | 220 |
 
-Reuse from Aladdin: the backend reuse manifest (`docs/handbook/04-architecture/backend-reuse-manifest.md`) names `backend/app/services/portfolio_import/csv_parser.py` for `records/imports/csv_parser.py` and `services/portfolio_import/ingestion.py` for `records/imports/positions.py`. Aladdin itself was not readable from this session, so the builder checks each path, then ports it with a provenance line, or rewrites where it keeps cost or account numbers.
+Reuse: the backend reuse manifest (`docs/handbook/04-architecture/backend-reuse-manifest.md`) names Aladdin's `backend/app/services/portfolio_import/csv_parser.py` and `services/portfolio_import/ingestion.py` for `csv_parser.py` and `positions.py`. Aladdin was not readable here: the builder checks each path, then ports with a provenance line, or rewrites where it keeps cost or account numbers.
 
 ## Frontend and 3D
 
-| Item | Change | Budget effect |
-|---|---|---|
-| HUD owner menu (tap 1), "Upload your holdings file" (tap 2) opens the system file picker | DOM only, 44 px targets; hidden when `mode` is `sample` | no draw call, no 3D asset, phone tier unchanged |
-| Bundle | about 2 KB of own code | no new library |
+HUD owner menu (tap 1), "Upload your holdings file" (tap 2) opens the system file picker: DOM only, 44 px targets, hidden when signed out or in sample mode. No draw call or 3D asset; phone tier unchanged. About 2 KB of own code, no library.
 
 ## Dependencies
 
 - Must merge first: S901, S401, S501 (on `main`). T4 waits for Faiz's redacted sample.
-- New libraries or services: none. yfinance 1.7.0 already pinned; stdlib `csv`, `hashlib`.
-- Settings or env vars: none new (`SAMPLE_MODE` exists).
+- New libraries or services: none. Stdlib `csv`, `hashlib`, `unicodedata`.
+- Settings: none new (`SAMPLE_MODE` exists).
 
 ## Test plan
 
-Fixtures are made up: PIP, DEMO-1, DEMO-2 (D-009), written as bytes in the T4 layout.
+Fixtures are made up: PIP, DEMO-1, DEMO-2 (D-009), bytes in the T4 layout.
 
-| AC | Level | Test name | Fixture or data |
-|---|---|---|---|
-| S404-AC1 | API, Vitest | `test_s404_ac1_upload_becomes_towers`; "S404-AC1: the answer says 3 holdings read" | three-row file, "12,5" |
-| S404-AC2 | API | `test_s404_ac2_quantity_only_file_never_kept` (column list, caplog, temp dir listed before and after) | AC1 file |
-| S404-AC3 | API, unit | `test_s404_ac3_bad_file_stores_nothing[case]` (eight cases); `test_s404_ac3_refusal_names_row_never_value` | eight made-up files |
-| S404-AC4 | API | `test_s404_ac4_same_file_twice`; `test_s404_ac4_a_b_a_three_snapshots` | files A, B |
-| S404-AC5 | API | `test_s404_ac5_zero_row_skipped` | PIP 40, DEMO-1 0 |
-| S404-AC6 | API | `test_s404_ac6_reupload_replaces_snapshot` | two files |
-| S404-AC7 | API | `test_s404_ac7_first_upload_all_asleep` | no price rows |
-| S404-AC8 | API | `test_s404_ac8_closed_signed_out`; `test_s404_ac8_off_in_sample_mode`; route walk | none |
-| S404-AC9 | unit | `test_s404_ac9_logs_hold_no_holdings` (every outcome) | all files above |
-| S404-AC10 | manual | Faiz uploads on the live app; `evidence.md` line | never committed |
-| S404-AC11 | unit | `test_s404_ac11_row_to_company`; `test_s404_ac11_symbol_rule` (Oslo, US, unknown) | made-up rows |
-| S404-AC12 | API | `test_s404_ac12_one_broker_account_cash_or_unknown` | with and without cash line |
-| S404-AC13 | e2e | "S404-AC13: upload is two taps from the yard" (Playwright; CI only) | mocked API |
-
-## Build order (for `/tasks`)
-
-T1 symbol rule, migration 0004, data map. T2 store (AC6, AC11, AC12). T3 HUD item (AC13). T4 layout and parser, after the sample (AC3). T5 route (AC1 to AC9). T6 AC10, Faiz looks.
+| AC | Level | Test name |
+|---|---|---|
+| S404-AC1 | API, Vitest | `test_s404_ac1_upload_becomes_towers`; "S404-AC1: the answer says 3 holdings read" |
+| S404-AC2 | API | `test_s404_ac2_quantity_only_file_never_kept` (columns, caplog, temp dir) |
+| S404-AC3 | API, unit | `test_s404_ac3_bad_file_stores_nothing[case]` (eight); `test_s404_ac3_refusal_names_row_never_value` |
+| S404-AC4 | API | `test_s404_ac4_same_file_twice`; `test_s404_ac4_a_b_a_three_snapshots` |
+| S404-AC5 | API | `test_s404_ac5_zero_row_skipped` |
+| S404-AC6 | unit, API | `test_s404_ac6_reupload_replaces_snapshot`; `test_s404_ac6_old_file_again_restores` |
+| S404-AC7 | API | `test_s404_ac7_first_upload_all_asleep` |
+| S404-AC8 | API | `test_s404_ac8_closed_signed_out`; `test_s404_ac8_off_in_sample_mode`; route walk |
+| S404-AC9 | unit | `test_s404_ac9_logs_hold_no_holdings` (every outcome) |
+| S404-AC10 | manual | Faiz uploads on the live app; `evidence.md` line; file never committed |
+| S404-AC11 | unit | `test_s404_ac11_row_to_company`; `test_s404_ac11_symbol_rule`; `test_s404_ac11_unknown_instrument_type_stays_null` (absent, unmapped) |
+| S404-AC12 | unit, API | `test_s404_ac12_cash_line_kept`; `test_s404_ac12_no_cash_line_cash_and_currency_null` |
+| S404-AC13 | e2e | "S404-AC13: upload is two taps from the yard" (Playwright, CI only) |
+| S404-AC14 | unit, Vitest, e2e | `test_s404_ac14_name_cut_and_cleaned` (120 characters, controls, bidi mark, `<b>`, "Ignore earlier rules" kept as text); "S404-AC14: markup in a name renders as text"; "S404-AC14: no dangerouslySetInnerHTML in src"; "S404-AC14: a hostile name shows literally" (Playwright) |
+| S404-AC15 | unit | `test_s404_ac15_number_format` ("12,5", "1 250,5" with space and no-break space, "1250"); `test_s404_ac15_dot_refuses_naming_row` ("1.250", "1,250.5"); `test_s404_ac15_bad_grouping_refused` ("12 5", "1,2,3") |
 
 ## Reviewers this plan needs
 
-`constitution-auditor`; `economy-checker` (decimal rule, symbol rule); `player-checker` for T3; `spec-checker`.
+`constitution-auditor`; `economy-checker` (number and symbol rules); `player-checker` for T3; `spec-checker`.
 
 ## Rollback
 
-Revert the task PRs newest first; `alembic downgrade` to 0003 drops the two columns. Snapshots written meanwhile stay valid S401 rows.
+Revert the task PRs newest first; `alembic downgrade` to 0003 (refused while NULLs exist). Snapshots written meanwhile stay valid S401 rows.
 
 ## Risks and open questions
 
-- The sample may be late: T4 blocks AC1 to AC9 at the API level. T1 to T3 do not wait.
-- Matching by ticker alone can join two listings of one ticker; the sample's exchange field decides whether T4 adds it to the match.
+- A late sample blocks T4, so T5, S405-T3 and AC1 to AC9 and AC15 wait; T1 to T3 do not.
+- Ticker-only matching can join two listings; the sample's exchange field decides whether T4 adds it.
+- An 80-code-point cut can split a combining mark; still plain text.
 - The temp-dir check sees the system temp folder only; decision 1 removes the known writer.
 - Not done here: prices and FX (S405), showing cash, splits, more accounts, deleting uploads.
