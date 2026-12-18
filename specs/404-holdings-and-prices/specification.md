@@ -61,7 +61,7 @@ Layout: Faiz's redacted sample, at plan time (log 1); test files are made up (D-
 
 - **Given** a snapshot with PIP and DEMO-1, then an upload with PIP only
 - **When** the world answer and stored rows are read
-- **Then** one tower, PIP; the older snapshot keeps date and hash only; DEMO-1's company and prices remain, unused. No confirm step: the owner chose the file; re-uploading the old one restores it (AC4)
+- **Then** one tower, PIP; the older snapshot keeps date and hash only; DEMO-1's company and prices remain, unused. Replacing needs `confirm=true` (rule 8): the screen asks "Replace your towers?" once; without it nothing is stored
 - Checked by: API
 
 ### S404-AC7 (US3): first upload, before any price
@@ -169,7 +169,7 @@ Game page fields: none; only an upload control (AC13).
 | 3 | 2026-12-18 | Keep older snapshots? | Recommended: date and hash only | open: Faiz (spec PR) | AC6 |
 | 4 | 2026-12-18 | Row to company, account, hash, upload place? | One symbol rule; one "Broker"; SHA-256 of raw bytes; 2 taps | sources | AC3, AC4, AC11 to AC13 |
 | 5 | 2026-12-18 | Names (rule 5); number format? | 80 characters, plain text. Decimal comma, space thousands, dot refused; his sample confirms or changes it | plan gate | AC14, AC15 |
-| 6 | 2026-12-18 | Unknown type, cash; confirm before replacing? | Stay unknown. No confirm: owner's act, old hash kept, re-upload restores (rule 8) | plan gate | AC6, AC11, AC12 |
+| 6 | 2026-12-18 | Unknown type, cash; confirm before replacing? | Stay unknown. Replace asks once, `confirm=true` (rule 8) | plan gate | AC6, AC11, AC12 |
 
 ## Revisions
 

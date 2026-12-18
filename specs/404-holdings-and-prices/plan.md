@@ -23,7 +23,7 @@ Biggest risk: your broker changes its layout. Then the upload is refused with a 
 | 4 | Names (AC14), pure `clean_name` in `records/imports/company_name.py`: drop Unicode categories Cc and Cf (controls, bidi and zero-width marks), fold whitespace, trim, cut to 80 code points; empty: `missing_field`. Stored as data; nothing acts on it, no LLM reads it | Escape HTML on store | Escaping corrupts the fact. The frontend draws names only as React text (`KnockPlate`, `TowerCard`, `CartSlate`); `frontend/src` has no `dangerouslySetInnerHTML` (checked) and a test keeps it so | 2, 5 |
 | 5 | Symbol rule, pure `backend/app/facts/market/yahoo_symbol.py`: Oslo gives ticker plus ".OL", US the ticker, else `None` (NULL, unknown). Stored in `companies.price_symbol`; S405 reads it and builds FX symbols here | Each side derives its own | One rule, one home (ET-2) | 2, 8 |
 | 6 | Instrument type: the file's value when `format_v1.py` maps it, else NULL, never "stock" | Default "stock" | AC11; NULL is not a fund, so the wall rule wants a statement | 2 |
-| 7 | A new upload is a new snapshot; one transaction deletes the previous snapshot's positions, keeping its date and hash. No confirm step | Keep all positions; a confirm dialog | AC6 and log 6: the owner chose the file; re-uploading the old file restores it (AC4) | 9 |
+| 7 | A new upload is a new snapshot; one transaction deletes the previous snapshot's positions, keeping its date and hash. When a snapshot exists the route needs `confirm=true`, else 409 and nothing stored; the screen asks once | Keep all positions; no confirm | AC6, log 6, rule 8; a first upload needs no confirm | 9 |
 | 8 | A row matches a company by ISIN when both have one, else upper-case ticker; else inserted | Always insert | Prices are per company (AC6) | 2 |
 | 9 | One account "Broker", made on the first upload. Cash and currency from the cash line; none or unreadable: both NULL | Default NOK, or 0 | AC12, rule 2 | 2 |
 | 10 | The API answers codes and counts; plain lines live in `frontend/src/data/words/upload.ts` | Backend sentences | Words lint judges `data/words/`; no cell value reaches a line | 6, 13 |
@@ -46,9 +46,9 @@ Migration `backend/alembic/versions/0004_holdings_import.py` (revises 0003), up/
 
 | Method and path | Request | Response | Errors | Auth |
 |---|---|---|---|---|
-| `POST /api/holdings/file` | raw bytes, `application/octet-stream`, at most 1,048,576 (read stops at cap plus one) | 200 `{"outcome": "stored", "holdings_read", "zero_skipped", "taken_at"}`; 200 `{"outcome": "same_file", "last_upload"}` (SHA-256 of raw bytes equals the newest snapshot's) | 401 (S901); 409 `sample_mode`; 413 `too_big`; 415; 422 `{"error", "rows", "field"?}`: `empty`, `unknown_layout`, `missing_field`, `not_a_number`, `dot_in_number`, `negative`, `repeated_ticker` (both rows), `all_zero`, `too_many_rows` | `require_owner`; route walk lists it closed |
+| `POST /api/holdings/file` | raw bytes, `application/octet-stream`, at most 1,048,576; query `confirm=true` when a snapshot exists (read stops at cap plus one) | 200 `{"outcome": "stored", "holdings_read", "zero_skipped", "taken_at"}`; 200 `{"outcome": "same_file", "last_upload"}` (SHA-256 of raw bytes equals the newest snapshot's) | 401 (S901); 409 `sample_mode`, `confirm_needed`; 413 `too_big`; 415; 422 `{"error", "rows", "field"?}`: `empty`, `unknown_layout`, `missing_field`, `not_a_number`, `dot_in_number`, `negative`, `repeated_ticker` (both rows), `all_zero`, `too_many_rows` | `require_owner`; route walk lists it closed |
 
-Order: sample mode, size, hash, parse, store; a refusal touches nothing. One log line per outcome: counts and error code only (AC9).
+Order: sample mode, size, hash, confirm, parse, store; a refusal touches nothing. One log line per outcome: counts and error code only (AC9).
 
 ## Logic and files
 
@@ -85,7 +85,7 @@ Fixtures are made up: PIP, DEMO-1, DEMO-2 (D-009), bytes in the T4 layout.
 | S404-AC3 | API, unit | `test_s404_ac3_bad_file_stores_nothing[case]` (eight); `test_s404_ac3_refusal_names_row_never_value` |
 | S404-AC4 | API | `test_s404_ac4_same_file_twice`; `test_s404_ac4_a_b_a_three_snapshots` |
 | S404-AC5 | API | `test_s404_ac5_zero_row_skipped` |
-| S404-AC6 | unit, API | `test_s404_ac6_reupload_replaces_snapshot`; `test_s404_ac6_old_file_again_restores` |
+| S404-AC6 | unit, API | `test_s404_ac6_reupload_replaces_snapshot`; `test_s404_ac6_old_file_again_restores`; `test_s404_ac6_replace_without_confirm_stores_nothing` |
 | S404-AC7 | API | `test_s404_ac7_first_upload_all_asleep` |
 | S404-AC8 | API | `test_s404_ac8_closed_signed_out`; `test_s404_ac8_off_in_sample_mode`; route walk |
 | S404-AC9 | unit | `test_s404_ac9_logs_hold_no_holdings` (every outcome) |
