@@ -62,16 +62,16 @@ describe("heroClip", () => {
   });
 });
 
-describe("S306 run pace", () => {
-  it("S306-AC3: the run clip's pace at 6 m/s stays under the 2.5 hold", () => {
-    expect(RUN_SPEED / CLIP_SPEED.Running_A).toBeLessThan(PACE_MAX);
+describe("run pace at Aladdin's speeds", () => {
+  it("S304-AC3: the run clip follows the ground up to 2.5 times, and S310's 11 m/s run is held at 2.5", () => {
     expect(heroClip(RUN_SPEED, false).clip).toBe("Running_A");
-    expect(heroPace("Running_A", RUN_SPEED)).toBeCloseTo(RUN_SPEED / CLIP_SPEED.Running_A, 9);
-    expect(heroPace("Running_A", RUN_SPEED)).toBeLessThan(PACE_MAX);
-    // Any run speed up to 6 m/s: the pace follows the ground and never reaches the hold.
-    for (const v of [RUN_FROM, 2, 3, 4, 5, RUN_SPEED]) {
+    const holdFrom = PACE_MAX * CLIP_SPEED.Running_A; // about 6.1 m/s (S310 spec, "Criteria this replaces")
+    expect(holdFrom).toBeGreaterThan(6);
+    expect(holdFrom).toBeLessThan(RUN_SPEED);
+    for (const v of [RUN_FROM, 2, 3, 4, 5, 6]) {
       expect(heroPace("Running_A", v)).toBeCloseTo(v / CLIP_SPEED.Running_A, 9);
       expect(heroPace("Running_A", v)).toBeLessThan(PACE_MAX);
     }
+    expect(heroPace("Running_A", RUN_SPEED)).toBe(PACE_MAX);
   });
 });

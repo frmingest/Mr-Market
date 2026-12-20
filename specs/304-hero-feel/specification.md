@@ -20,22 +20,9 @@ follows the view.
 
 ## Acceptance criteria
 
-### S304-AC1 (US1): starts and stops with weight
+### S304-AC1 (US1): retired in rev 3, replaced by S310-AC1 (walk and run speeds, at once, as in Aladdin)
 
-- **Given** the hero standing in the open yard
-- **When** a move key is held, then let go
-- **Then** the hero reaches full speed (S301's 4 m/s) in 0.12 to 0.25 s and stops in 0.15 s or less, within 0.3 m
-  of where the key was let go; a part-tilted stick sets a lower top speed the same way
-- **And** S301-AC10's edge cases still hold (no passing through, no sticking, at most 3 steps a frame)
-- Test level: unit
-
-### S304-AC2 (US1): turns fast and faces its way
-
-- **Given** the hero moving
-- **When** the wanted way changes, up to a full reversal
-- **Then** the hero faces within 10 degrees of the wanted way in 0.15 s or less; a reversal slows, turns and goes;
-  from 0.15 s after a change, its speed across its facing stays under 0.5 m/s
-- Test level: unit
+### S304-AC2 (US1): retired in rev 3, replaced by S310-AC2 (turns to face its way as in Aladdin)
 
 ### S304-AC3 (US1): feet keep pace
 
@@ -115,7 +102,7 @@ follows the view.
 |---|---|
 | Empty | Not applicable: no town read |
 | Unknown data | Not applicable: no fact shown |
-| Error or offline | AC1, AC2: a failed hero model leaves the shape, which moves the same |
+| Error or offline | S310-AC1 (was AC1, AC2): a failed hero model leaves the shape, which moves the same |
 | First visit and return visit | S308-AC1 (was AC8) |
 | Phone, portrait | AC6, AC7, AC11 |
 | Reduced motion | AC9 |
@@ -174,3 +161,4 @@ follows the view.
 |---|---|---|---|---|
 | 1 | 2026-12-11 | First version | AC1 to AC12 added | the spec PR |
 | 2 | 2026-12-15 | The start view looks out over the town (S308) | AC8 retired | S308-T1's |
+| 3 | 2026-12-20 | Moves as in Aladdin, no weight (S310) | AC1, AC2 retired | S310-T1's |

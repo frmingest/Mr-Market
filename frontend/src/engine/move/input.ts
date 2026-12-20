@@ -1,4 +1,5 @@
-// Keys and the touch stick, as a wish vector for the mover (S301-AC2; 3D standard rule 34), and Shift to run (S306-AC4).
+// Keys and the touch stick, as a wish vector for the mover (S301-AC2; 3D standard rule 34), Shift to run, and when a
+// key counts (S310-AC9, S310 plan decision 3).
 // Up is -z, right is +x. Writes into the object it is given: no allocation per frame.
 
 export const DEAD_ZONE = 0.12;
@@ -54,6 +55,33 @@ function set(k: Keys, key: string, on: boolean): boolean {
       return false;
   }
 }
+
+// Source: Aladdin frontend/src/game3d/useKeys.ts at 7ced1af (fields, modifiers, release rules).
+const FIELD_TAGS: ReadonlySet<string> = new Set(["INPUT", "TEXTAREA", "SELECT"]);
+
+/** What the Walker reads off a key-down event to judge it; a KeyboardEvent fits. */
+export interface KeyDownFacts {
+  readonly altKey?: boolean;
+  readonly ctrlKey?: boolean;
+  readonly metaKey?: boolean;
+  /** The element the key went to, if any: its tag and whether it is editable. */
+  readonly target?: { readonly tagName?: string; readonly isContentEditable?: boolean } | null;
+}
+
+/**
+ * True if a key down must move nothing (S310-AC9): Ctrl, Alt or Cmd held, or typed into a text field, a list or an
+ * editable element. A key up is never judged: letting go always counts.
+ */
+export function ignoreKeyDown(e: KeyDownFacts): boolean {
+  if (e.altKey || e.ctrlKey || e.metaKey) return true;
+  const t = e.target;
+  if (!t) return false;
+  if (t.isContentEditable === true) return true;
+  return typeof t.tagName === "string" && FIELD_TAGS.has(t.tagName.toUpperCase());
+}
+
+/** Window events after which every key counts as let go (S310-AC9). A hidden `visibilitychange` counts too. */
+export const RELEASE_EVENTS: readonly string[] = Object.freeze(["blur", "contextmenu", "pointerlockchange"]);
 
 /** Returns true if the key is one of ours (the caller may then stop its default). */
 export function keyDown(k: Keys, key: string): boolean {

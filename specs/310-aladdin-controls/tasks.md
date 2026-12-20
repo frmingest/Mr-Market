@@ -8,10 +8,10 @@ One task is one branch and one PR against `main`. Each starts with its failing t
 A box is ticked in the task's own PR. No task edits `ci.yml` or `.claude/`. Every ported constant block
 carries its `// Source: Aladdin <path> at 7ced1af` line (plan decision 11).
 
-- [ ] S310-T1 The hero moves as in Aladdin (S310-AC1, S310-AC2, S310-AC9) · after: none · 3 h · world-builder
+- [x] S310-T1 The hero moves as in Aladdin (S310-AC1, S310-AC2, S310-AC9) · after: none · 3 h · world-builder
   - Speeds, `TURN_SHARE` and `INSTANT` rates in the mover and Walker; the thin-wall test at 11 m/s (plan decision 1).
   - Field, modifier and release rules in the Walker's key handler (decision 3).
-  - S304 rev 2 retires AC1 and AC2; S306 rev 2 retires AC1 to AC4 and AC6; their tests move to S310 IDs (decision 11).
+  - S304 rev 3 retires AC1 and AC2; S306 rev 2 retires AC1 to AC4 and AC6; their tests move to S310 IDs (decision 11).
   - e2e: `journeys/run.spec.ts` run against walk; a key held, then the window blurred, stands the hero.
 - [ ] S310-T2 The view and camera as in Aladdin (S310-AC4, S310-AC5, S310-AC6, S310-AC7, S310-AC8) · after: T1 · 4 h · world-builder
   - `view.ts` in radians and metres, keys, phone drag, wheel steps, `startDistance` (decision 4); `cameraFit.ts` offset, aim lift and follow; `CameraRig` at 60 degrees (decisions 5, 6); the hook's `view()` (decision 10).

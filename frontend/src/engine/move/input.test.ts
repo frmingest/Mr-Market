@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { DEAD_ZONE, keyDown, keyIdOf, keyUp, keysToVector, newKeys, releaseAll, stickToVector, rotateWish } from "./input";
+import {
+  DEAD_ZONE,
+  RELEASE_EVENTS,
+  ignoreKeyDown,
+  keyDown,
+  keyIdOf,
+  keyUp,
+  keysToVector,
+  newKeys,
+  releaseAll,
+  stickToVector,
+  rotateWish,
+} from "./input";
 
 const out = () => ({ x: 9, z: 9 });
 
@@ -153,8 +165,8 @@ describe("stick", () => {
   });
 });
 
-describe("S306 Shift", () => {
-  it("S306-AC4: Shift alone gives no wish and is not ours to stop", () => {
+describe("S310 keys that count", () => {
+  it("S310-AC9: Shift alone gives no wish and is not ours to stop", () => {
     const k = newKeys();
     const v = out();
     expect(keyIdOf("ShiftLeft", "Shift")).toBe("Shift");
@@ -167,31 +179,31 @@ describe("S306 Shift", () => {
     expect(k.run).toBe(false);
   });
 
-  it("S306-AC4: Shift first, then W, runs; Shift let go while still, then W, walks", () => {
+  it("S310-AC9: a key down in a field or with a modifier moves nothing; a key up always counts", () => {
+    for (const mod of [{ ctrlKey: true }, { altKey: true }, { metaKey: true }]) expect(ignoreKeyDown(mod)).toBe(true);
+    for (const tagName of ["INPUT", "textarea", "SELECT"]) expect(ignoreKeyDown({ target: { tagName } })).toBe(true);
+    expect(ignoreKeyDown({ target: { tagName: "DIV", isContentEditable: true } })).toBe(true);
+    expect(ignoreKeyDown({ target: { tagName: "CANVAS" } })).toBe(false);
+    expect(ignoreKeyDown({ target: { tagName: "BODY", isContentEditable: false } })).toBe(false);
+    expect(ignoreKeyDown({ target: null })).toBe(false);
+    expect(ignoreKeyDown({})).toBe(false);
+    // The Walker only judges downs: a W let go in a field still stands the hero.
+    const k = newKeys();
+    keyDown(k, "KeyW");
+    expect(keyUp(k, "KeyW")).toBe(true);
+    expect(k.up).toBe(false);
+  });
+
+  it("S310-AC9: blur, the right-click menu and a lock change are the release events, and release-all stands the hero", () => {
+    expect([...RELEASE_EVENTS].sort()).toEqual(["blur", "contextmenu", "pointerlockchange"]);
     const k = newKeys();
     const v = out();
     keyDown(k, "Shift");
-    keyDown(k, "KeyW");
-    keysToVector(k, v);
-    expect(v).toEqual({ x: 0, z: -1 });
-    expect(k.run).toBe(true);
-    keyUp(k, "KeyW");
-    keyUp(k, "Shift");
-    keyDown(k, "KeyW");
-    expect(k.run).toBe(false);
-    // Letting go of Shift with W still down walks on.
-    keyDown(k, "Shift");
-    keyUp(k, "Shift");
-    keysToVector(k, v);
-    expect(v).toEqual({ x: 0, z: -1 });
-    expect(k.run).toBe(false);
-  });
-
-  it("S306-AC4: release-all ends the run and the walk", () => {
-    const k = newKeys();
-    keyDown(k, "Shift");
     keyDown(k, "ArrowUp");
+    keyDown(k, "KeyD");
     releaseAll(k);
     expect(k).toEqual(newKeys());
+    keysToVector(k, v);
+    expect(v).toEqual({ x: 0, z: 0 });
   });
 });
