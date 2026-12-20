@@ -2,8 +2,8 @@ import { FAKE_API } from "../../playwright.auth";
 import { expect, figureAt, test, viewOf } from "../support/fixtures";
 
 /**
- * S310-AC5, AC6 (pinch), AC7 (start distance) and S304-AC10 on the phone tier: a 390 x 844 touch screen. Touches go through the browser's own
- * touch input (CDP), so the page sees real pointer events; the view and the walk are read from the read-only hook.
+ * S310-AC5, AC6 (pinch), AC7 (start distance) and S304-AC10 on the phone tier: a 390 x 844 touch screen. Touches go
+ * through the browser's own touch input (CDP), so the page sees real pointer events; the view and the walk are read from the read-only hook.
  */
 
 test.beforeEach(({ isMobile }) => {
