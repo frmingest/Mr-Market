@@ -1,6 +1,6 @@
 """Judging one pass over the price source (S405 plan decisions 4 to 7). Pure: no network, no database.
 
-A symbol answers with a close, an empty history, or a failure. A rate-limited failure, or no symbol
+A symbol answers with a close, an empty history, a refused number, or a failure. A rate-limited failure, or no symbol
 priced at all, is an outage (nothing stored, the run fails). An empty answer while another symbol priced
 is an unknown ticker (nothing stored, not a failure). Any other failure fails the run. Failure kinds are
 error type names only, never a ticker or a number.
@@ -31,6 +31,11 @@ class Empty:
 
 
 @dataclass(frozen=True)
+class Refused:
+    """The source gave history but every number was refused (NaN, zero, negative, too large)."""
+
+
+@dataclass(frozen=True)
 class Failed:
     error_type: str
     rate_limited: bool = False
@@ -48,6 +53,7 @@ class Bar:
 class Verdict:
     priced: list[str] = field(default_factory=list)
     unknown: list[str] = field(default_factory=list)
+    refused: list[str] = field(default_factory=list)  # counted, never stored (decision 6)
     failed: list[str] = field(default_factory=list)
     error_counts: dict[str, int] = field(default_factory=dict)
     outage: bool = False
@@ -57,7 +63,7 @@ class Verdict:
         return self.outage or bool(self.failed)
 
 
-def judge_batch(results: dict[str, Close | Empty | Failed]) -> Verdict:
+def judge_batch(results: dict[str, Close | Empty | Refused | Failed]) -> Verdict:
     v = Verdict()
     limited = False
     for symbol, r in results.items():
@@ -65,6 +71,8 @@ def judge_batch(results: dict[str, Close | Empty | Failed]) -> Verdict:
             v.priced.append(symbol)
         elif isinstance(r, Empty):
             v.unknown.append(symbol)
+        elif isinstance(r, Refused):
+            v.refused.append(symbol)
         else:
             v.failed.append(symbol)
             v.error_counts[r.error_type] = v.error_counts.get(r.error_type, 0) + 1

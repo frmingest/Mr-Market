@@ -13,7 +13,7 @@ from sqlalchemy import create_engine, func, select
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
-from app.facts.market.close_batch import Close, Empty, Failed, judge_batch
+from app.facts.market.close_batch import Close, Empty, Failed, Refused, judge_batch
 from app.models import Base
 from app.models.prices import FxRate, JobRun
 from app.models.world_facts import Company, PricePoint
@@ -217,7 +217,9 @@ def test_s405_ac15_refused_number_is_unknown_never_zero(monkeypatch) -> None:
         "C": FakeTicker([("2027-01-12", 3.1)], "NOK", now_end),
     })
     got = p.latest_closes(["A", "B", "C"], NOW)
-    assert isinstance(got["A"], Empty) and isinstance(got["B"], Empty)
+    assert isinstance(got["A"], Refused) and isinstance(got["B"], Refused)
+    v = judge_batch(got)
+    assert v.refused == ["A", "B"] and v.unknown == [] and v.priced == ["C"]
     assert got["C"] == Close(Decimal("3.1"), "NOK", date(2027, 1, 12))
 
 
@@ -238,3 +240,15 @@ def test_s405_ac10_price_source_registered() -> None:
     flow = next(x for x in dm.splitlines() if x.startswith("| price request"))
     assert "yahoo" in flow and "fx pair" in flow and "d-045" in flow
     assert "chosen price source" not in dm
+
+
+def test_s405_ac3_price_key_is_unique_so_insert_once_cannot_race(s: Session) -> None:
+    from sqlalchemy.exc import IntegrityError
+
+    c = company(s, "DEMO-9", "NOK")
+    row = {"company_id": c.id, "as_of": date(2027, 1, 12), "value": Decimal(5), "currency": "NOK", "source": "x"}
+    s.add(PricePoint(**row))
+    s.flush()
+    s.add(PricePoint(**row))
+    with pytest.raises(IntegrityError):
+        s.flush()

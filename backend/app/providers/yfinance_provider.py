@@ -31,6 +31,7 @@ from app.facts.market.close_batch import (
     Close,
     Empty,
     Failed,
+    Refused,
     clean_price,
     last_closed_bar,
 )
@@ -123,11 +124,9 @@ def _session_end(bar_date: date, ts: object, meta: object) -> datetime | None:
     start, end = _get(period, "start"), _get(period, "end")
     if not isinstance(end, (int, float)) or isinstance(end, bool):
         return None
-    import pandas as pd
-
     tz = getattr(ts, "tzinfo", None)
     end_dt = datetime.fromtimestamp(end, timezone.utc)
-    local = pd.Timestamp(end_dt).tz_convert(tz).date() if tz else end_dt.date()
+    local = end_dt.astimezone(tz).date() if tz else end_dt.date()  # no direct pandas import
     if local == bar_date:
         return end_dt
     if local > bar_date and isinstance(start, (int, float)):
@@ -270,13 +269,13 @@ class YFinanceMarketDataProvider(MarketDataProvider):
 
     def latest_closes(
         self, symbols: list[str], now: datetime
-    ) -> dict[str, Close | Empty | Failed]:
+    ) -> dict[str, Close | Empty | Refused | Failed]:
         """One pass, one history call per symbol (S405 plan decision 4). Each symbol answers with its
-        last closed bar (value, the price's own currency, exchange trading date), `Empty` (the source
-        knows no usable close: an unknown ticker or a refused number) or `Failed` (error type name and
+        last closed bar (value, the price's own currency, exchange trading date), `Empty` (an unknown ticker, or no closed session yet), `Refused` (history came
+        back but every number was refused; S405-T3 counts it) or `Failed` (error type name and
         rate-limit flag only, never the message, which may name the symbol). Never raises per symbol.
         `app.facts.market.close_batch.judge_batch` tells an outage from an unknown ticker."""
-        out: dict[str, Close | Empty | Failed] = {}
+        out: dict[str, Close | Empty | Refused | Failed] = {}
         for symbol in symbols:
             try:
                 yf_ticker = self._ticker(symbol)
@@ -289,6 +288,9 @@ class YFinanceMarketDataProvider(MarketDataProvider):
                 except Exception:  # noqa: BLE001 - metadata is best-effort; no end means the bar is dropped
                     meta = None
                 bars, _ = _bars_from_history(history, meta)
+                if not bars:  # rows came back but every close was refused: counted, not unknown
+                    out[symbol] = Refused()
+                    continue
                 bar = last_closed_bar(bars, now)
                 out[symbol] = (
                     Empty()

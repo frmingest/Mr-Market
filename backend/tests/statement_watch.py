@@ -13,6 +13,7 @@ from typing import Self
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 
+from app.models.prices import PRICE_TABLES as _MODEL_PRICE_TABLES
 from app.models.world_facts import WORLD_TABLES
 from app.models.world_frames import FRAME_TABLES
 
@@ -56,4 +57,4 @@ class StatementWatcher:
         event.remove(self.engine, "before_cursor_execute", self._before)
 
 # S405: the price job's own tables. Written by the job only; not part of the world or frame watch.
-PRICE_TABLES = ("fx_rates", "job_runs")
+PRICE_TABLES = _MODEL_PRICE_TABLES  # one source: the model
