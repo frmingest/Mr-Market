@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { newGesture, newTouches, touchCount, touchEnd, touchMove, touchStart } from "./viewGestures";
+import { TOUCH_MOUSE_GRACE_MS, isTouchEcho, newGesture, newTouches, touchCount, touchEnd, touchMove, touchStart } from "./viewGestures";
 
 describe("view gestures", () => {
   it("S310-AC5: one finger drags by how far it moved", () => {
@@ -58,5 +58,13 @@ describe("view gestures", () => {
     const g = newGesture();
     touchStart(t, 1, 0, 0);
     expect(touchMove(t, 1, 1, 1, g)).toBe(g);
+  });
+
+  it("S310-AC3: a mouse event within 800 ms of a touch is the browser's echo, and is ignored", () => {
+    expect(TOUCH_MOUSE_GRACE_MS).toBe(800);
+    expect(isTouchEcho(1000, 900)).toBe(true);
+    expect(isTouchEcho(1799, 1000)).toBe(true);
+    expect(isTouchEcho(1800, 1000)).toBe(false);
+    expect(isTouchEcho(5, Number.NEGATIVE_INFINITY)).toBe(false);
   });
 });

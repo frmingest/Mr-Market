@@ -30,8 +30,8 @@ describe("words", () => {
     expect(shellWords.walkHint).toBe("Walk with the arrow keys or the stick.");
     expect(shellWords.plainView).toBe("Plain view");
   });
-  it("S304-AC10: the view hints name the controls and their keys, by tier", () => {
-    expect(shellWords.viewHintDesktop).toBe("Hold the wheel and drag to look around (Q, E, R, F). Scroll to come closer (+, -).");
+  it("S310-AC10: the desktop hint is AC10's line and names every view key; the phone hint is unchanged", () => {
+    expect(shellWords.viewHintDesktop).toBe("Click to look around (Q, E, R, F); Esc lets go. Scroll to come closer (+, -).");
     expect(shellWords.viewHintPhone).toBe("Drag the yard to look around. Pinch to come closer.");
     for (const k of ["Q", "E", "R", "F", "+", "-"]) expect(shellWords.viewHintDesktop).toContain(k);
   });

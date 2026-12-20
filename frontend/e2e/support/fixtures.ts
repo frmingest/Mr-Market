@@ -209,3 +209,15 @@ export const test = base.extend<{ problems: string[]; taps: Taps; fakeApi: void;
 });
 
 export { expect };
+
+/**
+ * Makes the browser refuse the mouse capture (S310-AC3), so a left drag is what looks round. Headless Chromium grants
+ * the capture but then reports no mouse movement, so a test that measures the look goes the refused way.
+ */
+export async function refusePointerLock(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    Element.prototype.requestPointerLock = function () {
+      throw new Error("pointer lock refused by the test");
+    };
+  });
+}

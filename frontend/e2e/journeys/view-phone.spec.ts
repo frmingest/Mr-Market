@@ -2,7 +2,7 @@ import { FAKE_API } from "../../playwright.auth";
 import { expect, figureAt, test, viewOf } from "../support/fixtures";
 
 /**
- * S310-AC5, AC6 (pinch), AC7 (start distance) and S304-AC10 on the phone tier: a 390 x 844 touch screen. Touches go
+ * S310-AC5, AC6 (pinch), AC7 (start distance) and AC10 on the phone tier: a 390 x 844 touch screen. Touches go
  * through the browser's own touch input (CDP), so the page sees real pointer events; the view and the walk are read from the read-only hook.
  */
 
@@ -72,7 +72,7 @@ test("S310-AC7: a 390 x 844 phone starts at 11 m @phone", async ({ page, taps })
   expect(await viewOf(page)).toEqual({ yaw: 0, pitch: 0.45, distance: 11 });
 });
 
-test("S304-AC10: the hint names the view in the tier's words @phone", async ({ page, taps, isMobile }) => {
+test("S310-AC10: the phone hint is unchanged @phone", async ({ page, taps, isMobile }) => {
   await taps.coldLoad("/");
   const hint = page.locator(".world-hint");
   await expect(hint).toContainText("Walk with the arrow keys or the stick.");

@@ -28,13 +28,15 @@ export interface ViewKeys {
 
 const DEG = Math.PI / 180;
 
-// Source: Aladdin frontend/src/game3d/movement.ts and useOrbit.ts at 7ced1af (limits, wheel step, start).
+// Source: Aladdin frontend/src/game3d/movement.ts and useOrbit.ts at 7ced1af (limits, look speed, wheel step, start).
 export const PITCH_MIN = -1.4;
 export const PITCH_MAX = 1.25;
 /** The lowest the camera itself goes, as an angle above the focus; the aim lifts below it (S310-AC4). */
 export const CAMERA_PITCH_MIN = 0.05;
 export const DISTANCE_MIN = 3;
 export const DISTANCE_MAX = 11;
+/** A mouse look turns and tilts the view by this many radians a pixel (S310-AC3). */
+export const LOOK_PER_PX = 0.0025;
 /** Each wheel notch moves the camera this many metres, whatever the notch's size (S310-AC6). */
 export const WHEEL_STEP_M = 0.8;
 export const START_YAW = 0;
@@ -134,6 +136,15 @@ function turn(v: View, dYaw: number, dPitch: number): View {
   v.yaw = wrapYaw(v.yaw + dYaw);
   v.pitch = clamp(v.pitch + dPitch, PITCH_MIN, PITCH_MAX);
   return v;
+}
+
+/**
+ * A mouse move of `dx` (right) and `dy` (down) pixels while the mouse is captured or the left button drags (S310-AC3):
+ * right turns the view right (the camera swings left), down raises the camera. Non-finite input changes nothing.
+ */
+export function lookView(v: View, dx: number, dy: number): View {
+  if (!Number.isFinite(dx) || !Number.isFinite(dy)) return v;
+  return turn(v, -dx * LOOK_PER_PX, dy * LOOK_PER_PX);
 }
 
 /** A finger drag of `dx` (right) and `dy` (down) pixels (S310-AC5). Non-finite input changes nothing. */
