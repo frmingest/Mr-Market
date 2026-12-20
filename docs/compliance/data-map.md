@@ -25,8 +25,8 @@ Owner of the data and of this file: Faiz. Not legal advice.
 | owner login: passphrase hash | none: a setting (`OWNER_PASSPHRASE_HASH`, in Railway, not in the database) | credential | yes | yes | until Faiz changes it (`specs/901-owner-login/recovery.md`) |
 | owner session: keyed hash of the cookie token, passphrase tag, created and last-used times | `owner_sessions` | credential | yes | yes | until sign-out, 30 days after sign-in, 7 days unused, or the passphrase hash or `SESSION_SECRET` changes (the row stays, but no longer works) |
 | failed login: keyed hash of the caller address, time, passphrase tag | `login_failures` | personal (an address, hashed) | yes (the guessing limit) | yes | 24 hours, then removed at the next failed login |
-| company: name, ticker, exchange, sector, instrument type, currency | `companies` | financial, personal (what Faiz owns) | yes | yes | until deleted |
-| account label and cash | `accounts` | financial, personal | yes | yes, no account number | until deleted |
+| company: name, ticker, ISIN, exchange, price symbol, sector, instrument type, currency (ISIN, price symbol, instrument type NULL when unknown; S404-T1) | `companies` | financial, personal (what Faiz owns) | yes | yes | until deleted |
+| account label, cash and its currency (both NULL when unknown) | `accounts` | financial, personal | yes | yes, no account number | until deleted |
 | position snapshot: account, time taken, hash of the import file | `position_snapshots` | financial | yes | yes, the hash only, never the file | until deleted |
 | quantity held, per snapshot | `positions` (`Numeric`) | financial | yes | yes | until deleted |
 | price point: value, currency, date, source | `price_points` (`Numeric`) | public market data | yes | yes | UNKNOWN - owner: Faiz |

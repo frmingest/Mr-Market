@@ -48,8 +48,12 @@ class Company(Base):
     ticker: Mapped[str] = mapped_column(String(20), nullable=False)
     exchange: Mapped[str | None] = mapped_column(String(20))
     sector: Mapped[str | None] = mapped_column(String(100))  # NULL: sector not stored
-    instrument_type: Mapped[str] = mapped_column(String(30), nullable=False)
+    instrument_type: Mapped[str | None] = mapped_column(
+        String(30)
+    )  # NULL: unknown, never "stock"
     currency: Mapped[str] = mapped_column(String(3), nullable=False)
+    isin: Mapped[str | None] = mapped_column(String(12))  # NULL: file had none
+    price_symbol: Mapped[str | None] = mapped_column(String(30))  # NULL: unknown market
 
 
 class Account(Base):
@@ -60,7 +64,9 @@ class Account(Base):
         String(100), nullable=False
     )  # a label, never an account number
     cash: Mapped[Decimal | None] = mapped_column(_MONEY)  # NULL: cash not stored
-    currency: Mapped[str] = mapped_column(String(3), nullable=False)
+    currency: Mapped[str | None] = mapped_column(
+        String(3)
+    )  # NULL: cash currency unknown
 
 
 class PositionSnapshot(Base):

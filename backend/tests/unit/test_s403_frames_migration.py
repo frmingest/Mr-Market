@@ -36,7 +36,7 @@ def test_s403_ac4_frames_migration_up_down_up(cfg: Config) -> None:
     url = os.environ["DATABASE_URL"]
     command.upgrade(cfg, "head")
     assert set(FRAME_TABLES) <= tables(url)
-    command.downgrade(cfg, "-1")
+    command.downgrade(cfg, "0002")
     assert not set(FRAME_TABLES) & tables(url)
     assert set(WORLD_TABLES) <= tables(url)
     command.upgrade(cfg, "head")
