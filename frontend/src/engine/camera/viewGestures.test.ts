@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { newGesture, newTouches, touchCount, touchEnd, touchMove, touchStart } from "./viewGestures";
 
 describe("view gestures", () => {
-  it("S304-AC6: one finger drags by how far it moved", () => {
+  it("S310-AC5: one finger drags by how far it moved", () => {
     const t = newTouches();
     const g = newGesture();
     expect(touchStart(t, 7, 100, 200)).toBe(true);
@@ -12,7 +12,7 @@ describe("view gestures", () => {
     expect(g.dx).toBe(10);
   });
 
-  it("S304-AC7: two fingers pinch: the distance before and after the move", () => {
+  it("S310-AC6: two fingers pinch: the distance before and after the move", () => {
     const t = newTouches();
     const g = newGesture();
     touchStart(t, 1, 100, 100);
@@ -21,7 +21,7 @@ describe("view gestures", () => {
     expect(g).toEqual({ kind: "pinch", dx: 0, dy: 0, before: 100, after: 150 });
   });
 
-  it("S304-AC6: a third finger is ignored; a lifted finger leaves the other dragging from where it is, with no jump", () => {
+  it("S310-AC5: a third finger is ignored; a lifted finger leaves the other dragging from where it is, with no jump", () => {
     const t = newTouches();
     const g = newGesture();
     touchStart(t, 1, 100, 100);
@@ -37,7 +37,7 @@ describe("view gestures", () => {
     expect(g).toEqual({ kind: "drag", dx: 5, dy: 0, before: 0, after: 0 });
   });
 
-  it("S304-AC6: a repeat, an unknown finger or a bad position changes nothing", () => {
+  it("S310-AC5: a repeat, an unknown finger or a bad position changes nothing", () => {
     const t = newTouches();
     const g = newGesture();
     touchStart(t, 1, 10, 10);
@@ -53,7 +53,7 @@ describe("view gestures", () => {
     expect(touchCount(t)).toBe(0);
   });
 
-  it("S304-AC6: gestures write into the objects they are given", () => {
+  it("S310-AC5: gestures write into the objects they are given", () => {
     const t = newTouches();
     const g = newGesture();
     touchStart(t, 1, 0, 0);

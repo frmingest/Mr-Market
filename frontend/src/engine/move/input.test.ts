@@ -141,8 +141,9 @@ describe("stick", () => {
   });
 
   it("S304-AC4: up walks away from the camera and right to the screen's right, at any turn of the view", () => {
-    for (const yaw of [0, 45, 90, -90, 180, -135, 17]) {
-      const a = (yaw * Math.PI) / 180;
+    for (const deg of [0, 45, 90, -90, 180, -135, 17]) {
+      const a = (deg * Math.PI) / 180;
+      const yaw = a; // the view's yaw is in radians (S310 plan decision 4)
       // the camera stands at (sin, cos) times its distance from the figure, so away from it is (-sin, -cos)
       const up = rotateWish({ x: 0, z: -1 }, yaw);
       expect(up.x).toBeCloseTo(-Math.sin(a), 9);

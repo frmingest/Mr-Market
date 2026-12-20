@@ -129,14 +129,13 @@ export function stickToVector(dx: number, dy: number, radius: number, out: Vec2)
 }
 
 /**
- * Turns a wish from screen terms (up is -z, right is +x) into the yard's terms for a view turned by `yawDeg`
+ * Turns a wish from screen terms (up is -z, right is +x) into the yard's terms for a view turned by `yaw` radians
  * (S304-AC4): up walks away from the camera, right walks to the screen's right. In place; no allocation.
  */
-export function rotateWish(wish: Vec2, yawDeg: number): Vec2 {
-  if (!Number.isFinite(yawDeg) || yawDeg === 0) return wish;
-  const a = (yawDeg * Math.PI) / 180;
-  const c = Math.cos(a);
-  const s = Math.sin(a);
+export function rotateWish(wish: Vec2, yaw: number): Vec2 {
+  if (!Number.isFinite(yaw) || yaw === 0) return wish;
+  const c = Math.cos(yaw);
+  const s = Math.sin(yaw);
   const x = wish.x * c + wish.z * s;
   const z = -wish.x * s + wish.z * c;
   wish.x = x;

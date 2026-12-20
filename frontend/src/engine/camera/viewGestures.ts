@@ -1,4 +1,4 @@
-// Fingers on the yard to a view gesture (S304-AC6, AC7; S304 plan decision 7). Pure, no DOM, allocation free.
+// Fingers on the yard to a view gesture (S310-AC5, AC6; S304 plan decision 7). Pure, no DOM, allocation free.
 // One finger drags (turn and tilt), two pinch (closer or further); a third is ignored. When a finger lifts, the one left
 // carries on from where it is, so nothing jumps.
 

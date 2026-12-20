@@ -1,11 +1,11 @@
-// The view by mouse and touch (S304-AC5, AC6, AC7; S304 plan decisions 6 and 7): hold the wheel button (the middle
-// button) and drag to turn and tilt; scroll to come closer or step back; on a touch screen one finger drags and two
-// pinch. DOM wiring only, on the yard's canvas: the rules are the pure view and gesture functions. The browser's own
+// The view by mouse and touch (S310-AC5, AC6; S304 plan decisions 6 and 7): hold the wheel button (the middle button)
+// and drag to turn and tilt (until S310-T3 brings Aladdin's click to look); each wheel notch comes 0.8 m closer or steps
+// back; on a touch screen one finger drags and two pinch. DOM wiring only, on the yard's canvas: the rules are the pure view and gesture functions. The browser's own
 // wheel-button scroll (and Linux's middle-click paste) are stopped on the canvas only. The stick and the buttons are
 // their own elements, so their fingers never reach the canvas.
 import { useThree } from "@react-three/fiber";
 import { useEffect } from "react";
-import { dragView, pinchZoom, wheelPixels, wheelZoom } from "../engine/camera/view";
+import { dragView, pinchZoom, wheelStep } from "../engine/camera/view";
 import { newGesture, newTouches, touchEnd, touchMove, touchStart } from "../engine/camera/viewGestures";
 import { shared } from "./hookBridge";
 
@@ -61,7 +61,7 @@ export function ViewControls() {
     const wheel = (e: WheelEvent) => {
       if (e.ctrlKey) return; // a pinch on a trackpad, or Ctrl+wheel page zoom: the browser's, not ours
       e.preventDefault();
-      wheelZoom(shared.view, wheelPixels(e.deltaY, e.deltaMode));
+      wheelStep(shared.view, e.deltaY);
     };
 
     canvas.addEventListener("pointerdown", down);

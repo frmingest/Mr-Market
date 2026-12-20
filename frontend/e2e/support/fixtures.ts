@@ -19,7 +19,7 @@ import { test as base, expect, type Locator, type Page, type TestInfo } from "@p
  *   activeLoops(): number                  running animation loops (must be 0 under reduced motion)
  *   towerCount(): number | null            towers drawn in the yard; null before the world answer (S302)
  *   models(): "loading" | "drawn" | "failed"   the yard's models (S303); loading until every mounted group is in
- *   view(): { yaw, pitch, zoom } | null    the camera's view round the hero, in degrees (S304); read-only, never set
+ *   view(): { yaw, pitch, distance } | null  the camera's view round the hero, radians and metres (S310); read-only
  *   cart(): string                         Mr Market's look id (S101): gloomy ... asleep, empty, unreachable, or none
  */
 
@@ -44,7 +44,7 @@ type MmHook = {
   activeLoops?: () => number | null;
   towerCount?: () => number | null;
   models?: () => string;
-  view?: () => { yaw: number; pitch: number; zoom: number } | null;
+  view?: () => { yaw: number; pitch: number; distance: number } | null;
   cart?: () => string;
   card?: () => string;
 };
@@ -126,8 +126,8 @@ export async function modelsState(page: Page): Promise<string | null> {
   return page.evaluate(() => (window as unknown as { __mm?: MmHook }).__mm?.models?.() ?? null);
 }
 
-/** The camera's view round the hero (S304): yaw and pitch in degrees, zoom times the fit distance; null if unknown. */
-export async function viewOf(page: Page): Promise<{ yaw: number; pitch: number; zoom: number } | null> {
+/** The camera's view round the hero (S310): yaw and pitch in radians, distance in metres; null if unknown. */
+export async function viewOf(page: Page): Promise<{ yaw: number; pitch: number; distance: number } | null> {
   return page.evaluate(() => (window as unknown as { __mm?: MmHook }).__mm?.view?.() ?? null);
 }
 

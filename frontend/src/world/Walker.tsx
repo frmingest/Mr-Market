@@ -1,4 +1,4 @@
-// Holds the figure: reads the arrow keys, Shift to run (S310-AC1) and the view keys (S304-AC5, AC7), turns the wish by the view (S304-AC4),
+// Holds the figure: reads the arrow keys, Shift to run (S310-AC1) and the view keys (S310-AC5, AC6), turns the wish by the view (S304-AC4),
 // steps the pure mover, and puts the group where it says. Keys count and let go as in Aladdin (S310-AC9).
 // Nothing is allocated in the frame callback: the vectors are made once.
 import { useFrame } from "@react-three/fiber";

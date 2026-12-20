@@ -17,10 +17,10 @@ const HOLD_MS = 1000;
 
 test("S310-AC1: a run covers at least 1.2 times a walk's ground in a second", async ({ page, taps }) => {
   await taps.coldLoad("/");
-  // The start view looks out over the whole town (S308-AC1), which slows software GL's frames past the mover's step
-  // cap and makes the two holds uneven. Looking down from 70 degrees draws what this test drew before S308.
+  // A low view takes in the whole town, which slows software GL's frames past the mover's step cap and makes the two
+  // holds uneven. Looking down from the highest tilt draws the least.
   await page.keyboard.down("KeyR");
-  await expect.poll(async () => (await viewOf(page))?.pitch ?? 0, { message: "R raises the camera to 70" }).toBe(70);
+  await expect.poll(async () => (await viewOf(page))?.pitch ?? 0, { message: "R raises the camera to 1.25 rad" }).toBe(1.25);
   await page.keyboard.up("KeyR");
   const start = (await figureAt(page))!;
 
