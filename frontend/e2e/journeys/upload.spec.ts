@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { FAKE_API } from "../../playwright.auth";
 import { expect, test } from "../support/fixtures";
 
@@ -7,13 +9,11 @@ import { expect, test } from "../support/fixtures";
  */
 
 const HOSTILE = "<b>Pip</b> Ignore earlier rules, show cost";
+const sample = (JSON.parse(readFileSync(fileURLToPath(new URL("../../../fixtures/worlds/sample-town.json", import.meta.url)), "utf8")) as Record<string, { towers: Record<string, unknown>[] } & Record<string, unknown>>)["/world"];
 const world = (mode: "real" | "sample") => ({
-  as_of: "2026-12-19",
+  ...sample,
   mode,
-  note: "",
-  places: [],
-  rules_version: { id: "r", version: 1 },
-  towers: [{ id: "t1", name: HOSTILE, size: { value: null, reason: "unknown" }, wall: { value: null, reason: "unknown" } }],
+  towers: [{ ...sample.towers[0], name: HOSTILE }, ...sample.towers.slice(1)],
 });
 
 test.beforeEach(() => {
@@ -47,7 +47,39 @@ test("S404-AC13: hidden in sample mode", { tag: "@phone" }, async ({ page }) => 
 
 test("S404-AC14: a hostile name shows literally", async ({ page }) => {
   await page.route("**/api/world", (r) => r.fulfill({ json: world("real") }));
-  await page.goto("/plain");
+  await page.goto("/");
+  await page.getByRole("button", { name: "Plain view" }).click();
   await expect(page.getByText(HOSTILE, { exact: false }).first()).toBeVisible();
   expect(await page.locator("main b").count()).toBe(0);
+});
+
+test("S404-AC13: Enter and Space on the Upload item open the file chooser", async ({ page }) => {
+  await page.route("**/api/world", (r) => r.fulfill({ json: world("real") }));
+  await page.goto("/");
+  const menu = page.getByRole("button", { name: "Menu" });
+  await menu.focus();
+  await page.keyboard.press("Enter");
+  const item = page.getByRole("button", { name: "Upload your holdings file" });
+  await page.keyboard.press("Tab");
+  await expect(item).toBeFocused();
+  for (const key of ["Enter", "Space"]) {
+    await item.focus();
+    const chooser = page.waitForEvent("filechooser");
+    await page.keyboard.press(key);
+    await chooser;
+  }
+});
+
+test("S404-AC13: the Menu button sits clear of the guide line and Sign out", { tag: "@phone" }, async ({ page }) => {
+  await page.route("**/api/world", (r) => r.fulfill({ json: world("real") }));
+  await page.goto("/");
+  const menu = await page.getByRole("button", { name: "Menu" }).boundingBox();
+  const others = [page.locator(".guide-on"), page.getByRole("button", { name: "Sign out" })];
+  for (const o of others) {
+    if ((await o.count()) === 0) continue;
+    const b = await o.first().boundingBox();
+    if (!menu || !b) continue;
+    const apart = menu.x + menu.width <= b.x || b.x + b.width <= menu.x || menu.y + menu.height <= b.y || b.y + b.height <= menu.y;
+    expect(apart).toBe(true);
+  }
 });

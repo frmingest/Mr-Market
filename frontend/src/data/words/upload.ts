@@ -27,7 +27,7 @@ export const uploadWords = {
     too_big: "The file is too big.",
     not_a_file: "This is not a file I can read.",
     sample_mode: "The practice town takes no upload.",
-    failed: "No answer from the server. Your towers are as they were.",
+    failed: "No answer. Your towers are unchanged.",
   },
   /** Joined after a refusal that names rows. "{rows}" is row numbers only. */
   rowsOne: "Check row {rows}.",

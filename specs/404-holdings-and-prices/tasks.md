@@ -35,4 +35,4 @@ T1 to T3 need no broker file. T4 starts only when Faiz's redacted sample arrives
 
 ## Found while building
 
-- none yet
+- No owner menu existed, so T3 adds a small "Menu" button (tap 1) and the upload item (tap 2).

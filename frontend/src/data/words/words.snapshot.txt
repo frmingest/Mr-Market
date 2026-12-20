@@ -171,7 +171,7 @@ data/words/upload.ts refused.too_many_rows: The file has too many rows.
 data/words/upload.ts refused.too_big: The file is too big.
 data/words/upload.ts refused.not_a_file: This is not a file I can read.
 data/words/upload.ts refused.sample_mode: The practice town takes no upload.
-data/words/upload.ts refused.failed: No answer from the server. Your towers are as they were.
+data/words/upload.ts refused.failed: No answer. Your towers are unchanged.
 data/words/upload.ts rowsOne: Check row {rows}.
 data/words/upload.ts rowsMany: Check rows {rows}.
 data/words/upload.ts nothingStored: Nothing was stored.
