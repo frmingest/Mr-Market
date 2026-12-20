@@ -19,6 +19,8 @@ import { CartSlate } from "../hud/CartSlate";
 import { WhatChangedCard, type CardState } from "../hud/WhatChangedCard";
 import { KnockPlate } from "../hud/KnockPlate";
 import { TowerCard } from "../hud/TowerCard";
+import { UploadHoldings } from "../hud/UploadHoldings";
+import { showUpload } from "../hud/uploadLogic";
 import { FourDaysPanel } from "../hud/FourDaysPanel";
 import { opensFourDays } from "../places/practice-yard/fourDays";
 import { yardWords } from "../places/practice-yard/words";
@@ -231,6 +233,7 @@ export default function WorldPage() {
       {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} fourDays={town.practice} /> : yard}
       {view === "world" ? <GuideLine town={guideSees} nearNow={nearNow} watchNear={watchNear} plainOpen={open === "plain"} /> : null}
       {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} /> : null}
+      {view === "world" ? <UploadHoldings show={showUpload({ kind: load.kind, mode: load.kind === "ready" ? load.world.mode : undefined })} /> : null}
       <PracticeBadge show={town.practice} />
       <DevOverlay read={readStats} plain={view === "plain" || open === "plain"} />
       <LiveName name={yardWords.name} />

@@ -149,3 +149,29 @@ data/words/knock.ts wallsUnknown: Walls: unknown.
 data/words/knock.ts sizeUnknown: Size: unknown.
 data/words/knock.ts noReason: not known
 data/words/knock.ts cart: Mr Market shouts its price at his cart.
+data/words/upload.ts menu: Menu
+data/words/upload.ts item: Upload your holdings file
+data/words/upload.ts reading: Reading your file.
+data/words/upload.ts readOne: {n} holding read
+data/words/upload.ts readMany: {n} holdings read
+data/words/upload.ts leftOut: {n} with nothing held left out.
+data/words/upload.ts sameFile: This file is already your towers.
+data/words/upload.ts replaceAsk: Replace your towers?
+data/words/upload.ts replaceYes: Replace
+data/words/upload.ts replaceNo: Keep my towers
+data/words/upload.ts refused.empty: The file is empty.
+data/words/upload.ts refused.unknown_layout: This file's layout is not one I know.
+data/words/upload.ts refused.missing_field: A row is missing a part.
+data/words/upload.ts refused.not_a_number: A quantity is not a number.
+data/words/upload.ts refused.dot_in_number: A quantity has a dot. Use a comma.
+data/words/upload.ts refused.negative: A quantity is below zero.
+data/words/upload.ts refused.repeated_ticker: A company is listed twice.
+data/words/upload.ts refused.all_zero: Every quantity is zero.
+data/words/upload.ts refused.too_many_rows: The file has too many rows.
+data/words/upload.ts refused.too_big: The file is too big.
+data/words/upload.ts refused.not_a_file: This is not a file I can read.
+data/words/upload.ts refused.sample_mode: The practice town takes no upload.
+data/words/upload.ts refused.failed: No answer from the server. Your towers are as they were.
+data/words/upload.ts rowsOne: Check row {rows}.
+data/words/upload.ts rowsMany: Check rows {rows}.
+data/words/upload.ts nothingStored: Nothing was stored.
