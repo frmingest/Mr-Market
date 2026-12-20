@@ -23,9 +23,17 @@ from __future__ import annotations
 
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 
+from app.facts.market.close_batch import (
+    Bar,
+    Close,
+    Empty,
+    Failed,
+    clean_price,
+    last_closed_bar,
+)
 from app.providers.base import (
     FxRate,
     MarketDataProvider,
@@ -78,6 +86,53 @@ def _get(obj: object, key: str) -> object:
         # 2026-09-23: this surfaced as a 500 on GET /watchlist instead of
         # "price unavailable".
         return None
+
+
+# Error type names that mean "the source does not know this symbol", not "the source is down".
+_UNKNOWN_SYMBOL_ERRORS = frozenset({"YFTickerMissingError", "YFPricesMissingError"})
+_LONG_AGO = datetime(1970, 1, 1, tzinfo=timezone.utc)
+
+
+def _is_rate_limited(exc: Exception) -> bool:
+    name = type(exc).__name__
+    return "RateLimit" in name or "TooManyRequests" in name
+
+
+def _bars_from_history(history: object, meta: object) -> tuple[list[Bar], str | None]:
+    """Daily bars with their exchange dates. Only the newest bar can be an open session: its end is
+    Yahoo's regular-session end for that exchange date. An unknown end stays None (dropped)."""
+    currency = _get(meta, "currency")
+    cur = str(currency) if currency else None  # case kept: 'GBp' is pence, not GBP
+    rows: list[tuple[date, Decimal | None, object]] = []
+    for ts, row in history.iterrows():  # type: ignore[attr-defined]
+        rows.append((ts.date(), clean_price(row.get("Close")), ts))
+    rows.sort(key=lambda r: r[0])
+    bars: list[Bar] = []
+    for i, (d, value, ts) in enumerate(rows):
+        if value is None:
+            continue
+        end: datetime | None = _LONG_AGO  # a later bar exists: this session is over
+        if i == len(rows) - 1:
+            end = _session_end(d, ts, meta)
+        bars.append(Bar(value, cur, d, end))
+    return bars, cur
+
+
+def _session_end(bar_date: date, ts: object, meta: object) -> datetime | None:
+    period = _get(_get(meta, "currentTradingPeriod"), "regular")
+    start, end = _get(period, "start"), _get(period, "end")
+    if not isinstance(end, (int, float)) or isinstance(end, bool):
+        return None
+    import pandas as pd
+
+    tz = getattr(ts, "tzinfo", None)
+    end_dt = datetime.fromtimestamp(end, timezone.utc)
+    local = pd.Timestamp(end_dt).tz_convert(tz).date() if tz else end_dt.date()
+    if local == bar_date:
+        return end_dt
+    if local > bar_date and isinstance(start, (int, float)):
+        return datetime.fromtimestamp(start, timezone.utc)  # a newer session started: this one ended
+    return None
 
 
 class YFinanceMarketDataProvider(MarketDataProvider):
@@ -212,6 +267,42 @@ class YFinanceMarketDataProvider(MarketDataProvider):
                 f"yfinance daily history for {ticker!r} had no usable close prices"
             )
         return points
+
+    def latest_closes(
+        self, symbols: list[str], now: datetime
+    ) -> dict[str, Close | Empty | Failed]:
+        """One pass, one history call per symbol (S405 plan decision 4). Each symbol answers with its
+        last closed bar (value, the price's own currency, exchange trading date), `Empty` (the source
+        knows no usable close: an unknown ticker or a refused number) or `Failed` (error type name and
+        rate-limit flag only, never the message, which may name the symbol). Never raises per symbol.
+        `app.facts.market.close_batch.judge_batch` tells an outage from an unknown ticker."""
+        out: dict[str, Close | Empty | Failed] = {}
+        for symbol in symbols:
+            try:
+                yf_ticker = self._ticker(symbol)
+                history = yf_ticker.history(period="5d", interval="1d", auto_adjust=False)
+                if history is None or history.empty:
+                    out[symbol] = Empty()
+                    continue
+                try:
+                    meta = yf_ticker.history_metadata
+                except Exception:  # noqa: BLE001 - metadata is best-effort; no end means the bar is dropped
+                    meta = None
+                bars, _ = _bars_from_history(history, meta)
+                bar = last_closed_bar(bars, now)
+                out[symbol] = (
+                    Empty()
+                    if bar is None
+                    else Close(bar.value, bar.currency, bar.trading_date)
+                )
+            except Exception as exc:  # noqa: BLE001 - vendor SDK can raise anything; classified, not leaked
+                name = type(exc).__name__
+                out[symbol] = (
+                    Empty()
+                    if name in _UNKNOWN_SYMBOL_ERRORS
+                    else Failed(name, rate_limited=_is_rate_limited(exc))
+                )
+        return out
 
     def get_fx_rate(self, from_currency: str, to_currency: str) -> FxRate:
         from_currency = from_currency.upper()

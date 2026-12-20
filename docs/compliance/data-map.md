@@ -29,7 +29,9 @@ Owner of the data and of this file: Faiz. Not legal advice.
 | account label, cash and its currency (both NULL when unknown) | `accounts` | financial, personal | yes | yes, no account number | until deleted |
 | position snapshot: account, time taken, hash of the import file | `position_snapshots` | financial | yes | yes, the hash only, never the file | until deleted |
 | quantity held, per snapshot | `positions` (`Numeric`) | financial | yes | yes | until deleted |
-| price point: value, currency, date, source | `price_points` (`Numeric`) | public market data | yes | yes | UNKNOWN - owner: Faiz |
+| price point: value, currency, trading date, source, fetch time | `price_points` (`Numeric`) | public market data | yes | yes | UNKNOWN - owner: Faiz |
+| exchange rate: date, pair (e.g. USD to NOK), rate, source, fetch time | `fx_rates` (`Numeric`) | public market data | yes | yes | UNKNOWN - owner: Faiz |
+| job run: job, day, slot, start and end time, outcome, counts (numbers only; no ticker, name or price) | `job_runs` (`JSON`) | low | yes | yes | UNKNOWN - owner: Faiz |
 | statement line (net debt, EBITDA, interest cover, equity, total assets): value, currency, date, source; NULL means unknown | `financial_facts` (`Numeric`) | public filings | yes | yes | until deleted |
 | worth range: low, middle, high, currency, date, source, rule version | `worth_ranges` (`Numeric`) | derived | yes | yes | until deleted |
 | nightly frame: day, shape and rule versions, built-at time, and per tower its id, mood, wall, statement date, returns record, thesis flag and analysis date (each known with source and date, or fog with a reason); no price, amount, name or ticker | `world_frames` (`JSON` payload) | derived, personal (what Faiz owns, by company id) | yes (S105 compares two nights) | yes | all kept until a thinning spec (S403 plan decision 8) |
@@ -43,7 +45,7 @@ S401-T4 (migration `0002`) adds the seven world tables above. No real rows are w
 
 | Flow | To | What | When | Needed |
 |---|---|---|---|---|
-| Price request | the chosen price source (see `third-party-register.md`) | ticker symbols only | on refresh | yes |
+| Price request | Yahoo Finance data via `yfinance` (unlicensed, owner-only, replace before sharing: D-045; see `third-party-register.md`) | ticker symbols and FX pairs only (no quantity, name or holding); the vendor sees the server IP | once per weekday run, from the price job only (S405) | yes |
 | Page load | host of the frontend (Railway or self-hosted) | visitor IP, browser details | each visit | yes |
 | Fonts | none (self-hosted) | nothing | n/a | n/a |
 | Everything else | none | nothing | n/a | n/a |
