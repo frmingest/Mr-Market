@@ -10,6 +10,8 @@ owner currency is converted by the rate passed in (none: unpriced, "no exchange 
 price currency, shares are ratios, so the prices are used as they are and no rate is needed; 3 the price's own currency, before step 2, is the statement's; 4 at least half
 the companies priced (a company with no usable rate counts as unpriced) and a priced total above zero;
 5 share of the NOK total. The rate is picked outside (`facts/market/fx_pick.py`), so this file has no clock.
+Dropping a company that cannot be converted shrinks the priced total for the rest: their shares are of
+what is priced (the existing priced-total rule), so they can read larger than with a full town.
 v1 (`size_v1.py`) is untouched, so stored v1 frames still resolve by v1.
 """
 
@@ -146,11 +148,12 @@ def size_companies(
     stale_ids: set[str] = set()
     values: dict[str, Fraction] = {}
     # Shares are ratios: one price currency among the priced positions needs no rate (S405 clarification 6).
+    # Only positions that pass step 3 count: one that is rejected later cannot turn conversion on for the rest.
     currencies = {
         (pos.price_currency or "").upper()
         for company in companies
         for pos in company.positions
-        if _step1(pos, max_age_days)[0] is not None
+        if _step1(pos, max_age_days)[0] is not None and _step3(company, pos) is None
     }
     convert = len(currencies) >= 2
 

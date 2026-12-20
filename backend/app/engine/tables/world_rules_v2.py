@@ -7,9 +7,10 @@ exact fractions here (0.15, not 15). Not copied: Aladdin's freshness, vault,
 siege and shantytown numbers, which this spec does not use.
 
 Every edge is an exact `Decimal`, built from a string, never from a float.
-The v1 edges are copied unchanged (S405 plan decision 11); v2 adds `OWNER_CURRENCY`, the one home of
-the currency every size is worked in (S405 decision 9). Frozen with `world_rules/size_v2.py`; walls still
-use `wall_v1.py`, which reads the v1 table. A change is `world_rules_v3.py`, never an edit here
+The size edges are copied unchanged from v1 (S405 plan decision 11); v2 adds `OWNER_CURRENCY`, the one home of
+the currency every size is worked in (S405 decision 9). Frozen with `world_rules/size_v2.py`; wall edges
+(bank, debt, cover, tiers) are not here: they come from `world_rules_v1.py`, read by `wall_v1.py`, which also
+serves world_rules_v2 frames (unchanged, so its "frozen with world_rules_v1" line still holds). A change is `world_rules_v3.py`, never an edit here
 (constitution rule 3). `rules_version.world_rules` is this file's stem. v1 stays, so stored v1 frames resolve.
 """
 
@@ -25,19 +26,3 @@ OWNER_CURRENCY = "NOK"  # sizes are compared in this currency; any other price i
 SIZE_GREAT_MIN = Decimal("0.15")  # 0.15 or more: great
 SIZE_MEDIUM_MIN = Decimal("0.07")  # 0.07 or more: medium
 SIZE_SMALL_MIN = Decimal("0.03")  # 0.03 or more: small; below: tiny
-
-# Banks and insurers: equity over total assets, as a fraction.
-BANK_GRANITE_MIN = Decimal("0.10")
-BANK_BRICK_MIN = Decimal("0.07")
-BANK_TIMBER_MIN = Decimal("0.05")  # below: rotted
-
-# Everyone else: net debt over EBITDA, in times.
-DEBT_GRANITE_MAX = Decimal(1)
-DEBT_BRICK_MAX = Decimal("2.5")
-DEBT_TIMBER_MAX = Decimal(4)  # above: rotted
-
-# Interest cover under this drops the wall one tier; never below rotted.
-COVER_MIN = Decimal(3)
-
-# Strongest first. Basalt is reached only by net cash; it never drops.
-WALL_TIERS: tuple[str, ...] = ("basalt", "granite", "brick", "timber", "rotted")

@@ -225,8 +225,13 @@ def test_s401_ac8_empty_town_has_note() -> None:
 
 
 def test_s401_ac8_note_never_claims_a_price_when_currencies_mix() -> None:
-    other = company("bb").model_copy(
+    base = company("bb")
+    shell_statement = StatementIn.model_validate(  # the statement matches the price: step 3 passes
+        {**base.statement.model_dump(mode="json"), "currency": "SHELL"}
+    )
+    other = base.model_copy(
         update={
+            "statement": shell_statement,
             "position": PositionIn.model_validate(
                 {
                     "quantity": "2",
