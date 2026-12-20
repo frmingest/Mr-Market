@@ -146,6 +146,12 @@ def test_s405_ac15_price_checks():
         assert clean_price(bad) is None
 
 
+def test_s405_ac15_huge_number_is_refused():
+    for huge in (1e18, 1e22, Decimal("1e40"), 10**30):
+        assert clean_price(huge) is None
+        assert clean_rate(huge, "JPY", "NOK") is None
+
+
 # ---- AC13 rate half --------------------------------------------------------
 _PAIR = ("USD", "NOK")
 

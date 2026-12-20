@@ -98,7 +98,10 @@ def _clean(x: object) -> Decimal | None:
         return None
     if not d.is_finite() or d <= 0:
         return None
-    d = d.quantize(DECIMALS, rounding=ROUND_HALF_EVEN)
+    try:
+        d = d.quantize(DECIMALS, rounding=ROUND_HALF_EVEN)
+    except InvalidOperation:  # too large for the 28-digit context
+        return None
     if d <= 0:
         return None
     d = d.normalize()  # 10.9, not 10.9000000000
