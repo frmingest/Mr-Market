@@ -9,7 +9,7 @@ A box is ticked in the task's own PR. No task edits `ci.yml` or `.claude/`. Ever
 carries its `// Source: Aladdin <path> at 7ced1af` line (plan decision 11).
 
 - [x] S310-T1 The hero moves as in Aladdin (S310-AC1, S310-AC2, S310-AC9) · after: none · 3 h · world-builder
-  - Speeds, `TURN_SHARE` and `INSTANT` rates in the mover and Walker; the thin-wall test at 11 m/s (plan decision 1).
+  - Speeds and `TURN_SHARE` in the mover, which drops its rates (velocity is the wish); the thin-wall test at 11 m/s (plan decision 1).
   - Field, modifier and release rules in the Walker's key handler (decision 3).
   - S304 rev 3 retires AC1 and AC2; S306 rev 2 retires AC1 to AC4 and AC6; their tests move to S310 IDs (decision 11).
   - e2e: `journeys/run.spec.ts` run against walk; a key held, then the window blurred, stands the hero.

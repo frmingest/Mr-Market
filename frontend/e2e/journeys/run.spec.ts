@@ -2,8 +2,8 @@ import { FAKE_API } from "../../playwright.auth";
 import { expect, figureAt, test, viewOf } from "../support/fixtures";
 
 /**
- * S310-AC1, S310-AC9 and S306-AC5 on desktop: Shift held runs, keys let go when the window does, and the canvas name
- * names the run. The walk is read from the hook's
+ * S310-AC1, S310-AC9 and S306-AC5 on desktop: Shift held runs, keys let go when the window does, and the canvas
+ * name names the run. The walk is read from the hook's
  * position, never from pixels. CI's software GL drops frame time past the mover's step cap, so this checks the
  * ratio of two equal holds; the exact speeds are the unit tests' (engine/move/run.test.ts).
  */
@@ -45,13 +45,19 @@ test("S310-AC1: a run covers at least 1.2 times a walk's ground in a second", as
   expect(runDist / walk, "a run covers more ground").toBeGreaterThanOrEqual(1.2);
 });
 
-for (const event of ["blur", "contextmenu"] as const) {
-  test(`S310-AC9: a key held, then a window ${event}, stands the hero`, async ({ page, taps }) => {
+for (const event of ["blur", "contextmenu", "pointerlockchange", "hidden tab"] as const) {
+  test(`S310-AC9: a key held, then a ${event}, stands the hero`, async ({ page, taps }) => {
     await taps.coldLoad("/");
     const start = (await figureAt(page))!;
     await page.keyboard.down("ArrowLeft");
     await expect.poll(async () => start.x - (await figureAt(page))!.x, { message: "the held key walks" }).toBeGreaterThan(0.1);
-    await page.evaluate((name) => window.dispatchEvent(new Event(name)), event);
+    await page.evaluate((name) => {
+      if (name === "hidden tab") {
+        Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+        document.dispatchEvent(new Event("visibilitychange"));
+      } else if (name === "pointerlockchange") document.dispatchEvent(new Event(name));
+      else window.dispatchEvent(new Event(name));
+    }, event);
     const stood = (await figureAt(page))!;
     await page.waitForTimeout(400);
     const later = (await figureAt(page))!;
