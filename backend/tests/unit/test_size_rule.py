@@ -1,4 +1,4 @@
-"""S401-AC12: the size rule. Made-up companies and prices only."""
+"""S401-AC13: the size rule. Made-up companies and prices only."""
 
 from __future__ import annotations
 
@@ -58,11 +58,11 @@ def sizes(*companies: CompanyInput) -> dict[str, str]:
         (Fraction(1), "great"),
     ],
 )
-def test_s401_ac12_edges(share, size):
+def test_s401_ac13_edges(share, size):
     assert size_class(share)[0] == size
 
 
-def test_s401_ac12_reason_lines_do_not_round_onto_an_edge():
+def test_s401_ac13_reason_lines_do_not_round_onto_an_edge():
     assert (
         size_class(Fraction(15, 100))[1]
         == "share of the priced total is 15% (great: 15% or more)"
@@ -79,13 +79,13 @@ def test_s401_ac12_reason_lines_do_not_round_onto_an_edge():
     )
 
 
-def test_s401_ac12_percent_unit_rejected():
+def test_s401_ac13_percent_unit_rejected():
     for bad in (Fraction(15), Fraction(101, 100), Fraction(-1, 100)):
         with pytest.raises(ValueError, match="percent"):
             size_class(bad)
 
 
-def test_s401_ac12_edges_through_the_whole_rule():
+def test_s401_ac13_edges_through_the_whole_rule():
     # totals of 1000: 150, 149, 70, 30, 29 and the rest to make 1000 (571 in one tower)
     got = sizes(
         co("a", pos("150")),
@@ -105,7 +105,7 @@ def test_s401_ac12_edges_through_the_whole_rule():
     }
 
 
-def test_s401_ac12_unpriced_and_stale_noted():
+def test_s401_ac13_unpriced_and_stale_noted():
     result = size_companies(
         [
             co("a", pos("100")),
@@ -133,20 +133,20 @@ def test_s401_ac12_unpriced_and_stale_noted():
     assert size_companies([co("a", pos("1"))], LIMIT).note is None
 
 
-def test_s401_ac12_price_age_limit_is_inclusive_and_missing_date_is_unpriced():
+def test_s401_ac13_price_age_limit_is_inclusive_and_missing_date_is_unpriced():
     assert sizes(co("a", pos(age=5))) == {"a": "great"}
     assert sizes(co("a", pos(age=6))) == {"a": "unknown"}
     assert sizes(co("a", pos(age=None))) == {"a": "unknown"}
 
 
-def test_s401_ac12_one_tower_per_company():
+def test_s401_ac13_one_tower_per_company():
     result = size_companies(
         [co("a", pos("10", "1"), pos("10", "1")), co("b", pos("10", "2"))], LIMIT
     )
     assert set(result.sizes) == {"a", "b"}
 
 
-def test_s401_ac12_two_position_company_summed():
+def test_s401_ac13_two_position_company_summed():
     result = size_companies(
         [co("a", pos("10", "3"), pos("20", "2")), co("b", pos("30", "1"))], LIMIT
     )
@@ -155,7 +155,7 @@ def test_s401_ac12_two_position_company_summed():
     ].share == Fraction(3, 10)
 
 
-def test_s401_ac12_one_of_two_positions_unpriced():
+def test_s401_ac13_one_of_two_positions_unpriced():
     result = size_companies(
         [co("a", pos("100"), pos(None)), co("b", pos("100")), co("c", pos("100"))],
         LIMIT,
@@ -164,7 +164,7 @@ def test_s401_ac12_one_of_two_positions_unpriced():
     assert result.sizes["b"].share == Fraction(1, 2)
 
 
-def test_s401_ac12_zero_price_quantity_total():
+def test_s401_ac13_zero_price_quantity_total():
     got = size_companies(
         [co("a", pos("0")), co("b", pos("1", "0")), co("c", pos("100"))], LIMIT
     )
@@ -179,7 +179,7 @@ def test_s401_ac12_zero_price_quantity_total():
     assert sizes(co("a", pos("-1"))) == {"a": "unknown"}
 
 
-def test_s401_ac12_three_usd_one_eur():
+def test_s401_ac13_three_usd_one_eur():
     result = size_companies(
         [
             co("a", pos("10")),
@@ -195,7 +195,7 @@ def test_s401_ac12_three_usd_one_eur():
     )
 
 
-def test_s401_ac12_currency_check_runs_before_the_statement_filter():
+def test_s401_ac13_currency_check_runs_before_the_statement_filter():
     # the EUR price would be dropped at step 3 (statement is USD), but step 2 has already seen two currencies
     result = size_companies(
         [co("a", pos("10")), co("b", pos("10")), co("c", pos("10", cur="EUR"))], LIMIT
@@ -203,14 +203,14 @@ def test_s401_ac12_currency_check_runs_before_the_statement_filter():
     assert {r.reason for r in result.sizes.values()} == {"exchange rates come later"}
 
 
-def test_s401_ac12_two_of_four_sized():
+def test_s401_ac13_two_of_four_sized():
     got = sizes(
         co("a", pos("100")), co("b", pos("100")), co("c", pos(None)), co("d", pos(None))
     )
     assert got == {"a": "great", "b": "great", "c": "unknown", "d": "unknown"}
 
 
-def test_s401_ac12_two_of_five_too_few():
+def test_s401_ac13_two_of_five_too_few():
     result = size_companies(
         [
             co("a", pos("100")),
@@ -228,7 +228,7 @@ def test_s401_ac12_two_of_five_too_few():
     assert result.sizes["c"].reason == "no price stored"
 
 
-def test_s401_ac12_price_not_statement_currency():
+def test_s401_ac13_price_not_statement_currency():
     result = size_companies(
         [co("a", pos("10"), stmt="EUR"), co("b", pos("10")), co("c", pos("10"))], LIMIT
     )
@@ -240,7 +240,7 @@ def test_s401_ac12_price_not_statement_currency():
     assert result.unpriced == 1
 
 
-def test_s401_ac12_fund_without_statement_skips_currency_step_and_is_sized():
+def test_s401_ac13_fund_without_statement_skips_currency_step_and_is_sized():
     result = size_companies(
         [co("fund", pos("10", cur="EUR"), fund=True, stmt=None)], LIMIT
     )
@@ -251,7 +251,7 @@ def test_s401_ac12_fund_without_statement_skips_currency_step_and_is_sized():
     assert fund_other_currency.sizes["f"].size == "great"
 
 
-def test_s401_ac12_non_fund_with_no_statement_is_unpriced():
+def test_s401_ac13_non_fund_with_no_statement_is_unpriced():
     result = size_companies(
         [co("s", pos("10"), stmt=None), co("o", pos("10")), co("p", pos("10"))], LIMIT
     )
@@ -262,7 +262,7 @@ def test_s401_ac12_non_fund_with_no_statement_is_unpriced():
     assert result.sizes["o"].share == Fraction(1, 2)
 
 
-def test_s401_ac12_priced_total_counts_only_fully_priced_companies():
+def test_s401_ac13_priced_total_counts_only_fully_priced_companies():
     result = size_companies(
         [co("A", pos("100"), pos(None)), co("B", pos("100")), co("C", pos("100"))],
         LIMIT,
@@ -273,19 +273,19 @@ def test_s401_ac12_priced_total_counts_only_fully_priced_companies():
     assert result.sizes["A"].share is None and result.sizes["A"].size == "unknown"
 
 
-def test_s401_ac12_empty_town_and_empty_company():
+def test_s401_ac13_empty_town_and_empty_company():
     empty = size_companies([], LIMIT)
     assert empty.sizes == {} and empty.note is None
     held_nothing = size_companies([co("a")], LIMIT)
     assert held_nothing.sizes["a"].reason == "no position held"
 
 
-def test_s401_ac12_non_numbers_are_unpriced():
+def test_s401_ac13_non_numbers_are_unpriced():
     nan = PositionInput(D(1), D("NaN"), "USD", 0)
     assert sizes(co("a", nan)) == {"a": "unknown"}
 
 
-def test_s401_ac12_fraction_oracle():
+def test_s401_ac13_fraction_oracle():
     # thirds: 1/3 each is great; shares add to exactly 1 with no rounding
     result = size_companies(
         [co("a", pos("1")), co("b", pos("1")), co("c", pos("1"))], LIMIT
@@ -317,7 +317,7 @@ def test_s401_ac12_fraction_oracle():
             assert r.sizes[f"c{i}"].share == share and r.sizes[f"c{i}"].size == want
 
 
-def test_s401_ac12_no_float():
+def test_s401_ac13_no_float():
     root = Path(size_v1.__file__).resolve().parent
     for path in (root / "size_v1.py", root / "wall_v1.py"):
         for node in ast.walk(ast.parse(path.read_text())):
@@ -327,7 +327,7 @@ def test_s401_ac12_no_float():
             assert not (isinstance(node, ast.Name) and node.id == "float"), path
 
 
-def test_s401_ac12_note_counts_stale_only_when_shown_reason_is_stale():
+def test_s401_ac13_note_counts_stale_only_when_shown_reason_is_stale():
     result = size_companies(
         [co("a", pos("100")), co("mixed", pos(None), pos("100", age=6))], LIMIT
     )
@@ -336,7 +336,7 @@ def test_s401_ac12_note_counts_stale_only_when_shown_reason_is_stale():
     assert result.note == "1 of 2 companies has no usable price"
 
 
-def test_s401_ac12_note_grammar_for_one_company():
+def test_s401_ac13_note_grammar_for_one_company():
     result = size_companies([co("a", pos(None))], LIMIT)
     assert result.note == "1 of 1 company has no usable price"
     result = size_companies([co("a", pos(age=9))], LIMIT)
@@ -345,8 +345,140 @@ def test_s401_ac12_note_grammar_for_one_company():
     )
 
 
-def test_s401_ac12_tiny_nonzero_share_never_shows_zero_percent():
+def test_s401_ac13_tiny_nonzero_share_never_shows_zero_percent():
     _, reason = size_class(Fraction(1, 10**30))
     assert reason.startswith("share of the priced total is 0.0")
     assert "is 0%" not in reason
     assert size_class(Fraction(0))[1].startswith("share of the priced total is 0%")
+
+
+# ---- size rule v2 (S401 rev 3, S405): two currencies, one rate per pair ----
+
+from app.engine.tables import world_rules_v2
+from app.engine.world_rules import size_v2
+
+V2 = size_v2
+
+
+def p2(price="1", qty="1", cur="NOK", age=0):
+    return V2.PositionInput(D(qty), D(price), cur, age)
+
+
+def c2(cid, *positions, fund=False, stmt="NOK"):
+    return V2.CompanyInput(cid, fund, stmt, tuple(positions))
+
+
+def run2(companies, rates=None):
+    return V2.size_companies(list(companies), LIMIT, rates)
+
+
+def test_s401_ac13_v2_owner_currency_is_nok():
+    assert world_rules_v2.OWNER_CURRENCY == "NOK"
+    assert world_rules_v2.WORLD_RULES_VERSION == "world_rules_v2"
+
+
+def test_s401_ac13_nok_and_usd_example_shares_exact():
+    # 100 NOK against 10 USD at 10.5 = 105 NOK; total 205
+    r = run2(
+        [
+            c2("pip", p2("100")),
+            c2("demo", p2("10", cur="USD"), stmt="USD"),
+        ],
+        {"USD": D("10.5")},
+    )
+    assert r.sizes["pip"].share == Fraction(100, 205)
+    assert r.sizes["demo"].share == Fraction(105, 205)
+    assert r.sizes["pip"].size == r.sizes["demo"].size == "great"
+
+
+def test_s401_ac13_usd_price_usd_statement_priced():
+    r = run2([c2("d", p2("10", cur="USD"), stmt="USD")], {"USD": D(10)})
+    assert r.sizes["d"].size == "great" and r.unpriced == 0
+
+
+def test_s401_ac13_step3_uses_original_currency_not_converted():
+    # a USD price with a NOK statement is a mismatch even though its value is in NOK
+    r = run2(
+        [c2("a", p2("10", cur="USD"), stmt="NOK"), c2("b", p2("10")), c2("c", p2("10"))],
+        {"USD": D(10)},
+    )
+    assert r.sizes["a"].reason == "price is in USD, statement in NOK"
+    # and a NOK price with a USD statement too
+    r = run2([c2("a", p2("10"), stmt="USD"), c2("b", p2("10")), c2("c", p2("10"))])
+    assert r.sizes["a"].reason == "price is in NOK, statement in USD"
+
+
+def test_s401_ac13_fund_skips_statement_but_is_converted():
+    nok = c2("pip", p2("20"))  # a second price currency, so step 2 runs
+    r = run2([c2("f", p2("2", cur="USD"), fund=True, stmt=None), nok], {"USD": D(10)})
+    assert r.sizes["f"].size == "great" and r.sizes["f"].share == Fraction(1, 2)
+    r = run2([c2("f", p2("2", cur="USD"), fund=True, stmt=None), nok])
+    assert r.sizes["f"].reason == "no exchange rate for USD"
+
+
+def test_s401_ac13_no_rate_is_unpriced_with_reason():
+    r = run2([c2("pip", p2("100")), c2("d", p2("10", cur="USD"), stmt="USD")])
+    assert r.sizes["d"].size == "unknown"
+    assert r.sizes["d"].reason == "no exchange rate for USD"
+    assert r.sizes["pip"].share == 1  # 1 of 2 priced is half: PIP keeps its size
+    assert r.unpriced == 1 and r.stale == 0
+
+
+def test_s401_ac13_one_nok_two_usd_no_rate_too_few_prices():
+    r = run2(
+        [
+            c2("pip", p2("100")),
+            c2("d2", p2("10", cur="USD"), stmt="USD"),
+            c2("d3", p2("10", cur="USD"), stmt="USD"),
+        ]
+    )
+    assert r.sizes["pip"].size == "unknown"
+    assert r.sizes["pip"].reason == "too few prices"
+    assert r.sizes["d2"].reason == "no exchange rate for USD"
+
+
+@pytest.mark.parametrize("bad", [D(0), D(-1), D("NaN"), D("Infinity")])
+def test_s401_ac13_unusable_rate_is_no_rate(bad):
+    r = run2(
+        [c2("d", p2("10", cur="USD"), stmt="USD"), c2("pip", p2("10"))], {"USD": bad}
+    )
+    assert r.sizes["d"].reason == "no exchange rate for USD"
+
+
+def test_s401_ac13_missing_values_stay_unknown_never_zero():
+    r = run2([c2("d", p2(None, cur="USD") if False else V2.PositionInput(D(1), None, "USD", 0), stmt="USD")], {"USD": D(10)})
+    assert r.sizes["d"].size == "unknown" and r.sizes["d"].share is None
+    assert r.sizes["d"].reason == "no price stored"
+
+
+def test_s401_ac13_stale_usd_price_still_stale_not_rate_reason():
+    r = run2([c2("d", p2("10", cur="USD", age=6), stmt="USD")], {"USD": D(10)})
+    assert "older than 5 days" in r.sizes["d"].reason and r.stale == 1
+
+
+def test_s401_ac13_v1_edges_and_all_nok_match_v1():
+    nok = [(f"c{i}", str(10 + i * 7)) for i in range(8)]
+    a = size_companies([co(k, pos(v, cur="NOK"), stmt="NOK") for k, v in nok], LIMIT)
+    b = run2([c2(k, p2(v)) for k, v in nok])
+    assert {k: (x.size, x.share) for k, x in a.sizes.items()} == {
+        k: (x.size, x.share) for k, x in b.sizes.items()
+    }
+
+
+def test_s401_ac13_v1_frame_resolves_by_v1():
+    # v1 still answers as it did: two price currencies, every size unknown
+    r = size_companies(
+        [co("a", pos("10", cur="NOK")), co("b", pos("10", cur="USD"))], LIMIT
+    )
+    assert {x.reason for x in r.sizes.values()} == {"exchange rates come later"}
+    from app.engine.tables import world_rules_v1
+
+    assert world_rules_v1.WORLD_RULES_VERSION == "world_rules_v1"
+    assert not hasattr(world_rules_v1, "OWNER_CURRENCY")
+
+
+def test_s401_ac13_v2_no_float():
+    root = Path(V2.__file__).resolve().parent
+    for node in ast.walk(ast.parse((root / "size_v2.py").read_text())):
+        assert not (isinstance(node, ast.Constant) and isinstance(node.value, float))
+        assert not (isinstance(node, ast.Name) and node.id == "float")

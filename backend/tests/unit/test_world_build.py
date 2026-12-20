@@ -198,7 +198,7 @@ def test_s401_ac7_places_are_d001_open_or_later_with_reason() -> None:
 
 def test_s401_ac7_rules_versions_name_both_rules() -> None:
     state = build_world(inputs(company()), max_age_days=LIMIT)
-    assert state.rules_version.world_rules == "world_rules_v1"
+    assert state.rules_version.world_rules == "world_rules_v2"
     assert state.rules_version.mood == "mood_v1"
     assert state.mode == "sample"
 
@@ -239,7 +239,7 @@ def test_s401_ac8_note_never_claims_a_price_when_currencies_mix() -> None:
     )
     state = build_world(inputs(company("aa"), other), max_age_days=LIMIT)
     assert all(t.size.value == "unknown" for t in state.towers)
-    assert state.note == "2 of 2 companies have no size yet: exchange rates come later."
+    assert state.note == "2 of 2 companies have no size yet: no exchange rate for COIN (1), no exchange rate for SHELL (1)."
 
 
 def test_s401_ac8_note_counts_by_each_towers_own_reason() -> None:

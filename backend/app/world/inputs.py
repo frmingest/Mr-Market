@@ -12,6 +12,7 @@ from datetime import date
 from pathlib import Path
 from typing import Literal
 
+from app.facts.market.fx_pick import FxRate
 from app.world.sample_town import TOWN_FILE, CompanyIn, SampleTown, load_sample_town
 
 
@@ -22,6 +23,7 @@ class WorldInputs:
     judged_on: date  # the day prices age to: today, or the town's written as-of
     places_later: dict[str, str] = field(default_factory=dict)
     companies: tuple[CompanyIn, ...] = ()
+    fx_rates: tuple[FxRate, ...] = ()  # stored NOK-per-unit rates; the build picks by `judged_on`
 
 
 def inputs_from_town(town: SampleTown) -> WorldInputs:

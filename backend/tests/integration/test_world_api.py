@@ -1,4 +1,5 @@
 """S401-T5: the world address. Criteria: S401-AC1, S401-AC5, S401-AC6, S401-AC9.
+S405-T4 adds S405-AC7, S405-AC8 and S405-AC13 (API half) at the end.
 
 TestClient on https://testserver, in-memory SQLite, a fixed clock, a session made in code, sockets blocked.
 The test town is S402's 30 made-up companies stored as rows (real mode, sample mode off).
@@ -7,25 +8,34 @@ The test town is S402's 30 made-up companies stored as rows (real mode, sample m
 from __future__ import annotations
 
 import gzip
+import json
+import re
 import socket
 import subprocess
 import sys
 from collections.abc import Iterator
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, delete, select, text, update
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from app.auth import open_routes
 from app.main import create_app
 from app.models import Base
-from app.models.world_facts import WORLD_TABLES, PricePoint
+from app.models.prices import FxRate
+from app.models.world_facts import (
+    WORLD_TABLES,
+    Company,
+    FinancialFact,
+    PricePoint,
+    WorthRange,
+)
 from app.world.inputs import WorldInputs, read_sample_inputs
 from app.world.sources import RealSource, get_world_source
 from tests.auth_helpers import make_session, make_settings
@@ -116,7 +126,7 @@ def test_s401_ac1_one_answer_holds_every_key(signed_in: TestClient) -> None:
     body = r.json()
     assert set(body) == KEYS
     assert body["mode"] == "real"
-    assert body["rules_version"]["world_rules"] == "world_rules_v1"
+    assert body["rules_version"]["world_rules"] == "world_rules_v2"
     assert len(body["towers"]) == 30
     assert all(set(t) == TOWER_KEYS for t in body["towers"])
     assert len(body["places"]) == 4
@@ -225,11 +235,11 @@ def test_s401_ac6_changed_rule_version_new_etag(
     signed_in: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     tag = _tag(signed_in)
-    monkeypatch.setattr("app.world.build.WORLD_RULES", "world_rules_v2")
+    monkeypatch.setattr("app.world.build.WORLD_RULES", "world_rules_v3")
     r = signed_in.get("/api/world", headers={"If-None-Match": tag})
     assert r.status_code == 200
     assert r.headers["etag"] != tag
-    assert r.json()["rules_version"]["world_rules"] == "world_rules_v2"
+    assert r.json()["rules_version"]["world_rules"] == "world_rules_v3"
 
 
 def test_s401_ac9_signed_out_gets_401_never_304(client: TestClient) -> None:
@@ -378,3 +388,132 @@ def test_s401_ac2_check_flag_fails_on_stale_file(
     assert export_openapi.main(["--check"]) == 1
     assert export_openapi.main([]) == 0
     assert export_openapi.main(["--check"]) == 0
+
+
+MOVE_KEYS = re.compile(r"change|move|prev|delta|percent|arrow|trend", re.IGNORECASE)
+MOVE_WORDS = re.compile(
+    r"\b(up|down|rise|rose|rising|fall|fell|falling|gain|loss|change[sd]?|previous|yesterday|earlier)\b|[▲▼↑↓]|%",
+    re.IGNORECASE,
+)
+
+
+def _pip(client: TestClient) -> dict[str, object]:
+    towers = client.get("/api/world").json()["towers"]
+    return next(t for t in towers if t["name"] == "Pip's Lemonade")
+
+
+def _pip_id(factory: sessionmaker[Session]) -> object:
+    with factory() as db:
+        return db.scalars(
+            select(Company.id).where(Company.name == "Pip's Lemonade")
+        ).one()
+
+
+def test_s405_ac7_fresh_price_no_range_masked(
+    signed_in: TestClient, factory: sessionmaker[Session]
+) -> None:
+    cid = _pip_id(factory)
+    with factory() as db:
+        db.execute(delete(WorthRange).where(WorthRange.company_id == cid))
+        db.commit()
+    pip = _pip(signed_in)
+    assert pip["price"]["amount"] == "5"  # the price is fresh and shown
+    assert pip["mood"]["value"] == "masked"
+    assert pip["mood"]["reason"] == "No worth guess yet"
+
+
+def test_s405_ac8_one_price_no_move(
+    signed_in: TestClient, factory: sessionmaker[Session]
+) -> None:
+    cid = _pip_id(factory)
+    with factory() as db:
+        today = db.scalars(select(PricePoint).where(PricePoint.company_id == cid)).one()
+        db.add(
+            PricePoint(
+                company_id=cid,
+                as_of=today.as_of - timedelta(days=1),
+                value=Decimal("4.25"),
+                currency=today.currency,
+                source=today.source,
+            )
+        )
+        db.commit()
+        newest = today.as_of
+    pip = _pip(signed_in)
+    price = pip["price"]
+    assert price["as_of"] == newest.isoformat() and price["amount"] == "5"
+    assert set(price) == {"amount", "currency", "reason", "source", "as_of"}
+    assert "4.25" not in json.dumps(pip)  # no earlier price anywhere in the tower
+    assert not [k for k in pip if MOVE_KEYS.search(k)]
+    assert not [k for k in price if MOVE_KEYS.search(k)]
+    assert not MOVE_WORDS.search(json.dumps(price))
+
+
+def _pip_in_usd(factory: sessionmaker[Session]) -> None:
+    """PIP's price and statement in USD; the other 29 stay in COIN, so two price currencies appear."""
+    cid = _pip_id(factory)
+    with factory() as db:
+        db.execute(
+            update(PricePoint)
+            .where(PricePoint.company_id == cid)
+            .values(currency="USD")
+        )
+        db.execute(
+            update(FinancialFact)
+            .where(FinancialFact.company_id == cid, FinancialFact.currency.is_not(None))
+            .values(currency="USD")
+        )
+        db.commit()
+
+
+def _rate(factory: sessionmaker[Session], age_days: int, base: str = "USD") -> None:
+    with factory() as db:
+        db.add(
+            FxRate(
+                as_of=TOWN_DAY - timedelta(days=age_days),
+                base=base,
+                quote="NOK",
+                rate=Decimal("10.9"),
+                source="made-up rates",
+                fetched_at=datetime(2026, 12, 1, 18, 30, tzinfo=UTC),
+            )
+        )
+        db.commit()
+
+
+def test_s405_ac13_one_currency_town_is_sized_with_no_rate(
+    signed_in: TestClient,
+) -> None:
+    towers = signed_in.get("/api/world").json()["towers"]
+    sized = [t for t in towers if t["size"]["value"] != "unknown"]
+    assert sized  # COIN only, no stored rate: sized
+    assert not any("exchange rate" in (t["size"].get("reason") or "") for t in towers)
+
+
+def test_s405_ac13_two_currencies_rate_five_days_sizes_six_does_not(
+    signed_in: TestClient, factory: sessionmaker[Session]
+) -> None:
+    _pip_in_usd(factory)
+    none = _pip(signed_in)["size"]
+    assert (none["value"], none["reason"]) == ("unknown", "no exchange rate for USD")
+    _rate(factory, 6)
+    six = _pip(signed_in)["size"]
+    assert six["reason"] == "no exchange rate for USD"
+    _rate(factory, 5)
+    # two price currencies: the 29 COIN towers need a rate too, or only PIP is priced ("too few prices")
+    _rate(factory, 0, "COIN")
+    five = _pip(signed_in)["size"]
+    assert five["value"] != "unknown" and five["reason"].startswith(
+        "share of the priced total"
+    )
+
+
+def test_s405_ac13_rates_add_no_more_than_the_query_budget(
+    signed_in: TestClient, factory: sessionmaker[Session]
+) -> None:
+    _pip_in_usd(factory)
+    _rate(factory, 0)
+    r = signed_in.get("/api/world")
+    assert r.status_code == 200
+    queries = int(r.headers["x-db-queries"])
+    assert 1 <= queries <= 15, queries

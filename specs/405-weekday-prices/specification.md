@@ -141,7 +141,7 @@ Owner currency: NOK (log 1). Price day: the Oslo run date. Trading date: the sou
 
 - Rules 1, 2, 7, 8, 9; ET-3, ET-4, ET-7, ET-8, ET-10, ET-13.
 - Needs S404, S401, S501. The job ends before S403's 21:00 UTC frame.
-- S401 rev 3 lands in S405-T4: its two-currency-unknown criterion retired, a new one added (AC13). This PR changes no S401 file.
+- S401 rev 3 lands in S405-T4: its two-currency criterion retired, a new one added (AC13). This PR changes no S401 file.
 
 ## Checks every spec answers
 
@@ -165,6 +165,7 @@ Owner currency: NOK (log 1). Price day: the Oslo run date. Trading date: the sou
 | 3 | 2026-12-18 | Sizes across two currencies? | Recommended: convert with stored FX; no rate, size unknown | open: Faiz (spec PR) | AC13 |
 | 4 | 2026-12-18 | Unknown ticker, rerun keys, retry? | One empty symbol: unknown; whole call fails: outage. Keys as AC1. Once at 19:30 | sources | AC1, AC4, AC5, AC14 |
 | 5 | 2026-12-18 | Rate age and checks; register timing; long holiday? | S501's 5 days, own size only, finite, NOK per USD at least 1, currency checked before conversion; S405-T2; Asleep | plan gate | AC10, AC13, AC15, states |
+| 6 | 2026-12-20 | One price currency (COIN town, USD-only)? | Shares are ratios: one currency, no rate; two or more, convert to NOK, no rate unpriced | main session, for Faiz | AC13 |
 
 ## Revisions
 
