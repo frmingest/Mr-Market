@@ -8,9 +8,10 @@ One task is one branch and one PR against `main`. It starts with its failing tes
 A box is ticked in the task's own PR. No task edits `ci.yml` or `.claude/`.
 
 - [ ] S311-T1 Space makes the hero jump (S311-AC1, S311-AC2, S311-AC3, S311-AC4, S311-AC5, S311-AC6, S311-AC7) · after: none · 4 h · world-builder
-  - Height in the mover, `resetMover` (plan decisions 1, 2, 7); Space in the keys and `ownsSpace` (3, 4).
-  - Camera focus, the lifted inner group, the hook's `height()` (5, 6, 8); the canvas name (9).
-  - e2e `journeys/jump.spec.ts`: Space lifts and lands the hero; Space on a focused button does not.
+  - Height in the mover, `resetMover` and `land` (plan decisions 1, 2, 7); Space in the keys and `ownsSpace` (3, 4).
+  - Camera focus, the lifted inner group, the hook's `height()` (5, 6, 8); the canvas name and the words snapshot (9).
+  - S306 rev 3 retires AC5; its tests move to S311-AC6 (11).
+  - e2e `journeys/jump.spec.ts`: Space lifts and lands the hero; Space on a focused button presses it instead; the canvas name on both tiers.
 - [ ] S311-T2 Faiz jumps round the yard (S311-AC8) · manual, no code PR, exempt from the 1 to 4 h rule · after: T1, deploy · 0.25 h
   - Faiz's look-and-judge line in `evidence.md`.
 

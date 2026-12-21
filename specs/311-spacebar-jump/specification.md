@@ -25,7 +25,7 @@ them. The phone has no jump.
 - **Given** the hero on the ground
 - **When** a jump starts
 - **Then** its upward speed is 8.5 m/s and falls by 25 m/s every second, in fixed 1/60 s steps (speed first, then
-  height): the feet are highest at step 20, 1.375 m up, and are back at exactly 0 on step 40; never below 0
+  height): the feet are highest at step 20, 1.375 m up, and are back on the ground on step 40, the first step at or below it, where the height is set to exactly 0; never below 0
 - Test level: unit
 
 ### S311-AC2 (US1): when Space jumps
@@ -47,10 +47,12 @@ them. The phone has no jump.
 
 ### S311-AC4 (US2): Space stays with what has focus
 
-- **Given** focus on a button, a link or a text field, or anywhere inside an open card or panel
+- **Given** focus on a button, a link or a text field, or anywhere inside an open dialog (the tower card, the weigh
+  panel, the four days, the "What changed?" card, the upload's question)
 - **When** the player presses Space
-- **Then** the hero does not jump and Space does its usual job there; Space with Ctrl, Alt or Cmd does not jump;
-  anywhere else Space jumps and the page does not scroll; S310-AC9's release rules cover Space, and a jump
+- **Then** the hero does not jump and Space does its usual job there (a focused button is still pressed, also when
+  closing a card put the focus back on it); Space with Ctrl, Alt or Cmd does not jump; anywhere else in the yard,
+  the guide line's box included, Space jumps and its scroll is stopped; S310-AC9's release rules cover Space, and a jump
   already begun finishes its arc
 - Test level: unit, e2e
 
@@ -71,24 +73,25 @@ them. The phone has no jump.
   the phone's name does not mention Space; the words pass the words lint
 - Test level: unit (words), e2e
 
-### S311-AC7 (US1): every visit starts on the ground
+### S311-AC7 (US1): coming back finds the hero on the ground
 
 - **Given** the hero in the air
-- **When** the player leaves the yard and comes back
-- **Then** the hero stands on the ground at the start, with no jump under way
+- **When** the player opens the Plain view and comes back, or opens the yard afresh
+- **Then** the hero stands on the ground with no jump under way: at the spot it left after the Plain view, at the
+  start on a fresh visit
 - Test level: unit
 
 ### S311-AC8 [manual] (US1): it feels like Aladdin's jump
 
 - **Given** the deployed app on a desktop
 - **When** Faiz jumps standing, walking, running and against a tower
-- **Then** it feels like Aladdin's jump
+- **Then** it feels like Aladdin's jump, the camera rises with the hero, and the shadow stays on the ground
 - Who looks: Faiz at look-and-judge
 
 ## What this replaces
 
 Decision D-066 replaces the "no jump" half of D-025. The "no jump" lines in S301's and S310's constraints and
-S310's out of scope give way to this spec. No criterion of theirs changes.
+S310's out of scope give way to this spec. AC6 replaces S306-AC5, which the task PR retires in S306's own spec.
 
 ## States that are easy to forget
 
@@ -140,8 +143,9 @@ S310's out of scope give way to this spec. No criterion of theirs changes.
 | 1 | 2026-12-21 | Reverse "no jump in v1"? | Yes: "can you add jumping with spacebar" | Faiz, project chat | all; decision #340 |
 | 2 | 2026-12-21 | Can the hero land on or clear low boxes? | No: things block at every height, so nobody ends up on a keep or outside the yard | open: Faiz confirms at spec PR | AC3 |
 | 3 | 2026-12-21 | A jump button on the phone? | No: he asked for the spacebar | open: Faiz confirms at spec PR | AC6 |
-| 4 | 2026-12-21 | Name it in the on-screen hint? | No, as S306 did for Shift: the yard is over its 35 words. The canvas name says it | main session | AC6 |
+| 4 | 2026-12-21 | Name it in the on-screen hint? | No, as S306 did for Shift: the yard is over its 35 words. The canvas name says it, an accepted exception to player-experience rule 14 | main session | AC6 |
 | 5 | 2026-12-21 | Does the camera bob under reduced motion? | No, it stays level | main session | AC5 |
+| 6 | 2026-12-21 | After a card closes, focus sits on the button that opened it. Does Space press it or jump? | Press it; a click on the yard gives Space back to the jump. Keyboard players need this | open: Faiz confirms at spec PR | AC4 |
 
 ## Revisions
 
