@@ -25,7 +25,8 @@ them. The phone has no jump.
 - **Given** the hero on the ground
 - **When** a jump starts
 - **Then** its upward speed is 8.5 m/s and falls by 25 m/s every second, in fixed 1/60 s steps (speed first, then
-  height): the feet are highest at step 20, 1.375 m up, and are back on the ground on step 40, the first step at or below it, where the height is set to exactly 0; never below 0
+  height): the feet are highest at step 20, 1.375 m up, and are back on the ground on step 40, the first step at or below it, where the height is set to exactly 0;
+  never below 0
 - Test level: unit
 
 ### S311-AC2 (US1): when Space jumps

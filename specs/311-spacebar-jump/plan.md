@@ -31,7 +31,7 @@ Aladdin source at `7ced1af`, in `frontend/src/game3d/`: `movement.ts` (`JUMP_SPE
 | 7 | `mover.ts` gains pure `resetMover(m, x, z)`, used by `resetShared`, and `land(m)` (`y`, `vy` to 0), called when the Walker unmounts (the Plain view) | Reset the spot too | The Plain view keeps the hero's spot | C8 |
 | 8 | Test hook gains `height()`: metres, null if not finite. `position()` keeps its shape | `y` in `position()` | Existing tests compare the whole object | 3D 34 |
 | 9 | Words: `jumpHintDesktop` "Press Space to jump." in `data/words/shell.ts`, last in the desktop canvas name only | Visible hint | Spec, question 4 | 3D 38, PX 14 |
-| 10 | D-066 in `specs/decisions.md` and the new text of 3D standard rule 29 ride the spec PR | In the task PR | The rule must allow the jump before code starts | C11 |
+| 10 | D-066 in `specs/decisions.md` rides the spec PR. S311-T1 rewrites 3D standard rule 29 to match: "no jump" goes; a jump only changes height, obstacles block at every height, the hero always lands on the ground | Both in the spec PR | The PR check lets a spec PR change only `specs/` | C11 |
 | 11 | S311-T1 revises S306 (rev 3): AC5 retired, replaced by S311-AC6. Its tests move to the new ID: `words.test.ts`, `e2e/journeys/run.spec.ts`, and the name pattern in `e2e/journeys/access.spec.ts`; `words.snapshot.txt` follows | Retire in the spec PR | `main`'s tests would name a retired ID | C3, C11 |
 
 ## Data and API
