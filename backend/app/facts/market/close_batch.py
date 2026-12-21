@@ -53,7 +53,9 @@ class Bar:
 class Verdict:
     priced: list[str] = field(default_factory=list)
     unknown: list[str] = field(default_factory=list)
-    refused: list[str] = field(default_factory=list)  # counted, never stored (decision 6)
+    refused: list[str] = field(
+        default_factory=list
+    )  # counted, never stored (decision 6)
     failed: list[str] = field(default_factory=list)
     error_counts: dict[str, int] = field(default_factory=dict)
     outage: bool = False

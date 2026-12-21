@@ -21,7 +21,9 @@ depends_on: str | Sequence[str] | None = None
 
 def upgrade() -> None:
     with op.batch_alter_table("price_points") as batch:
-        batch.add_column(sa.Column("fetched_at", sa.DateTime(timezone=True), nullable=True))
+        batch.add_column(
+            sa.Column("fetched_at", sa.DateTime(timezone=True), nullable=True)
+        )
     op.create_table(
         "fx_rates",
         sa.Column("id", GUID(), primary_key=True),

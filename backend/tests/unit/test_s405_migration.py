@@ -33,16 +33,35 @@ def test_s405_ac1_migration_0005_up_down_up(cfg: Config) -> None:
     cols = {c["name"]: c["nullable"] for c in i.get_columns("price_points")}
     assert cols["fetched_at"] is True
     assert {c["name"] for c in i.get_columns("fx_rates")} == {
-        "id", "as_of", "base", "quote", "rate", "source", "fetched_at",
+        "id",
+        "as_of",
+        "base",
+        "quote",
+        "rate",
+        "source",
+        "fetched_at",
     }
     assert {c["name"] for c in i.get_columns("job_runs")} == {
-        "id", "job", "day", "slot", "started_at", "finished_at", "outcome", "counts",
+        "id",
+        "job",
+        "day",
+        "slot",
+        "started_at",
+        "finished_at",
+        "outcome",
+        "counts",
     }
-    uq = {tuple(u["column_names"]) for t in ("fx_rates", "job_runs") for u in i.get_unique_constraints(t)}
+    uq = {
+        tuple(u["column_names"])
+        for t in ("fx_rates", "job_runs")
+        for u in i.get_unique_constraints(t)
+    }
     assert ("as_of", "base", "quote") in uq and ("job", "day", "slot") in uq
     command.downgrade(cfg, "0004")
     i = insp()
-    assert "fx_rates" not in i.get_table_names() and "job_runs" not in i.get_table_names()
+    assert (
+        "fx_rates" not in i.get_table_names() and "job_runs" not in i.get_table_names()
+    )
     assert "fetched_at" not in {c["name"] for c in i.get_columns("price_points")}
     command.upgrade(cfg, "head")
     assert "fx_rates" in insp().get_table_names()

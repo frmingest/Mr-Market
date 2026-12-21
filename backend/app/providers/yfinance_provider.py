@@ -126,11 +126,15 @@ def _session_end(bar_date: date, ts: object, meta: object) -> datetime | None:
         return None
     tz = getattr(ts, "tzinfo", None)
     end_dt = datetime.fromtimestamp(end, timezone.utc)
-    local = end_dt.astimezone(tz).date() if tz else end_dt.date()  # no direct pandas import
+    local = (
+        end_dt.astimezone(tz).date() if tz else end_dt.date()
+    )  # no direct pandas import
     if local == bar_date:
         return end_dt
     if local > bar_date and isinstance(start, (int, float)):
-        return datetime.fromtimestamp(start, timezone.utc)  # a newer session started: this one ended
+        return datetime.fromtimestamp(
+            start, timezone.utc
+        )  # a newer session started: this one ended
     return None
 
 
@@ -279,7 +283,9 @@ class YFinanceMarketDataProvider(MarketDataProvider):
         for symbol in symbols:
             try:
                 yf_ticker = self._ticker(symbol)
-                history = yf_ticker.history(period="5d", interval="1d", auto_adjust=False)
+                history = yf_ticker.history(
+                    period="5d", interval="1d", auto_adjust=False
+                )
                 if history is None or history.empty:
                     out[symbol] = Empty()
                     continue
@@ -288,7 +294,9 @@ class YFinanceMarketDataProvider(MarketDataProvider):
                 except Exception:  # noqa: BLE001 - metadata is best-effort; no end means the bar is dropped
                     meta = None
                 bars, _ = _bars_from_history(history, meta)
-                if not bars:  # rows came back but every close was refused: counted, not unknown
+                if (
+                    not bars
+                ):  # rows came back but every close was refused: counted, not unknown
                     out[symbol] = Refused()
                     continue
                 bar = last_closed_bar(bars, now)

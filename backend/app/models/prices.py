@@ -31,7 +31,9 @@ class FxRate(Base):
     quote: Mapped[str] = mapped_column(String(3), nullable=False)
     rate: Mapped[Decimal] = mapped_column(Numeric(28, 10), nullable=False)
     source: Mapped[str] = mapped_column(String(100), nullable=False)
-    fetched_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    fetched_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
 
 
 class JobRun(Base):
@@ -46,7 +48,9 @@ class JobRun(Base):
     job: Mapped[str] = mapped_column(String(50), nullable=False)
     day: Mapped[date] = mapped_column(Date, nullable=False)
     slot: Mapped[str] = mapped_column(String(20), nullable=False)
-    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    started_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     outcome: Mapped[str] = mapped_column(String(20), nullable=False)
     counts: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)

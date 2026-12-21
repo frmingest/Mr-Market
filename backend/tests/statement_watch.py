@@ -56,5 +56,6 @@ class StatementWatcher:
     def __exit__(self, *_: object) -> None:
         event.remove(self.engine, "before_cursor_execute", self._before)
 
+
 # S405: the price job's own tables. Written by the job only; not part of the world or frame watch.
 PRICE_TABLES = _MODEL_PRICE_TABLES  # one source: the model
