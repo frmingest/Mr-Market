@@ -78,7 +78,7 @@ class CompanyIn(_Strict):
     name: str = Field(min_length=1)
     ticker: str = Field(min_length=1)
     sector: str | None = None  # None: sector not stored
-    instrument_type: str
+    instrument_type: str | None  # None: type unknown, never "stock"
     statement: StatementIn | None = None  # None: no statement stored
     position: PositionIn
     worth_range: WorthRangeIn | None = None  # None: no worth range

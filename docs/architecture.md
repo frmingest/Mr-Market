@@ -139,7 +139,7 @@ erDiagram
 |---|---|---|
 | Owner | `sessions`, `player_progress` | M0, M1 |
 | World facts (S401-T4) | `companies`, `accounts`, `position_snapshots`, `positions`, `price_points`, `financial_facts`, `worth_ranges`: the seven `WORLD_TABLES`. `GET /api/world` only reads them; a test watcher fails any write that names one (S901's session bookkeeping is excluded) | M1 |
-| Holdings | `companies` (ticker, exchange, name, sector, instrument type, currency), `accounts` (name and cash, no account number), `position_snapshots` (file hash, not the file), `positions` (**quantity only**: no cost basis, acquired date or notes; value is price times quantity, computed in code; settled with Compliance, round 2) | M1 |
+| Holdings | `companies` (ticker, ISIN, exchange, price symbol, name, sector, instrument type, currency; ISIN, price symbol and instrument type are NULL when unknown, S404-T1, migration 0004), `accounts` (name, cash and its currency, both NULL when unknown; no account number), `position_snapshots` (file hash, not the file), `positions` (**quantity only**: no cost basis, acquired date or notes; value is price times quantity, computed in code; settled with Compliance, round 2) | M1 |
 | Facts | `price_points`, `fx_points`, `share_counts`, `splits`, `rate_points`, `filings` (source URL, hash), `financial_facts` | M1 |
 | Records | `journal_entries`, `forecasts` (append-only), `tripwires`, `tripwire_checks`, `storm_drills`, `watchlist_items`, `catalogue_tickers` | M1 |
 | Ops | `job_runs` | M0 |
