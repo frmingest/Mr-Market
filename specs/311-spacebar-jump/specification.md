@@ -61,7 +61,8 @@ them. The phone has no jump.
 
 - **Given** a jump
 - **When** frames pass
-- **Then** the camera's focus rises and falls with the hero and the camera eases to it (S310-AC8); under reduced
+- **Then** the hero's height is drawn gliding between the fixed steps, as S310-AC12 draws its spot, so the view does
+  not shake; the camera's focus rises and falls with the drawn hero and the camera eases to it (S310-AC8); under reduced
   motion, or an unknown preference, the camera stays level and only the hero moves; a phone-tier blob shadow
   stays on the ground
 - Test level: unit
@@ -113,7 +114,7 @@ S310's out of scope give way to this spec. AC6 replaces S306-AC5, which the task
 
 ## Dependencies
 
-- **S310**: the mover, the keys and the camera, all on `main`.
+- **S310**: the mover, the keys and the camera, on `main`; and S310-AC12, the evenly drawn hero, in PR #345.
 
 ## Checks every spec answers
 
