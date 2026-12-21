@@ -2,7 +2,7 @@ import { FAKE_API } from "../../playwright.auth";
 import { expect, figureAt, test, viewOf } from "../support/fixtures";
 
 /**
- * S304-AC4, AC5, AC7 and S308-AC1 (the start view) on desktop, by keys alone (the wheel button is S304-T4). The view and the walk are read
+ * S310-AC5, AC6, AC7 and S304-AC4 on desktop, by keys and the wheel. The view (radians and metres) and the walk are read
  * from the hook, never from pixels; the hook is read-only, so the test turns the view the way a player does.
  */
 
@@ -11,42 +11,43 @@ test.beforeEach(({ isMobile }) => {
   test.skip(isMobile, "desktop keys; the phone's view is S304-T5");
 });
 
-test("S308-AC1: a fresh visit starts behind the hero at 20 degrees and 1.2 times the fit distance", async ({ page, taps }) => {
+const START = { yaw: 0, pitch: 0.45, distance: 7 };
+
+test("S310-AC7: a visit starts behind the hero at 0.45 rad and 7 m, and a reload starts there again", async ({ page, taps }) => {
   await taps.coldLoad("/");
-  expect(await viewOf(page)).toEqual({ yaw: 0, pitch: 20, zoom: 1.2 });
+  expect(await viewOf(page)).toEqual(START);
   await page.keyboard.down("KeyQ");
-  await expect.poll(async () => (await viewOf(page))?.yaw ?? 0, { message: "Q turns the view" }).toBeGreaterThan(20);
+  await expect.poll(async () => (await viewOf(page))?.yaw ?? 0, { message: "Q turns the view" }).toBeGreaterThan(0.3);
   await page.keyboard.up("KeyQ");
   await page.reload();
-  await expect.poll(async () => await viewOf(page), { message: "a reload starts behind the hero again" }).toEqual({ yaw: 0, pitch: 20, zoom: 1.2 });
+  await expect.poll(async () => await viewOf(page), { message: "a reload starts behind the hero again" }).toEqual(START);
 });
 
-test("S304-AC5: Q and E turn, R and F tilt within 20 to 70, and the view stays when the key is let go", async ({ page, taps }) => {
+test("S310-AC5: Q and E turn, R and F tilt within -1.4 to 1.25, and the view stays when the key is let go", async ({ page, taps }) => {
   await taps.coldLoad("/");
   await page.keyboard.down("KeyE");
-  await expect.poll(async () => (await viewOf(page))?.yaw ?? 0, { message: "E turns the view right" }).toBeLessThan(-30);
+  await expect.poll(async () => (await viewOf(page))?.yaw ?? 0, { message: "E turns the view right" }).toBeLessThan(-0.5);
   await page.keyboard.up("KeyE");
   const held = (await viewOf(page))!;
   await page.waitForTimeout(300);
   expect((await viewOf(page))!.yaw, "no glide after release").toBe(held.yaw);
 
-  // The start view is already at the lowest tilt (S308-AC1): raise it to the top, then lower it back.
   await page.keyboard.down("KeyR");
-  await expect.poll(async () => (await viewOf(page))?.pitch ?? 0, { message: "R raises the camera to 70" }).toBe(70);
+  await expect.poll(async () => (await viewOf(page))?.pitch ?? 0, { message: "R raises the camera to 1.25" }).toBe(1.25);
   await page.keyboard.up("KeyR");
   await page.keyboard.down("KeyF");
-  await expect.poll(async () => (await viewOf(page))?.pitch ?? 0, { message: "F lowers the camera to 20" }).toBe(20);
+  await expect.poll(async () => (await viewOf(page))?.pitch ?? 0, { message: "F tilts the view up to -1.4", timeout: 15_000 }).toBe(-1.4);
   await page.keyboard.up("KeyF");
   expect(await page.evaluate(() => window.scrollY), "the page does not scroll").toBe(0);
 });
 
-test("S304-AC7: + and - move the camera between 0.6 and 1.6 times the fit distance", async ({ page, taps }) => {
+test("S310-AC6: + and - move the camera between 3 and 11 m", async ({ page, taps }) => {
   await taps.coldLoad("/");
   await page.keyboard.down("Minus");
-  await expect.poll(async () => (await viewOf(page))?.zoom ?? 0, { message: "- steps back to 1.6" }).toBe(1.6);
+  await expect.poll(async () => (await viewOf(page))?.distance ?? 0, { message: "- steps back to 11" }).toBe(11);
   await page.keyboard.up("Minus");
   await page.keyboard.down("Equal");
-  await expect.poll(async () => (await viewOf(page))?.zoom ?? 0, { message: "+ comes closer to 0.6" }).toBe(0.6);
+  await expect.poll(async () => (await viewOf(page))?.distance ?? 0, { message: "+ comes closer to 3" }).toBe(3);
   await page.keyboard.up("Equal");
 });
 
@@ -54,9 +55,9 @@ test("S304-AC4: after turning the view, up walks away from the camera", async ({
   await taps.coldLoad("/");
   // A quarter turn right: the camera swings to the hero's -x side, so away from it is +x.
   await page.keyboard.down("KeyE");
-  await expect.poll(async () => (await viewOf(page))?.yaw ?? 0, { message: "E turns the view a quarter" }).toBeLessThan(-80);
+  await expect.poll(async () => (await viewOf(page))?.yaw ?? 0, { message: "E turns the view a quarter" }).toBeLessThan(-1.4);
   await page.keyboard.up("KeyE");
-  const yaw = ((await viewOf(page))!.yaw * Math.PI) / 180;
+  const yaw = (await viewOf(page))!.yaw;
   const start = (await figureAt(page))!;
   await page.keyboard.down("ArrowUp");
   await expect
@@ -81,49 +82,16 @@ async function canvasMiddle(page: import("@playwright/test").Page): Promise<{ x:
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-test.describe("desktop at 720 x 450", () => {
-  // Same 16:10 shape as 1440 x 900, a quarter of the pixels: software WebGL on the CI runner pays per pixel, and with
-  // the town in the start view (S308-AC1) this drag test ran past 90 s at full size.
-  test.use({ viewport: { width: 720, height: 450 } });
-  test("S304-AC5: holding the wheel button and dragging turns and tilts the view; the page does not scroll", async ({ page, taps }) => {
-    await taps.coldLoad("/");
-    const m = await canvasMiddle(page);
-    await page.mouse.move(m.x, m.y);
-    await page.mouse.down({ button: "middle" });
-    await page.mouse.move(m.x + 100, m.y, { steps: 5 });
-    await expect.poll(async () => (await viewOf(page))?.yaw ?? 0, { message: "a drag right swings the camera left: yaw -30" }).toBeCloseTo(-30, 5);
-    await page.mouse.move(m.x + 100, m.y + 50, { steps: 5 });
-    await expect.poll(async () => (await viewOf(page))?.pitch ?? 0, { message: "a drag down raises the camera: pitch 30" }).toBeCloseTo(30, 5);
-    // And back the other way: left and up undo it.
-    await page.mouse.move(m.x, m.y, { steps: 5 });
-    await expect.poll(async () => await viewOf(page), { message: "a drag left and up turns and tilts back" }).toEqual(
-      expect.objectContaining({ pitch: expect.closeTo(20, 5), yaw: expect.closeTo(0, 5) }),
-    );
-    await page.mouse.up({ button: "middle" });
-    const held = (await viewOf(page))!;
-
-    // Released: moving the mouse no longer turns the view, and it stays where it was left.
-    await page.mouse.move(m.x - 200, m.y - 100, { steps: 5 });
-    await page.waitForTimeout(200);
-    expect(await viewOf(page), "the view stays where it was left").toEqual(held);
-    expect(await page.evaluate(() => [window.scrollX, window.scrollY]), "the page does not scroll").toEqual([0, 0]);
-
-    // A plain left drag is not the view's.
-    await page.mouse.down();
-    await page.mouse.move(m.x + 100, m.y, { steps: 5 });
-    await page.mouse.up();
-    expect(await viewOf(page)).toEqual(held);
-  });
-});
-
-test("S304-AC7: scrolling the wheel comes closer (up) or steps back (down), and the page does not scroll", async ({ page, taps }) => {
+test("S310-AC6: a wheel notch moves the camera 0.8 m whatever its size, within 3 to 11, and the page does not scroll", async ({ page, taps }) => {
   await taps.coldLoad("/");
   const m = await canvasMiddle(page);
   await page.mouse.move(m.x, m.y);
   await page.mouse.wheel(0, -100);
-  await expect.poll(async () => (await viewOf(page))?.zoom ?? 1, { message: "scroll up comes closer by 10 % from the start view's 1.2" }).toBeCloseTo(1.2 / 1.1, 5);
-  await page.mouse.wheel(0, 5000);
-  await expect.poll(async () => (await viewOf(page))?.zoom ?? 1, { message: "a long scroll down stops at 1.6" }).toBe(1.6);
+  await expect.poll(async () => (await viewOf(page))?.distance ?? 0, { message: "a notch up comes 0.8 m closer" }).toBeCloseTo(6.2, 5);
+  await page.mouse.wheel(0, -1);
+  await expect.poll(async () => (await viewOf(page))?.distance ?? 0, { message: "a tiny notch moves the same 0.8 m" }).toBeCloseTo(5.4, 5);
+  for (let i = 0; i < 10; i++) await page.mouse.wheel(0, 5000);
+  await expect.poll(async () => (await viewOf(page))?.distance ?? 0, { message: "notches down stop at 11" }).toBe(11);
   expect(await page.evaluate(() => [window.scrollX, window.scrollY]), "the page does not scroll").toEqual([0, 0]);
 });
 

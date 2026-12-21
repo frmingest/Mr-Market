@@ -14,7 +14,7 @@ export function reducedMotion(): boolean | undefined {
   return typeof window.matchMedia === "function" ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : undefined;
 }
 
-/** The screen's width over height, read once per visit for the start view (S308-AC1); 1 when unknown. */
+/** The screen's width over height, read once per visit for the start distance (S310-AC7); 1 when unknown. */
 export function screenAspect(): number {
   return typeof window !== "undefined" && window.innerHeight > 0 ? window.innerWidth / window.innerHeight : 1;
 }
@@ -80,7 +80,7 @@ export function installTestHook(): Promise<void> {
           return r.known ? { draws: r.draws, triangles: r.triangles } : null;
         },
         position: () => ({ x: shared.mover.x, z: shared.mover.z }),
-        view: () => ({ yaw: shared.view.yaw, pitch: shared.view.pitch, zoom: shared.view.zoom }),
+        view: () => ({ yaw: shared.view.yaw, pitch: shared.view.pitch, distance: shared.view.distance }),
         activeLoops: () => shared.loops.count(),
         towerCount: () => shared.towerCount,
         models: () => shared.models.state(),

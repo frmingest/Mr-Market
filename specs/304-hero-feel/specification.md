@@ -40,30 +40,11 @@ follows the view.
 - **Then** the hero walks away from the camera; right walks to the screen's right
 - Test level: unit, e2e (position from the hook)
 
-### S304-AC5 (US2): turn the view with the mouse wheel button
+### S304-AC5 (US2): retired in rev 4, replaced by S310-AC5 (keys turn the view as in Aladdin; the mouse look is S310-AC3)
 
-- **Given** the yard on a desktop
-- **When** the player holds the middle mouse button (the wheel) and drags
-- **Then** a drag to the right swings the camera left round the hero (the yard turns with the mouse); a drag down
-  raises the camera, tilting from 20 to 70 degrees above the ground; the page does not scroll; the view stays on release
-- **And** keys alone do the same (3D standard rule 34): Q and E turn left and right at 90 degrees a second, R and F
-  tilt up and down at 45
-- Test level: unit, e2e
+### S304-AC6 (US2): retired in rev 4, replaced by S310-AC5 (a finger turns the view while the stick walks)
 
-### S304-AC6 (US2): turn the view on a phone
-
-- **Given** a touch screen, either tier
-- **When** one finger drags the yard, anywhere but the stick or a button
-- **Then** the view turns and tilts as in AC5, and the stick keeps walking under another finger at the same time
-- Test level: e2e (390 x 844, touch)
-
-### S304-AC7 (US2): come closer and step back
-
-- **Given** the yard
-- **When** the player scrolls the wheel (up comes closer), presses + or - (main or number keys), or pinches
-- **Then** the camera moves between 0.6 and 1.6 times S301's fit distance; the hero stays mid-frame, in portrait too;
-  the page does not scroll or zoom
-- Test level: unit, e2e
+### S304-AC7 (US2): retired in rev 4, replaced by S310-AC6 (the wheel steps 0.8 m, 3 to 11 m)
 
 ### S304-AC8 (US2): retired in rev 2, replaced by S308-AC1 (the start view looks out over the town)
 
@@ -104,7 +85,7 @@ follows the view.
 | Unknown data | Not applicable: no fact shown |
 | Error or offline | S310-AC1 (was AC1, AC2): a failed hero model leaves the shape, which moves the same |
 | First visit and return visit | S308-AC1 (was AC8) |
-| Phone, portrait | AC6, AC7, AC11 |
+| Phone, portrait | S310-AC5, S310-AC7 (were AC6, AC7), AC11 |
 | Reduced motion | AC9 |
 | Screen reader | AC10 (the hint joins the canvas name) |
 
@@ -162,3 +143,4 @@ follows the view.
 | 1 | 2026-12-11 | First version | AC1 to AC12 added | the spec PR |
 | 2 | 2026-12-15 | The start view looks out over the town (S308) | AC8 retired | S308-T1's |
 | 3 | 2026-12-20 | Moves as in Aladdin, no weight (S310) | AC1, AC2 retired | S310-T1's |
+| 4 | 2026-12-20 | The view and camera as in Aladdin (S310) | AC5 to AC7 retired | S310-T2's |

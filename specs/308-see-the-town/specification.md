@@ -33,17 +33,7 @@ off, not only as a gap. Nothing new is shown and nothing is stored.
 
 ## Acceptance criteria
 
-### S308-AC1 (US1): the start view looks out over the town
-
-- **Given** a fresh visit to the yard on a wide screen (width over height 1 or more) or a tall one (under 1)
-- **When** it opens
-- **Then** the view stands behind the hero (turn 0) at S304's lowest tilt, 20 degrees above the ground; its distance
-  is 1.2 times S301's fit distance on a wide screen and 0.7 times on a tall one; the hero's feet are at the frame's centre
-- **And** the front-row tower place nearest the spawn's line (x 1.4 m, z -8.6 m in S302's layout) shows a 6 m keep
-  whole: its foot and its top both sit between 2 % and 98 % of the frame's height, at 1440 by 900 and at 390 by 844;
-  nothing is stored, and the player can still tilt, turn and zoom as S304 lets them
-- **And** this replaces S304-AC8's start view (50 degrees, fit distance)
-- Test level: unit, e2e
+### S308-AC1 (US1): retired in rev 2, replaced by S310-AC7 (every visit starts as in Aladdin)
 
 ### S308-AC2 (US2): haze thins toward its top
 
@@ -82,11 +72,11 @@ off, not only as a gap. Nothing new is shown and nothing is stored.
 
 | State | Covered by |
 |---|---|
-| Empty (no towers) | AC1: the same start view over an empty yard; AC4 |
+| Empty (no towers) | S310-AC7 (was AC1): the same start view over an empty yard; AC4 |
 | Unknown data | AC2: fog stays haze in its place, still never a keep |
 | Error or offline | Not applicable: no file is loaded; a failed world answer draws no towers, as now |
-| First visit and return visit | AC1: every visit opens with the same start view; nothing stored |
-| Phone, portrait | AC1 (tall screen distance), AC4 (phone caps) |
+| First visit and return visit | S310-AC7 (was AC1): every visit opens with the same start view; nothing stored |
+| Phone, portrait | S310-AC7 (was AC1: tall screen distance), AC4 (phone caps) |
 | Reduced motion | Not applicable: nothing new moves; the lean is fixed |
 | Screen reader | Not applicable: no words change; the Plain view is unchanged |
 
@@ -141,3 +131,4 @@ off, not only as a gap. Nothing new is shown and nothing is stored.
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-15 | First version | AC1 to AC5 added | the spec PR |
+| 2 | 2026-12-20 | The start view is Aladdin's (S310) | AC1 retired | S310-T2's |

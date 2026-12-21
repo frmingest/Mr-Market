@@ -1,14 +1,14 @@
-// The player's view round the hero (S304-AC5, AC7, AC9; S308-AC1 start view; S304 plan decision 5): turn (yaw), tilt (pitch) and
-// distance (zoom, a share of S301's fit distance). Pure and allocation free: every function writes into the view
-// it is given. Angles are in degrees. The view never glides: it changes only when input changes it (AC9).
+// The player's view round the hero, as in Aladdin (S310-AC4 to AC7, S304-AC9; S310 plan decision 4): an orbit of
+// turn (yaw) and tilt (pitch) in radians and a distance in metres. Pure and allocation free: every function writes
+// into the view it is given. The view never glides: it changes only when input changes it (S304-AC9).
 
 export interface View {
-  /** Degrees, in (-180, 180]. 0 stands behind the hero (+z); more turns the view left (the camera swings right). */
+  /** Radians, in (-pi, pi]. 0 stands behind the hero (+z); more turns the view left (the camera swings right). */
   yaw: number;
-  /** Degrees above the ground, PITCH_MIN to PITCH_MAX. */
+  /** Radians, PITCH_MIN to PITCH_MAX. Positive raises the camera; below CAMERA_PITCH_MIN only the aim lifts. */
   pitch: number;
-  /** Times S301's fit distance, ZOOM_MIN to ZOOM_MAX. */
-  zoom: number;
+  /** Metres from the hero's focus, DISTANCE_MIN to DISTANCE_MAX. */
+  distance: number;
 }
 
 export interface ViewKeys {
@@ -26,45 +26,51 @@ export interface ViewKeys {
   further: boolean;
 }
 
-export const PITCH_MIN = 20;
-export const PITCH_MAX = 70;
-export const ZOOM_MIN = 0.6;
-export const ZOOM_MAX = 1.6;
-/** A drag across turns the view by this many degrees per pixel; right swings the camera left (yaw falls). */
-export const DRAG_YAW_PER_PX = 0.3;
-/** A drag down raises the camera by this many degrees per pixel. */
-export const DRAG_PITCH_PER_PX = 0.2;
-/** Keys: degrees per second of turn and of tilt. */
-export const KEY_YAW_PER_S = 90;
-export const KEY_PITCH_PER_S = 45;
-/** Keys: the zoom changes by this factor each second. */
+const DEG = Math.PI / 180;
+
+// Source: Aladdin frontend/src/game3d/movement.ts and useOrbit.ts at 7ced1af (limits, wheel step, start).
+export const PITCH_MIN = -1.4;
+export const PITCH_MAX = 1.25;
+/** The lowest the camera itself goes, as an angle above the focus; the aim lifts below it (S310-AC4). */
+export const CAMERA_PITCH_MIN = 0.05;
+export const DISTANCE_MIN = 3;
+export const DISTANCE_MAX = 11;
+/** Each wheel notch moves the camera this many metres, whatever the notch's size (S310-AC6). */
+export const WHEEL_STEP_M = 0.8;
+export const START_YAW = 0;
+export const START_PITCH = 0.45;
+/** The start distance on a screen at least as wide as tall (S310-AC7). */
+export const START_DISTANCE = 7;
+
+// Mr Market's own: the phone's finger drag (S304's rates, in radians) and the view keys (3D standard rule 34).
+/** A finger drag across turns the view by this many radians a pixel; right swings the camera left (yaw falls). */
+export const DRAG_YAW_PER_PX = 0.3 * DEG;
+/** A finger drag down raises the camera by this many radians a pixel. */
+export const DRAG_PITCH_PER_PX = 0.2 * DEG;
+/** Keys: radians per second of turn (Q, E) and of tilt (R, F). */
+export const KEY_YAW_PER_S = Math.PI / 2;
+export const KEY_PITCH_PER_S = Math.PI / 4;
+/** Keys: the distance changes by this factor each second (+, -). */
 export const KEY_ZOOM_PER_S = 1.6;
-/** The wheel: each 100 px of scroll changes the zoom by 10 %; scrolling up (negative) comes closer. */
-export const WHEEL_STEP = 1.1;
 
 /**
- * The start view (S308-AC1, plan decision 1): behind the hero at the lowest tilt, so the town stands in the frame from
- * the first second. A wide screen (width over height 1 or more) starts a little further out than S301's fit, a tall
- * one closer, so its camera stays inside the yard wall. A bad aspect counts as wide. S301's own pitch, PITCH_DEG,
- * stays the framing when no view is given.
+ * The start distance for a screen of this width over height (S310-AC7, 3D standard rule 46): 7 m when at least as
+ * wide as tall; a taller screen starts 7 / aspect away, at most 11 m. A bad aspect counts as wide.
  */
-export const START_PITCH = 20;
-export const START_ZOOM_WIDE = 1.2;
-export const START_ZOOM_TALL = 0.7;
-
-export function startZoom(aspect: number): number {
-  return Number.isFinite(aspect) && aspect > 0 && aspect < 1 ? START_ZOOM_TALL : START_ZOOM_WIDE;
+export function startDistance(aspect: number): number {
+  if (!(Number.isFinite(aspect) && aspect > 0 && aspect < 1)) return START_DISTANCE;
+  return Math.min(DISTANCE_MAX, START_DISTANCE / aspect);
 }
 
 export function newView(aspect = 1): View {
-  return { yaw: 0, pitch: START_PITCH, zoom: startZoom(aspect) };
+  return { yaw: START_YAW, pitch: START_PITCH, distance: startDistance(aspect) };
 }
 
-/** Back to the start view for a screen of this aspect (S308-AC1). */
+/** Back to the start view for a screen of this aspect (S310-AC7). */
 export function resetView(v: View, aspect = 1): View {
-  v.yaw = 0;
+  v.yaw = START_YAW;
   v.pitch = START_PITCH;
-  v.zoom = startZoom(aspect);
+  v.distance = startDistance(aspect);
   return v;
 }
 
@@ -113,9 +119,10 @@ export function setViewKey(k: ViewKeys, code: string | undefined, on: boolean, t
 }
 
 function wrapYaw(a: number): number {
-  let r = a % 360;
-  if (r > 180) r -= 360;
-  else if (r <= -180) r += 360;
+  const TAU = Math.PI * 2;
+  let r = a % TAU;
+  if (r > Math.PI) r -= TAU;
+  else if (r <= -Math.PI) r += TAU;
   return r;
 }
 
@@ -123,45 +130,39 @@ function clamp(x: number, lo: number, hi: number): number {
   return x < lo ? lo : x > hi ? hi : x;
 }
 
-/** A pointer drag of `dx` (right) and `dy` (down) pixels. Non-finite input changes nothing. */
+function turn(v: View, dYaw: number, dPitch: number): View {
+  v.yaw = wrapYaw(v.yaw + dYaw);
+  v.pitch = clamp(v.pitch + dPitch, PITCH_MIN, PITCH_MAX);
+  return v;
+}
+
+/** A finger drag of `dx` (right) and `dy` (down) pixels (S310-AC5). Non-finite input changes nothing. */
 export function dragView(v: View, dx: number, dy: number): View {
   if (!Number.isFinite(dx) || !Number.isFinite(dy)) return v;
-  v.yaw = wrapYaw(v.yaw - dx * DRAG_YAW_PER_PX);
-  v.pitch = clamp(v.pitch + dy * DRAG_PITCH_PER_PX, PITCH_MIN, PITCH_MAX);
-  return v;
+  return turn(v, -dx * DRAG_YAW_PER_PX, dy * DRAG_PITCH_PER_PX);
 }
 
-/** Held view keys over `dt` seconds. No key held, or a bad time, changes nothing (AC9: no glide). */
+/** Held view keys over `dt` seconds. No key held, or a bad time, changes nothing (S304-AC9: no glide). */
 export function keyView(v: View, k: ViewKeys, dt: number): View {
   if (!(dt > 0) || !Number.isFinite(dt)) return v;
-  const turn = (k.left ? 1 : 0) - (k.right ? 1 : 0);
+  const yaw = (k.left ? 1 : 0) - (k.right ? 1 : 0);
   const tilt = (k.up ? 1 : 0) - (k.down ? 1 : 0);
   const zoom = (k.further ? 1 : 0) - (k.closer ? 1 : 0);
-  if (turn !== 0) v.yaw = wrapYaw(v.yaw + turn * KEY_YAW_PER_S * dt);
-  if (tilt !== 0) v.pitch = clamp(v.pitch + tilt * KEY_PITCH_PER_S * dt, PITCH_MIN, PITCH_MAX);
-  if (zoom !== 0) v.zoom = clamp(v.zoom * Math.pow(KEY_ZOOM_PER_S, zoom * dt), ZOOM_MIN, ZOOM_MAX);
+  if (yaw !== 0 || tilt !== 0) turn(v, yaw * KEY_YAW_PER_S * dt, tilt * KEY_PITCH_PER_S * dt);
+  if (zoom !== 0) v.distance = clamp(v.distance * Math.pow(KEY_ZOOM_PER_S, zoom * dt), DISTANCE_MIN, DISTANCE_MAX);
   return v;
 }
 
-/** WheelEvent.deltaMode 1 (lines) and 2 (pages) in pixels. */
-export const WHEEL_LINE_PX = 16;
-export const WHEEL_PAGE_PX = 400;
-
-/** A wheel event's deltaY in pixels, whatever its deltaMode (0 pixels, 1 lines, 2 pages). */
-export function wheelPixels(deltaY: number, deltaMode: number): number {
-  return deltaMode === 1 ? deltaY * WHEEL_LINE_PX : deltaMode === 2 ? deltaY * WHEEL_PAGE_PX : deltaY;
-}
-
-/** A wheel scroll of `deltaY` pixels (WheelEvent.deltaY): up (negative) comes closer. */
-export function wheelZoom(v: View, deltaY: number): View {
-  if (!Number.isFinite(deltaY)) return v;
-  v.zoom = clamp(v.zoom * Math.pow(WHEEL_STEP, deltaY / 100), ZOOM_MIN, ZOOM_MAX);
+/** One wheel event of `deltaY` (WheelEvent.deltaY): up (negative) comes 0.8 m closer, down steps 0.8 m back (S310-AC6). */
+export function wheelStep(v: View, deltaY: number): View {
+  if (!Number.isFinite(deltaY) || deltaY === 0) return v;
+  v.distance = clamp(v.distance + Math.sign(deltaY) * WHEEL_STEP_M, DISTANCE_MIN, DISTANCE_MAX);
   return v;
 }
 
 /** Two fingers moved from `before` to `after` pixels apart: apart comes closer. Bad distances change nothing. */
 export function pinchZoom(v: View, before: number, after: number): View {
   if (!(before > 0) || !(after > 0) || !Number.isFinite(before) || !Number.isFinite(after)) return v;
-  v.zoom = clamp((v.zoom * before) / after, ZOOM_MIN, ZOOM_MAX);
+  v.distance = clamp((v.distance * before) / after, DISTANCE_MIN, DISTANCE_MAX);
   return v;
 }

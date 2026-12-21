@@ -1,131 +1,140 @@
 import { describe, expect, it } from "vitest";
-import { FIT_RADIUS, PITCH_DEG, cameraOffset, followStep, frameShare } from "./cameraFit";
-import { newView } from "./view";
+import { FOCUS_HEIGHT, FOLLOW_RATE, FOV, cameraOffset, followStep, lookUpHeight, placeCamera, type Vec3 } from "./cameraFit";
+import { CAMERA_PITCH_MIN, DISTANCE_MAX, PITCH_MAX, PITCH_MIN, newView, type View } from "./view";
 
-const FOV = 50; // degrees, vertical
+const v3 = (): Vec3 => ({ x: 0, y: 0, z: 0 });
 
-/** Is a circle of FIT_RADIUS around the figure inside the frame, side to side and top to bottom? */
-function inView(offset: { x: number; y: number; z: number }, aspect: number): boolean {
-  const dist = Math.hypot(offset.x, offset.y, offset.z);
-  const half = (FOV / 2) * (Math.PI / 180);
-  const vTan = Math.tan(half);
-  const hTan = vTan * aspect;
-  return FIT_RADIUS / dist <= Math.min(vTan, hTan) + 1e-9;
+/**
+ * Where a point lands in the frame of a camera at `cam` looking at `look`: shares of the width and height, 0 at the
+ * left and bottom, 1 at the right and top. Null if the point is behind the camera. A test helper, as three's camera.
+ */
+function frameShare(aspect: number, cam: Vec3, look: Vec3, p: Vec3): { x: number; y: number } | null {
+  const norm = (a: Vec3) => {
+    const l = Math.hypot(a.x, a.y, a.z) || 1;
+    return { x: a.x / l, y: a.y / l, z: a.z / l };
+  };
+  const dot = (a: Vec3, b: Vec3) => a.x * b.x + a.y * b.y + a.z * b.z;
+  const f = norm({ x: look.x - cam.x, y: look.y - cam.y, z: look.z - cam.z });
+  const r = norm({ x: -f.z, y: 0, z: f.x });
+  const u = { x: r.y * f.z - r.z * f.y, y: r.z * f.x - r.x * f.z, z: r.x * f.y - r.y * f.x };
+  const rel = { x: p.x - cam.x, y: p.y - cam.y, z: p.z - cam.z };
+  const depth = dot(rel, f);
+  if (!(depth > 0)) return null;
+  const t = Math.tan((FOV * Math.PI) / 360);
+  return { x: (dot(rel, r) / (depth * t * aspect) + 1) / 2, y: (dot(rel, u) / (depth * t) + 1) / 2 };
 }
 
-describe("camera fit", () => {
-  it("S301-AC2: the figure and its surround stay in view at 390 x 844", () => {
-    const o = { x: 0, y: 0, z: 0 };
-    cameraOffset(390 / 844, FOV, o);
-    expect(inView(o, 390 / 844)).toBe(true);
+/** The camera and its aim for a hero at the origin, as the rig places them once settled. */
+function rig(view: View): { cam: Vec3; look: Vec3 } {
+  const o = cameraOffset(view, v3());
+  return {
+    cam: { x: o.x, y: FOCUS_HEIGHT + o.y, z: o.z },
+    look: { x: 0, y: FOCUS_HEIGHT + lookUpHeight(view.pitch, view.distance), z: 0 },
+  };
+}
+
+describe("camera", () => {
+  it("S310-AC7: a visit starts behind the hero, 0.45 rad up, 7 m away, aimed 1.5 m up, 60 degrees", () => {
+    expect([FOV, FOCUS_HEIGHT]).toEqual([60, 1.5]);
+    const { cam, look } = rig(newView(16 / 9));
+    expect(cam.x).toBeCloseTo(0, 12);
+    expect(cam.z).toBeCloseTo(7 * Math.cos(0.45), 12);
+    expect(cam.y).toBeCloseTo(1.5 + 7 * Math.sin(0.45), 12);
+    expect(look).toEqual({ x: 0, y: 1.5, z: 0 });
   });
 
-  it("S301-AC2: and in landscape, square and very wide frames", () => {
-    for (const aspect of [1, 16 / 9, 21 / 9, 844 / 390, 0.3]) {
-      const o = { x: 0, y: 0, z: 0 };
-      cameraOffset(aspect, FOV, o);
-      expect(inView(o, aspect)).toBe(true);
+  it("S301-AC2: the start view keeps the hero in frame in portrait, square and wide (rule 46)", () => {
+    for (const aspect of [390 / 844, 0.3, 1, 16 / 9, 21 / 9]) {
+      const { cam, look } = rig(newView(aspect));
+      // the hero's feet and head, and a metre either side of it
+      for (const p of [
+        { x: 0, y: 0, z: 0 },
+        { x: 0, y: 1.6, z: 0 },
+        { x: -1, y: 0.8, z: 0 },
+        { x: 1, y: 0.8, z: 0 },
+      ]) {
+        const s = frameShare(aspect, cam, look, p)!;
+        expect(s.x, `aspect ${aspect}`).toBeGreaterThan(0);
+        expect(s.x).toBeLessThan(1);
+        expect(s.y).toBeGreaterThan(0);
+        expect(s.y).toBeLessThan(1);
+      }
     }
   });
 
-  it("S301-AC2: portrait stands further back than landscape", () => {
-    const p = { x: 0, y: 0, z: 0 };
-    const l = { x: 0, y: 0, z: 0 };
-    cameraOffset(390 / 844, FOV, p);
-    cameraOffset(16 / 9, FOV, l);
-    expect(Math.hypot(p.x, p.y, p.z)).toBeGreaterThan(Math.hypot(l.x, l.y, l.z));
-  });
-
-  it("S301-AC2: the offset is behind and above, never below ground", () => {
-    const o = { x: 1, y: 1, z: 1 };
-    cameraOffset(1, FOV, o);
-    expect(o.x).toBe(0);
-    expect(o.y).toBeGreaterThan(0);
-    expect(o.z).toBeGreaterThan(0);
-  });
-
-  it("S301-AC2: a zero, negative or non-finite aspect still gives a sane offset", () => {
-    for (const a of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
-      const o = { x: 0, y: 0, z: 0 };
-      cameraOffset(a, FOV, o);
-      expect(Number.isFinite(o.y) && Number.isFinite(o.z)).toBe(true);
-      expect(o.y).toBeGreaterThan(0);
+  it("S310-AC4: below 0.05 the camera height holds and the aim lifts", () => {
+    const low = rig({ yaw: 0, pitch: CAMERA_PITCH_MIN, distance: 7 });
+    expect(lookUpHeight(CAMERA_PITCH_MIN, 7)).toBe(0);
+    expect(lookUpHeight(0.45, 7)).toBe(0);
+    let prev = 0;
+    for (const pitch of [0, -0.5, -1, PITCH_MIN]) {
+      const r = rig({ yaw: 0, pitch, distance: 7 });
+      expect(r.cam.y).toBeCloseTo(low.cam.y, 12);
+      expect(r.cam.z).toBeCloseTo(low.cam.z, 12);
+      expect(r.look.y - FOCUS_HEIGHT).toBeGreaterThan(prev);
+      prev = r.look.y - FOCUS_HEIGHT;
     }
+    // at -1.4 the aim looks up past level by 1.45 rad: a tall keep at the hero's feet is in view
+    const up = rig({ yaw: 0, pitch: PITCH_MIN, distance: 3 });
+    expect(Math.atan2(up.look.y - up.cam.y, up.cam.z)).toBeCloseTo(-PITCH_MIN + CAMERA_PITCH_MIN, 9);
+  });
+
+  it("S310-AC4: the offset turns round the hero, keeps its distance and never goes under the camera's lowest angle", () => {
+    const o = v3();
+    cameraOffset({ yaw: Math.PI / 2, pitch: 0.45, distance: 7 }, o);
+    expect(o.x).toBeCloseTo(7 * Math.cos(0.45), 12);
+    expect(o.z).toBeCloseTo(0, 12);
+    for (const pitch of [PITCH_MIN, -0.2, 0.05, 0.45, PITCH_MAX]) {
+      cameraOffset({ yaw: -2.1, pitch, distance: DISTANCE_MAX }, o);
+      expect(Math.hypot(o.x, o.y, o.z)).toBeCloseTo(DISTANCE_MAX, 9);
+      expect(o.y).toBeGreaterThanOrEqual(DISTANCE_MAX * Math.sin(CAMERA_PITCH_MIN) - 1e-12);
+    }
+    const same = v3();
+    expect(cameraOffset(newView(1), same)).toBe(same);
   });
 });
 
 describe("camera follow", () => {
-  it("S301-AC2: the camera eases toward the figure, never past it", () => {
-    const cam = { x: 0, z: 0 };
-    const target = { x: 10, z: -4 };
-    let last = 0;
-    for (let i = 0; i < 20; i++) {
-      followStep(cam, target, 1 / 60, 6);
-      expect(cam.x).toBeGreaterThan(last);
-      expect(cam.x).toBeLessThanOrEqual(10);
-      last = cam.x;
-    }
-    for (let i = 0; i < 600; i++) followStep(cam, target, 1 / 60, 6);
-    expect(cam.x).toBeCloseTo(10, 4);
-    expect(cam.z).toBeCloseTo(-4, 4);
+  it("S310-AC8: the camera eases at 14 a second: 1 - e^(-14 t) of the gap", () => {
+    expect(FOLLOW_RATE).toBe(14);
+    const cam = v3();
+    const target = { x: 10, y: 4, z: -4 };
+    followStep(cam, target, 0.1);
+    const k = 1 - Math.exp(-1.4);
+    expect(cam.x).toBeCloseTo(10 * k, 12);
+    expect(cam.y).toBeCloseTo(4 * k, 12);
+    expect(cam.z).toBeCloseTo(-4 * k, 12);
+    for (let i = 0; i < 600; i++) followStep(cam, target, 1 / 60);
+    expect(cam.x).toBeCloseTo(10, 6);
+    expect(cam.x).toBeLessThanOrEqual(10);
   });
 
-  it("S301-AC2: follow does not depend on the frame rate", () => {
-    const a = { x: 0, z: 0 };
-    const b = { x: 0, z: 0 };
-    const t = { x: 10, z: 0 };
-    for (let i = 0; i < 60; i++) followStep(a, t, 1 / 60, 6);
-    for (let i = 0; i < 144; i++) followStep(b, t, 1 / 144, 6);
-    expect(a.x).toBeCloseTo(b.x, 6);
+  it("S310-AC8: follow does not depend on the frame rate", () => {
+    const a = v3();
+    const b = v3();
+    const t = { x: 5, y: 2, z: 5 };
+    for (let i = 0; i < 6; i++) followStep(a, t, 1 / 60);
+    for (let i = 0; i < 12; i++) followStep(b, t, 1 / 120);
+    expect(a.x).toBeCloseTo(b.x, 9);
+    expect(a.y).toBeCloseTo(b.y, 9);
   });
 
-  it("S301-AC2: no time, a bad time or a huge frame never overshoots or breaks", () => {
-    const cam = { x: 1, z: 1 };
-    const t = { x: 5, z: 5 };
-    followStep(cam, t, 0, 6);
-    followStep(cam, t, -1, 6);
-    followStep(cam, t, Number.NaN, 6);
-    expect(cam).toEqual({ x: 1, z: 1 });
-    followStep(cam, t, 100, 6);
-    expect(cam.x).toBeLessThanOrEqual(5);
-    expect(cam.x).toBeGreaterThan(4.99);
+  it("S310-AC8: no time, a bad time or a huge frame never overshoots or breaks", () => {
+    const cam = { x: 1, y: 1, z: 1 };
+    const t = { x: 5, y: 5, z: 5 };
+    followStep(cam, t, 0);
+    followStep(cam, t, -1);
+    followStep(cam, t, Number.NaN);
+    expect(cam).toEqual({ x: 1, y: 1, z: 1 });
+    followStep(cam, t, 100);
+    expect(cam).toEqual({ x: 5, y: 5, z: 5 });
   });
 
-  it("S304-AC5: a view at S301's 50 degrees and zoom 1, turned 0, gives exactly S301's offset", () => {
-    for (const aspect of [390 / 844, 1, 16 / 9]) {
-      const a = { x: 0, y: 0, z: 0 };
-      const b = { x: 0, y: 0, z: 0 };
-      cameraOffset(aspect, FOV, a);
-      cameraOffset(aspect, FOV, b, { yaw: 0, pitch: PITCH_DEG, zoom: 1 });
-      expect(b).toEqual(a);
-    }
-  });
-
-  it("S308-AC1: a point behind the camera has no place in the frame", () => {
-    expect(frameShare(1, FOV, newView(1), { x: 0, z: 10 }, { x: 0, y: 0, z: 60 })).toBeNull();
-  });
-
-  it("S304-AC5: the view turns the offset round the figure, tilts it and keeps its distance times the zoom", () => {
-    const base = { x: 0, y: 0, z: 0 };
-    cameraOffset(1, FOV, base);
-    const d0 = Math.hypot(base.x, base.y, base.z);
-    const o = { x: 0, y: 0, z: 0 };
-    cameraOffset(1, FOV, o, { yaw: 90, pitch: 50, zoom: 1 });
-    expect(o.x).toBeCloseTo(base.z, 9); // a quarter turn left puts the camera on +x
-    expect(o.z).toBeCloseTo(0, 9);
-    expect(o.y).toBeCloseTo(base.y, 9);
-    cameraOffset(1, FOV, o, { yaw: -30, pitch: 20, zoom: 1.6 });
-    expect(Math.hypot(o.x, o.y, o.z)).toBeCloseTo(d0 * 1.6, 9);
-    expect(Math.atan2(o.y, Math.hypot(o.x, o.z)) * (180 / Math.PI)).toBeCloseTo(20, 9);
-    expect(o.x).toBeLessThan(0); // yaw below 0: the camera has swung left
-  });
-
-  it("S304-AC7: the camera always looks at the figure, so it stays mid-frame at any zoom, in portrait too", () => {
-    // The rig aims at the figure; zooming out keeps FIT_RADIUS in frame, zooming in keeps the figure at the centre.
-    for (const zoom of [1, 1.6]) {
-      const o = { x: 0, y: 0, z: 0 };
-      cameraOffset(390 / 844, FOV, o, { yaw: 123, pitch: 20, zoom });
-      expect(inView(o, 390 / 844)).toBe(true);
-    }
+  it("S310-AC8: reduced or unknown motion puts it in place each frame; a visit's first frame too (no fly-in)", () => {
+    const t = { x: 3, y: 4, z: 5 };
+    for (const reduced of [true, undefined]) expect(placeCamera(v3(), t, 1 / 60, reduced, false)).toEqual(t);
+    expect(placeCamera(v3(), t, 1 / 60, false, true)).toEqual(t);
+    const eased = placeCamera(v3(), t, 1 / 60, false, false);
+    expect(eased.x).toBeCloseTo(3 * (1 - Math.exp(-14 / 60)), 12);
   });
 });

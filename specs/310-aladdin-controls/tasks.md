@@ -13,9 +13,9 @@ carries its `// Source: Aladdin <path> at 7ced1af` line (plan decision 11).
   - Field, modifier and release rules in the Walker's key handler (decision 3).
   - S304 rev 3 retires AC1 and AC2; S306 rev 2 retires AC1 to AC4 and AC6; their tests move to S310 IDs (decision 11).
   - e2e: `journeys/run.spec.ts` run against walk; a key held, then the window blurred, stands the hero.
-- [ ] S310-T2 The view and camera as in Aladdin (S310-AC4, S310-AC5, S310-AC6, S310-AC7, S310-AC8) · after: T1 · 4 h · world-builder
+- [x] S310-T2 The view and camera as in Aladdin (S310-AC4, S310-AC5, S310-AC6, S310-AC7, S310-AC8) · after: T1 · 4 h · world-builder
   - `view.ts` in radians and metres, keys, phone drag, wheel steps, `startDistance` (decision 4); `cameraFit.ts` offset, aim lift and follow; `CameraRig` at 60 degrees (decisions 5, 6); the hook's `view()` (decision 10).
-  - S304 rev 3 retires AC5 to AC8 (AC8 if still live); S308 rev 2 retires AC1; tests renamed; the middle-drag e2e goes, and the middle drag keeps S304's degrees a pixel, in radians, until T3 (decision 11).
+  - S304 rev 4 retires AC5 to AC7 (AC8 went in rev 2); S308 rev 2 retires AC1; tests renamed; the middle-drag e2e goes, and the middle drag keeps S304's degrees a pixel, in radians, until T3 (decision 11).
   - S304-AC11's caps test and the arrival count move to the new view (decision 9); a 390x844 screenshot in the PR.
 - [ ] S310-T3 Click to capture the mouse and look (S310-AC3, S310-AC10) · after: T2 · 2 h · world-builder
   - `ViewControls.tsx` pointer lock, left drag and touch grace; middle button gone (decision 7).

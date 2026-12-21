@@ -53,7 +53,7 @@ async function peakStats(page: Page, reads = 3) {
   return peak;
 }
 
-type View = { yaw: number; pitch: number; zoom: number };
+type View = { yaw: number; pitch: number; distance: number };
 /** Done when the view's `field` sits inside any of the closed ranges. Plain data, so the page's CSP needs no eval. */
 type Mark = { field: keyof View; ranges: Array<[number, number]> };
 
@@ -81,7 +81,7 @@ async function canvasMiddle(page: Page) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-/** A 300 px wheel-button drag to the left: at 0.3 degrees a pixel, the camera swings a quarter turn right (yaw +90). */
+/** A 300 px wheel-button drag to the left: at 0.3 degrees a pixel, the camera swings a quarter turn right (yaw +pi/2). */
 async function quarterTurnLeft(page: Page, at: { x: number; y: number }, reached: Mark, side: string) {
   await page.mouse.move(at.x + 150, at.y);
   await page.mouse.down({ button: "middle" });
@@ -96,31 +96,32 @@ async function quarterTurnLeft(page: Page, at: { x: number; y: number }, reached
 }
 
 /**
- * S304-AC11: the view turned to each of four sides at the lowest tilt and the furthest zoom; S303-AC8's caps each time.
+ * S304-AC11: the view turned to each of four sides at the camera's lowest angle (pitch 0.05 rad or just under, where
+ * only the aim lifts) and the furthest distance, 11 m (S310 plan decision 9); S303-AC8's caps each time.
  * On desktop the wheel button and the wheel do it: a drag turns at once, whatever the frame rate (software WebGL at
- * desktop size is slow, and a held key turns by the frame). The phone has no mouse, so it holds Q at 90 degrees a
- * second. Either way each side is a quarter turn on from the last.
+ * desktop size is slow, and a held key turns by the frame). The phone has no mouse, so it holds F, - and Q.
+ * Either way each side is a quarter turn on from the last.
  */
 async function countEverySide(page: Page, info: import("@playwright/test").TestInfo, tier: Tier) {
   const mouse = tier === "desktop" ? await canvasMiddle(page) : null;
   if (mouse) {
     await page.mouse.move(mouse.x, mouse.y);
-    await page.mouse.wheel(0, 5000);
+    for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 100); // 0.8 m a notch: 7 m to 11
     await page.mouse.down({ button: "middle" });
-    await page.mouse.move(mouse.x, mouse.y - 200, { steps: 5 });
+    await page.mouse.move(mouse.x, mouse.y - 115, { steps: 5 }); // 0.45 - 115 x 0.2 degrees = 0.049 rad
     await page.mouse.up({ button: "middle" });
-    await expect.poll(() => viewOf(page), { message: "the wheel steps back to 1.6; a drag up lowers the camera to 20" }).toEqual(
-      expect.objectContaining({ pitch: 20, zoom: 1.6 }),
+    await expect.poll(() => viewOf(page), { message: "the wheel steps back to 11 m; a drag up lowers the camera to 0.05" }).toEqual(
+      expect.objectContaining({ pitch: expect.closeTo(0.0486, 3), distance: 11 }),
     );
   } else {
-    await holdUntil(page, "KeyF", { field: "pitch", ranges: [[20, 20]] }, "F lowers the camera to 20 degrees");
-    await holdUntil(page, "Minus", { field: "zoom", ranges: [[1.6, 1.6]] }, "- steps back to 1.6");
+    await holdUntil(page, "KeyF", { field: "pitch", ranges: [[-0.35, 0.05]] }, "F lowers the camera to its lowest angle");
+    await holdUntil(page, "Minus", { field: "distance", ranges: [[11, 11]] }, "- steps back to 11 m");
   }
   const sides: Array<[string, Mark | null]> = [
     ["behind", null],
-    ["left", { field: "yaw", ranges: [[89, 180]] }],
-    ["front", { field: "yaw", ranges: [[179, 180], [-180, -91]] }],
-    ["right", { field: "yaw", ranges: [[-91, -1]] }],
+    ["left", { field: "yaw", ranges: [[1.55, Math.PI]] }],
+    ["front", { field: "yaw", ranges: [[3.12, Math.PI], [-Math.PI, -1.59]] }],
+    ["right", { field: "yaw", ranges: [[-1.59, -0.02]] }],
   ];
   for (const [side, reached] of sides) {
     if (reached && mouse) await quarterTurnLeft(page, mouse, reached, side);
@@ -129,7 +130,7 @@ async function countEverySide(page: Page, info: import("@playwright/test").TestI
     const v = (await viewOf(page))!;
     info.annotations.push({
       type: "draw-calls",
-      description: `${PLACE} ${tier}, view ${side} (yaw ${v.yaw.toFixed(0)}, tilt 20, zoom 1.6): most of 3 readings ${stats.draws} of ${DRAW_CAP[tier]}, ${stats.triangles} triangles (headless count)`,
+      description: `${PLACE} ${tier}, view ${side} (yaw ${v.yaw.toFixed(2)}, tilt ${v.pitch.toFixed(2)}, ${v.distance} m): most of 3 readings ${stats.draws} of ${DRAW_CAP[tier]}, ${stats.triangles} triangles (headless count)`,
     });
     expect(stats.draws, `${tier} draws seen from the ${side}`).toBeLessThanOrEqual(DRAW_CAP[tier]);
     expect(stats.triangles, `${tier} triangles seen from the ${side}`).toBeLessThanOrEqual(TRIANGLE_CAP);
@@ -140,8 +141,8 @@ async function countTown(page: Page, info: import("@playwright/test").TestInfo, 
   await page.goto("/");
   await worldReady(page);
   await expect(page.locator("canvas")).toHaveAttribute("data-tier", tier);
-  // S308-AC4: counted at the start view, which looks out over the whole town (20 degrees; 1.2 wide, 0.7 tall).
-  expect(await viewOf(page), "the start view").toEqual({ yaw: 0, pitch: 20, zoom: tier === "desktop" ? 1.2 : 0.7 });
+  // S308-AC4: counted at the start view (S310-AC7: 0.45 rad; 7 m wide, 11 m on the tall phone).
+  expect(await viewOf(page), "the start view").toEqual({ yaw: 0, pitch: 0.45, distance: tier === "desktop" ? 7 : 11 });
   await expect.poll(() => towerCount(page), { message: "the sample town stands" }).toBe(30);
   await expect.poll(() => modelsState(page), { message: "the models are drawn", timeout: 30_000 }).toBe("drawn");
   // The towers draw on the frame after the answer: wait until the count includes them and holds.
@@ -161,7 +162,7 @@ test.describe("desktop at 720 x 450", () => {
   // Same 16:10 shape as the 1440 x 900 default, so the camera sees the same yard and the same draws; a quarter of the
   // pixels, because software WebGL on the CI runner pays per pixel and four sides at that size ran past the limit.
   test.use({ viewport: { width: 720, height: 450 } });
-  test("S304-AC11: four sides, low tilt, far zoom: within the caps, desktop", async ({ page }, info) => {
+  test("S304-AC11: four sides, lowest camera, furthest distance: within the caps, desktop", async ({ page }, info) => {
     test.setTimeout(90_000); // four sides at software-WebGL speed: 42 s seen on CI against the 60 s default
     await countTown(page, info, "desktop");
     await countEverySide(page, info, "desktop");
@@ -173,7 +174,7 @@ test.describe("phone at 390 px", () => {
   test("S303-AC8, S307-AC4, S308-AC4: practice-yard with models and the sample town's keeps at the start view, phone", async ({ page }, info) => {
     await countTown(page, info, "phone");
   });
-  test("S304-AC11: four sides, low tilt, far zoom: within the caps, phone", async ({ page }, info) => {
+  test("S304-AC11: four sides, lowest camera, furthest distance: within the caps, phone", async ({ page }, info) => {
     test.setTimeout(90_000); // four sides at software-WebGL speed: 42 s seen on CI against the 60 s default
     await countTown(page, info, "phone");
     await countEverySide(page, info, "phone");

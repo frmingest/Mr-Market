@@ -9,7 +9,7 @@ const src = (over: Partial<HookSource> = {}): HookSource => ({
   activeLoops: () => 0,
   towerCount: () => 30,
   models: () => "drawn",
-  view: () => ({ yaw: 0, pitch: 50, zoom: 1 }),
+  view: () => ({ yaw: 0, pitch: 0.45, distance: 7 }),
   cart: () => "glum",
   card: () => "open",
   ...over,
@@ -76,19 +76,19 @@ describe("testHook", () => {
       JSON.stringify({ s: h.stats(), p: h.position(), l: h.activeLoops(), pl: h.place, r: h.ready, t: h.towerCount(), m: h.models(), c: h.cart(), d: h.card(), v: h.view(), k: h.knocked() }),
     ).not.toMatch(/holding|price|value|owner/i);
   });
-  it("S308-AC1: view is a frozen copy in degrees; changing it never turns the camera", () => {
-    const real = { yaw: 10, pitch: 40, zoom: 1.2 };
+  it("S310-AC7: view is a frozen copy in radians and metres; changing it never turns the camera", () => {
+    const real = { yaw: 0.2, pitch: 0.45, distance: 7 };
     const h = buildHook(src({ view: () => real }));
     const v = h.view() as { yaw: number };
-    expect(v).toEqual({ yaw: 10, pitch: 40, zoom: 1.2 });
+    expect(v).toEqual({ yaw: 0.2, pitch: 0.45, distance: 7 });
     expect(Object.isFrozen(v)).toBe(true);
     expect(() => {
       v.yaw = 99;
     }).toThrow();
-    expect(real.yaw).toBe(10);
+    expect(real.yaw).toBe(0.2);
   });
-  it("S308-AC1: a view part that is not a finite number makes the whole view unknown (null)", () => {
-    for (const bad of [{ yaw: NaN, pitch: 50, zoom: 1 }, { yaw: 0, pitch: Infinity, zoom: 1 }, { yaw: 0, pitch: 50, zoom: NaN }]) {
+  it("S310-AC7: a view part that is not a finite number makes the whole view unknown (null)", () => {
+    for (const bad of [{ yaw: NaN, pitch: 0.45, distance: 7 }, { yaw: 0, pitch: Infinity, distance: 7 }, { yaw: 0, pitch: 0.45, distance: NaN }]) {
       expect(buildHook(src({ view: () => bad })).view()).toBeNull();
     }
   });
