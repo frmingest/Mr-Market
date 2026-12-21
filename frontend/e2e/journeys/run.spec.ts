@@ -2,7 +2,8 @@ import { FAKE_API } from "../../playwright.auth";
 import { expect, figureAt, test, viewOf } from "../support/fixtures";
 
 /**
- * S306-AC1 and AC5 on desktop: Shift held runs, and the canvas name says so. The walk is read from the hook's
+ * S310-AC1, S310-AC9 and S306-AC5 on desktop: Shift held runs, keys let go when the window does, and the canvas
+ * name names the run. The walk is read from the hook's
  * position, never from pixels. CI's software GL drops frame time past the mover's step cap, so this checks the
  * ratio of two equal holds; the exact speeds are the unit tests' (engine/move/run.test.ts).
  */
@@ -14,7 +15,7 @@ test.beforeEach(({ isMobile }) => {
 
 const HOLD_MS = 1000;
 
-test("S306-AC1: holding Shift covers at least 1.2 times the ground of a walk in the same second", async ({ page, taps }) => {
+test("S310-AC1: a run covers at least 1.2 times a walk's ground in a second", async ({ page, taps }) => {
   await taps.coldLoad("/");
   // The start view looks out over the whole town (S308-AC1), which slows software GL's frames past the mover's step
   // cap and makes the two holds uneven. Looking down from 70 degrees draws what this test drew before S308.
@@ -26,7 +27,7 @@ test("S306-AC1: holding Shift covers at least 1.2 times the ground of a walk in 
   await page.keyboard.down("ArrowLeft");
   await page.waitForTimeout(HOLD_MS);
   await page.keyboard.up("ArrowLeft");
-  await page.waitForTimeout(400); // settle: the walk stops in 0.15 s
+  await page.waitForTimeout(400); // settle: the walk stops on the first step after
   const walked = (await figureAt(page))!;
 
   await page.keyboard.down("Shift");
@@ -43,6 +44,27 @@ test("S306-AC1: holding Shift covers at least 1.2 times the ground of a walk in 
   expect(walk, "the walk moved").toBeGreaterThan(0.2);
   expect(runDist / walk, "a run covers more ground").toBeGreaterThanOrEqual(1.2);
 });
+
+for (const event of ["blur", "contextmenu", "pointerlockchange", "hidden tab"] as const) {
+  test(`S310-AC9: a key held, then a ${event}, stands the hero`, async ({ page, taps }) => {
+    await taps.coldLoad("/");
+    const start = (await figureAt(page))!;
+    await page.keyboard.down("ArrowLeft");
+    await expect.poll(async () => start.x - (await figureAt(page))!.x, { message: "the held key walks" }).toBeGreaterThan(0.1);
+    await page.evaluate((name) => {
+      if (name === "hidden tab") {
+        Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+        document.dispatchEvent(new Event("visibilitychange"));
+      } else if (name === "pointerlockchange") document.dispatchEvent(new Event(name));
+      else window.dispatchEvent(new Event(name));
+    }, event);
+    const stood = (await figureAt(page))!;
+    await page.waitForTimeout(400);
+    const later = (await figureAt(page))!;
+    await page.keyboard.up("ArrowLeft");
+    expect(Math.abs(later.x - stood.x), "the hero stands with the key still down").toBeLessThan(0.05);
+  });
+}
 
 test("S306-AC5: on desktop the canvas name ends with the run, and the visible hint does not name it", async ({ page, taps }) => {
   await taps.coldLoad("/");

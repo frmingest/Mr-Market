@@ -19,37 +19,13 @@ The phone is unchanged. The on-screen hint is unchanged; a screen reader hears "
 
 ## Acceptance criteria
 
-### S306-AC1 (US1): Shift raises the top speed
+### S306-AC1 (US1): retired in rev 2, replaced by S310-AC1 (Shift runs at 11 m/s, at once)
 
-- **Given** the hero walking at full speed with a move key (S301's 4 m/s)
-- **When** Shift is held as well, then let go while the move key stays down
-- **Then** the hero reaches 6 m/s within 0.25 s; on letting go it is back to 4 m/s within 0.25 s, without
-  stopping; a part-tilted stick with Shift held runs at 1.5 times its walking speed
-- Test level: unit, e2e (position from the hook over one second)
+### S306-AC2 (US1): retired in rev 2, replaced by S310-AC1 (a run stops on the first step) and S310-AC2
 
-### S306-AC2 (US1): a run stops and turns with weight
+### S306-AC3 (US1): retired in rev 2, replaced by S304-AC3 (above about 6 m/s the run clip holds at 2.5 times)
 
-- **Given** the hero running at 6 m/s
-- **When** every key is let go, or the wanted way changes, up to a full reversal
-- **Then** it stops in 0.2 s or less, within 0.6 m of where the keys were let go; S304-AC2's turn holds as written
-- **And** S301-AC10's edge cases still hold (no passing through, no sticking, at most 3 steps a frame)
-- Test level: unit
-
-### S306-AC3 (US1): feet keep pace at a run
-
-- **Given** the hero model running at any speed up to 6 m/s
-- **When** its run clip plays
-- **Then** S304-AC3's pace rule holds without reaching its 2.5 times hold, so the feet do not skate
-- Test level: unit
-
-### S306-AC4 (US1): Shift alone, and leaving the window
-
-- **Given** the yard on a desktop
-- **When** Shift is held with no move key, or the window loses focus while Shift is held
-- **Then** Shift alone moves nothing; Shift pressed first and a move key after runs; Shift let go while standing,
-  then a move key, walks; losing focus lets go of Shift and the move keys, so the hero stops, and the next walk
-  goes at 4 m/s until Shift is pressed again; Shift's own browser action is not stopped
-- Test level: unit
+### S306-AC4 (US1): retired in rev 2, replaced by S310-AC9 (keys let go when they should)
 
 ### S306-AC5 (US1): the run is named without adding visible words
 
@@ -59,12 +35,7 @@ The phone is unchanged. The on-screen hint is unchanged; a screen reader hears "
   name are unchanged; the words pass the words lint
 - Test level: unit (words), e2e
 
-### S306-AC6 [manual] (US1): the run feels right
-
-- **Given** the deployed app
-- **When** Faiz holds Shift and runs round the yard on his desktop
-- **Then** the run reads as faster but still controlled, the feet keep pace, and the camera keeps up
-- Who looks: Faiz at look-and-judge
+### S306-AC6 (US1): retired in rev 2, replaced by S310-AC11 (it feels like Aladdin)
 
 ## States that are easy to forget
 
@@ -72,10 +43,10 @@ The phone is unchanged. The on-screen hint is unchanged; a screen reader hears "
 |---|---|
 | Empty | Not applicable: no town read |
 | Unknown data | Not applicable: no fact shown |
-| Error or offline | AC1: a failed hero model leaves the shape, which runs the same |
+| Error or offline | S310-AC1 (was AC1): a failed hero model leaves the shape, which runs the same |
 | First visit and return visit | Not applicable: nothing stored; every visit starts walking |
 | Phone, portrait | AC5: no Shift on a phone; its speed and hint are unchanged |
-| Reduced motion | AC3: the run clip follows the player's input, as S304's walk does; S301's follow cut holds |
+| Reduced motion | S304-AC3 (was AC3): the run clip follows the player's input, as S304's walk does; S301's follow cut holds |
 | Screen reader | AC5 (the hint joins the canvas name) |
 
 ## Constraints
@@ -130,3 +101,4 @@ The phone is unchanged. The on-screen hint is unchanged; a screen reader hears "
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-14 | First version | AC1 to AC6 added | the spec PR |
+| 2 | 2026-12-20 | Shift runs at Aladdin's 11 m/s, at once (S310) | AC1 to AC4, AC6 retired | S310-T1's |

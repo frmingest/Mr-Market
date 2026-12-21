@@ -1,10 +1,21 @@
-// Holds the figure: reads the arrow keys, Shift to run (S306-AC1) and the view keys (S304-AC5, AC7), turns the wish by the view (S304-AC4),
-// steps the pure mover, and puts the group where it says.
+// Holds the figure: reads the arrow keys, Shift to run (S310-AC1) and the view keys (S304-AC5, AC7), turns the wish by the view (S304-AC4),
+// steps the pure mover, and puts the group where it says. Keys count and let go as in Aladdin (S310-AC9).
 // Nothing is allocated in the frame callback: the vectors are made once.
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import type { Group } from "three";
-import { keyDown, keyIdOf, keysToVector, keyUp, newKeys, releaseAll, rotateWish, type Vec2 } from "../engine/move/input";
+import {
+  RELEASE_EVENTS,
+  ignoreKeyDown,
+  keyDown,
+  keyIdOf,
+  keysToVector,
+  keyUp,
+  newKeys,
+  releaseAll,
+  rotateWish,
+  type Vec2,
+} from "../engine/move/input";
 import { releaseViewKeys, setViewKey } from "../engine/camera/view";
 import { advanceMover, topSpeed, type Box } from "../engine/move/mover";
 import { colours } from "../engine/look/gameTokens";
@@ -22,7 +33,7 @@ export function Walker({ boxes, blobShadow }: { boxes: readonly Box[]; blobShado
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      if (ignoreKeyDown({ altKey: e.altKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey, target: e.target as HTMLElement | null })) return;
       if (keyDown(keys, keyIdOf(e.code, e.key))) e.preventDefault();
       else if (setViewKey(shared.viewKeys, e.code, true, (e.target as Element | null)?.tagName)) e.preventDefault();
     };
@@ -34,13 +45,18 @@ export function Walker({ boxes, blobShadow }: { boxes: readonly Box[]; blobShado
       releaseAll(keys);
       releaseViewKeys(shared.viewKeys);
     };
+    const hidden = () => {
+      if (document.visibilityState === "hidden") drop();
+    };
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
-    window.addEventListener("blur", drop);
+    for (const name of RELEASE_EVENTS) (name === "pointerlockchange" ? document : window).addEventListener(name, drop);
+    document.addEventListener("visibilitychange", hidden);
     return () => {
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
-      window.removeEventListener("blur", drop);
+      for (const name of RELEASE_EVENTS) (name === "pointerlockchange" ? document : window).removeEventListener(name, drop);
+      document.removeEventListener("visibilitychange", hidden);
       drop();
     };
   }, [keys]);
@@ -54,7 +70,7 @@ export function Walker({ boxes, blobShadow }: { boxes: readonly Box[]; blobShado
       wish.z = st.z;
     }
     rotateWish(wish, shared.view.yaw);
-    advanceMover(m, wish.x, wish.z, delta, boxes, topSpeed(keys.run)); // Shift held runs (S306-AC1)
+    advanceMover(m, wish.x, wish.z, delta, boxes, topSpeed(keys.run)); // Shift held runs (S310-AC1)
     speed.value = Math.hypot(m.vx, m.vz);
     const g = group.current;
     if (g) {
