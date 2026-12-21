@@ -212,6 +212,31 @@ const round2 = (n: number): number => Math.round(n * 100) / 100;
 
 export const GROUND_SCATTER: readonly DressingPiece[] = Object.freeze(scatter());
 
+// S301's two boxes drawn as cargo piles (S309-AC3): crates, barrels and sacks from the props file, every piece inside
+// its box's footprint, so the box stays the collider and nothing pokes out of it. Offsets from the box's centre.
+const CRATE = 0.95; // crate_A_big at PROP scale
+type Slot = readonly [node: string, dx: number, dy: number, dz: number, turn: number];
+function pile(c: { x: number; z: number }, slots: readonly Slot[]): DressingPiece[] {
+  return slots.map(([node, dx, dy, dz, turn]) => Object.freeze({ group: "props" as const, node, x: c.x + dx, y: dy, z: c.z + dz, turn, scale: PROP }));
+}
+const [NORTH_BOX, EAST_BOX] = yardPlan.colliders;
+export const CARGO: readonly DressingPiece[] = Object.freeze([
+  // North box, 4 m by 3 m: a crate wall two high at the back, barrels and a sack in front.
+  ...pile(NORTH_BOX, [
+    ["crate_A_big", -1.45, 0, -0.95, 0], ["crate_A_big", -0.48, 0, -0.95, Q], ["crate_A_big", 0.49, 0, -0.95, 0], ["crate_A_big", 1.46, 0, -0.95, 0],
+    ["crate_A_big", -0.95, CRATE, -0.95, Q], ["crate_A_big", 0.5, CRATE, -0.95, 0],
+    ["crate_A_big", -1.45, 0, 0.05, Q], ["barrel", -0.45, 0, 0.1, 0], ["barrel", 0.55, 0, 0.05, 0], ["crate_B_small", 1.5, 0, 0.1, Q],
+    ["sack", 1.5, 0.63, 0.1, 0.3], ["barrel", -1.0, 0, 1.0, 0], ["sack", 0.2, 0, 1.0, Q], ["crate_B_small", 1.2, 0, 1.05, 0],
+  ]),
+  // East box, 3 m by 5 m: a long stack two high on its east side, a barrel row and sacks on the west.
+  ...pile(EAST_BOX, [
+    ["crate_A_big", 0.95, 0, -1.95, 0], ["crate_A_big", 0.95, 0, -0.98, Q], ["crate_A_big", 0.95, 0, 0, 0], ["crate_A_big", 0.95, 0, 0.98, 0], ["crate_A_big", 0.95, 0, 1.95, Q],
+    ["crate_A_big", 0.95, CRATE, -1.45, 0], ["crate_A_big", 0.95, CRATE, 0.5, Q], ["crate_B_small", 0.95, CRATE, 1.6, 0],
+    ["barrel", -0.05, 0, -1.9, 0], ["barrel", -0.05, 0, -0.9, 0], ["crate_A_big", -0.05, 0, 0.6, Q], ["sack", -0.05, CRATE, 0.6, 0.2],
+    ["barrel", -0.95, 0, -1.4, 0], ["sack", -0.95, 0, 0.1, Q], ["crate_B_small", -0.95, 0, 1.6, 0], ["sack", -0.1, 0, 1.9, 0.5],
+  ]),
+]);
+
 /** Every dressing piece. */
 export const DRESSING: readonly DressingPiece[] = Object.freeze([...HORIZON, ...PLANTS_AND_PROPS, ...STALL, ...GROUND_SCATTER]);
 
