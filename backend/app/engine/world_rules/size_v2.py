@@ -163,7 +163,9 @@ def size_companies(
         for pos in company.positions:
             value, why_not, stale = _step1(pos, max_age_days)  # step 1
             if value is not None and convert:
-                value, why_not = _step2(value, pos.price_currency or "", rates)  # step 2
+                value, why_not = _step2(
+                    value, pos.price_currency or "", rates
+                )  # step 2
             if value is not None:
                 why_not = _step3(company, pos)  # step 3
             if why_not is not None or value is None:

@@ -20,7 +20,9 @@ from decimal import Decimal
 
 WORLD_RULES_VERSION = "world_rules_v2"
 
-OWNER_CURRENCY = "NOK"  # sizes are compared in this currency; any other price is converted
+OWNER_CURRENCY = (
+    "NOK"  # sizes are compared in this currency; any other price is converted
+)
 
 # Size: a company's share of the priced total (D-021). Fractions, not percent.
 SIZE_GREAT_MIN = Decimal("0.15")  # 0.15 or more: great

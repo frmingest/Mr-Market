@@ -399,7 +399,11 @@ def test_s401_ac13_usd_price_usd_statement_priced():
 def test_s401_ac13_step3_uses_original_currency_not_converted():
     # a USD price with a NOK statement is a mismatch even though its value is in NOK
     r = run2(
-        [c2("a", p2("10", cur="USD"), stmt="NOK"), c2("b", p2("10")), c2("c", p2("10"))],
+        [
+            c2("a", p2("10", cur="USD"), stmt="NOK"),
+            c2("b", p2("10")),
+            c2("c", p2("10")),
+        ],
         {"USD": D(10)},
     )
     assert r.sizes["a"].reason == "price is in USD, statement in NOK"
@@ -446,7 +450,18 @@ def test_s401_ac13_unusable_rate_is_no_rate(bad):
 
 
 def test_s401_ac13_missing_values_stay_unknown_never_zero():
-    r = run2([c2("d", p2(None, cur="USD") if False else V2.PositionInput(D(1), None, "USD", 0), stmt="USD")], {"USD": D(10)})
+    r = run2(
+        [
+            c2(
+                "d",
+                p2(None, cur="USD")
+                if False
+                else V2.PositionInput(D(1), None, "USD", 0),
+                stmt="USD",
+            )
+        ],
+        {"USD": D(10)},
+    )
     assert r.sizes["d"].size == "unknown" and r.sizes["d"].share is None
     assert r.sizes["d"].reason == "no price stored"
 

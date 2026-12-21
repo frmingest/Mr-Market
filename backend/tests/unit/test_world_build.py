@@ -226,8 +226,10 @@ def test_s401_ac8_empty_town_has_note() -> None:
 
 def test_s401_ac8_note_never_claims_a_price_when_currencies_mix() -> None:
     base = company("bb")
-    shell_statement = StatementIn.model_validate(  # the statement matches the price: step 3 passes
-        {**base.statement.model_dump(mode="json"), "currency": "SHELL"}
+    shell_statement = (
+        StatementIn.model_validate(  # the statement matches the price: step 3 passes
+            {**base.statement.model_dump(mode="json"), "currency": "SHELL"}
+        )
     )
     other = base.model_copy(
         update={
@@ -239,12 +241,15 @@ def test_s401_ac8_note_never_claims_a_price_when_currencies_mix() -> None:
                     "currency": "SHELL",
                     "price_date": "2026-11-30",
                 }
-            )
+            ),
         }
     )
     state = build_world(inputs(company("aa"), other), max_age_days=LIMIT)
     assert all(t.size.value == "unknown" for t in state.towers)
-    assert state.note == "2 of 2 companies have no size yet: no exchange rate for COIN (1), no exchange rate for SHELL (1)."
+    assert (
+        state.note
+        == "2 of 2 companies have no size yet: no exchange rate for COIN (1), no exchange rate for SHELL (1)."
+    )
 
 
 def test_s401_ac8_note_counts_by_each_towers_own_reason() -> None:

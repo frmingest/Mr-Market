@@ -32,7 +32,9 @@ def comp(cid: str, cur: str, price: str = "100") -> CompanyIn:
 def world(rate_day: date | None, *companies: CompanyIn):
     rates = () if rate_day is None else (FxRate(rate_day, "USD", "NOK", D(10)),)
     return build_world(
-        WorldInputs(mode="real", source="t", judged_on=DAY, companies=companies, fx_rates=rates)
+        WorldInputs(
+            mode="real", source="t", judged_on=DAY, companies=companies, fx_rates=rates
+        )
     )
 
 
@@ -41,7 +43,9 @@ def sizes(state):
 
 
 def test_s405_ac13_two_currency_sizes():
-    s = sizes(world(date(2026, 12, 8), comp("pip", "NOK", "1000"), comp("d3", "USD", "100")))
+    s = sizes(
+        world(date(2026, 12, 8), comp("pip", "NOK", "1000"), comp("d3", "USD", "100"))
+    )
     assert s["pip"][0] != "unknown" and s["d3"][0] != "unknown"
     assert s["pip"][1].startswith("share of the priced total is 50%")
 
@@ -67,7 +71,9 @@ def test_s405_ac13_later_rate_ignored():
 def test_s405_ac13_no_rate_counts_unpriced():
     one_of_two = sizes(world(None, comp("pip", "NOK"), comp("d2", "USD")))
     assert one_of_two["pip"][0] != "unknown"
-    one_of_three = sizes(world(None, comp("pip", "NOK"), comp("d2", "USD"), comp("d3", "USD")))
+    one_of_three = sizes(
+        world(None, comp("pip", "NOK"), comp("d2", "USD"), comp("d3", "USD"))
+    )
     assert one_of_three["pip"] == ("unknown", "too few prices")
 
 
