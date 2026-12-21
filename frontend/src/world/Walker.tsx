@@ -1,5 +1,5 @@
 // Holds the figure: reads the arrow keys, Shift to run (S310-AC1) and the view keys (S310-AC5, AC6), turns the wish by the view (S304-AC4),
-// steps the pure mover, and puts the group where it says. Keys count and let go as in Aladdin (S310-AC9).
+// steps the pure mover, and draws the group between its steps (S310-AC12). Keys count and let go as in Aladdin (S310-AC9).
 // Nothing is allocated in the frame callback: the vectors are made once.
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
@@ -17,7 +17,7 @@ import {
   type Vec2,
 } from "../engine/move/input";
 import { releaseViewKeys, setViewKey } from "../engine/camera/view";
-import { advanceMover, topSpeed, type Box } from "../engine/move/mover";
+import { advanceMover, drawnPose, topSpeed, type Box } from "../engine/move/mover";
 import { colours } from "../engine/look/gameTokens";
 import { Figure } from "./Figure";
 import { Hero } from "./Hero";
@@ -72,11 +72,12 @@ export function Walker({ boxes, blobShadow }: { boxes: readonly Box[]; blobShado
     rotateWish(wish, shared.view.yaw);
     advanceMover(m, wish.x, wish.z, delta, boxes, topSpeed(keys.run)); // Shift held runs (S310-AC1)
     speed.value = Math.hypot(m.vx, m.vz);
+    const at = drawnPose(m, shared.drawn);
     const g = group.current;
     if (g) {
-      g.position.x = m.x;
-      g.position.z = m.z;
-      g.rotation.y = m.heading;
+      g.position.x = at.x;
+      g.position.z = at.z;
+      g.rotation.y = at.heading;
     }
   });
 

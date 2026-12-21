@@ -20,6 +20,17 @@ export interface MoverState {
   /** Ground velocity, m/s. */
   vx: number;
   vz: number;
+  /** Where the last fixed step began: the drawn hero glides from here to (x, z, heading) (S310-AC12). */
+  fromX: number;
+  fromZ: number;
+  fromHeading: number;
+}
+
+/** Where the hero is drawn. Drawing only: collisions, reach and knocks read the mover. */
+export interface Pose {
+  x: number;
+  z: number;
+  heading: number;
 }
 
 export const MOVER_RADIUS = 0.35;
@@ -42,7 +53,17 @@ const EPS = 1e-9;
 const PASSES = 4;
 
 export function newMover(x: number, z: number): MoverState {
-  return { x, z, heading: 0, accum: 0, vx: 0, vz: 0 };
+  return { x, z, heading: 0, accum: 0, vx: 0, vz: 0, fromX: x, fromZ: z, fromHeading: 0 };
+}
+
+/** Puts the mover at a spot, standing and facing +z, with no glide from where it was. */
+export function placeMover(s: MoverState, x: number, z: number): void {
+  s.x = s.fromX = x;
+  s.z = s.fromZ = z;
+  s.heading = s.fromHeading = 0;
+  s.accum = 0;
+  s.vx = 0;
+  s.vz = 0;
 }
 
 function wrapAngle(a: number): number {
@@ -59,6 +80,19 @@ export function turnToward(current: number, target: number, share: number): numb
   const diff = wrapAngle(target - current);
   if (diff === 0) return current;
   return wrapAngle(current + diff * Math.min(1, share));
+}
+
+/**
+ * The pose to draw this frame (S310-AC12): between the last step's start and end, by the share of a step still unspent.
+ * Without it a screen that is not exactly in time with the 1/60 s step shows the hero stand, then jump, and the camera
+ * shakes with it. It trails the mover by at most one step and never passes it. Writes into `out`.
+ */
+export function drawnPose(s: Readonly<MoverState>, out: Pose): Pose {
+  const t = Math.min(1, s.accum / STEP_S);
+  out.x = s.fromX + (s.x - s.fromX) * t;
+  out.z = s.fromZ + (s.z - s.fromZ) * t;
+  out.heading = turnToward(s.fromHeading, s.heading, t);
+  return out;
 }
 
 /** Pushes the circle out of one box. Returns true if it moved. */
@@ -146,8 +180,9 @@ export function advanceMover(
     // The velocity is the wish at once, and 0 with none (S310-AC1).
     s.vx = ux * want;
     s.vz = uz * want;
-    const x0 = s.x;
-    const z0 = s.z;
+    const x0 = (s.fromX = s.x);
+    const z0 = (s.fromZ = s.z);
+    s.fromHeading = s.heading;
     s.x += s.vx * STEP_S;
     s.z += s.vz * STEP_S;
     if (moving) s.heading = turnToward(s.heading, target, TURN_SHARE);

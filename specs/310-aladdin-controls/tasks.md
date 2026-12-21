@@ -1,6 +1,6 @@
 # S310 tasks: Keyboard and mouse controls as in Aladdin
 
-Spec: `specs/310-aladdin-controls/specification.md`, rev 1. Plan: `specs/310-aladdin-controls/plan.md`.
+Spec: `specs/310-aladdin-controls/specification.md`, rev 2. Plan: `specs/310-aladdin-controls/plan.md`.
 
 ## Tasks
 
@@ -39,7 +39,8 @@ carries its `// Source: Aladdin <path> at 7ced1af` line (plan decision 11).
 | S310-AC9 | T1 | unit, e2e |
 | S310-AC10 | T3 | unit, e2e |
 | S310-AC11 | T4 | manual |
+| S310-AC12 | bug fix #343 | unit |
 
 ## Found while building
 
-- None yet.
+- After T1 to T3 the whole view stuttered (#343): the hero was drawn in 1/60 s jumps. AC12 and plan decision 12.
