@@ -1,6 +1,8 @@
 // The practice yard drawn from its plan: S309's sky, ground, four walls, two boxes, the figure, S302's towers and S303's dressing.
-// Seven fixed meshes plus the figure's four: a draw each, no instancing needed at this size.
+// The four walls are fixed meshes; S301's two boxes draw as S309's cargo piles in the props batch, or as plain boxes
+// while that file loads or if it fails.
 import { useMemo } from "react";
+import type { Box } from "../engine/move/mover";
 import { colours } from "../engine/look/gameTokens";
 import type { Tier } from "../engine/tier/tier";
 import { dressingBoxes } from "../places/practice-yard/dressing";
@@ -22,6 +24,25 @@ const BOX_HEIGHT = 1.5;
 function cartCollider() {
   const c = yardPlan.cart;
   return { minX: c.x - c.w / 2, maxX: c.x + c.w / 2, minZ: c.z - c.d / 2, maxZ: c.z + c.d / 2 };
+}
+
+/** S301's two boxes as plain shapes: drawn only while the props file loads or after it fails (S309-AC3). */
+function PlainBoxes({ boxes, shadows }: { boxes: readonly Box[]; shadows: boolean }) {
+  return (
+    <>
+      {boxes.map((b) => (
+        <mesh
+          key={`${b.minX},${b.minZ}`}
+          position={[(b.minX + b.maxX) / 2, BOX_HEIGHT / 2, (b.minZ + b.maxZ) / 2]}
+          castShadow={shadows}
+          receiveShadow={shadows}
+        >
+          <boxGeometry args={[b.maxX - b.minX, BOX_HEIGHT, b.maxZ - b.minZ]} />
+          <meshStandardMaterial color={colours.box} />
+        </mesh>
+      ))}
+    </>
+  );
 }
 
 export function YardScene({
@@ -59,22 +80,19 @@ export function YardScene({
       />
       <SkyDome />
       <YardGround plan={yardPlan} shadows={tier === "desktop"} />
-      {boxes.map((b, i) => {
-        const h = i < solid ? BOX_HEIGHT : yardPlan.wall.height;
-        return (
-          <mesh
-            key={i}
-            position={[(b.minX + b.maxX) / 2, h / 2, (b.minZ + b.maxZ) / 2]}
-            castShadow={tier === "desktop"}
-            receiveShadow={tier === "desktop"}
-          >
-            <boxGeometry args={[b.maxX - b.minX, h, b.maxZ - b.minZ]} />
-            <meshStandardMaterial color={i < solid ? colours.box : colours.yardStone} />
-          </mesh>
-        );
-      })}
+      {boxes.slice(solid).map((b) => (
+        <mesh
+          key={`${b.minX},${b.minZ}`}
+          position={[(b.minX + b.maxX) / 2, yardPlan.wall.height / 2, (b.minZ + b.maxZ) / 2]}
+          castShadow={tier === "desktop"}
+          receiveShadow={tier === "desktop"}
+        >
+          <boxGeometry args={[b.maxX - b.minX, yardPlan.wall.height, b.maxZ - b.minZ]} />
+          <meshStandardMaterial color={colours.yardStone} />
+        </mesh>
+      ))}
       <Towers placed={towers.placed} shadows={tier === "desktop"} />
-      <Dressing shadows={tier === "desktop"} />
+      <Dressing shadows={tier === "desktop"} boxes={<PlainBoxes boxes={boxes.slice(0, solid)} shadows={tier === "desktop"} />} />
       <MrMarket look={cart} shadows={tier === "desktop"} />
       <Walker boxes={walkBoxes} blobShadow={tier === "phone"} />
     </>

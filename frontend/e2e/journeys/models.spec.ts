@@ -4,7 +4,8 @@ import { drawStats, expect, figureAt, modelsState, test, towerCount, worldReady 
 /**
  * S303-AC6 and S303-AC7 against the built yard: the models never hold the yard back, a failed model file leaves the
  * shapes with no line and no page error, and the dressing is the same whatever the town. S303-AC8's file count is here
- * too: a cold load fetches the yard's five model files and nothing else, 2 MB or less together.
+ * too: a cold load fetches the yard's five model files and nothing else, 2 MB or less together. S309-AC3's fallback:
+ * when the props file fails, S301's plain boxes draw in place of the cargo piles.
  */
 
 test.beforeEach(() => {
@@ -50,6 +51,30 @@ test("S303-AC7: a model file that fails leaves the shapes for that part, shows n
   // could not load (the error the boundary caught). Only console lines are matched, so an uncaught page error, a second
   // 404 or any other line still fails the test through the problems fixture.
   const expected = [/^console\.error: Failed to load resource: the server responded with a status of 404/, /^console\.error: .*Could not load \/assets\/holding-stall-/];
+  for (const e of expected) {
+    const i = problems.findIndex((p) => e.test(p));
+    if (i >= 0) problems.splice(i, 1);
+  }
+});
+
+const SCENERY = /\/assets\/scenery-[^/]+\.glb$/;
+
+test("S309-AC3: with the props file failing, the plain boxes stand in for the cargo piles and the yard walks, with no line", async ({ page, problems }) => {
+  await page.route(SCENERY, (route) => route.fulfill({ status: 404, body: "" }));
+  const refused = page.waitForResponse((r) => SCENERY.test(new URL(r.url()).pathname) && r.status() === 404);
+  await page.goto("/");
+  await worldReady(page);
+  await refused;
+  await expect.poll(() => modelsState(page), { message: "the props group failed", timeout: 30_000 }).toBe("failed");
+  await expect.poll(async () => (await drawStats(page))?.draws ?? 0, { message: "the yard still draws" }).toBeGreaterThan(0);
+  const start = await figureAt(page);
+  await page.keyboard.down("ArrowLeft");
+  await expect.poll(async () => (await figureAt(page))?.x ?? 0, { message: "the figure still walks" }).toBeLessThan((start?.x ?? 0) - 0.5);
+  await page.keyboard.up("ArrowLeft");
+  await expect(page.getByTestId("town-line")).toHaveCount(0);
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  // As for the stall above: the browser's 404 line and the loader's line are expected once each; anything else fails.
+  const expected = [/^console\.error: Failed to load resource: the server responded with a status of 404/, /^console\.error: .*Could not load \/assets\/scenery-/];
   for (const e of expected) {
     const i = problems.findIndex((p) => e.test(p));
     if (i >= 0) problems.splice(i, 1);

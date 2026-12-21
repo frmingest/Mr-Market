@@ -2,13 +2,14 @@
 // behind its own guard so a slow or failed file never holds the yard back. Each group's pieces are joined by material
 // into one batch (StaticBatch), so a group costs a draw per material, not one per piece. Dressing carries no fact.
 import { useLoader } from "@react-three/fiber";
-import { useMemo } from "react";
+import { type ReactNode, useMemo } from "react";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { withEmbeddedTextures } from "../engine/assets/embeddedTextures";
 import { MODEL_FILES } from "../engine/assets/modelFiles";
 import NodeClone from "../engine/assets/NodeClone";
 import StaticBatch from "../engine/assets/StaticBatch";
 import {
+  CARGO,
   DRESSING,
   type DressingGroup,
   type DressingPiece,
@@ -44,7 +45,8 @@ function Group({
     MODEL_FILES[group].url,
     withEmbeddedTextures,
   );
-  // Only the stall and the tent cast shadows, and only on desktop (plan decision 8); the horizon receives none.
+  // Only the stall, the tent and the cargo's big crates cast shadows, and only on desktop (S303 plan decision 8, S309
+  // plan decision 3); the horizon receives none.
   const cast = shadows && group === "stall";
   return (
     <>
@@ -58,7 +60,7 @@ function Group({
             scale={p.scale}
             position={[p.x, p.y, p.z]}
             rotation={[0, p.turn, 0]}
-            castShadow={cast || (shadows && p.node === "tent")}
+            castShadow={cast || (shadows && (p.node === "tent" || (p.node === "crate_A_big" && CARGO.includes(p))))}
             receiveShadow={shadows && group !== "horizon"}
           />
         ))}
@@ -67,16 +69,18 @@ function Group({
   );
 }
 
-export function Dressing({ shadows }: { shadows: boolean }) {
+/** `boxes` draws S301's two plain boxes in place of the cargo piles (S309-AC3) while the props file loads, and for
+ * good if it fails, so a collider is never left with nothing drawn on it. */
+export function Dressing({ shadows, boxes }: { shadows: boolean; boxes: ReactNode }) {
   const groups = useMemo(() => {
     const by = new Map<DressingGroup, DressingPiece[]>();
-    for (const p of DRESSING) by.set(p.group, [...(by.get(p.group) ?? []), p]);
+    for (const p of [...DRESSING, ...CARGO]) by.set(p.group, [...(by.get(p.group) ?? []), p]);
     return [...by.entries()];
   }, []);
   return (
     <>
       {groups.map(([group, pieces]) => (
-        <ModelGuard key={group} group={group} fallback={null}>
+        <ModelGuard key={group} group={group} fallback={group === "props" ? boxes : null}>
           <Group group={group} pieces={pieces} shadows={shadows} />
         </ModelGuard>
       ))}
