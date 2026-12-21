@@ -29,6 +29,10 @@ export const colours = {
   groundLight: "#c8d4a2",
   groundDark: "#9cb07f",
   groundPath: "#c9b48a",
+  // S309: the sky dome, deep blue overhead to pale at the horizon, and the sun's warm light (plan decision 1).
+  skyTop: "#5f9ad6",
+  skyHorizon: "#dfeaf0",
+  sunWarm: "#fff1dc",
 } as const;
 
 export type ColourToken = keyof typeof colours;
