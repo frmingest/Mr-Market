@@ -9,7 +9,7 @@ A box is ticked in the task's own PR. No task edits `ci.yml` or `.claude/`.
 
 - [x] S309-T1 A sky overhead and a warm sun (S309-AC1) · after: none · 2 h · world-builder
   - `skyLook.ts` and its test; `SkyDome.tsx`; tokens `skyTop`, `skyHorizon`, `sunWarm` in `engine/look/gameTokens.ts`; `YardScene.tsx` draws the dome and tints the sun (decision 1).
-- [ ] S309-T2 Grass and pebbles on the open ground (S309-AC2) · after: none · 2 h · world-builder
+- [x] S309-T2 Grass and pebbles on the open ground (S309-AC2) · after: none · 2 h · world-builder
   - `GROUND_SCATTER`, `scatterClear`, `TOWER_ROWS_CLEAR` in `dressing.ts`; `scatter.test.ts`, `world/scatterRows.test.ts` (decision 2).
 - [ ] S309-T3 The two boxes become cargo piles (S309-AC3, S309-AC4) · after: T1 (both edit `YardScene.tsx`), T2 (both edit `dressing.ts`) · 3 h · world-builder
   - `CARGO` and `cargo.test.ts`; `Dressing.tsx` draws it with the plain-box fallback; `YardScene.tsx` draws only the walls (decision 3).
