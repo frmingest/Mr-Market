@@ -74,7 +74,17 @@ test("S404-AC13: the Menu button sits clear of the guide line and Sign out", { t
   await page.route("**/api/world", (r) => r.fulfill({ json: world("real") }));
   await page.goto("/");
   const menu = await page.getByRole("button", { name: "Menu" }).boundingBox();
-  const others = [page.locator(".guide-on"), page.getByRole("button", { name: "Sign out" })];
+  const others = [
+    page.locator(".guide-on"),
+    page.getByRole("button", { name: "Sign out" }),
+    page.locator(".world-name"),
+    page.locator(".world-town-line"),
+    page.locator(".practice-badge"),
+    page.locator(".dev-overlay"),
+    page.locator(".plain-view-button"),
+    page.locator(".tower-card"),
+  ];
+  expect(menu).not.toBeNull();
   for (const o of others) {
     if ((await o.count()) === 0) continue;
     const b = await o.first().boundingBox();

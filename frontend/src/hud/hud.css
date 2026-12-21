@@ -83,8 +83,8 @@ body:has(.guide-on) .four-days { top: calc(6.75rem + env(safe-area-inset-top, 0p
 .four-days-result:empty { margin: 0; } /* stays in the tree, so its line is said */
 .four-days-lessons { margin: 0 0 0.5rem; padding-left: 1.25rem; }
 .four-days-back { display: block; margin-top: 0.5rem; }
-/* S404: the owner menu and its upload item. Top right, under Sign out and clear of the guide line; 44 px targets; no motion. */
-.upload-menu { position: fixed; top: calc(3.75rem + env(safe-area-inset-top, 0px)); right: calc(0.5rem + env(safe-area-inset-right, 0px)); z-index: 3; display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem; max-width: min(18rem, 70vw); }
+/* S404: the owner menu and its upload item. Top row, left of Sign out (7rem in), above the guide line's row, so no line width can reach it; 44 px targets; no motion. */
+.upload-menu { position: fixed; top: calc(0.5rem + env(safe-area-inset-top, 0px)); right: calc(7rem + env(safe-area-inset-right, 0px)); z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem; max-width: min(18rem, 70vw); }
 .upload-menu button { min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; }
 .upload-menu-list { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.5rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
 .upload-menu-list p { margin: 0; }
