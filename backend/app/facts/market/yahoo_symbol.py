@@ -1,0 +1,35 @@
+"""The one price symbol rule (S404 plan decision 5). Pure: text in, text or None out.
+
+Oslo gives the ticker plus ".OL", a US listing gives the ticker, any other or missing market gives
+None, which is stored as NULL and means unknown (S405 then marks the price unknown, never 0).
+S405 builds its FX symbols here too, so there is one rule and one home.
+
+The exchange words are the ones a broker file may carry. `format_v1.py` (S404-T4) maps its own column
+to one of these; an exchange not listed here stays unknown rather than guessed.
+"""
+
+from __future__ import annotations
+
+OSLO_EXCHANGES: frozenset[str] = frozenset(
+    {"XOSL", "OSL", "OSE", "OSLO", "OSLO BORS", "OSLO BØRS"}
+)
+US_EXCHANGES: frozenset[str] = frozenset(
+    {"XNAS", "XNYS", "XASE", "NASDAQ", "NYSE", "AMEX", "NYSE AMERICAN", "ARCA"}
+)
+
+OSLO_SUFFIX = ".OL"
+
+
+def price_symbol(ticker: str | None, exchange: str | None) -> str | None:
+    """The Yahoo-style symbol for a ticker on an exchange, or None when unknown."""
+    if ticker is None or exchange is None:
+        return None
+    base = ticker.strip().upper()
+    market = " ".join(exchange.upper().split())
+    if not base or not market:
+        return None
+    if market in OSLO_EXCHANGES:
+        return base + OSLO_SUFFIX
+    if market in US_EXCHANGES:
+        return base
+    return None
