@@ -29,4 +29,6 @@ A box is ticked in the task's own PR. No task edits `ci.yml` or `.claude/`.
 
 ## Found while building
 
-- None yet.
+- T1: a far zoom on a tall phone puts the camera about 65 m out, so the sky dome stands on the camera (plan decision 1).
+- T3: the plain-box fallback is pinned by a unit test on the wiring (`world/cargoFallback.test.ts`), since a headless
+  draw count cannot tell a box from a crate.
