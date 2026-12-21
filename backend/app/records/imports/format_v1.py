@@ -5,7 +5,8 @@ a header row first, no cash line. The layout is identified by its header row; an
 `unknown_layout`. A new layout is `format_v2.py`, never an edit of this file (rule 3).
 
 Only the columns in `COLUMNS` are ever read. Cost basis (GAV), today's move, last price, loan value,
-value and returns are never read, stored or logged (rule 12), so they have no name here.
+value and returns are named in `HEADERS` only to recognise the layout; they are never read, stored or
+logged (rule 12).
 """
 
 from __future__ import annotations

@@ -109,7 +109,8 @@ def parse_holdings(data: bytes) -> Parsed | Refusal:
         )
     seen: dict[str, int] = {}
     for n, r in rows:
-        assert r.isin is not None
+        if r.isin is None:
+            continue
         if r.isin in seen:
             same = tuple(m for m, o in rows if o.isin == r.isin)
             return Refusal("repeated_ticker", same, "isin")
