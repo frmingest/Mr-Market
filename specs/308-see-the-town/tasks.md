@@ -13,7 +13,7 @@ A box is ticked in the task's own PR. No task edits `ci.yml` or `.claude/`.
   - e2e: `journeys/view.spec.ts` start view; `scene/towers.spec.ts` caps at arrival, named for AC4.
 - [x] S308-T2 Fog haze thins toward its top (S308-AC2) · after: none · 1 h · world-builder
   - `hazeAlpha` and its test; an exported `hazeGeometry` with its test; `Towers.tsx` builds the haze with vertex alpha (decision 3).
-- [ ] S308-T3 A broken crown leans (S308-AC3) · after: none · 2 h · world-builder
+- [x] S308-T3 A broken crown leans (S308-AC3) · after: none · 2 h · world-builder
   - `CROWN_LEAN_DEG`, `crownLean` and their tests; `Towers.tsx` builds the broken crown leaning (decision 4).
 - [ ] S308-T4 Faiz looks at the town from the yard (S308-AC5) · manual, no code PR, exempt from the 1 to 4 h rule · after: T1, T2, T3, deploy · 0.25 h
   - Faiz's look-and-judge line in `evidence.md`.
