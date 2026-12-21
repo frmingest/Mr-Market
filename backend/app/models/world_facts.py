@@ -110,6 +110,8 @@ class PricePoint(Base):
     value: Mapped[Decimal] = mapped_column(_MONEY, nullable=False)
     currency: Mapped[str] = mapped_column(String(3), nullable=False)
     source: Mapped[str] = mapped_column(String(100), nullable=False)
+    # When the source was asked (S405). NULL on rows that came before it.
+    fetched_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class FinancialFact(Base):
