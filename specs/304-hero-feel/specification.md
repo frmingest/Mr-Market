@@ -56,12 +56,7 @@ follows the view.
   follow of the hero keeps its own reduced-motion cut
 - Test level: unit
 
-### S304-AC10 (US2): the hint names the view
-
-- **Given** the yard
-- **When** it opens
-- **Then** a second hint line names the view controls and their keys in game voice, by tier; it passes the words lint
-- Test level: unit (words), e2e
+### S304-AC10 (US2): retired in rev 5, replaced by S310-AC10 (the hint names the controls)
 
 ### S304-AC11 (US2): within budget from every side
 
@@ -70,12 +65,7 @@ follows the view.
 - **Then** S303-AC8's caps hold each time: 70 draws or fewer on desktop, 45 or fewer on phone
 - Test level: headless 3D
 
-### S304-AC12 [manual] (US1, US2): it feels right
-
-- **Given** the deployed app
-- **When** Faiz walks and turns the view on his desktop and phone
-- **Then** the hero feels responsive and grounded, and the view goes where he drags it
-- Who looks: Faiz at look-and-judge
+### S304-AC12: retired in rev 5, replaced by S310-AC11 (it feels like Aladdin)
 
 ## States that are easy to forget
 
@@ -87,7 +77,7 @@ follows the view.
 | First visit and return visit | S308-AC1 (was AC8) |
 | Phone, portrait | S310-AC5, S310-AC7 (were AC6, AC7), AC11 |
 | Reduced motion | AC9 |
-| Screen reader | AC10 (the hint joins the canvas name) |
+| Screen reader | S310-AC10 (was AC10: the hint joins the canvas name) |
 
 ## Constraints
 
@@ -122,7 +112,7 @@ follows the view.
 
 ## Out of scope
 
-- Camera collision with walls or trees (AC12 judges whether it is needed).
+- Camera collision with walls or trees (S310-AC11 judges whether it is needed).
 - Right-button or left-button drag, a reset-view key, jumping, a walk/run toggle.
 - A new top speed or new clips.
 
@@ -144,3 +134,4 @@ follows the view.
 | 2 | 2026-12-15 | The start view looks out over the town (S308) | AC8 retired | S308-T1's |
 | 3 | 2026-12-20 | Moves as in Aladdin, no weight (S310) | AC1, AC2 retired | S310-T1's |
 | 4 | 2026-12-20 | The view and camera as in Aladdin (S310) | AC5 to AC7 retired | S310-T2's |
+| 5 | 2026-12-20 | Click to look, as in Aladdin (S310) | AC10, AC12 retired | S310-T3's |

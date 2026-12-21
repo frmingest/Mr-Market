@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { FAKE_API } from "../../playwright.auth";
 import { budgetVerdict, readBudgets, type Tier } from "../../src/engine/perf/budgets";
-import { drawStats, expect, modelsState, test, towerCount, viewOf, worldReady } from "../support/fixtures";
+import { drawStats, expect, modelsState, refusePointerLock, test, towerCount, viewOf, worldReady } from "../support/fixtures";
 
 /**
  * S303-AC8 (was S302-AC9, retired in S302 rev 2): the yard with the 30-tower sample town and its models, counted headless
@@ -81,12 +81,12 @@ async function canvasMiddle(page: Page) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-/** A 300 px wheel-button drag to the left: at 0.3 degrees a pixel, the camera swings a quarter turn right (yaw +pi/2). */
+/** A 628 px left drag to the left: at 0.0025 rad a pixel, the camera swings a quarter turn right (yaw +pi/2). */
 async function quarterTurnLeft(page: Page, at: { x: number; y: number }, reached: Mark, side: string) {
-  await page.mouse.move(at.x + 150, at.y);
-  await page.mouse.down({ button: "middle" });
-  await page.mouse.move(at.x - 150, at.y, { steps: 5 });
-  await page.mouse.up({ button: "middle" });
+  await page.mouse.move(at.x + 314, at.y);
+  await page.mouse.down();
+  await page.mouse.move(at.x - 314, at.y, { steps: 5 });
+  await page.mouse.up();
   await expect
     .poll(async () => {
       const v = await viewOf(page);
@@ -98,7 +98,7 @@ async function quarterTurnLeft(page: Page, at: { x: number; y: number }, reached
 /**
  * S304-AC11: the view turned to each of four sides at the camera's lowest angle (pitch 0.05 rad or just under, where
  * only the aim lifts) and the furthest distance, 11 m (S310 plan decision 9); S303-AC8's caps each time.
- * On desktop the wheel button and the wheel do it: a drag turns at once, whatever the frame rate (software WebGL at
+ * On desktop a left drag (the capture refused, S310-AC3) and the wheel do it: a drag turns at once, whatever the frame rate (software WebGL at
  * desktop size is slow, and a held key turns by the frame). The phone has no mouse, so it holds F, - and Q.
  * Either way each side is a quarter turn on from the last.
  */
@@ -107,11 +107,11 @@ async function countEverySide(page: Page, info: import("@playwright/test").TestI
   if (mouse) {
     await page.mouse.move(mouse.x, mouse.y);
     for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 100); // 0.8 m a notch: 7 m to 11
-    await page.mouse.down({ button: "middle" });
-    await page.mouse.move(mouse.x, mouse.y - 115, { steps: 5 }); // 0.45 - 115 x 0.2 degrees = 0.049 rad
-    await page.mouse.up({ button: "middle" });
+    await page.mouse.down();
+    await page.mouse.move(mouse.x, mouse.y - 161, { steps: 5 }); // 0.45 - 161 x 0.0025 = 0.0475 rad
+    await page.mouse.up();
     await expect.poll(() => viewOf(page), { message: "the wheel steps back to 11 m; a drag up lowers the camera to 0.05" }).toEqual(
-      expect.objectContaining({ pitch: expect.closeTo(0.0486, 3), distance: 11 }),
+      expect.objectContaining({ pitch: expect.closeTo(0.0475, 3), distance: 11 }),
     );
   } else {
     await holdUntil(page, "KeyF", { field: "pitch", ranges: [[-0.35, 0.05]] }, "F lowers the camera to its lowest angle");
@@ -164,6 +164,7 @@ test.describe("desktop at 720 x 450", () => {
   test.use({ viewport: { width: 720, height: 450 } });
   test("S304-AC11: four sides, lowest camera, furthest distance: within the caps, desktop", async ({ page }, info) => {
     test.setTimeout(90_000); // four sides at software-WebGL speed: 42 s seen on CI against the 60 s default
+    await refusePointerLock(page);
     await countTown(page, info, "desktop");
     await countEverySide(page, info, "desktop");
   });

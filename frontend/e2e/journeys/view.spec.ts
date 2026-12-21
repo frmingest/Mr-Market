@@ -1,8 +1,8 @@
 import { FAKE_API } from "../../playwright.auth";
-import { expect, figureAt, test, viewOf } from "../support/fixtures";
+import { expect, figureAt, refusePointerLock, test, viewOf } from "../support/fixtures";
 
 /**
- * S310-AC5, AC6, AC7 and S304-AC4 on desktop, by keys and the wheel. The view (radians and metres) and the walk are read
+ * S310-AC3, AC5, AC6, AC7, AC10 and S304-AC4 on desktop, by mouse, keys and the wheel. The view (radians and metres) and the walk are read
  * from the hook, never from pixels; the hook is read-only, so the test turns the view the way a player does.
  */
 
@@ -95,7 +95,55 @@ test("S310-AC6: a wheel notch moves the camera 0.8 m whatever its size, within 3
   expect(await page.evaluate(() => [window.scrollX, window.scrollY]), "the page does not scroll").toEqual([0, 0]);
 });
 
-test("S304-AC10: on desktop the hint names the wheel and the view keys", async ({ page, taps }) => {
+test("S310-AC10: on desktop the hint says click to look, Esc, and the view keys", async ({ page, taps }) => {
   await taps.coldLoad("/");
-  await expect(page.locator(".world-hint")).toContainText("Hold the wheel and drag to look around (Q, E, R, F). Scroll to come closer (+, -).");
+  await expect(page.locator(".world-hint")).toContainText("Click to look around (Q, E, R, F); Esc lets go. Scroll to come closer (+, -).");
+});
+
+test.describe("desktop at 720 x 450", () => {
+  // Same 16:10 shape as 1440 x 900, a quarter of the pixels: software WebGL on the CI runner pays per pixel.
+  test.use({ viewport: { width: 720, height: 450 } });
+
+  test("S310-AC3: a left click on the yard captures the mouse", async ({ page, taps }) => {
+    await taps.coldLoad("/");
+    const m = await canvasMiddle(page);
+    await page.mouse.click(m.x, m.y);
+    await expect.poll(() => page.evaluate(() => document.pointerLockElement?.tagName ?? null), { message: "the canvas holds the mouse" }).toBe("CANVAS");
+  });
+
+  test("S310-AC3: a left drag looks when the lock is refused, 0.0025 rad a pixel; released, the mouse moves nothing", async ({ page, taps }) => {
+    await refusePointerLock(page);
+    await taps.coldLoad("/");
+    const m = await canvasMiddle(page);
+    await page.mouse.move(m.x, m.y);
+    await page.mouse.down();
+    await page.mouse.move(m.x + 100, m.y + 40, { steps: 5 });
+    await expect.poll(async () => (await viewOf(page))?.yaw ?? 0, { message: "a drag right turns the view right: yaw -0.25" }).toBeCloseTo(-0.25, 5);
+    expect((await viewOf(page))!.pitch, "a drag down raises the camera").toBeCloseTo(0.55, 5);
+    await page.mouse.up();
+    const held = (await viewOf(page))!;
+    await page.mouse.move(m.x - 200, m.y - 100, { steps: 5 });
+    await page.waitForTimeout(200);
+    expect(await viewOf(page), "the view stays where it was left").toEqual(held);
+    expect(await page.evaluate(() => document.pointerLockElement), "nothing holds the mouse").toBeNull();
+  });
+
+  test("S310-AC3: the middle button no longer turns the view", async ({ page, taps }) => {
+    await taps.coldLoad("/");
+    const m = await canvasMiddle(page);
+    await page.mouse.move(m.x, m.y);
+    await page.mouse.down({ button: "middle" });
+    await page.mouse.move(m.x + 100, m.y + 50, { steps: 5 });
+    await page.mouse.up({ button: "middle" });
+    await page.waitForTimeout(200);
+    expect(await viewOf(page)).toEqual(START);
+  });
+
+  test("S310-AC3: a click on a HUD button captures nothing", async ({ page, taps }) => {
+    await taps.coldLoad("/");
+    await page.getByTestId("plain-view-button").click();
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => document.pointerLockElement), "nothing holds the mouse").toBeNull();
+    expect(await viewOf(page)).toEqual(START);
+  });
 });

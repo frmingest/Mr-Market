@@ -2,8 +2,8 @@
 export const shellWords = {
   plainView: "Plain view",
   walkHint: "Walk with the arrow keys or the stick.",
-  // S304-AC10: the view's controls and keys, by tier.
-  viewHintDesktop: "Hold the wheel and drag to look around (Q, E, R, F). Scroll to come closer (+, -).",
+  // S310-AC10: the view's controls and keys on desktop; S304's phone line below is unchanged.
+  viewHintDesktop: "Click to look around (Q, E, R, F); Esc lets go. Scroll to come closer (+, -).",
   // S306-AC5: desktop canvas name only; the visible yard is already over its word budget.
   runHintDesktop: "Hold Shift to run.",
   viewHintPhone: "Drag the yard to look around. Pinch to come closer.",

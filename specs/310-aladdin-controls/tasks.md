@@ -17,10 +17,10 @@ carries its `// Source: Aladdin <path> at 7ced1af` line (plan decision 11).
   - `view.ts` in radians and metres, keys, phone drag, wheel steps, `startDistance` (decision 4); `cameraFit.ts` offset, aim lift and follow; `CameraRig` at 60 degrees (decisions 5, 6); the hook's `view()` (decision 10).
   - S304 rev 4 retires AC5 to AC7 (AC8 went in rev 2); S308 rev 2 retires AC1; tests renamed; the middle-drag e2e goes, and the middle drag keeps S304's degrees a pixel, in radians, until T3 (decision 11).
   - S304-AC11's caps test and the arrival count move to the new view (decision 9); a 390x844 screenshot in the PR.
-- [ ] S310-T3 Click to capture the mouse and look (S310-AC3, S310-AC10) · after: T2 · 2 h · world-builder
+- [x] S310-T3 Click to capture the mouse and look (S310-AC3, S310-AC10) · after: T2 · 2 h · world-builder
   - `ViewControls.tsx` pointer lock, left drag and touch grace; middle button gone (decision 7).
   - `viewHintDesktop` is AC10's line; snapshot and words test (decision 8).
-  - S304 rev 4 retires AC10 and AC12; tests renamed.
+  - S304 rev 5 retires AC10 and AC12; tests renamed.
 - [ ] S310-T4 Faiz plays it against Aladdin (S310-AC11) · manual, no code PR, exempt from the 1 to 4 h rule · after: T1 to T3, deploy · 0.25 h
   - Faiz's look-and-judge line in `evidence.md`.
 

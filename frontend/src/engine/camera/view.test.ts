@@ -3,11 +3,13 @@ import {
   CAMERA_PITCH_MIN,
   DISTANCE_MAX,
   DISTANCE_MIN,
+  LOOK_PER_PX,
   PITCH_MAX,
   PITCH_MIN,
   WHEEL_STEP_M,
   dragView,
   keyView,
+  lookView,
   newView,
   newViewKeys,
   pinchZoom,
@@ -170,6 +172,20 @@ describe("view", () => {
     pinchZoom(q, 100, -1);
     pinchZoom(q, Infinity, 100);
     expect(q).toEqual(mid());
+  });
+
+  it("S310-AC3: a move of dx, dy turns the view 0.0025 rad a pixel: right turns right, down raises the camera", () => {
+    expect(LOOK_PER_PX).toBe(0.0025);
+    const v = mid();
+    lookView(v, 100, 40);
+    expect(v.yaw).toBeCloseTo(-0.25, 12);
+    expect(v.pitch).toBeCloseTo(0.55, 12);
+    lookView(v, 0, 100_000);
+    expect(v.pitch).toBe(PITCH_MAX);
+    lookView(v, NaN, 1);
+    lookView(v, 1, Infinity);
+    expect(v.yaw).toBeCloseTo(-0.25, 12);
+    expect(lookView(v, 1, 1)).toBe(v);
   });
 
   it("S304-AC9: the view has no glide: with no input, frame after frame, nothing changes", () => {
