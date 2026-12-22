@@ -10,6 +10,10 @@ to one of these; an exchange not listed here stays unknown rather than guessed.
 
 from __future__ import annotations
 
+from typing import Literal
+
+Market = Literal["Oslo", "US"]
+
 OSLO_EXCHANGES: frozenset[str] = frozenset(
     {"XOSL", "OSL", "OSE", "OSLO", "OSLO BORS", "OSLO BØRS"}
 )
@@ -20,16 +24,24 @@ US_EXCHANGES: frozenset[str] = frozenset(
 OSLO_SUFFIX = ".OL"
 
 
+def market(exchange: str | None) -> Market | None:
+    """Oslo or US for the exchange words a broker file carries, or None when unknown."""
+    if exchange is None:
+        return None
+    words = " ".join(exchange.upper().split())
+    if words in OSLO_EXCHANGES:
+        return "Oslo"
+    if words in US_EXCHANGES:
+        return "US"
+    return None
+
+
 def price_symbol(ticker: str | None, exchange: str | None) -> str | None:
     """The Yahoo-style symbol for a ticker on an exchange, or None when unknown."""
-    if ticker is None or exchange is None:
+    if ticker is None:
         return None
     base = ticker.strip().upper()
-    market = " ".join(exchange.upper().split())
-    if not base or not market:
+    where = market(exchange)
+    if not base or where is None:
         return None
-    if market in OSLO_EXCHANGES:
-        return base + OSLO_SUFFIX
-    if market in US_EXCHANGES:
-        return base
-    return None
+    return base + OSLO_SUFFIX if where == "Oslo" else base
