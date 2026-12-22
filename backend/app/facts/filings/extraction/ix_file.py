@@ -23,6 +23,11 @@ _ENCODINGS = frozenset(
 )
 _ENCODING = re.compile(rb"\bencoding\s*=\s*[\"']([^\"']*)[\"']")
 _DOCTYPE = b"<!DOCTYPE"
+# What may stand before a document type: the XML line, blanks, whole comments and instructions.
+_PROLOG = re.compile(
+    rb"(?:\xef\xbb\xbf)?+(?:\s++|<!--(?:(?!--).)*+-->|<\?(?:(?!\?>).)*+\?>)*+",
+    re.DOTALL,
+)
 # One whole document type without declarations of its own. Possessive (`++`): never tried twice.
 _PLAIN_DOCTYPE = re.compile(rb"<!DOCTYPE(?:[^>\[\"']++|\"[^\"]*+\"|'[^']*+')*+>")
 
@@ -63,11 +68,13 @@ def _refuse_odd_encoding(content: bytes) -> None:
 def _without_doctype(content: bytes) -> bytes:
     """Take the document type out, so that an entity nobody declared is an error and not a gap.
 
-    A blank stays in its place: the text around it must not join into a new one.
+    Only the one at the start is taken out. Anywhere else it is refused: cutting it from a comment would
+    take the comment's end with it, and the numbers that follow.
     """
-    at = content.find(_DOCTYPE)
-    if at < 0:
+    if _DOCTYPE not in content:
         return content
+    prolog = _PROLOG.match(content)
+    at = prolog.end() if prolog else 0
     whole = _PLAIN_DOCTYPE.match(content, at)
     if whole is None or content.find(_DOCTYPE, at + 1) >= 0:
         raise ReportUnreadableError("the file makes its own declarations")
@@ -89,7 +96,7 @@ def _parse_strict(content: bytes) -> etree._Element | None:
 
 
 def _repair(content: bytes) -> bytes:
-    """Escape '<' and '&' inside embedded CSS and scripts, and bare '&'. No tagged value is touched.
+    """Escape '<' and '&' inside embedded CSS and scripts, and bare '&'. A tagged number is never touched.
 
     One forward pass: each block is searched once, so a crafted file cannot make it slow.
     """
@@ -102,6 +109,8 @@ def _repair(content: bytes) -> bytes:
             break  # never closed: not repairable, the strict read refuses it
         parts.append(content[at : opening.end()])
         block = content[opening.end() : closing]
+        if b"nonFraction" in block:
+            raise ReportUnreadableError("the file has numbers inside a style or script")
         parts.append(block.replace(b"&", b"&amp;").replace(b"<", b"&lt;"))
         at = closing
     parts.append(content[at:])

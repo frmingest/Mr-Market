@@ -328,6 +328,7 @@ def test_s407_ac12_an_undeclared_entity_refuses_the_file():
         '<!DOCTYPE html [<!ATTLIST ix:nonFraction foo CDATA "9">]>',
         '<!DOCTYPE html SYSTEM "a>b" [<!ATTLIST ix:nonFraction sign CDATA "-">]>',
         "<!DOCTYPE html SYSTEM 'a\"b' [ ]>",
+        '<!DOCTYPE a><!DOCTYPE html [<!ATTLIST ix:nonFraction sign CDATA "-">]>',
         '<!--<!DOCTYPE a>--><!DOCTYPE html [<!ATTLIST ix:nonFraction sign CDATA "-">]>',
     ],
 )
@@ -374,6 +375,31 @@ def test_s407_ac12_names_on_every_level_are_refused():
     nested = f"<div {names}>" * 501 + num(PROFIT, "10") + "</div>" * 501
     with pytest.raises(ReportUnreadableError):
         read_report(report(nested))
+
+
+@pytest.mark.parametrize(
+    ("start", "end"), [("<!--", "-->"), ("<![CDATA[", "]]>"), ("<?x ", "?>")]
+)
+def test_s407_ac12_a_document_type_inside_the_page_refuses_the_file(start, end):
+    # taking it out would eat the end mark, and the digits after it: 100 would read as 1
+    hidden = (
+        f"1<ix:exclude>{start}<!DOCTYPE{end}</ix:exclude>00"
+        f"<ix:exclude>{start}>{end}</ix:exclude>"
+    )
+    with pytest.raises(ReportUnreadableError):
+        read_report(report(num(PROFIT, hidden)))
+
+
+def test_s407_ac12_a_comment_before_the_document_type_is_fine():
+    before = "<!-- made by PIP --><?pip x?>\n" + OUTSIDE
+    assert _value(report(num(PROFIT, "10"), doctype=before)) == D(10000000)
+
+
+def test_s407_ac12_the_repair_never_hides_a_number():
+    # escaping the block would turn the 99 into plain text and hide the conflict
+    hidden = "<style>" + num(PROFIT, "99") + "</style>"
+    with pytest.raises(ReportUnreadableError):
+        read_report(report("<p>Salt & pepper</p>", hidden, num(PROFIT, "10")))
 
 
 def test_s407_ac6_a_prefix_means_what_it_means_at_that_place():
