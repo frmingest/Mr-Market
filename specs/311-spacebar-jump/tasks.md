@@ -32,4 +32,4 @@ A box is ticked in the task's own PR. No task edits `ci.yml`; T1 edits one rule 
 
 ## Found while building
 
-- None yet.
+- Open cards let focus fall out on a click on their text, and after an answer in the four days. T1 keeps it in, so AC4 holds.

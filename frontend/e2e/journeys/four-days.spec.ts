@@ -64,6 +64,8 @@ async function playAll(page: Page, touch: boolean): Promise<void> {
       await expect(result(page)).toContainText(`The answer was: ${W.answers.owes}.`);
     } else await expect(result(page)).toHaveText(/^Caught it: /);
     for (const b of await answers.all()) await expect(b).toBeDisabled();
+    // S311-AC4: focus stays in the card when the answered button locks, so Space does not go to the yard behind it.
+    await expect(result(page)).toBeFocused();
     await press(page, i === 3 ? W.toLessons : W.nextDay, touch);
   }
   // AC4: the three lessons, then "Back to the yard".

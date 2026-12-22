@@ -49,7 +49,7 @@ export function TowerCard({
 
   if (card === null) return null;
   return (
-    <div className="tower-card" role="dialog" aria-labelledby="tower-card-title" data-testid="tower-card" hidden={covered}>
+    <div className="tower-card" role="dialog" tabIndex={-1} aria-labelledby="tower-card-title" data-testid="tower-card" hidden={covered}>
       <h2 id="tower-card-title" ref={heading} tabIndex={-1}>
         {card.title}
       </h2>

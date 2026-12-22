@@ -48,3 +48,21 @@ test("S311-AC4: Space on a focused button presses it and does not jump", async (
   await expect(page.locator("canvas"), "the button was pressed: the Plain view is open").toHaveCount(0);
   expect(await spaces(page)).toEqual([false]);
 });
+
+test("S311-AC4: a click on an open card's text keeps Space in the card; a click on the yard gives it back", async ({ page, taps }) => {
+  await taps.coldLoad("/");
+  await watchSpace(page);
+  await page.getByRole("button", { name: "Weigh it" }).click();
+  const panel = page.getByRole("dialog", { name: "Weigh his price" });
+  await panel.getByRole("listitem").first().click();
+  await expect(panel).toBeFocused();
+  await page.keyboard.down("Space");
+  await page.waitForTimeout(500);
+  await page.keyboard.up("Space");
+  expect(await heightOf(page), "no jump behind the card").toBe(0);
+  await page.locator("canvas").click({ position: { x: 300, y: 600 } });
+  const rose = page.waitForFunction(() => ((window as unknown as { __mm: { height: () => number | null } }).__mm.height() ?? 0) > 0.1);
+  await page.keyboard.press("Space");
+  await rose;
+  expect(await spaces(page)).toEqual([false, true]);
+});
