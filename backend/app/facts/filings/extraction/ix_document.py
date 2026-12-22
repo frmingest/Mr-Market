@@ -1,11 +1,7 @@
 """A report file to its yearly group totals (S407-T1).
 
-Provenance: Aladdin `extraction/ixbrl.py` (`parse_ixbrl`, `_repair_xhtml`, `map_tagged_facts`), split and
-tightened (S407 plan, decisions 4, 6 and 11). No page text is kept.
-
-The file is outside data (constitution rule 5): only tagged numbers leave this module. Entities, DTDs and
-the network are off, and a file that declares its own entities is refused. Aladdin's lenient fallbacks are
-gone: a file that is still not XML after the small repair is refused, because a guess could change a number.
+Provenance: Aladdin `extraction/ixbrl.py` (`map_tagged_facts`), split and tightened (S407 plan, decisions 4
+and 6). No page text is kept: only tagged numbers leave this module (constitution rule 5).
 
 A line and year counts once: the whole group, a full year or its closing date, one unit, one value. Two
 different values give no value. Two printings of one number, one of them rounded, are one value.
@@ -23,19 +19,13 @@ from decimal import Context, Decimal
 from lxml import etree
 
 from app.facts.filings.extraction.ix_contexts import Period, read_periods, read_units
+from app.facts.filings.extraction.ix_file import ReportUnreadableError, parse_file
 from app.facts.filings.extraction.ix_numbers import IX, read_decimals, read_number
-from app.facts.filings.extraction.ixbrl_slim import strip_embedded_media
 
 _IFRS = re.compile(
     r"https?://xbrl\.ifrs\.org/taxonomy/\d{4}-\d{2}-\d{2}/ifrs-full", re.ASCII
 )
-_OPENING = re.compile(rb"<(style|script)\b[^<>]*>", re.IGNORECASE)
-_BARE_AMPERSAND = re.compile(rb"&(?!(?:#\d+|#x[0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);)")
 _EXACT = Context(prec=100)
-
-
-class ReportUnreadableError(ValueError):
-    """The file is not a tagged report this reader accepts. The message never quotes the file."""
 
 
 @dataclass(frozen=True)
@@ -67,53 +57,6 @@ class _Printing:
     instant: bool
 
 
-def _parse_strict(content: bytes) -> etree._Element | None:
-    parser = etree.XMLParser(
-        huge_tree=True,
-        resolve_entities=False,
-        no_network=True,
-        load_dtd=False,
-        recover=False,
-    )
-    try:
-        return etree.fromstring(content, parser)
-    except (etree.XMLSyntaxError, ValueError):
-        return None
-
-
-def _repair(content: bytes) -> bytes:
-    """Escape '<' and '&' inside embedded CSS and scripts, and bare '&'. No tagged value is touched.
-
-    One forward pass: each block is searched once, so a crafted file cannot make it slow.
-    """
-    lowered = content.lower()
-    parts: list[bytes] = []
-    at = 0
-    while (opening := _OPENING.search(content, at)) is not None:
-        closing = lowered.find(b"</" + opening.group(1).lower(), opening.end())
-        if closing < 0:
-            break  # never closed: not repairable, the strict read refuses it
-        parts.append(content[at : opening.end()])
-        block = content[opening.end() : closing]
-        parts.append(block.replace(b"&", b"&amp;").replace(b"<", b"&lt;"))
-        at = closing
-    parts.append(content[at:])
-    return _BARE_AMPERSAND.sub(b"&amp;", b"".join(parts))
-
-
-def _parse(content: bytes) -> etree._Element:
-    root = _parse_strict(content)
-    if root is None:
-        root = _parse_strict(_repair(content))
-    if root is None:
-        raise ReportUnreadableError("the file is not well-formed XML")
-    dtd = root.getroottree().docinfo.internalDTD
-    # lxml-stubs lacks `entities`
-    if dtd is not None and dtd.entities():  # type: ignore[attr-defined]
-        raise ReportUnreadableError("the file declares its own entities")
-    return root
-
-
 def _concept(element: etree._Element) -> str | None:
     prefix, _, name = (element.get("name") or "").strip().rpartition(":")
     space = element.nsmap.get(prefix) if prefix else None
@@ -122,31 +65,40 @@ def _concept(element: etree._Element) -> str | None:
     return f"{'ifrs-full' if _IFRS.fullmatch(space) else 'own'}:{name}"
 
 
+def _is_rounded_copy(copy: _Printing, best: _Printing) -> bool:
+    """`copy` prints `best` rounded to the coarser place it states, and to no other place."""
+    if copy.value is None or best.value is None or copy.decimals is None:
+        return False
+    if best.decimals is not None and copy.decimals >= best.decimals:
+        return False
+    unit = Decimal(1).scaleb(-copy.decimals, _EXACT)
+    if _EXACT.remainder(copy.value, unit) != 0:
+        return False
+    gap = abs(_EXACT.subtract(best.value, copy.value))
+    return _EXACT.multiply(gap, Decimal(2)) <= unit
+
+
 def _one_value(printings: Sequence[_Printing]) -> _Printing | None:
-    """The one value all printings agree on, in its most precise printing; else None."""
-    exact = [p for p in printings if p.stated and p.decimals is None]
-    placed = [p for p in printings if p.decimals is not None]
-    unstated = [p for p in printings if not p.stated]
-    best = exact[0] if exact else None
-    if best is None and placed:
-        best = max(placed, key=lambda p: p.decimals or 0)
-    if best is None:
-        best = unstated[0]
-    if best.value is None or best.unit is None:
+    """The one value all printings agree on, in its most precise printing; else None.
+
+    A copy that is nil, unreadable or without a unit also gives None: the line is then unclear, not known.
+    """
+    if any(p.value is None or p.unit != printings[0].unit for p in printings):
         return None
-    for other in printings:
-        if other.value is None or other.unit != best.unit:
+    if printings[0].unit is None:
+        return None
+    by_place: dict[int | None, Decimal | None] = {}
+    for (
+        p
+    ) in printings:  # one value for each stated precision (None: exact or not stated)
+        if by_place.setdefault(p.decimals, p.value) != p.value:
             return None
-        gap = abs(_EXACT.subtract(best.value, other.value))
-        allowed = (
-            Decimal(0)
-            if other.decimals is None or other is best
-            else Decimal(5).scaleb(-other.decimals - 1, _EXACT)
-        )
-        # Same precision, different values: two values, however small the gap.
-        if other.decimals == best.decimals:
-            allowed = Decimal(0)
-        if gap > allowed:
+    best = max(
+        printings,
+        key=lambda p: (p.stated and p.decimals is None, p.stated, p.decimals or 0),
+    )
+    for p in printings:
+        if p.value != best.value and not _is_rounded_copy(p, best):
             return None
     return best
 
@@ -178,7 +130,7 @@ def _printings(
 
 def read_report(content: bytes) -> ReadReport:
     """Every yearly group total the report tags once and clearly. Raises `ReportUnreadableError`."""
-    root = _parse(strip_embedded_media(content).content)
+    root = parse_file(content)
     periods = read_periods(root)
     if not periods:
         raise ReportUnreadableError("the file has no tagged periods")

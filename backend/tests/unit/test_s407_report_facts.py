@@ -83,6 +83,33 @@ def test_s407_ac6_any_segment_content_is_not_the_group():
     assert _value(report(num(PROFIT, "10", ctx="odd"), contexts=CONTEXTS + odd)) is None
 
 
+@pytest.mark.parametrize(
+    "segment",
+    [
+        "<xbrli:segment>Lemonade</xbrli:segment>",
+        "<segment><pip:part/></segment>",
+        "<xbrli:scenario><pip:part/></xbrli:scenario>",
+    ],
+)
+def test_s407_ac6_a_segment_in_any_shape_is_not_the_group(segment):
+    odd = context("odd", "2025-01-01/2025-12-31", segment)
+    body = num(PROFIT, "10", ctx="odd")
+    assert _value(report(body, contexts=CONTEXTS + odd)) is None
+
+
+@pytest.mark.parametrize("ctx", ["seg", "q4"])
+def test_s407_ac6_the_group_total_stands_beside_other_numbers(ctx):
+    got = _value(report(num(PROFIT, "99", ctx=ctx), num(PROFIT, "10")))
+    assert got == D(10000000)
+
+
+def test_s407_ac6_a_date_is_written_in_full():
+    for period in ("20250101/20251231", "2025-W01-3/2025-W52-3"):
+        contexts = CONTEXTS + context("odd", period)
+        body = num(PROFIT, "10", ctx="odd")
+        assert _value(report(body, contexts=contexts)) is None
+
+
 def test_s407_ac6_one_context_id_with_two_periods_is_refused():
     twice = CONTEXTS + context("y25", "2024-01-01/2024-12-31")
     got = read_report(report(num(PROFIT, "10"), contexts=twice))
@@ -142,6 +169,21 @@ def test_s407_ac6_copies_without_stated_precision_must_be_equal():
     )
 
 
+def test_s407_ac6_two_rounded_copies_must_agree_with_each_other():
+    fine = num(PROFIT, "1,234.5", decimals="-5")
+    got = _value(report(fine, num(PROFIT, "1,234"), num(PROFIT, "1,235")))
+    assert got is None
+
+
+@pytest.mark.parametrize(
+    ("text", "decimals"),
+    [("99", "-99"), ("1,600", "-9"), ("10.4", "-6")],
+)
+def test_s407_ac6_a_copy_not_rounded_as_it_says_is_another_value(text, decimals):
+    body = [num(PROFIT, "10", decimals="-5"), num(PROFIT, text, decimals=decimals)]
+    assert _value(report(*body)) is None
+
+
 def test_s407_ac6_exact_copy_beats_a_rounded_one():
     fact = read_report(
         report(num(PROFIT, "10"), num(PROFIT, "10.2", decimals="INF"))
@@ -168,6 +210,28 @@ def test_s407_ac6_exact_copy_beats_a_rounded_one():
         ("1.2.3", "ixt:num-dot-decimal", None),
         ("12", "ixt:some-new-format", None),
         ("1e9", None, None),
+        (
+            "1,5",
+            "ixt:num-dot-decimal",
+            None,
+        ),  # the other mark, or a short group: unknown
+        ("1,5", "ixt:numspacedot", None),
+        ("1,500", "ixt:numspacedot", None),
+        ("1.5", "ixt:num-comma-decimal", None),
+        ("1.5", "ixt:numspacecomma", None),
+        ("12,34", "ixt:numcommadot", None),
+        ("1 234", "ixt:numcommadot", None),
+        ("1.234", "ixt:numcomma", None),
+        ("1234,5", "ixt:numcomma", "1234.5"),
+        ("1.234.567", "ixt:numdotcomma", "1234567"),
+        ("1,234 567", "ixt:num-dot-decimal", None),
+        ("1'234.5", "ixt:num-dot-decimal-apos", "1234.5"),
+        ("1'234.5", "ixt:num-dot-decimal", None),
+        ("12345678.9", "ixt:num-dot-decimal", "12345678.9"),
+        (".5", "ixt:num-dot-decimal", "0.5"),
+        ("12", "ixt:zerodash", None),
+        ("12", "ixt:numdash", None),
+        ("nil", "ixt:fixed-zero", "0"),
         ("\u0661\u0662", None, None),  # digits, but not 0 to 9
     ],
 )
@@ -227,13 +291,56 @@ def test_s407_ac12_declared_entities_refuse_the_file(tmp_path):
             read_report(report(num(PROFIT, "1&x;2"), doctype=doc))
 
 
-def test_s407_ac12_an_undeclared_entity_in_a_number_is_unknown():
-    doc = '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "https://example.invalid/x.dtd">\n'
-    got = read_report(
-        report(num(PROFIT, "1&nbsp;2"), num(ASSETS, "5", ctx="e25"), doctype=doc)
-    )
-    assert got.fact(PROFIT, Y25) is None
-    assert got.fact(ASSETS, Y25).value == D(5000000)
+OUTSIDE = '<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "https://example.invalid/x.dtd">\n'
+
+
+def test_s407_ac12_the_standard_named_spaces_are_spaces():
+    for doctype in (OUTSIDE, ""):
+        got = _value(report(num(PROFIT, "1&nbsp;200"), doctype=doctype))
+        assert got == D(1200000000)
+
+
+def test_s407_ac12_an_undeclared_entity_refuses_the_file():
+    # lxml drops it from an attribute without a word: scale="1&s;" would read as scale 1
+    for body in (num(PROFIT, "1&s;2"), num(PROFIT, "10", scale="1&s;")):
+        with pytest.raises(ReportUnreadableError):
+            read_report(report(body, doctype=OUTSIDE))
+
+
+@pytest.mark.parametrize(
+    "doctype",
+    [
+        '<!DOCTYPE html [<!ATTLIST ix:nonFraction sign CDATA "-">]>',
+        '<!DOCTYPE html [<!ATTLIST ix:nonFraction foo CDATA "9">]>',
+        '<!DOCTYPE html SYSTEM "a>b" [<!ATTLIST ix:nonFraction sign CDATA "-">]>',
+        "<!DOCTYPE html SYSTEM 'a\"b' [ ]>",
+    ],
+)
+def test_s407_ac12_a_file_with_its_own_declarations_is_refused(doctype):
+    with pytest.raises(ReportUnreadableError):
+        read_report(report(num(PROFIT, "10"), doctype=doctype))
+
+
+def test_s407_ac12_only_plain_text_encodings_are_read():
+    text = report(num(PROFIT, "10")).decode()
+    assert _value(text.encode("utf-8-sig")) == D(10000000)
+    latin = text.replace("UTF-8", "ISO-8859-1").encode("latin-1")
+    assert _value(latin) == D(10000000)
+    far = text.replace("encoding=", " " * 400 + "encoding=")
+    with pytest.raises(ReportUnreadableError):
+        read_report(far.replace("UTF-8", "UTF-7").encode("utf-7"))
+    for name in ("UTF-16", "UTF-7"):
+        with pytest.raises(ReportUnreadableError):
+            read_report(text.replace("UTF-8", name).encode(name))
+
+
+def test_s407_ac12_thousands_of_namespaces_are_refused_fast():
+    names = " ".join(f'xmlns:n{i}="urn:{i}"' for i in range(16_000))
+    body = f"<div {names}>" + num(PROFIT, "10") * 16_000 + "</div>"
+    began = time.perf_counter()
+    with pytest.raises(ReportUnreadableError):
+        read_report(report(body))
+    assert time.perf_counter() - began < 5  # took 31 s before the limit
 
 
 def test_s407_ac12_text_is_never_read_as_a_number():
@@ -270,6 +377,7 @@ def test_s407_ac12_errors_quote_nothing_from_the_file():
 def test_s407_ac6_loose_style_text_is_repaired():
     style = "<style>@media (width <= 9px) { a & b {} }</style>"
     assert _value(report(num(PROFIT, "10"), head=style)) == D(10000000)
+    assert _value(report(num(PROFIT, "10"), head="<style/>" + style)) == D(10000000)
     assert _value(report("<p>Salt & pepper</p>", num(PROFIT, "10"))) == D(10000000)
 
 

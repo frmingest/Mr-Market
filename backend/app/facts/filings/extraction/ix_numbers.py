@@ -4,7 +4,8 @@ Provenance: Aladdin `extraction/ixbrl.py` (`_ix_number`), tightened (S407 plan, 
 
 The tag's `format` says how the number is printed, `scale` and `sign` how to read it; nothing is inferred.
 Tightened here: only the formats listed below are read. Aladdin read an unknown format as "comma is a
-thousands mark", which makes "1 234,5" (numspacecomma) ten times too big. An unlisted format is unknown.
+thousands mark", which makes "1 234,5" (numspacecomma) ten times too big. An unlisted format is unknown, and so is a number whose
+marks do not fit its format ("1,5" as a dot decimal).
 """
 
 from __future__ import annotations
@@ -17,29 +18,27 @@ from lxml import etree
 IX = "http://www.xbrl.org/2013/inlineXBRL"
 _NIL = "{http://www.w3.org/2001/XMLSchema-instance}nil"
 
-# The Inline XBRL Transformation Registry's plain number formats, old and new names.
-_DOT = frozenset(
-    {
-        "numdotdecimal",
-        "num-dot-decimal",
-        "num-dot-decimal-apos",
-        "numcommadot",
-        "numspacedot",
-    }
-)
-_COMMA = frozenset(
-    {
-        "numcommadecimal",
-        "num-comma-decimal",
-        "num-comma-decimal-apos",
-        "numdotcomma",
-        "numspacecomma",
-        "numcomma",
-    }
-)
-_ZERO = frozenset({"fixed-zero", "zerodash", "numdash"})
+# The Inline XBRL Transformation Registry's plain number formats, old and new names:
+# the thousands marks each allows, and its decimal mark.
+_FORMATS: dict[str, tuple[str, str]] = {
+    "numdotdecimal": (", ", "."),
+    "num-dot-decimal": (", ", "."),
+    "num-dot-decimal-apos": (", '", "."),
+    "numcommadot": (",", "."),
+    "numspacedot": (" ", "."),
+    "numcommadecimal": (". ", ","),
+    "num-comma-decimal": (". ", ","),
+    "num-comma-decimal-apos": (". '", ","),
+    "numdotcomma": (".", ","),
+    "numspacecomma": (" ", ","),
+    "numcomma": ("", ","),
+}
+_FIXED_ZERO = "fixed-zero"  # zero whatever is printed
+_DASH_ZERO = frozenset({"zerodash", "numdash"})  # zero only for a printed dash
 
-_GAPS = re.compile("[\\s\u00a0\u2009\u202f'\u2019]")
+_DASH = re.compile("[-\u2010-\u2015\u2212]+")
+_SPACE = re.compile("[\\s\u00a0\u2009\u202f]")
+_APOSTROPHE = re.compile("[\u2019\u02bc]")
 _PLAIN = re.compile(r"[0-9]+(\.[0-9]+)?", re.ASCII)
 _SCALE = re.compile(r"[+-]?[0-9]{1,2}", re.ASCII)
 _DECIMALS = re.compile(r"[+-]?[0-9]{1,2}", re.ASCII)
@@ -49,6 +48,7 @@ _MAX_ADJUSTED = 17
 _MIN_EXPONENT = -10
 _MAX_CHARS = 60
 _MAX_DEPTH = 20
+_MAX_PLACES = 12  # rounded to a trillion, or to the twelfth decimal
 _EXACT = Context(prec=100)
 
 
@@ -70,18 +70,38 @@ def _printed(element: etree._Element, depth: int = 0) -> str | None:
     return "".join(parts)
 
 
-def _unsigned(raw: str, fmt: str) -> Decimal | None:
-    if fmt in _ZERO:
-        return Decimal(0)
-    if fmt == "":
-        text = raw.strip()
-    elif fmt in _DOT:
-        text = _GAPS.sub("", raw).replace(",", "")
-    elif fmt in _COMMA:
-        text = _GAPS.sub("", raw).replace(".", "").replace(",", ".")
-    else:
+def _grouped(text: str, marks: str, point: str) -> str | None:
+    """Plain digits from "1 234,5". A thousands mark must part groups of three, all with one mark."""
+    whole, dot, places = text.partition(point)
+    if dot and re.fullmatch(r"[0-9]+", places, re.ASCII) is None:
         return None
-    if len(text) > _MAX_CHARS or _PLAIN.fullmatch(text) is None:
+    used = {char for char in whole if not char.isdigit()}
+    if used:
+        mark = used.pop()
+        if used or mark not in marks:
+            return None
+        first, *rest = whole.split(mark)
+        if not 1 <= len(first) <= 3 or any(len(group) != 3 for group in rest):
+            return None
+        whole = "".join((first, *rest))
+    elif not whole and not dot:
+        return None
+    return f"{whole or '0'}.{places}" if dot else whole
+
+
+def _unsigned(raw: str, fmt: str) -> Decimal | None:
+    printed = raw.strip()
+    if fmt == _FIXED_ZERO or (fmt in _DASH_ZERO and _DASH.fullmatch(printed)):
+        return Decimal(0)
+    if len(printed) > _MAX_CHARS:
+        return None
+    text: str | None = None
+    if fmt == "":
+        text = printed
+    elif fmt in _FORMATS:
+        marks, point = _FORMATS[fmt]
+        text = _grouped(_APOSTROPHE.sub("'", _SPACE.sub(" ", printed)), marks, point)
+    if text is None or _PLAIN.fullmatch(text) is None:
         return None
     return Decimal(text)
 
@@ -121,10 +141,10 @@ def read_number(element: etree._Element) -> Decimal | None:
 
 
 def read_decimals(element: etree._Element) -> tuple[bool, int | None]:
-    """(stated, places). "INF" is stated and exact: (True, None). Missing or odd: (False, None)."""
+    """(stated, places). "INF" is stated and exact: (True, None). Missing or absurd: (False, None)."""
     text = (element.get("decimals") or "").strip()
     if text == "INF":
         return True, None
-    if _DECIMALS.fullmatch(text) is None:
+    if _DECIMALS.fullmatch(text) is None or abs(int(text)) > _MAX_PLACES:
         return False, None
     return True, int(text)

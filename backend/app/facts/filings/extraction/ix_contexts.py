@@ -23,6 +23,7 @@ YEAR_MIN_DAYS = 350
 YEAR_MAX_DAYS = 380
 
 SHARES = "shares"
+_DATE = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)
 _CURRENCY = re.compile(r"[A-Z]{3}", re.ASCII)
 
 
@@ -48,19 +49,29 @@ def _x(name: str) -> str:
 
 
 def _date(text: str | None) -> date | None:
+    written = (text or "").strip()
+    if _DATE.fullmatch(written) is None:
+        return None
     try:
-        return date.fromisoformat((text or "").strip())
+        return date.fromisoformat(written)
     except ValueError:
         return None
+
+
+def _is_part(element: etree._Element) -> bool:
+    """A segment or scenario, in any namespace, that holds anything: a part of the group, not the whole."""
+    if not isinstance(element.tag, str):
+        return False
+    if etree.QName(element).localname not in ("segment", "scenario"):
+        return False
+    return len(element) > 0 or bool((element.text or "").strip())
 
 
 def _period(context: etree._Element) -> Period | None:
     period = context.find(_x("period"))
     if period is None:
         return None
-    whole = not any(
-        len(part) for name in ("segment", "scenario") for part in context.iter(_x(name))
-    )
+    whole = not any(_is_part(element) for element in context.iter())
     closing = _date(period.findtext(_x("instant")))
     if closing is not None:
         return Period(None, closing, whole)
