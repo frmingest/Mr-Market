@@ -16,7 +16,7 @@ from fractions import Fraction
 from typing import Protocol
 
 from app.engine.tables import filings_v1 as t
-from app.engine.world_rules.tagged_lines_v1 import EXACT
+from app.engine.world_rules.tagged_lines_v1 import EXACT, STAND_IN
 
 # The stored column is `Numeric(28, 10)`: 18 digits before the point.
 _TOO_BIG = Decimal(10) ** 18
@@ -40,6 +40,9 @@ class Line(Protocol):
 
     @property
     def currency(self) -> str | None: ...
+
+    @property
+    def how(self) -> str: ...
 
 
 @dataclass(frozen=True)
@@ -90,13 +93,27 @@ def _cover(profit: Line | None, interest: Line | None) -> WallLine:
     return WallLine(cover) if _fits(cover) else UNKNOWN
 
 
+def _interest(expense: Line | None, paid: Line | None) -> Line | None:
+    """What the profit has to cover: the tagged expense, else what was paid.
+
+    A stand-in is the interest on borrowings alone. It may be only a part, so the larger of the two counts.
+    """
+    if expense is None or expense.how != STAND_IN or paid is None:
+        return paid if expense is None else expense
+    if expense.currency != paid.currency:
+        return None
+    return max(expense, paid, key=lambda line: line.value)
+
+
 def _no_interest(expense: Line | None, paid: Line | None) -> WallLine:
-    """1 only for a tagged zero expense that no payment contradicts; 0 when there was interest."""
-    known = [line.value for line in (expense, paid) if line is not None]
-    if any(value != 0 for value in known):
-        contradicted = expense is not None and expense.value == 0
-        return UNKNOWN if contradicted else WallLine(Decimal(0))
-    return UNKNOWN if expense is None else WallLine(Decimal(1))
+    """1 only for a tagged zero expense that no known payment contradicts; 0 when there was interest."""
+    known = [line for line in (expense, paid) if line is not None]
+    if not all(_fits(line.value) for line in known):
+        return UNKNOWN
+    zero_tagged = expense is not None and expense.value == 0 and expense.how != STAND_IN
+    if any(line.value != 0 for line in known):
+        return UNKNOWN if zero_tagged else WallLine(Decimal(0))
+    return WallLine(Decimal(1)) if zero_tagged else UNKNOWN
 
 
 def wall_lines(
@@ -112,7 +129,7 @@ def wall_lines(
             (1, lines.get("depreciation_and_impairment")),
             (-1, lines.get("living_stock_gains")),
         ),
-        "interest_cover": _cover(profit, paid if expense is None else expense),
+        "interest_cover": _cover(profit, _interest(expense, paid)),
         "no_interest_paid": _no_interest(expense, paid),
         "equity": _sum((1, lines.get("total_equity"))),
         "total_assets": _sum((1, lines.get("total_assets"))),

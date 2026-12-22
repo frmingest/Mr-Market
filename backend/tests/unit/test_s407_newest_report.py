@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
+from app.engine.world_rules.wall_lines_v1 import wall_lines
 from app.facts.filings.extraction.ifrs_statement import Statement, StatementLine
 from app.facts.filings.newest_report import (
     newest_first,
@@ -97,3 +98,30 @@ def test_s407_ac5_a_year_not_yet_over_when_published_is_no_year() -> None:
     read = [st(*both), st(*both, year=Y24)]
     assert years_covered(read, date(2025, 12, 30)) == [Y24]
     assert years_covered(read, date(2024, 1, 1)) == []
+
+
+def test_s407_ac5_two_reports_never_mix_in_one_year() -> None:
+    """The newer report restates 2024 without depreciation: 2024's EBITDA is unknown, not the older one's."""
+    wear = "DepreciationAmortisationAndImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss"
+    new, old = Report("200"), Report("100", SPRING - timedelta(days=365))
+    newer = [*THIS_YEAR, LAST_SHEET, flow(PROFIT, "60", ctx="y24")]
+    older = [
+        LAST_SHEET,
+        flow("ProfitLossBeforeTax", "50", ctx="y24"),
+        flow("ProfitLoss", "40", ctx="y24"),
+        flow(PROFIT, "55", ctx="y24"),
+        flow(wear, "30", ctx="y24"),
+    ]
+    read = {
+        new: {y: st(*newer, year=y) for y in (Y25, Y24)},
+        old: {Y24: st(*older, year=Y24)},
+    }
+    covering: dict[date, list[Report]] = {}
+    for report, years in read.items():
+        for year in years_covered(years.values(), report.published_at.date()):
+            covering.setdefault(year, []).append(report)
+    chosen = report_for_each_year(covering)
+    assert chosen == {Y25: new, Y24: new}
+    lines = {y: wall_lines(read[r][y].lines, None) for y, r in chosen.items()}
+    assert wall_lines(read[old][Y24].lines, None)["ebitda"].value == 85_000_000
+    assert lines[Y24]["ebitda"].value is None

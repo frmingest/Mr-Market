@@ -25,6 +25,7 @@ from tests.ix_statement import Y25, M, bs, flow, st
 class Stored:
     value: Decimal
     currency: str | None = "NOK"
+    how: str = "tag"
 
 
 def pip(**changed: str | Stored | None) -> dict[str, Stored]:
@@ -166,7 +167,7 @@ def test_s407_t3_a_figure_that_cannot_be_stored_is_unknown(bad: str) -> None:
     lines = wall_lines(pip(**dict.fromkeys(pip(), bad)), False)
     kinds = ("net_debt", "ebitda", "interest_cover", "equity", "total_assets")
     assert all(lines[kind] == UNKNOWN for kind in kinds)
-    assert lines["no_interest_paid"].value != 1
+    assert lines["no_interest_paid"] == UNKNOWN
     big = "900000000000000000"
     assert wall("ebitda", operating_profit=big, depreciation_and_impairment=big) is None
 
@@ -214,3 +215,30 @@ def test_s407_t3_amounts_without_a_currency_give_nothing() -> None:
     bare = {name: Stored(line.value, None) for name, line in pip().items()}
     lines = wall_lines(bare, False)
     assert lines["interest_cover"] == lines["ebitda"] == lines["net_debt"] == UNKNOWN
+
+
+@pytest.mark.parametrize(
+    ("stand_in", "paid", "cover", "flag"),
+    [
+        (
+            "5",
+            "40",
+            "1.75",
+            0,
+        ),  # the payment shows more interest than the borrowings line
+        ("5", "2", "14", 0),
+        ("5", None, "14", 0),
+        ("0", None, None, None),  # nothing on borrowings is not "no interest"
+        ("0", "0", None, None),
+        ("0", "7", "10", 0),
+    ],
+)
+def test_s407_t3_interest_on_borrowings_may_be_only_a_part(
+    stand_in: str, paid: str | None, cover: str | None, flag: int | None
+) -> None:
+    part = Stored(Decimal(stand_in), how="stand-in")
+    lines = wall_lines(pip(interest_expense=part, interest_paid=paid), False)
+    assert lines["interest_cover"].value == (None if cover is None else Decimal(cover))
+    assert lines["no_interest_paid"].value == flag
+    mixed = wall_lines(pip(interest_expense=part, interest_paid=USD), False)
+    assert mixed["interest_cover"] == UNKNOWN
