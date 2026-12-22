@@ -9,14 +9,13 @@
 
 ## In plain words
 
-The hero and the view handle as in Faiz's Aladdin game (`frmingest/aladdin` at `7ced1af`): click the yard and
-move the mouse to look, Esc lets go, the wheel steps in and out, and the hero starts and stops at once.
-Every number below is Aladdin's.
+The hero and the view handle as in Faiz's Aladdin game (`frmingest/aladdin` at `7ced1af`): click and
+move the mouse to look, Esc lets go, the wheel steps in and out, the hero starts and stops at once.
 
 ## User stories
 
-- **S310-US1.** As the owner, I want the hero to move as in Aladdin, so the yard feels like the game I know.
-- **S310-US2.** As the owner, I want to look round with the mouse as in Aladdin, holding no button.
+- **S310-US1.** As the owner, I want the hero to move as in Aladdin, the game I know.
+- **S310-US2.** As the owner, I want to look round as in Aladdin, holding no button.
 
 ## Acceptance criteria
 
@@ -113,15 +112,23 @@ Every number below is Aladdin's.
 
 - **Given** the deployed app
 - **When** Faiz walks, runs and looks round on his desktop
-- **Then** it handles as Aladdin's courtyard does
+- **Then** it handles as Aladdin's does
 - Who looks: Faiz at look-and-judge
+
+### S310-AC12 (US1): even movement on any screen
+
+- **Given** the hero walking or running in the open
+- **When** 60 to 165 frames come a second, up to 1 ms uneven
+- **Then** each drawn frame moves the hero by its speed times that frame's time, at most one 1/60 s step behind AC1,
+  and the view shakes under 1 pixel a frame at 1080 lines
+- Test level: unit
 
 ## Criteria this replaces
 
-Each is retired in its own spec by the task PR that changes its code. S304: AC1,
+Each is retired in its own spec. S304: AC1,
 AC2, AC5 to AC8, AC10 and AC12. S306: AC1 to AC4 and AC6. S308: AC1. S304-AC11's draw caps hold at
-S310's lowest camera and furthest distance. Above about 6 m/s the run clip holds at S304-AC3's 2.5 times,
-so at 11 m/s the feet slide; AC11 judges it.
+S310's lowest camera and furthest distance. Above about 6 m/s the run clip holds at 2.5 times,
+so the feet slide; AC11 judges it.
 
 ## States that are easy to forget
 
@@ -132,17 +139,17 @@ so at 11 m/s the feet slide; AC11 judges it.
 | First visit and return visit | AC7 |
 | Phone, portrait | AC5, AC7 |
 | Reduced motion | AC8 |
-| Screen reader | AC10 (the hint joins the canvas name) |
+| Screen reader | AC10 (canvas name) |
 
 ## Constraints
 
-- Mover, view and camera are pure and tested (rule 8). No new library (rule 7). Nothing stored.
+- Mover, view and camera are pure and tested (rule 8). Nothing stored.
 - 3D standard rule 29 holds: no jump, flat ground, the thin-wall test at 11 m/s.
 - S303-AC8's draw caps: 70 on desktop, 45 on phone.
 
 ## Dependencies
 
-- **S304**: the view, phone gestures, clip pace. **S306**: Shift. **S308**: the start view it replaces.
+- **S304**, **S306** (Shift), **S308** (start view).
 
 ## Checks every spec answers
 
@@ -163,20 +170,21 @@ so at 11 m/s the feet slide; AC11 judges it.
 
 ## Out of scope
 
-- Aladdin's Space jump: decision D-025 and 3D rule 29 say no jump in v1; changing that is a Decision issue.
-- Aladdin's E to use, its touch look speed and stick run, camera collision.
+- Aladdin's Space jump: D-025 and 3D rule 29 say no jump in v1.
+- Aladdin's E to use, touch look speed, stick run, camera collision.
 
 ## Clarifications log
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-16 | Add Aladdin's Space jump? | Not here (D-025); a yes opens a Decision issue | open: Faiz, thread card | Out of scope |
-| 2 | 2026-12-16 | Keep Q, E, R, F, + and -? | Yes: rule 34 needs a key path for the mouse | main session | AC5, AC6 |
-| 3 | 2026-12-16 | Phone controls too? | No; the phone keeps its gestures, with the new limits | main session | AC5, AC7 |
-| 4 | 2026-12-16 | S308-T1's start view (PR #294)? | Replaced by AC7; recommend closing #294 | open: Faiz decides | AC7 |
+| 1 | 2026-12-16 | Add Aladdin's Space jump? | Not here (D-025) | open: Faiz | Out of scope |
+| 2 | 2026-12-16 | Keep Q, E, R, F, + and -? | Yes: rule 34 | main session | AC5, AC6 |
+| 3 | 2026-12-16 | Phone controls too? | Only the limits | main session | AC5, AC7 |
+| 4 | 2026-12-16 | S308-T1's start view (PR #294)? | Replaced by AC7 | open: Faiz decides | AC7 |
 
 ## Revisions
 
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-16 | First version | AC1 to AC11 added | the spec PR |
+| 2 | 2026-12-21 | Even drawing (bug #343) | AC12 added | the fix PR |
