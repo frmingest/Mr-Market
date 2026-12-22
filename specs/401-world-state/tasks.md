@@ -90,7 +90,8 @@ One task closes each criterion; named parts land earlier. AC10 is closed by Faiz
 | S401-AC9 | S401-T5 | API | `test_world_api.py` | S402 re-proves the sample half |
 | S401-AC10 [manual] | evidence by Faiz, at look-and-judge after S401-T9 | manual | Faiz. `evidence.md`: "S401-AC10, date, Faiz: `time_world.py`, N requests (100 or more), p50, p95 in ms, test stack"; no cookie or amounts | T9: the script; S601 later runs it nightly |
 | S401-AC11 | S401-T1 | unit | `backend/tests/unit/test_wall_rule.py` | |
-| S401-AC12 | S401-T1 | unit | `backend/tests/unit/test_size_rule.py` | |
+| S401-AC12 | retired in rev 3 (S401-AC13) | | | |
+| S401-AC13 | S405-T4 (rev 3) | unit | `backend/tests/unit/test_size_rule.py` | AC12's tests move here; v1's tests stay, for v1 frames |
 
 S401-AC10 goes on the sprint's look-and-judge list. Its evidence line is needed before the spec can close, not before
 T9 merges.
