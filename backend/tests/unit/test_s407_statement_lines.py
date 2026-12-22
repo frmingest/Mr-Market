@@ -391,3 +391,10 @@ def test_s407_t2_spending_first_printed_on_another_page_is_unknown():
     own = flow("pip:InvestmentsInNewbuildings", "70")
     body = [*highlights, flow(PLANT, "30"), own, FLOWS[2]]
     assert one("capital_spending", *body) == (None, None)
+
+
+def test_s407_t2_interest_paid_cannot_pass_for_an_unclear_expense():
+    paid = flow("InterestPaidClassifiedAsOperatingActivities", "6")
+    twice = [flow("InterestExpense", "40"), flow("InterestExpense", "10")]
+    assert one("interest_paid", paid, *twice) == (None, None)
+    assert one("interest_paid", paid, flow("InterestExpense", "10")) == (6, "tag")

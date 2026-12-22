@@ -148,6 +148,8 @@ def _interest_expense(y: _Year) -> Amount | None:
 
 
 def _interest_paid(y: _Year) -> Amount | None:
+    # An expense that is tagged but unclear raises here, so a smaller payment cannot pass for it.
+    _interest_expense(y)
     if y.own(t.OWN_INTEREST_PAID):
         return None  # more of it than the IFRS lines say
     return _some([_size(line) for line in y.find_all(t.INTEREST_PAID)])
