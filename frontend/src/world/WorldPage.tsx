@@ -80,8 +80,8 @@ export default function WorldPage() {
   const tier = useMemo(() => chooseTier({ coarsePointer: window.matchMedia("(pointer: coarse)").matches }), []);
   const settings = tierSettings(tier, step, window.devicePixelRatio);
   const viewHint = tier === "phone" ? shellWords.viewHintPhone : shellWords.viewHintDesktop;
-  // S306-AC5: the run is named for screen readers on desktop only; the visible hint adds no word.
-  const nameHint = tier === "phone" ? `${shellWords.walkHint} ${viewHint}` : `${shellWords.walkHint} ${viewHint} ${shellWords.runHintDesktop}`;
+  // S311-AC6: the run and the jump are named for screen readers on desktop only; the visible hints add no word.
+  const nameHint = tier === "phone" ? `${shellWords.walkHint} ${viewHint}` : `${shellWords.walkHint} ${viewHint} ${shellWords.runHintDesktop} ${shellWords.jumpHintDesktop}`;
 
   const [armed, setArmed] = useState(false);
   const [open, setOpen] = useState<View>("yard");

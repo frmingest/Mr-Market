@@ -5,7 +5,7 @@ import { advanceMover, drawnPose, newMover, placeMover, RUN_SPEED, STEP_S, WALK_
 
 // S310-AC12: the hero and the view are drawn evenly at any screen rate. The mover's own steps stay S310-AC1's.
 const noBoxes: Box[] = [];
-const newPose = (): Pose => ({ x: 0, z: 0, heading: 0 });
+const newPose = (): Pose => ({ x: 0, y: 0, z: 0, heading: 0 });
 /** Pixels per radian at the middle of a 1080-line screen with the 60 degree view. */
 const PX_PER_RAD = 540 / Math.tan(Math.PI / 6);
 
@@ -91,6 +91,6 @@ describe("drawn pose", () => {
     for (const dt of frames(144, 30)) advanceMover(m, 1, 1, dt, noBoxes, RUN_SPEED);
     placeMover(m, 4, -2);
     expect(m).toEqual(newMover(4, -2));
-    expect(drawnPose(m, newPose())).toEqual({ x: 4, z: -2, heading: 0 });
+    expect(drawnPose(m, newPose())).toEqual({ x: 4, y: 0, z: -2, heading: 0 });
   });
 });

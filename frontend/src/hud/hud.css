@@ -73,6 +73,8 @@ body:has(.guide-on) .four-days { top: calc(6.75rem + env(safe-area-inset-top, 0p
 .four-days-title { margin: 0 0 0.25rem; font-size: 0.95rem; }
 .four-days h3 { margin: 0 0 0.5rem; font-size: 1.1rem; }
 .four-days h3:focus { outline: none; }
+/* An open card takes focus from a click on its text, so Space stays with the card (S311-AC4). A mouse click draws no ring; a keyboard player sees one. */
+[role="dialog"]:focus:not(:focus-visible), [role="alertdialog"]:focus:not(:focus-visible), .four-days-result:focus:not(:focus-visible) { outline: none; }
 .four-days h3:focus-visible, .four-days .knock-button:focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
 .four-days p { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
 .four-days-shout, .four-days-question, .four-days-result { font-weight: 700; }

@@ -16,6 +16,7 @@ import { test as base, expect, type Locator, type Page, type TestInfo } from "@p
  *   stats(): { draws, triangles }          renderer.info of the last frame
  *   place: string                          the place's id
  *   position(): { x, z }                   the figure's spot, a read-only copy (there is no teleport: walk, then read it)
+ *   height(): number | null                metres the figure's feet are above the ground (S311)
  *   activeLoops(): number                  running animation loops (must be 0 under reduced motion)
  *   towerCount(): number | null            towers drawn in the yard; null before the world answer (S302)
  *   models(): "loading" | "drawn" | "failed"   the yard's models (S303); loading until every mounted group is in
@@ -41,6 +42,7 @@ type MmHook = {
   ready?: boolean;
   stats?: () => { draws: number; triangles: number } | null;
   position?: () => { x: number; z: number } | null;
+  height?: () => number | null;
   activeLoops?: () => number | null;
   towerCount?: () => number | null;
   models?: () => string;
@@ -104,6 +106,11 @@ export async function drawStats(page: Page): Promise<{ draws: number; triangles:
 /** The figure's spot, read from the hook. Null if the hook has none. */
 export async function figureAt(page: Page): Promise<{ x: number; z: number } | null> {
   return page.evaluate(() => (window as unknown as { __mm: Required<MmHook> }).__mm.position());
+}
+
+/** Metres the figure's feet are above the ground (S311); null if the hook has no usable number. */
+export async function heightOf(page: Page): Promise<number | null> {
+  return page.evaluate(() => (window as unknown as { __mm: Required<MmHook> }).__mm.height());
 }
 
 /** Towers the yard drew (S302-AC1); null before the world answer arrives or before the hook is installed. */

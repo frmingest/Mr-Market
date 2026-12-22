@@ -41,7 +41,7 @@ export function CartSlate({ slate }: { slate: SlateWords | null }) {
         ) : null}
       </section>
       {open && slate.weigh !== null ? (
-        <div className="weigh-panel" role="dialog" aria-labelledby="weigh-title" data-testid="weigh-panel">
+        <div className="weigh-panel" role="dialog" tabIndex={-1} aria-labelledby="weigh-title" data-testid="weigh-panel">
           <h2 id="weigh-title" ref={heading} tabIndex={-1}>
             {cartWords.weigh.title}
           </h2>

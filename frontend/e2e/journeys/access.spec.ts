@@ -11,9 +11,9 @@ test.beforeEach(() => {
 });
 
 // The place, then "Practice" while the town is made up (S302-AC5: the demo stack runs in sample mode), then how to move,
-// then how to turn the view (S310-AC10, desktop or phone words); on desktop, how to run (S306-AC5).
+// then how to turn the view (S310-AC10, desktop or phone words); on desktop, how to run and jump (S311-AC6).
 const NAME =
-  /^Practice yard\. (Practice\. )?Walk with the arrow keys or the stick\. (Click to look around \(Q, E, R, F\); Esc lets go\. Scroll to come closer \(\+, -\)\. Hold Shift to run|Drag the yard to look around\. Pinch to come closer)\.$/;
+  /^Practice yard\. (Practice\. )?Walk with the arrow keys or the stick\. (Click to look around \(Q, E, R, F\); Esc lets go\. Scroll to come closer \(\+, -\)\. Hold Shift to run\. Press Space to jump|Drag the yard to look around\. Pinch to come closer)\.$/;
 
 test("S301-AC7: the canvas names the place and how to move; a polite live region says the name once", async ({ page, taps }) => {
   await taps.coldLoad("/");
@@ -30,6 +30,14 @@ test("S301-AC7: the canvas names the place and how to move; a polite live region
   await page.keyboard.press("v");
   await worldReady(page);
   await expect(page.locator("[role='status'][data-mark='first']")).toHaveText("Practice yard");
+});
+
+test("S311-AC6: on a phone the canvas name says how to walk and look, and names neither Shift nor Space @phone", async ({ page, taps, isMobile }) => {
+  test.skip(!isMobile, "the desktop name is in run.spec.ts");
+  await taps.coldLoad("/");
+  const canvas = page.locator("canvas");
+  await expect(canvas).toHaveAttribute("aria-label", /Pinch to come closer\.$/);
+  await expect(canvas).not.toHaveAttribute("aria-label", /Shift|Space/);
 });
 
 test("S301-AC7: with labels off the name plate hides and the canvas still names the place", async ({ page, taps }) => {

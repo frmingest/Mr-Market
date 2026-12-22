@@ -4,8 +4,9 @@ export const shellWords = {
   walkHint: "Walk with the arrow keys or the stick.",
   // S310-AC10: the view's controls and keys on desktop; S304's phone line below is unchanged.
   viewHintDesktop: "Click to look around (Q, E, R, F); Esc lets go. Scroll to come closer (+, -).",
-  // S306-AC5: desktop canvas name only; the visible yard is already over its word budget.
+  // S311-AC6: these two are in the desktop canvas name only; the visible yard is already over its word budget.
   runHintDesktop: "Hold Shift to run.",
+  jumpHintDesktop: "Press Space to jump.",
   viewHintPhone: "Drag the yard to look around. Pinch to come closer.",
   overlay: { draws: "draw calls", triangles: "triangles", fps: "fps" },
   // S302-AC5: on screen the whole time the town is made up.

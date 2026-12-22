@@ -148,6 +148,7 @@ S310's out of scope give way to this spec. AC6 replaces S306-AC5, which the task
 | 4 | 2026-12-21 | Name it in the on-screen hint? | No, as S306 did for Shift: the yard is over its 35 words. The canvas name says it, an accepted exception to player-experience rule 14 | main session | AC6 |
 | 5 | 2026-12-21 | Does the camera bob under reduced motion? | No, it stays level | main session | AC5 |
 | 6 | 2026-12-21 | After a card closes, focus sits on the button that opened it. Does Space press it or jump? | Press it; a click on the yard gives Space back to the jump. Keyboard players need this | open: Faiz confirms at spec PR | AC4 |
+| 7 | 2026-12-22 | A click on a card's plain text, or an answer that locks its button, dropped focus out of the card. Should Space then jump behind it? | No: focus stays in the open card until it closes or the yard is clicked | main session, from the review of S311-T1 | none: AC4 holds |
 
 ## Revisions
 

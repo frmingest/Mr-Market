@@ -6,6 +6,7 @@ const src = (over: Partial<HookSource> = {}): HookSource => ({
   place: "practice-yard",
   stats: () => ({ draws: 19, triangles: 4200 }),
   position: () => ({ x: 1, z: 2 }),
+  height: () => 0.5,
   activeLoops: () => 0,
   towerCount: () => 30,
   models: () => "drawn",
@@ -31,11 +32,11 @@ describe("testHook", () => {
     r = true;
     expect(h.ready).toBe(true);
   });
-  it("S301-AC8: the hook is frozen and refuses writes to all eleven keys (S302 adds towerCount, S303 models, S101 cart, S304 view, S105 card, S107 knocked)", () => {
+  it("S301-AC8: the hook is frozen and refuses writes to all twelve keys (S302 adds towerCount, S303 models, S101 cart, S304 view, S105 card, S107 knocked, S311 height)", () => {
     const h = buildHook(src());
     expect(Object.isFrozen(h)).toBe(true);
-    expect(Object.keys(h).sort()).toEqual(["activeLoops", "card", "cart", "knocked", "models", "place", "position", "ready", "stats", "towerCount", "view"]);
-    for (const k of ["ready", "place", "stats", "position", "activeLoops", "towerCount", "models", "cart", "card", "view", "knocked"]) {
+    expect(Object.keys(h).sort()).toEqual(["activeLoops", "card", "cart", "height", "knocked", "models", "place", "position", "ready", "stats", "towerCount", "view"]);
+    for (const k of ["ready", "place", "stats", "position", "activeLoops", "towerCount", "models", "cart", "card", "view", "knocked", "height"]) {
       expect(() => {
         (h as unknown as Record<string, unknown>)[k] = 1;
       }).toThrow();
@@ -65,15 +66,20 @@ describe("testHook", () => {
     const h = buildHook(src({ position: () => ({ x: NaN, z: 0 }) }));
     expect(h.position()).toBeNull();
   });
+  it("S311-AC2: height is the source's metres; a bad or missing one is unknown (null), never a passing 0", () => {
+    expect(buildHook(src()).height()).toBe(0.5);
+    expect(buildHook(src({ height: () => NaN })).height()).toBeNull();
+    expect(buildHook(src({ height: undefined })).height()).toBeNull();
+  });
   it("S301-AC8: a bad loop count is unknown (null), never a passing 0", () => {
     expect(buildHook(src({ activeLoops: () => NaN })).activeLoops()).toBeNull();
     expect(buildHook(src({ activeLoops: () => -1 })).activeLoops()).toBeNull();
     expect(buildHook(src({ activeLoops: () => 2 })).activeLoops()).toBe(2);
   });
-  it("S301-AC8: holds no fact: only the eleven keys, numbers and status ids", () => {
+  it("S301-AC8: holds no fact: only the twelve keys, numbers and status ids", () => {
     const h = buildHook(src());
     expect(
-      JSON.stringify({ s: h.stats(), p: h.position(), l: h.activeLoops(), pl: h.place, r: h.ready, t: h.towerCount(), m: h.models(), c: h.cart(), d: h.card(), v: h.view(), k: h.knocked() }),
+      JSON.stringify({ s: h.stats(), p: h.position(), l: h.activeLoops(), pl: h.place, r: h.ready, t: h.towerCount(), m: h.models(), c: h.cart(), d: h.card(), v: h.view(), k: h.knocked(), y: h.height() }),
     ).not.toMatch(/holding|price|value|owner/i);
   });
   it("S310-AC7: view is a frozen copy in radians and metres; changing it never turns the camera", () => {

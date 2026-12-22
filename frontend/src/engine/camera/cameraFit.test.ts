@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FOCUS_HEIGHT, FOLLOW_RATE, FOV, cameraOffset, followStep, lookUpHeight, placeCamera, type Vec3 } from "./cameraFit";
+import { FOCUS_HEIGHT, FOLLOW_RATE, FOV, cameraOffset, focusHeight, followStep, lookUpHeight, placeCamera, type Vec3 } from "./cameraFit";
 import { CAMERA_PITCH_MIN, DISTANCE_MAX, PITCH_MAX, PITCH_MIN, newView, type View } from "./view";
 
 const v3 = (): Vec3 => ({ x: 0, y: 0, z: 0 });
@@ -95,6 +95,12 @@ describe("camera", () => {
 });
 
 describe("camera follow", () => {
+  it("S311-AC5: the focus follows the hero's height; reduced or unknown motion keeps it at 1.5", () => {
+    expect(focusHeight(0, false)).toBe(1.5);
+    expect(focusHeight(1.375, false)).toBe(2.875);
+    expect(focusHeight(1.375, true)).toBe(1.5);
+    expect(focusHeight(1.375, undefined)).toBe(1.5);
+  });
   it("S310-AC8: the camera eases at 14 a second: 1 - e^(-14 t) of the gap", () => {
     expect(FOLLOW_RATE).toBe(14);
     const cam = v3();

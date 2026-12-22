@@ -40,6 +40,7 @@ data/words/shell.ts plainView: Plain view
 data/words/shell.ts walkHint: Walk with the arrow keys or the stick.
 data/words/shell.ts viewHintDesktop: Click to look around (Q, E, R, F); Esc lets go. Scroll to come closer (+, -).
 data/words/shell.ts runHintDesktop: Hold Shift to run.
+data/words/shell.ts jumpHintDesktop: Press Space to jump.
 data/words/shell.ts viewHintPhone: Drag the yard to look around. Pinch to come closer.
 data/words/shell.ts overlay.draws: draw calls
 data/words/shell.ts overlay.triangles: triangles

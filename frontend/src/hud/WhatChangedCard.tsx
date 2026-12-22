@@ -53,7 +53,7 @@ export function WhatChangedCard({ words, onPick, onClose, onState }: Props) {
 
   if (words === null) return null;
   return (
-    <div className="what-changed" role="dialog" aria-labelledby="what-changed-line" data-testid="what-changed">
+    <div className="what-changed" role="dialog" tabIndex={-1} aria-labelledby="what-changed-line" data-testid="what-changed">
       <p id="what-changed-line" className="what-changed-line" ref={line} tabIndex={-1}>
         {words.line}
       </p>

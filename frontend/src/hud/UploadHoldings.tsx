@@ -1,7 +1,7 @@
 // "Upload your holdings file" in the owner menu (S404-T3, AC13): tap 1 the menu, tap 2 the item, which opens the system
 // file picker. DOM only: no draw call, no 3D. It only draws what uploadLogic returns; nothing here counts or judges.
 // Hidden unless the real town is loaded (signed out never reaches this page; sample mode takes no upload).
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { sendFile } from "../api/holdingsFile";
 import { uploadWords } from "../data/words/upload";
 import { answerLine, askConfirm, type UploadAnswer } from "./uploadLogic";
@@ -13,6 +13,11 @@ export function UploadHoldings({ show, initiallyOpen = false, onStored }: { show
   const [line, setLine] = useState("");
   const [pending, setPending] = useState<File | null>(null);
   const picker = useRef<HTMLInputElement>(null);
+  // The menu item was disabled while the file was read, so focus is nowhere: the question takes it (S311-AC4).
+  const question = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (pending) question.current?.focus();
+  }, [pending]);
   if (!show) return null;
 
   const send = async (file: File, confirm: boolean) => {
@@ -56,7 +61,7 @@ export function UploadHoldings({ show, initiallyOpen = false, onStored }: { show
             }}
           />
           {pending ? (
-            <div role="alertdialog" aria-label={uploadWords.replaceAsk}>
+            <div ref={question} role="alertdialog" tabIndex={-1} aria-label={uploadWords.replaceAsk}>
               <p>{uploadWords.replaceAsk}</p>
               <button type="button" onClick={() => void send(pending, true)}>
                 {uploadWords.replaceYes}

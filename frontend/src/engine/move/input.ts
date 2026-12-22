@@ -16,16 +16,20 @@ export interface Keys {
   right: boolean;
   /** Shift is held: the Walker asks for the run speed (S306). */
   run: boolean;
+  /** Space is held (S311). */
+  jump: boolean;
+  /** Space was pressed since the last mover step: a tap shorter than a frame still jumps. The Walker clears it. */
+  jumpTap: boolean;
 }
 
-/** Which name a key event goes by: letters by their place on the board (code), arrows by key. Missing fields give "". */
+/** Which name a key event goes by: letters and Space by their place on the board (code), arrows by key. Missing fields give "". */
 export function keyIdOf(code: string | undefined, key: string | undefined): string {
-  if (typeof code === "string" && code.startsWith("Key")) return code;
+  if (typeof code === "string" && (code.startsWith("Key") || code === "Space")) return code;
   return typeof key === "string" ? key : "";
 }
 
 export function newKeys(): Keys {
-  return { up: false, down: false, left: false, right: false, run: false };
+  return { up: false, down: false, left: false, right: false, run: false, jump: false, jumpTap: false };
 }
 
 // `key` is KeyboardEvent.key for arrows and KeyboardEvent.code for letters: W, A, S, D match by position, so any layout works.
@@ -51,6 +55,11 @@ function set(k: Keys, key: string, on: boolean): boolean {
       // Either Shift key; never ours to stop, so the browser keeps its own Shift (S306 plan decision 2).
       k.run = on;
       return false;
+    case "Space":
+      // Going down is ours, or the page would scroll; coming up is not, or a focused button would lose its click (S311-AC4).
+      k.jump = on;
+      if (on) k.jumpTap = true;
+      return on;
     default:
       return false;
   }
@@ -80,6 +89,13 @@ export function ignoreKeyDown(e: KeyDownFacts): boolean {
   return typeof t.tagName === "string" && FIELD_TAGS.has(t.tagName.toUpperCase());
 }
 
+const SPACE_OWNERS = "button, a[href], summary, [role=button], [role=dialog], [role=alertdialog]";
+
+/** True if a Space going down belongs to what has focus: a button, a link or anything in an open dialog (S311-AC4). */
+export function ownsSpace(target: { closest?(selectors: string): unknown } | null | undefined): boolean {
+  return typeof target?.closest === "function" && target.closest(SPACE_OWNERS) !== null;
+}
+
 /** Window events after which every key counts as let go (S310-AC9). A hidden `visibilitychange` counts too. */
 export const RELEASE_EVENTS: readonly string[] = Object.freeze(["blur", "contextmenu", "pointerlockchange"]);
 
@@ -93,7 +109,7 @@ export function keyUp(k: Keys, key: string): boolean {
 }
 
 export function releaseAll(k: Keys): void {
-  k.up = k.down = k.left = k.right = k.run = false;
+  k.up = k.down = k.left = k.right = k.run = k.jump = k.jumpTap = false;
 }
 
 /** Held keys to a wish of length 0 or 1. Opposite keys cancel. */
