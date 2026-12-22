@@ -146,7 +146,7 @@ def bank_worth(
         rates = [rate for _, rate in years]
         average = sum(rates, Decimal(0)) / len(rates)
         # At this return or less the low worth is zero or below: nothing to compare a price with.
-        if average <= t.LONG_RUN_GROWTH + t.BANK_RETURN_STEP:
+        if _CLEARED.plus(average) <= t.LONG_RUN_GROWTH + t.BANK_RETURN_STEP:
             return NoWorth("its return on equity is too low to judge")
         result = financials_valuation(
             roes=rates,

@@ -274,6 +274,15 @@ def test_s503_ac4_a_figure_that_is_not_a_number_is_unknown(odd):
     assert yearly_return(D(12), closing=D(100), opening=bad) is None
 
 
+def test_s503_ac4_a_bank_averaging_exactly_the_floor_has_no_worth():
+    # 25, 23, 46 and 32 over 700 average exactly 4.5%, though no single one of them ends in decimals.
+    returns = [
+        (2022 + i, yearly_return(D(profit), closing=D(700), opening=None))
+        for i, profit in enumerate((25, 23, 46, 32))
+    ]
+    assert isinstance(bank_worth(returns, D(100)), NoWorth)
+
+
 def test_s503_ac4_unknown_equity_is_not_called_zero():
     good = _returns("0.12", "0.12", "0.12")
     unknown, none_left = bank_worth(good, None), bank_worth(good, D(0))
