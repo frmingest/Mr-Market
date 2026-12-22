@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { FAKE_API } from "../../playwright.auth";
-import { expect, heightOf, test } from "../support/fixtures";
+import { expect, heightOf, refusePointerLock, test } from "../support/fixtures";
 
 /**
  * S311-AC2 and S311-AC4 on desktop: a real Space lifts the hero and it lands, and Space on a focused button presses the
@@ -50,6 +50,8 @@ test("S311-AC4: Space on a focused button presses it and does not jump", async (
 });
 
 test("S311-AC4: a click on an open card's text keeps Space in the card; a click on the yard gives it back", async ({ page, taps }) => {
+  // A capture that lands late lets every key go (S310-AC9), and would drop this test's Space.
+  await refusePointerLock(page);
   await taps.coldLoad("/");
   await watchSpace(page);
   await page.getByRole("button", { name: "Weigh it" }).click();
