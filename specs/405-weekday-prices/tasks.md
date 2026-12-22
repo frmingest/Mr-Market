@@ -35,4 +35,5 @@ Every task starts after S404's store (S404-T2). The job task (T3) also waits for
 
 ## Found while building
 
-- none yet
+- S405-T4: a converted size cites price and quantity, not the exchange rate or its date; a later task adds them.
+- S405-T4: size v2 drops v1's statement-currency step (rev 2): no statements exist before S407.
