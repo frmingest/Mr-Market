@@ -6,8 +6,8 @@ Spec: `specs/407-yearly-reports/specification.md`, rev 1. Plan: `specs/407-yearl
 
 Tests first in every task. T1 to T5 need nothing outside this spec.
 
-- [ ] S407-T1 Read tagged facts from a report file: contexts, units and numbers, ported and split; group totals, full years and one currency only (S407-AC6) · after: none · 4 h
-- [ ] S407-T2 Facts to statement lines: frozen `ifrs_lines_v1.py`, borrowings with the zero proof, bank or insurer class; lease and decommissioning payments stored as 0, "none printed", only when a tagged cash flow statement has no such line and the balance sheet no such debt (rule in `borrowings_v1.py`, tested both ways: a tagged debt with no payment line stays unknown); discontinued profit is stored the same way when a tagged income statement has no such line. The PR body gives Faiz the freeze lines, `borrowings_v1.py` too (S407-AC3 unit half, S407-AC7) · after: T1 · 4 h
+- [x] S407-T1 Read tagged facts from a report file: contexts, units and numbers, ported and split; group totals, full years and one currency only (S407-AC6) · after: none · 4 h
+- [ ] S407-T2 Facts to statement lines: frozen `ifrs_lines_v1.py`, borrowings with the zero proof, bank or insurer class; lease and decommissioning payments stored as 0, "none printed", only when a tagged cash flow statement has no such line and the balance sheet no such debt (rule in `borrowings_v1.py`, tested both ways: a tagged debt with no payment line stays unknown); discontinued profit is stored the same way when a tagged income statement has no such line. The PR body gives Faiz the freeze lines, `borrowings_v1.py` too (S407-AC3 unit half, S407-AC6's negative borrowings, S407-AC7) · after: T1 · 4 h
 - [ ] S407-T3 Statement lines to wall lines, newest report wins, newest four, 18-month limit; pure parts only. Freeze lines for `filings_v1.py` and `wall_lines_v1.py` in the PR body (S407-AC13 rule half; pure parts of S407-AC5, S407-AC8, S407-AC9) · after: T2 · 3 h
 - [ ] S407-T4 Migration for `filings` and `filing_lines`, the store, and wall lines written with NULL for unknown; data-map rows for both tables (S407-AC5 stored half, S407-AC8) · after: T3 · 4 h
 - [ ] S407-T5 Safe fetch: streamed download, size caps, issuer check, hostile files refused (S407-AC12 unit half) · after: T1, T3 · 3 h
@@ -25,7 +25,7 @@ Tests first in every task. T1 to T5 need nothing outside this spec.
 | S407-AC3 | T2, T7 | unit, API |
 | S407-AC4 | T7 | API |
 | S407-AC5 | T3, T4, T7 | unit, integration, API |
-| S407-AC6 | T1 | unit |
+| S407-AC6 | T1, T2 (negative borrowings) | unit |
 | S407-AC7 | T2 | unit |
 | S407-AC8 | T3, T4 | unit, integration |
 | S407-AC9 | T3, T6 | unit, integration |
