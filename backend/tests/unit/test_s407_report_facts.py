@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+import tracemalloc
 from datetime import date
 from decimal import Decimal as D
 
@@ -14,7 +15,7 @@ from app.facts.filings.extraction.ix_document import (
     add_facts,
     read_report,
 )
-from tests.ix_report import CONTEXTS, UNITS, context, num, report
+from tests.ix_report import CONTEXTS, IFRS, UNITS, context, num, report
 
 Y25, Y24 = date(2025, 12, 31), date(2024, 12, 31)
 PROFIT, ASSETS = "ifrs-full:ProfitLoss", "ifrs-full:Assets"
@@ -241,6 +242,7 @@ def test_s407_ac6_exact_copy_beats_a_rounded_one():
         ("1'234.5", "ixt:num-dot-decimal", None),
         ("12345678.9", "ixt:num-dot-decimal", "12345678.9"),
         (".5", "ixt:num-dot-decimal", "0.5"),
+        ("0,125", "ixt:num-dot-decimal", None),  # nobody groups after a zero
         ("12", "ixt:zerodash", None),
         ("12", "ixt:numdash", None),
         ("nil", "ixt:fixed-zero", "0"),
@@ -257,7 +259,7 @@ def test_s407_ac6_sign_and_scale():
     assert _value(report(num(PROFIT, "7", scale="-2"))) == D("0.07")
 
 
-@pytest.mark.parametrize("scale", ["999999999", "-999999999", "x", "19"])
+@pytest.mark.parametrize("scale", ["999999999", "-999999999", "x", "19", ""])
 def test_s407_ac6_a_wild_scale_is_refused(scale):
     assert _value(report(num(PROFIT, "7", scale=scale))) is None
 
@@ -326,6 +328,7 @@ def test_s407_ac12_an_undeclared_entity_refuses_the_file():
         '<!DOCTYPE html [<!ATTLIST ix:nonFraction foo CDATA "9">]>',
         '<!DOCTYPE html SYSTEM "a>b" [<!ATTLIST ix:nonFraction sign CDATA "-">]>',
         "<!DOCTYPE html SYSTEM 'a\"b' [ ]>",
+        '<!--<!DOCTYPE a>--><!DOCTYPE html [<!ATTLIST ix:nonFraction sign CDATA "-">]>',
     ],
 )
 def test_s407_ac12_a_file_with_its_own_declarations_is_refused(doctype):
@@ -346,13 +349,55 @@ def test_s407_ac12_only_plain_text_encodings_are_read():
             read_report(text.replace("UTF-8", name).encode(name))
 
 
-def test_s407_ac12_thousands_of_namespaces_are_refused_fast():
-    names = " ".join(f'xmlns:n{i}="urn:{i}"' for i in range(16_000))
-    body = f"<div {names}>" + num(PROFIT, "10") * 16_000 + "</div>"
-    began = time.perf_counter()
+def test_s407_ac12_an_undeclared_entity_is_found_behind_other_warnings():
+    noise = '<p xml:space="x"/>' * 300  # libxml2 stops reporting warnings after 100
     with pytest.raises(ReportUnreadableError):
-        read_report(report(body))
-    assert time.perf_counter() - began < 5  # took 31 s before the limit
+        read_report(report(noise, num(PROFIT, "5", scale="&s;"), doctype=OUTSIDE))
+
+
+def test_s407_ac12_a_document_type_cannot_be_pieced_together():
+    split = '<!DOC<!DOCTYPE a>TYPE html [<!ATTLIST ix:nonFraction sign CDATA "-">]>'
+    with pytest.raises(ReportUnreadableError):
+        read_report(report(num(PROFIT, "10"), doctype=split))
+
+
+def test_s407_ac12_many_namespaces_do_not_stall_the_reader():
+    names = " ".join(f'xmlns:n{i}="urn:{i}"' for i in range(16_000))
+    content = report(f"<div {names}>" + num(PROFIT, "10") * 16_000 + "</div>")
+    began = time.perf_counter()
+    assert _value(content) == D(10000000)
+    assert time.perf_counter() - began < 5  # took 31 s when looked up for each fact
+
+
+def test_s407_ac12_names_on_every_level_are_refused():
+    names = " ".join(f'xmlns:n{i}="urn:{i}"' for i in range(200))
+    nested = f"<div {names}>" * 501 + num(PROFIT, "10") + "</div>" * 501
+    with pytest.raises(ReportUnreadableError):
+        read_report(report(nested))
+
+
+def test_s407_ac6_a_prefix_means_what_it_means_at_that_place():
+    other = f'<div xmlns:ifrs-full="urn:x">{num(PROFIT, "99")}</div>'
+    assert _value(report(other, num(PROFIT, "10"))) == D(10000000)
+    renamed = f'<div xmlns:i="{IFRS}">{num("i:ProfitLoss", "10")}</div>'
+    assert _value(report(renamed)) == D(10000000)
+
+
+def test_s407_ac12_a_period_inside_a_period_is_refused():
+    nested = context("y25", "2025-01-01/2025-12-31").replace(
+        "</xbrli:context>", context("in", "2025-12-31") + "</xbrli:context>"
+    )
+    with pytest.raises(ReportUnreadableError):
+        read_report(report(num(PROFIT, "10"), contexts=nested))
+
+
+def test_s407_ac12_an_open_document_type_does_not_eat_memory():
+    tracemalloc.start()
+    with pytest.raises(ReportUnreadableError):
+        read_report(b"<!DOCTYPE " + b"x" * 5_000_000)
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    assert peak < 60_000_000
 
 
 def test_s407_ac12_text_is_never_read_as_a_number():

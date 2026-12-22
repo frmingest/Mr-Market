@@ -81,7 +81,11 @@ def _grouped(text: str, marks: str, point: str) -> str | None:
         if used or mark not in marks:
             return None
         first, *rest = whole.split(mark)
-        if not 1 <= len(first) <= 3 or any(len(group) != 3 for group in rest):
+        if (
+            first == "0"
+            or not 1 <= len(first) <= 3
+            or any(len(group) != 3 for group in rest)
+        ):
             return None
         whole = "".join((first, *rest))
     elif not whole and not dot:
@@ -125,7 +129,7 @@ def read_number(element: etree._Element) -> Decimal | None:
     if raw is None:
         return None
     number = _unsigned(raw, (element.get("format") or "").rpartition(":")[2].lower())
-    scale = (element.get("scale") or "0").strip()
+    scale = element.get("scale", "0").strip()
     if number is None or _SCALE.fullmatch(scale) is None:
         return None
     value = number.scaleb(int(scale), _EXACT)

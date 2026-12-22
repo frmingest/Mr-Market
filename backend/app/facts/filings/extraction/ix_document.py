@@ -18,7 +18,12 @@ from decimal import Context, Decimal
 
 from lxml import etree
 
-from app.facts.filings.extraction.ix_contexts import Period, read_periods, read_units
+from app.facts.filings.extraction.ix_contexts import (
+    Period,
+    in_scope,
+    read_periods,
+    read_units,
+)
 from app.facts.filings.extraction.ix_file import ReportUnreadableError, parse_file
 from app.facts.filings.extraction.ix_numbers import IX, read_decimals, read_number
 
@@ -57,9 +62,9 @@ class _Printing:
     instant: bool
 
 
-def _concept(element: etree._Element) -> str | None:
+def _concept(element: etree._Element, scope: dict[str, str]) -> str | None:
     prefix, _, name = (element.get("name") or "").strip().rpartition(":")
-    space = element.nsmap.get(prefix) if prefix else None
+    space = scope.get(prefix) if prefix else None
     if not name or space is None:
         return None
     return f"{'ifrs-full' if _IFRS.fullmatch(space) else 'own'}:{name}"
@@ -108,8 +113,8 @@ def _printings(
 ) -> dict[tuple[str, date], list[_Printing]]:
     units = read_units(root)
     found: dict[tuple[str, date], list[_Printing]] = defaultdict(list)
-    for element in root.iter(f"{{{IX}}}nonFraction"):
-        concept = _concept(element)
+    for element, scope in in_scope(root, f"{{{IX}}}nonFraction"):
+        concept = _concept(element, scope)
         period = periods.get(element.get("contextRef") or "")
         if concept is None or period is None or not period.whole_group:
             continue
