@@ -158,6 +158,18 @@ def test_s407_ac6_a_copy_past_its_rounding_is_two_values():
     )
 
 
+def test_s407_ac6_a_copy_rounds_by_half_a_unit_at_most():
+    for text, same in (("1,234,500", True), ("1,234,400", False)):
+        fine = num(PROFIT, text, scale="3", decimals="-3")
+        got = _value(report(fine, num(PROFIT, "1,235")))
+        assert (got is not None) is same
+
+
+def test_s407_ac6_rounding_past_a_trillion_is_not_believed():
+    body = [num(PROFIT, "10"), num(PROFIT, "0", decimals="-13")]
+    assert _value(report(*body)) is None
+
+
 def test_s407_ac6_copies_without_stated_precision_must_be_equal():
     same = [num(PROFIT, "10", decimals=None)] * 2
     assert _value(report(*same)) == D(10000000)
