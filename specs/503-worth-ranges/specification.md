@@ -21,7 +21,7 @@ The game works out a low, middle and high worth for each company from its yearly
 
 Inputs: S407's statement lines and share splits. Settings: `worth_v1`.
 
-**Owner earnings** of a year: profit to ordinary shareholders without discontinued operations, plus depreciation, amortisation and impairment, minus investment spending, lease payments and decommissioning payments. Neither of the last two printed counts as none, but only with no matching debt on the balance sheet.
+**Owner earnings** of a year: profit to ordinary shareholders without discontinued operations, plus depreciation, amortisation and impairment, minus investment spending, lease payments and decommissioning payments. Unprinted payments count as none only with a tagged cash flow statement and no matching debt.
 
 **Most companies.** The latest five fiscal years, of which at least three have owner earnings, the newest among them.
 
