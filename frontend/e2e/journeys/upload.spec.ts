@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { FAKE_API } from "../../playwright.auth";
-import { expect, test } from "../support/fixtures";
+import { expect, test, towerCount } from "../support/fixtures";
 
 /**
  * S404-AC13 and AC14 (render half). The world answer and the upload route are mocked here: the demo stack serves the
@@ -108,4 +108,65 @@ test("S311-AC4: the replace question takes focus when it appears, so Space does 
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByTestId("upload-input").setInputFiles({ name: "holdings.csv", mimeType: "text/csv", buffer: Buffer.from("practice") });
   await expect(page.getByRole("alertdialog")).toBeFocused();
+});
+
+/** A real town that changes when a file is stored: `towers[i]` is drawn after i stored uploads. The route asks first when `ask`. */
+async function changingTown(page: import("@playwright/test").Page, towers: number[], ask: boolean) {
+  let stored = 0;
+  await page.route("**/api/world", (r) => r.fulfill({ json: { ...world("real"), towers: sample.towers.slice(0, towers[stored]) } }));
+  await page.exposeFunction("__stored", () => void (stored += 1));
+  // The browser logs a real 409 as a console error, which the fixtures refuse, so the page's own fetch answers it.
+  await page.addInitScript((asks) => {
+    const real = window.fetch;
+    window.fetch = async (input, init) => {
+      const url = String(input);
+      if (!url.includes("/api/holdings/file")) return real(input, init);
+      if (asks && !url.includes("confirm=true")) return new Response(JSON.stringify({ error: "confirm_needed" }), { status: 409 });
+      await (window as unknown as { __stored: () => Promise<void> }).__stored();
+      return new Response(JSON.stringify({ outcome: "stored", holdings_read: 1, zero_skipped: 0, taken_at: "2026-12-20T10:00:00Z" }), { status: 200 });
+    };
+  }, ask);
+}
+
+const holdingsFile = { name: "holdings.csv", mimeType: "text/csv", buffer: Buffer.from("practice") };
+
+test("S404-AC1: a stored upload redraws the town", { tag: "@phone" }, async ({ page }) => {
+  await changingTown(page, [0, 3], false);
+  await page.goto("/");
+  await expect.poll(() => towerCount(page)).toBe(0);
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByTestId("upload-input").setInputFiles(holdingsFile);
+  await expect.poll(() => towerCount(page)).toBe(3);
+  await expect(page.getByTestId("upload-line")).toHaveText("1 holding read");
+  await expect(page.getByRole("button", { name: "Menu" })).toBeFocused();
+});
+
+test("S404-AC6: a replace redraws the town", async ({ page }) => {
+  await changingTown(page, [3, 1], true);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Plain view" }).click();
+  const gone = page.getByText(String(sample.towers[1].name), { exact: false });
+  await expect(gone.first()).toBeVisible();
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByTestId("upload-input").setInputFiles(holdingsFile);
+  await page.getByRole("button", { name: "Replace" }).click();
+  await expect(gone).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Menu" })).toBeFocused();
+});
+
+test("S404-AC6: Esc and Keep my towers leave the towers and put focus on Menu", async ({ page }) => {
+  await changingTown(page, [3, 1], true);
+  await page.goto("/");
+  await expect.poll(() => towerCount(page)).toBe(3);
+  const menu = page.getByRole("button", { name: "Menu" });
+  await menu.click();
+  for (const answer of ["Escape", "Keep my towers"]) {
+    await page.getByTestId("upload-input").setInputFiles(holdingsFile);
+    await expect(page.getByRole("alertdialog")).toBeFocused();
+    if (answer === "Escape") await page.keyboard.press("Escape");
+    else await page.getByRole("button", { name: answer }).click();
+    await expect(page.getByRole("alertdialog")).toHaveCount(0);
+    await expect(menu).toBeFocused();
+  }
+  expect(await towerCount(page)).toBe(3);
 });

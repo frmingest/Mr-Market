@@ -67,6 +67,16 @@ export function askConfirm(a: UploadAnswer): boolean {
   return a.kind === "confirm";
 }
 
+/** A stored file (first upload or confirmed replace) changes the town, so the world answer is asked for again. */
+export function redrawsTown(a: UploadAnswer): boolean {
+  return a.kind === "stored";
+}
+
+/** Esc on the open replace question means "Keep my towers". */
+export function escKeeps(key: string, asking: boolean): boolean {
+  return asking && key === "Escape";
+}
+
 const put = (s: string, key: string, v: string | number) => s.replace(`{${key}}`, () => String(v));
 
 /** The one line under the menu item. */
