@@ -3,8 +3,8 @@
 Pure: numbers in, three numbers or a refusal out. No clock, no database, no float, and no price: Mr
 Market's price can never move the worth (S503-AC5). The settings are in `tables/worth_v1.py`.
 
-The discounting is Aladdin's tested code (`engine/valuation/`), used as it is. It accepts gaps, a losing
-newest year and a median of zero, so every refusal is made here first (S503 plan, decision 2).
+The discounting is Aladdin's code (`engine/valuation/`), used as it is, with its tests. It accepts gaps, a
+losing newest year and a median of zero, so every refusal is made here first (S503 plan, decision 2).
 All steps run in one 50-digit context, whatever the caller's is; the answer is rounded once, at the end.
 """
 
@@ -32,6 +32,8 @@ _CONTEXT = Context(
     rounding=ROUND_HALF_EVEN,
     traps=[InvalidOperation, DivisionByZero, Overflow],
 )
+# Clears the 50-digit steps' own rounding dust, so an exact tie is still a tie when it is rounded.
+_CLEARED = Context(prec=30, rounding=ROUND_HALF_EVEN)
 _ROUNDED = Context(prec=t.SIGNIFICANT_DIGITS, rounding=ROUND_HALF_EVEN)
 
 # (fiscal year, figure); None: that year's figures are not complete.
@@ -52,8 +54,8 @@ class NoWorth:
 
 
 def three_digits(value: Decimal) -> Decimal:
-    """16.98 to 17.0, 1234.5 to 1230. Written plainly, never as 1.23E+3."""
-    rounded = _ROUNDED.plus(value)
+    """16.98 to 17.0, 1234.5 to 1230 (not 1.23E+3)."""
+    rounded = _ROUNDED.plus(_CLEARED.plus(value))
     exponent = rounded.adjusted() - t.SIGNIFICANT_DIGITS + 1
     return rounded.quantize(Decimal(1).scaleb(min(exponent, 0)), context=_CONTEXT)
 
@@ -68,7 +70,9 @@ def _latest_years(years: Sequence[Year]) -> list[tuple[int, Decimal]] | NoWorth:
     newest = max(by_year)
     window = range(newest - t.WINDOW_YEARS + 1, newest + 1)
     usable = [
-        (year, value) for year in window if (value := by_year.get(year)) is not None
+        (year, value)
+        for year in window
+        if (value := by_year.get(year)) is not None and value.is_finite()
     ]
     if not usable or usable[-1][0] != newest:
         return NoWorth("the newest year has no full figures")
@@ -102,7 +106,7 @@ def company_worth(
             dispersion=t.UNEVEN_TIMES,
         )
         if normal is None or normal.base <= 0:
-            return NoWorth("a middling year made no profit for its owners")
+            return NoWorth("the middle of its years is no profit for its owners")
         if normal.volatile:
             start, growth = normal.base, t.LONG_RUN_GROWTH
         else:
@@ -135,7 +139,9 @@ def bank_worth(
         if isinstance(years, NoWorth):
             return years
         book = book_value_per_share
-        if book is None or not book.is_finite() or book <= 0:
+        if book is None or not book.is_finite():
+            return NoWorth("its equity per share is not known")
+        if book <= 0:
             return NoWorth("no equity above zero")
         rates = [rate for _, rate in years]
         average = sum(rates, Decimal(0)) / len(rates)

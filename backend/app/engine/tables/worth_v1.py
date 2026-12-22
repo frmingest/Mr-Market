@@ -1,9 +1,10 @@
 """Worth rule v1: every number behind a company's low, middle and high worth.
 
 Provenance (constitution rules 3 and 9): `specs/503-worth-ranges/specification.md`, "Worth rule (v1)", and
-its plan, decision 1. The shape and most numbers come from Aladdin's valuation assumptions
-(`reuse-parts/backend/app/engine/tables/valuation_assumptions_v1.py`). The hurdle rate is fixed (D-020),
-where Aladdin's moved with the market.
+its plan, decision 1. The shape follows Aladdin's fourth valuation assumptions, whose file is not in this
+repo; its window, fewest years and uneven limit can be read in
+`reuse-parts/backend/tests/unit/test_valuation_guardrails.py`. The hurdle rate is fixed (D-020), where
+Aladdin's moved with the market.
 
 Every rate is a fraction: 0.10 is 10%. Built from strings, never from a float. One rule version with
 `world_rules/worth_v1.py`. Once frozen, a change is `worth_v2.py`, never an edit here.

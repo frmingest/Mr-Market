@@ -209,6 +209,8 @@ def test_s503_ac3_bank():
 
 
 def test_s503_ac3_bank_return_is_capped_at_twenty_percent():
+    capped = bank_worth(_returns("0.3", "0.3", "0.3"), D(100))
+    assert _shown(capped) == ("207", "233", "260")
     assert bank_worth(_returns("0.3", "0.3", "0.3"), D(100)) == bank_worth(
         _returns("0.2", "0.2", "0.2"), D(100)
     )
@@ -256,10 +258,42 @@ def test_s503_ac3_a_return_uses_the_mean_of_opening_and_closing_equity():
     assert yearly_return(D(12), closing=None, opening=D(100)) is None
 
 
+@pytest.mark.parametrize("odd", ["NaN", "Infinity", "-Infinity"])
+def test_s503_ac4_a_figure_that_is_not_a_number_is_unknown(odd):
+    bad = D(odd)
+    assert isinstance(
+        company_worth([(2023, D(9)), (2024, D(9)), (2025, bad)], SHARES), NoWorth
+    )
+    assert isinstance(
+        company_worth([(2023, bad), (2024, D(9)), (2025, D(9))], SHARES), NoWorth
+    )
+    assert isinstance(bank_worth(_returns("0.12", odd, "0.12"), D(100)), NoWorth)
+    assert isinstance(bank_worth(_returns(*("0.12",) * 3), bad), NoWorth)
+    assert yearly_return(bad, closing=D(100), opening=None) is None
+    assert yearly_return(D(12), closing=bad, opening=None) is None
+    assert yearly_return(D(12), closing=D(100), opening=bad) is None
+
+
+def test_s503_ac4_unknown_equity_is_not_called_zero():
+    good = _returns("0.12", "0.12", "0.12")
+    unknown, none_left = bank_worth(good, None), bank_worth(good, D(0))
+    assert isinstance(unknown, NoWorth) and isinstance(none_left, NoWorth)
+    assert unknown.reason != none_left.reason
+
+
 # ---- S503-AC5: price has no way in ---------------------------------------------------------
 def test_s503_ac5_rule_takes_no_price():
     for rule in (company_worth, bank_worth, yearly_return):
         assert not [p for p in inspect.signature(rule).parameters if "price" in p]
+
+
+def test_s503_ac1_an_exact_tie_rounds_to_the_even_digit():
+    worth = company_worth(_years("1", "100", "39"), D(65_600_000))
+    assert str(worth.middle) == "8.12"  # exactly 8.125
+    assert _value(F(39 * M), F(25, 1000), F(65_600_000)) == F(8125, 1000)
+    assert (
+        str(bank_worth(_returns(*("0.046",) * 3), D("1537.5")).high) == "840"
+    )  # 840.5
 
 
 # ---- rounding ----------------------------------------------------------------------------------
