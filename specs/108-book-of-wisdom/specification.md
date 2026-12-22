@@ -9,13 +9,13 @@
 
 ## In plain words
 
-Six and twelve months after you pin a why, a cracked seal on that tower asks you to look back: does it still stand? You judge the business, never the price. The Book of Wisdom keeps one page for each idea you have shown you understand. It never counts anything.
+Six and twelve months after you pin a why, a cracked seal on that tower asks you to look back: does it still stand? You judge the business, never the price. The Book of Wisdom keeps one page for each idea you have understood. It counts nothing.
 
 ## User stories
 
 - **S108-US1.** As the owner, I want to look back at my own words months later, so that I judge my reasons, not the price.
-- **S108-US2.** As the owner, I want a page for each idea I have understood, so that knowing is the only thing the game rewards.
-- **S108-US3.** As the owner, I want Mr Market's four practice days in my real town too, so that I can learn them where I play.
+- **S108-US2.** As the owner, I want a page for each idea I have understood, so that only knowing is rewarded.
+- **S108-US3.** As the owner, I want Mr Market's four practice days in my real town too, so that I learn where I play.
 
 **Why**, **current why** and Oslo days are S104's. A **look back** is one answer about a why. The **four days** are S102's.
 
@@ -25,7 +25,7 @@ Six and twelve months after you pin a why, a cracked seal on that tower asks you
 
 - **Given** a current why
 - **When** the day is judged
-- **Then** the six-month look back is due from the same day of the month six months later, until the twelve-month day; from then only the twelve-month one is due; a missing day becomes that month's last (31 August gives 28 or 29 February)
+- **Then** the six-month look back is due from the same day of the month six months later, until the twelve-month day, also counted from the why's day; from then only the twelve-month one is due; a missing day becomes that month's last
 - **And** nothing is due before six months, once that look back is answered, or after the twelve-month one is; a new why starts its own months
 - Test level: unit
 
@@ -34,15 +34,15 @@ Six and twelve months after you pin a why, a cracked seal on that tower asks you
 - **Given** the whys read
 - **When** the towers are drawn
 - **Then** a tower with a look back due has a cracked seal on its south face, fog towers included, and no other tower has one; its card and its Plain view line say "Your seal cracked. Look back?" with a "Look back" button
-- **And** nothing moves, sounds or counts, and leaving it costs nothing
+- **And** nothing moves, sounds or counts
 - Test level: unit, headless 3D
 
 ### S108-AC3 (US1): then and now
 
 - **Given** a look back due
 - **When** the owner presses "Look back"
-- **Then** it shows his two lines with their day; the wall then and the wall now, each with word, reason and statement date; and "My why still stands", "My why broke", "Too soon to tell"
-- **And** an unsurveyed wall reads unknown with its reason; no price, mood, worth or gain shows
+- **Then** it shows his two lines with their day; the wall then and now, each with word, reason and statement date; and "My why still stands", "My why broke", "Too soon to tell"
+- **And** an unsurveyed wall reads unknown, and a fund's not applicable, with the reason; no price, mood, worth or gain shows
 - Test level: unit, e2e
 
 ### S108-AC4 (US1): one tap answers
@@ -50,7 +50,7 @@ Six and twelve months after you pin a why, a cracked seal on that tower asks you
 - **Given** the look back open
 - **When** the owner picks an answer
 - **Then** it is stored with today's day, one plain line confirms it, the seal goes, and "Write a new why" is offered, the same for every answer
-- **And** another pick the same day replaces it; on a later day, for an older why, or when not due, it is refused and nothing changes
+- **And** while it stays open, another pick that day replaces it; on a later day, for an older why, or when not due, it is refused and nothing changes
 - Test level: API, e2e
 
 ### S108-AC5 (US2): the Book opens from the menu
@@ -67,7 +67,7 @@ Six and twelve months after you pin a why, a cracked seal on that tower asks you
 - **Given** the page "Mr Market's moods"
 - **When** the owner presses "Watch his four days"
 - **Then** S102's four days open, marked Practice; four right first picks in one play open the page, and one short cheer line says so
-- **And** any miss opens nothing and says nothing about the page; he may replay from Monday
+- **And** any miss opens nothing; he may replay from Monday
 - **And** of the 81 ways to answer, exactly one opens it
 - Test level: unit (all 81), e2e
 
@@ -82,7 +82,7 @@ Six and twelve months after you pin a why, a cracked seal on that tower asks you
 
 - **Given** an open page
 - **When** its act is done again
-- **Then** its day stays, no second cheer shows, and nothing in the game closes it; the pages are the same on phone and laptop
+- **Then** its day stays, no second cheer shows, and nothing in the game closes it; phone and laptop show the same
 - Test level: API
 
 ### S108-AC9 (US2): unread is not closed
@@ -96,7 +96,7 @@ Six and twelve months after you pin a why, a cracked seal on that tower asks you
 
 - **Given** a request to open a page
 - **When** it names anything but the moods page, or comes signed out or in sample mode
-- **Then** it is refused and nothing is stored; no practice number or answer is ever sent
+- **Then** it is refused and nothing is stored; no practice answer is ever sent
 - Test level: API
 
 ### S108-AC11 (US1, US2, US3): keyboard, reader, phone and words
@@ -111,7 +111,7 @@ Six and twelve months after you pin a why, a cracked seal on that tower asks you
 
 - **Given** the deployed app
 - **When** Faiz plays the four days from the Book on his phone
-- **Then** the page opens, he can say what it teaches, and nothing pulls him back tomorrow
+- **Then** the page opens, and he can say what it teaches
 - Who looks: Faiz at look-and-judge
 
 ## States that are easy to forget
@@ -129,15 +129,15 @@ Six and twelve months after you pin a why, a cracked seal on that tower asks you
 ## Constraints
 
 - Rules 1, 2, 3, 6, 8. One more draw, for the seal; the Book is flat and draws none. No new library.
-- D-024: a blind guess opens the moods page 1 time in 81; the limit is 1 in 9.
+- D-024: one blind play in 81 opens the moods page (limit 1 in 9). Replays and the look back page depart from it: questions 2 and 3.
 
 ## Checks every spec answers
 
 | Check | Answer |
 |---|---|
-| **Nudge check** | No: two questions a year about the business; pages open once, for understanding or for judging his own why |
+| **Nudge check** | No: two questions a year about the business; pages open once |
 | **Data check** | New: his look-back answers, and which page opened when. Nothing leaves the app |
-| **Truth check** | Yes: due days from a tested rule, walls from the world answer |
+| **Truth check** | Yes: tested due rule; walls from the world answer |
 | **Name check** | "Book of Wisdom" is in D-001 |
 
 **Game page fields:**
@@ -147,20 +147,21 @@ Six and twelve months after you pin a why, a cracked seal on that tower asks you
 | Visual verb + scene | *Break the seal*, at a tower |
 | Real fact shown | A look back is due |
 | Identity score target | 2 |
-| Main task and taps | Look back: 2 from the card. Open the Book: 2 |
+| Main task and taps | Look back: 2 from the card, 3 with the knock (one over player rule 10). Open the Book: 2 |
 | Plain view | AC2, AC5 |
 
 ## Out of scope
 
-- The page "Read Mr Market": S105's card is a one in three guess, so it needs a second part first (D-024).
-- Mood marks, the bell, the raven, doors opened by pages, old look backs, export and delete.
+- The page "Read Mr Market": S105's card is a one in three guess, so it waits (D-024).
+- Mood marks, the bell, the raven, doors, export and delete.
 
 ## Clarifications log
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
 | 1 | 2026-12-22 | Look back when? | Recommended: six and twelve months, as in the handbook | open: Faiz (spec PR) | AC1 |
-| 2 | 2026-12-22 | May he replay the four days after a miss and still earn the page? | Recommended: yes; replaying is learning, and the page comes once | open: Faiz (spec PR) | AC6 |
+| 2 | 2026-12-22 | May he replay the four days after a miss and still earn the page? | Recommended: yes, though a miss names the answer, so D-024's "first try" goes | open: Faiz (spec PR) | AC6 |
+| 3 | 2026-12-22 | May any answer open the look back page, for good? | Recommended: yes; it pays for a why written months before (ET-14), not a guess | open: Faiz (spec PR) | AC7 |
 
 ## Revisions
 

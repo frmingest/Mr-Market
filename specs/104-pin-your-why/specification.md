@@ -51,7 +51,7 @@ A **why** is one dated entry with two lines, "Why I own it" and "I'm wrong if". 
 - **Given** a why being stored
 - **When** the server saves it
 - **Then** it keeps the tower's wall word, reason, source, statement date and rules version of that moment, from the world answer, never from the browser
-- **And** an unsurveyed wall is kept as unsurveyed with its reason; no price, mood, size, worth or quantity is kept
+- **And** an unsurveyed or not-applicable wall is kept as such with its reason; no price, mood, size, worth or quantity is kept
 - Test level: API
 
 ### S104-AC5 (US3): whys are never lost
@@ -90,14 +90,14 @@ A **why** is one dated entry with two lines, "Why I own it" and "I'm wrong if". 
 
 - **Given** the Plain view of the real town
 - **When** it lists the towers
-- **Then** each shows its why and day, or "No why pinned yet."; the same buttons open the same form
+- **Then** each shows its why and day, or "No why pinned yet."; the same buttons open the same form; unread and failed follow AC6
 - Test level: unit, e2e
 
 ### S104-AC10 (US1): keyboard, reader and phone
 
 - **Given** the form open
 - **When** the owner types any letter or a space in a box
-- **Then** it only types: the hero stays and no key action runs
+- **Then** it only types; while the form is open nothing walks the hero and no other key acts
 - **And** it is a named dialog, focus starts on its heading, Esc closes it alone and returns focus; at 390 x 844 and 360 x 640 no text is cut, buttons are 44 px or more, and the stick hides
 - Test level: e2e
 
@@ -148,7 +148,7 @@ A **why** is one dated entry with two lines, "Why I own it" and "I'm wrong if". 
 | Visual verb + scene | *Pin*, at a tower |
 | Real fact shown | Whether a why is written |
 | Identity score target | 2 |
-| Main task and taps | Pin a why: 2 from the card |
+| Main task and taps | Pin a why: 2 from the card, 3 with the knock (one over player rule 10) |
 | Plain view | AC9 |
 
 ## Out of scope
