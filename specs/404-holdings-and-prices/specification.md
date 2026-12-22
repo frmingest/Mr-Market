@@ -9,13 +9,13 @@
 
 ## In plain words
 
-Upload your broker's holdings file; the town grows one tower per company. Only company and quantity are kept, never the file. Until a price arrives (S405), towers are Asleep.
+Upload your broker's holdings file; the town grows one tower per company. Only company and quantity are kept, never the file. Until worth ranges arrive (S503), towers are Masked.
 
 ## User stories
 
 - **S404-US1.** As the owner, I want to upload my broker's file, so that the towers are my companies.
 - **S404-US2.** As the owner, I want only company and quantity kept, so that little is stored.
-- **S404-US3.** As the owner, I want an unpriced tower Asleep, so that nothing invented looks fresh.
+- **S404-US3.** As the owner, I want an unpriced tower Masked, so that nothing invented looks fresh.
 - **S404-US4.** As a reviewer, I want logs without holdings, so that rule 9 holds.
 
 ## Acceptance criteria
@@ -64,11 +64,13 @@ Layout: Faiz's redacted sample, at plan time (log 1); test files are made up (D-
 - **Then** one tower, PIP; the older snapshot keeps date and hash only; DEMO-1's company and prices remain, unused. Replacing needs `confirm=true` (rule 8): the screen asks "Replace your towers?" once; without it nothing is stored
 - Checked by: API
 
-### S404-AC7 (US3): first upload, before any price
+### S404-AC7 (US3): retired in rev 2, replaced by AC16
+
+### S404-AC16 (US3): first upload, before any price
 
 - **Given** AC1's snapshot and no stored price
 - **When** the world answer is read
-- **Then** every tower Asleep, "No price yet", size unknown with a reason; no zero or default
+- **Then** each tower is Masked, "No worth guess yet" (S501); price unknown, "no price stored"; size unknown, never zero or tiny
 - Checked by: API
 
 ### S404-AC8 (US2): closed when signed out; off in sample mode
@@ -85,11 +87,13 @@ Layout: Faiz's redacted sample, at plan time (log 1); test files are made up (D-
 - **Then** counts, dates, outcomes and error types only; no company name, ticker, quantity or hash
 - Checked by: unit (log capture)
 
-### S404-AC10 [manual] (US1, US3): the first upload
+### S404-AC10 (US1): retired in rev 2, replaced by AC17
+
+### S404-AC17 [manual] (US1, US3): the first upload
 
 - **Given** the live app
 - **When** Faiz uploads his file
-- **Then** one tower per holding, all Asleep, "No price yet"; a line in `evidence.md`
+- **Then** one tower per holding, all Masked, "No worth guess yet"; a line in `evidence.md`
 - Who looks: Faiz at look-and-judge
 
 ### S404-AC11 (US1): a row becomes a company
@@ -132,10 +136,10 @@ Layout: Faiz's redacted sample, at plan time (log 1); test files are made up (D-
 | State | Covered by |
 |---|---|
 | Empty (no upload yet) | S401-AC8 |
-| Unknown data | AC7, AC11, AC12 |
+| Unknown data | AC11, AC12, AC16 |
 | Error, hostile input | AC3, AC14, AC15 |
 | Duplicate, sold off, zero | AC4, AC6, AC5 |
-| First and return visit | AC7; AC10 |
+| First and return visit | AC16; AC17 |
 | Phone, portrait | AC13 |
 | Motion, screen reader | not applicable: no animation; plain-text answers |
 
@@ -150,7 +154,7 @@ Layout: Faiz's redacted sample, at plan time (log 1); test files are made up (D-
 |---|---|
 | **Nudge check** | No. Uploading earns nothing: no alert, badge or reward. Owner's-mind PASS (competence 4, moat 3, margin of safety 4, incentives 5, inversion 4): it shows what he owns |
 | **Data check** | Stores companies, quantities, cash, file hash, upload time. Sends nothing out. No new library or vendor |
-| **Truth check** | Yes. Quantities stored as read; no price means Asleep, never zero (AC7) |
+| **Truth check** | Yes. Quantities stored as read; no price stays unknown, never zero (AC16) |
 | **Name check** | No new names or art |
 
 Game page fields: none; only an upload control (AC13).
@@ -176,3 +180,4 @@ Game page fields: none; only an upload control (AC13).
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-18 | First version, with Clarify and plan-gate answers | Added AC1 to AC15 | the spec PR |
+| 2 | 2026-12-22 | First towers are Masked, not Asleep: no worth range before S503 (mood_v1) | AC7, AC10 retired; added AC16, AC17 | the S404-T5 PR |

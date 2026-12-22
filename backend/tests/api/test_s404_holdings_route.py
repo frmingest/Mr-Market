@@ -1,4 +1,4 @@
-"""S404-T5: `POST /api/holdings/file`. Criteria: S404-AC1 to AC9 and AC12, at the API.
+"""S404-T5: `POST /api/holdings/file`. Criteria: S404-AC1 to AC6, AC8, AC9, AC12 and AC16, at the API.
 
 TestClient on https://testserver, in-memory SQLite, a clock that moves one minute per upload, a session made in code.
 Files are made-up Nordnet-layout bytes (D-009); quantities are distinctive so a leak into a log is visible.
@@ -350,35 +350,23 @@ def test_s404_ac6_replace_without_confirm_stores_nothing(town: Town) -> None:
     assert town.upload(FILE_B, CONFIRM).status_code == 200
 
 
-# S404-AC7 ---------------------------------------------------------------------------------
+# S404-AC16 --------------------------------------------------------------------------------
 
 
-def _first_world(town: Town) -> list[dict]:  # type: ignore[type-arg]
+def test_s404_ac16_first_upload_unknown_stays_unknown(town: Town) -> None:
+    """No price and no worth range: Masked, price and size unknown with a reason, no zero."""
     town.upload(FILE_A)
     towers = town.client.get("/api/world").json()["towers"]
     assert len(towers) == 3
-    return towers
-
-
-def test_s404_ac7_first_upload_unknown_stays_unknown(town: Town) -> None:
-    """No price and no worth range: fog everywhere, each with a reason, no zero and no default."""
-    for t in _first_world(town):
-        assert t["mood"]["value"] == "masked"
-        assert t["mood"]["reason"] == "No worth guess yet"
+    for t in towers:
+        assert (t["mood"]["value"], t["mood"]["reason"]) == (
+            "masked",
+            "No worth guess yet",
+        )
         assert t["price"]["amount"] is None
         assert t["price"]["reason"] == "no price stored"
         assert t["size"]["value"] == "unknown"
         assert t["size"]["reason"]
-
-
-@pytest.mark.xfail(
-    strict=True,
-    reason="S404-AC7 says Asleep, 'No price yet'; S501's frozen mood_v1 answers Masked first "
-    "when there is no worth range. Needs a spec revision.",
-)
-def test_s404_ac7_first_upload_all_asleep(town: Town) -> None:
-    for t in _first_world(town):
-        assert (t["mood"]["value"], t["mood"]["reason"]) == ("asleep", "No price yet")
 
 
 # S404-AC8 ---------------------------------------------------------------------------------
