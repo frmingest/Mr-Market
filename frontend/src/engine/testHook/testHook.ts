@@ -9,6 +9,8 @@ export interface HookSource {
   place: string;
   stats(): { draws: number; triangles: number } | null;
   position(): { x: number; z: number };
+  /** Metres the figure's feet are above the ground (S311 plan decision 8). Optional for older sources. */
+  height?(): number;
   activeLoops(): number;
   /** Towers drawn in the yard (S302-AC1, plan decision 7); null before the world answer. A count, never a fact. */
   towerCount(): number | null;
@@ -28,6 +30,8 @@ export interface Hook {
   readonly place: string;
   stats(): { draws: number; triangles: number } | null;
   position(): Readonly<{ x: number; z: number }> | null;
+  /** Metres above the ground, or null when the source gives no usable number. */
+  height(): number | null;
   /** Null when the source gives no usable count, so a broken source never reads as a passing 0. */
   activeLoops(): number | null;
   /** Null before the answer or when the source gives no usable count. */
@@ -62,6 +66,10 @@ export function buildHook(src: HookSource): Hook {
     position() {
       const p = src.position();
       return num(p.x) && num(p.z) ? Object.freeze({ x: p.x, z: p.z }) : null;
+    },
+    height() {
+      const y = src.height?.();
+      return num(y) ? y : null;
     },
     activeLoops() {
       const n = src.activeLoops();

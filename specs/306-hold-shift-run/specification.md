@@ -27,13 +27,7 @@ The phone is unchanged. The on-screen hint is unchanged; a screen reader hears "
 
 ### S306-AC4 (US1): retired in rev 2, replaced by S310-AC9 (keys let go when they should)
 
-### S306-AC5 (US1): the run is named without adding visible words
-
-- **Given** the yard
-- **When** it opens
-- **Then** on a desktop the canvas name ends "Hold Shift to run."; the visible hint lines and the phone's canvas
-  name are unchanged; the words pass the words lint
-- Test level: unit (words), e2e
+### S306-AC5 (US1): retired in rev 3, replaced by S311-AC6 (the run and the jump are named)
 
 ### S306-AC6 (US1): retired in rev 2, replaced by S310-AC11 (it feels like Aladdin)
 
@@ -45,9 +39,9 @@ The phone is unchanged. The on-screen hint is unchanged; a screen reader hears "
 | Unknown data | Not applicable: no fact shown |
 | Error or offline | S310-AC1 (was AC1): a failed hero model leaves the shape, which runs the same |
 | First visit and return visit | Not applicable: nothing stored; every visit starts walking |
-| Phone, portrait | AC5: no Shift on a phone; its speed and hint are unchanged |
+| Phone, portrait | S311-AC6 (was AC5): no Shift on a phone; its speed and hint are unchanged |
 | Reduced motion | S304-AC3 (was AC3): the run clip follows the player's input, as S304's walk does; S301's follow cut holds |
-| Screen reader | AC5 (the hint joins the canvas name) |
+| Screen reader | S311-AC6 (was AC5; the hint joins the canvas name) |
 
 ## Constraints
 
@@ -102,3 +96,4 @@ The phone is unchanged. The on-screen hint is unchanged; a screen reader hears "
 |---|---|---|---|---|
 | 1 | 2026-12-14 | First version | AC1 to AC6 added | the spec PR |
 | 2 | 2026-12-20 | Shift runs at Aladdin's 11 m/s, at once (S310) | AC1 to AC4, AC6 retired | S310-T1's |
+| 3 | 2026-12-22 | The desktop name also ends with the jump (S311) | AC5 retired | S311-T1's |

@@ -12,6 +12,18 @@ describe("the drawn hero", () => {
     expect(rig).not.toContain("shared.mover");
     const walker = source("Walker.tsx");
     expect(walker).toContain("drawnPose(m, shared.drawn)");
-    expect(walker).not.toMatch(/(position\.[xz]|rotation\.y) = m\./);
+    expect(walker).not.toMatch(/(position\.[xyz]|rotation\.y) = m\./);
+  });
+  it("S311-AC5: a jump lifts the hero's own group from the drawn height; the blob shadow is outside it", () => {
+    const walker = source("Walker.tsx");
+    expect(walker).toContain("lifted.current.position.y = at.y");
+    const [, inside] = walker.match(/<group ref=\{lifted\}>([\s\S]*?)<\/group>/) ?? [];
+    expect(inside).toContain("<Hero");
+    expect(inside).toContain("<Figure />");
+    expect(inside).not.toContain("blobShadow ?");
+    expect(source("CameraRig.tsx")).toContain("focusHeight(hero.y, reduced)");
+  });
+  it("S311-AC7: the Walker lands the hero when the yard goes away (the Plain view)", () => {
+    expect(source("Walker.tsx")).toMatch(/drop\(\);\s*land\(shared\.mover\)/);
   });
 });

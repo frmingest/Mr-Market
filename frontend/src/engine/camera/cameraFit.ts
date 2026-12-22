@@ -6,6 +6,10 @@ import { CAMERA_PITCH_MIN, type View } from "./view";
 // CAMERA_FOLLOW, the follow lerp) at 7ced1af.
 /** The camera aims at this height above the hero's feet. */
 export const FOCUS_HEIGHT = 1.5;
+/** The focus above the ground for a hero drawn `heroY` up: it rises with a jump, and stays level under reduced or unknown motion (S311-AC5). */
+export function focusHeight(heroY: number, reduced: boolean | undefined): number {
+  return reduced === false ? FOCUS_HEIGHT + heroY : FOCUS_HEIGHT;
+}
 /** Follow rate, per second: each frame closes 1 - e^(-14 dt) of the gap. */
 export const FOLLOW_RATE = 14;
 /** The view's height, top to bottom, in degrees. */

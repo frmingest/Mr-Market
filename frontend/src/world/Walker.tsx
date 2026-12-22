@@ -1,4 +1,4 @@
-// Holds the figure: reads the arrow keys, Shift to run (S310-AC1) and the view keys (S310-AC5, AC6), turns the wish by the view (S304-AC4),
+// Holds the figure: reads the arrow keys, Shift to run (S310-AC1), Space to jump (S311) and the view keys (S310-AC5, AC6), turns the wish by the view (S304-AC4),
 // steps the pure mover, and draws the group between its steps (S310-AC12). Keys count and let go as in Aladdin (S310-AC9).
 // Nothing is allocated in the frame callback: the vectors are made once.
 import { useFrame } from "@react-three/fiber";
@@ -12,12 +12,13 @@ import {
   keysToVector,
   keyUp,
   newKeys,
+  ownsSpace,
   releaseAll,
   rotateWish,
   type Vec2,
 } from "../engine/move/input";
 import { releaseViewKeys, setViewKey } from "../engine/camera/view";
-import { advanceMover, drawnPose, topSpeed, type Box } from "../engine/move/mover";
+import { advanceMover, drawnPose, land, topSpeed, type Box } from "../engine/move/mover";
 import { colours } from "../engine/look/gameTokens";
 import { Figure } from "./Figure";
 import { Hero } from "./Hero";
@@ -26,6 +27,8 @@ import { shared } from "./hookBridge";
 
 export function Walker({ boxes, blobShadow }: { boxes: readonly Box[]; blobShadow: boolean }) {
   const group = useRef<Group>(null);
+  /** The hero alone: a jump lifts it and leaves the blob shadow on the ground (S311-AC5). */
+  const lifted = useRef<Group>(null);
   // Ground speed, read from the mover's velocity (S304 T2): exact, no lag, and a frame with no fixed step keeps it.
   const speed = useMemo(() => ({ value: 0 }), []);
   const keys = useMemo(() => newKeys(), []);
@@ -34,6 +37,7 @@ export function Walker({ boxes, blobShadow }: { boxes: readonly Box[]; blobShado
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (ignoreKeyDown({ altKey: e.altKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey, target: e.target as HTMLElement | null })) return;
+      if (e.code === "Space" && ownsSpace(e.target as Element | null)) return; // a focused button or card keeps it (S311-AC4)
       if (keyDown(keys, keyIdOf(e.code, e.key))) e.preventDefault();
       else if (setViewKey(shared.viewKeys, e.code, true, (e.target as Element | null)?.tagName)) e.preventDefault();
     };
@@ -58,6 +62,7 @@ export function Walker({ boxes, blobShadow }: { boxes: readonly Box[]; blobShado
       for (const name of RELEASE_EVENTS) (name === "pointerlockchange" ? document : window).removeEventListener(name, drop);
       document.removeEventListener("visibilitychange", hidden);
       drop();
+      land(shared.mover); // the Plain view never leaves the hero in the air (S311-AC7)
     };
   }, [keys]);
 
@@ -70,7 +75,9 @@ export function Walker({ boxes, blobShadow }: { boxes: readonly Box[]; blobShado
       wish.z = st.z;
     }
     rotateWish(wish, shared.view.yaw);
-    advanceMover(m, wish.x, wish.z, delta, boxes, topSpeed(keys.run)); // Shift held runs (S310-AC1)
+    // Shift held runs (S310-AC1); Space held or tapped jumps, and a step uses the tap up (S311-AC2).
+    const steps = advanceMover(m, wish.x, wish.z, delta, boxes, topSpeed(keys.run), keys.jump, keys.jumpTap);
+    if (steps > 0) keys.jumpTap = false;
     speed.value = Math.hypot(m.vx, m.vz);
     const at = drawnPose(m, shared.drawn);
     const g = group.current;
@@ -79,13 +86,16 @@ export function Walker({ boxes, blobShadow }: { boxes: readonly Box[]; blobShado
       g.position.z = at.z;
       g.rotation.y = at.heading;
     }
+    if (lifted.current) lifted.current.position.y = at.y;
   });
 
   return (
     <group ref={group}>
-      <ModelGuard group="hero" fallback={<Figure />}>
-        <Hero castShadow={!blobShadow} speed={speed} />
-      </ModelGuard>
+      <group ref={lifted}>
+        <ModelGuard group="hero" fallback={<Figure />}>
+          <Hero castShadow={!blobShadow} speed={speed} />
+        </ModelGuard>
+      </group>
       {blobShadow ? (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
           <circleGeometry args={[0.55, 16]} />

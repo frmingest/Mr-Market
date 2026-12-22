@@ -1,7 +1,7 @@
 // The mover (S301-AC2, S301-AC10, S310-AC1, S310-AC2; 3D standard rules 6 and 29; S301 plan decision 14, S310 plan
 // decision 1). A 0.35 m circle against boxes in XZ, a fixed 1/60 s step, at most 3 steps per drawn frame.
 // As in Aladdin: the speed is the wish from the first step and 0 on the first step without one; the facing turns
-// a fifth of the gap each step while moving. Pure and allocation free: it writes into the state it is given. No three.js here.
+// a fifth of the gap each step while moving. A jump (S311) changes only the height: boxes block at every height. Pure and allocation free: it writes into the state it is given. No three.js here.
 
 export interface Box {
   readonly minX: number;
@@ -13,6 +13,8 @@ export interface Box {
 export interface MoverState {
   x: number;
   z: number;
+  /** Metres the feet are above the ground: 0 standing, never below (S311-AC1). */
+  y: number;
   /** Radians; 0 faces +z, a quarter turn faces +x. Turned a share of the gap each step, never snapped. */
   heading: number;
   /** Frame time not yet spent on a step, in seconds. */
@@ -20,8 +22,11 @@ export interface MoverState {
   /** Ground velocity, m/s. */
   vx: number;
   vz: number;
+  /** Upward speed, m/s; 0 on the ground. */
+  vy: number;
   /** Where the last fixed step began: the drawn hero glides from here to (x, z, heading) (S310-AC12). */
   fromX: number;
+  fromY: number;
   fromZ: number;
   fromHeading: number;
 }
@@ -29,6 +34,7 @@ export interface MoverState {
 /** Where the hero is drawn. Drawing only: collisions, reach and knocks read the mover. */
 export interface Pose {
   x: number;
+  y: number;
   z: number;
   heading: number;
 }
@@ -45,6 +51,11 @@ export function topSpeed(run: boolean): number {
   return run ? RUN_SPEED : WALK_SPEED;
 }
 export const STEP_S = 1 / 60;
+// Source: Aladdin frontend/src/game3d/movement.ts (JUMP_SPEED) and Scene.tsx (gravity) at 7ced1af.
+/** Upward speed as a jump starts, m/s. */
+export const JUMP_SPEED = 8.5;
+/** How fast the upward speed falls, m/s each second. */
+export const GRAVITY = 25;
 export const MAX_STEPS = 3;
 /** Aladdin's blend at one fixed step: min(1, 12 / 60), a fifth of the gap (S310-AC2). */
 export const TURN_SHARE = Math.min(1, ALADDIN_TURN_RATE * STEP_S);
@@ -53,7 +64,7 @@ const EPS = 1e-9;
 const PASSES = 4;
 
 export function newMover(x: number, z: number): MoverState {
-  return { x, z, heading: 0, accum: 0, vx: 0, vz: 0, fromX: x, fromZ: z, fromHeading: 0 };
+  return { x, y: 0, z, heading: 0, accum: 0, vx: 0, vz: 0, vy: 0, fromX: x, fromY: 0, fromZ: z, fromHeading: 0 };
 }
 
 /** Puts the mover at a spot, standing and facing +z, with no glide from where it was. */
@@ -64,6 +75,28 @@ export function placeMover(s: MoverState, x: number, z: number): void {
   s.accum = 0;
   s.vx = 0;
   s.vz = 0;
+  land(s);
+}
+
+/** Ends any jump where the hero is: on the ground, same spot (S311-AC7). */
+export function land(s: MoverState): void {
+  s.y = s.fromY = 0;
+  s.vy = 0;
+}
+
+/** One fixed step of the height: speed first, then height, as Aladdin's engine does (S311-AC1). A jump starts only on the ground. */
+function stepHeight(s: MoverState, jump: boolean): void {
+  s.fromY = s.y;
+  if (s.y === 0) {
+    if (!jump) return;
+    s.vy = JUMP_SPEED;
+  }
+  s.vy -= GRAVITY * STEP_S;
+  s.y += s.vy * STEP_S;
+  if (s.y <= 0) {
+    s.y = 0;
+    s.vy = 0;
+  }
 }
 
 function wrapAngle(a: number): number {
@@ -90,6 +123,7 @@ export function turnToward(current: number, target: number, share: number): numb
 export function drawnPose(s: Readonly<MoverState>, out: Pose): Pose {
   const t = Math.min(1, s.accum / STEP_S);
   out.x = s.fromX + (s.x - s.fromX) * t;
+  out.y = s.fromY + (s.y - s.fromY) * t;
   out.z = s.fromZ + (s.z - s.fromZ) * t;
   out.heading = turnToward(s.fromHeading, s.heading, t);
   return out;
@@ -140,6 +174,7 @@ function resolve(s: MoverState, boxes: readonly Box[]): boolean {
 /**
  * Spends `dt` seconds of frame time: whole 1/60 s steps, at most MAX_STEPS; the rest is dropped.
  * `wishX`, `wishZ` is the wanted way, length 0 to 1 (longer is cut to 1; not finite counts as none).
+ * `held` jumps on every step that starts on the ground; `tap` only on the frame's first, so a tap in the air is lost (S311-AC2).
  * Returns the number of steps run. The state is changed in place.
  */
 export function advanceMover(
@@ -149,6 +184,8 @@ export function advanceMover(
   dt: number,
   boxes: readonly Box[],
   speed: number = WALK_SPEED,
+  held = false,
+  tap = false,
 ): number {
   if (!(dt > 0) || !Number.isFinite(dt)) return 0;
   s.accum += dt;
@@ -183,6 +220,7 @@ export function advanceMover(
     const x0 = (s.fromX = s.x);
     const z0 = (s.fromZ = s.z);
     s.fromHeading = s.heading;
+    stepHeight(s, held || (tap && i === 0));
     s.x += s.vx * STEP_S;
     s.z += s.vz * STEP_S;
     if (moving) s.heading = turnToward(s.heading, target, TURN_SHARE);

@@ -7,7 +7,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { PerspectiveCamera } from "three";
-import { FOCUS_HEIGHT, FOV, cameraOffset, lookUpHeight, placeCamera, type Vec3 } from "../engine/camera/cameraFit";
+import { FOV, cameraOffset, focusHeight, lookUpHeight, placeCamera, type Vec3 } from "../engine/camera/cameraFit";
 import { keyView } from "../engine/camera/view";
 import { reducedMotion, shared } from "./hookBridge";
 
@@ -20,18 +20,20 @@ export function CameraRig() {
   useFrame(({ camera }, delta) => {
     const hero = shared.drawn;
     const v = shared.view;
+    const reduced = reducedMotion();
+    const focusY = focusHeight(hero.y, reduced); // rises with a jump (S311-AC5)
     keyView(v, shared.viewKeys, delta);
     cameraOffset(v, offset);
     target.x = hero.x + offset.x;
-    target.y = FOCUS_HEIGHT + offset.y;
+    target.y = focusY + offset.y;
     target.z = hero.z + offset.z;
     at.x = camera.position.x;
     at.y = camera.position.y;
     at.z = camera.position.z;
-    placeCamera(at, target, delta, reducedMotion(), !placed.current);
+    placeCamera(at, target, delta, reduced, !placed.current);
     placed.current = true;
     camera.position.set(at.x, at.y, at.z);
-    camera.lookAt(hero.x, FOCUS_HEIGHT + lookUpHeight(v.pitch, v.distance), hero.z);
+    camera.lookAt(hero.x, focusY + lookUpHeight(v.pitch, v.distance), hero.z);
     const cam = camera as PerspectiveCamera;
     if (cam.fov !== FOV) {
       cam.fov = FOV;
