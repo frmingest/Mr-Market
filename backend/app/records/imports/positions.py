@@ -26,7 +26,9 @@ ACCOUNT_NAME = "Broker"
 
 @dataclass(frozen=True)
 class HeldRow:
-    ticker: str
+    ticker: (
+        str | None
+    )  # None: the file has no ticker (Nordnet); the ISIN then labels the company
     name: str
     quantity: Decimal
     currency: str
@@ -64,14 +66,15 @@ def _find(session: Session, ticker: str, isin: str | None) -> Company | None:
 
 
 def _company(session: Session, row: HeldRow) -> Company:
-    ticker = row.ticker.strip().upper()
+    given = row.ticker.strip().upper() if row.ticker else ""
     name = clean_name(row.name)
+    isin = row.isin.strip().upper() if row.isin and row.isin.strip() else None
+    ticker = given or (isin or "")
     if not ticker or name is None:
         raise ValueError("missing_field")
-    isin = row.isin.strip().upper() if row.isin and row.isin.strip() else None
     kind = row.instrument_type if row.instrument_type in INSTRUMENT_TYPES else None
     exchange = row.exchange.strip() if row.exchange and row.exchange.strip() else None
-    symbol = price_symbol(ticker, exchange)
+    symbol = price_symbol(given, exchange)  # no real ticker: the symbol stays unknown
     company = _find(session, ticker, isin)
     if company is None:
         company = Company(
@@ -86,11 +89,14 @@ def _company(session: Session, row: HeldRow) -> Company:
         session.add(company)
     else:  # fill what the file knows; never overwrite a known value with unknown
         company.name = name
-        company.ticker = ticker
+        if given:
+            company.ticker = ticker
         company.currency = row.currency
         company.isin = isin or company.isin
         if exchange:
-            company.exchange, company.price_symbol = exchange, symbol
+            company.exchange = exchange
+            if given:
+                company.price_symbol = symbol
         if kind:
             company.instrument_type = kind
     session.flush()
