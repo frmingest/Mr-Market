@@ -328,7 +328,9 @@ def test_s407_t2_capital_spending():
     "name",
     [
         "CapitalExpenditures", "CapitalisedDevelopmentCosts", "InvestmentInMultiClientLibrary", "InvestmentsInRigs",
-        "PaymentsForNewbuildings", "InstalmentsOnShipsUnderConstruction", "PurchaseOfVesselsAndShares", "Investeringer",
+        "PaymentsForNewbuildings", "InstalmentsOnShipsUnderConstruction", "PurchaseOfVesselsAndShares",
+        "SalesAndPurchaseOfShips",
+        "InvestmentsInSharedInfrastructure", "Investeringer",
     ],
 )  # fmt: skip
 def test_s407_t2_an_own_line_that_may_be_spending_makes_it_unknown(name):
@@ -370,3 +372,22 @@ def test_s407_t2_an_own_spending_line_with_two_values_is_not_absent():
 def test_s407_t2_decommissioning_is_no_spending():
     name = "pip:PaymentsForAbandonmentOfFieldsClassifiedAsInvestingActivities"
     assert spent(flow(PLANT, "30"), flow(name, "4")) == (30, "tag")
+
+
+def test_s407_t2_an_own_interest_payment_beside_the_ifrs_one():
+    paid = flow("InterestPaidClassifiedAsOperatingActivities", "6")
+    assert one("interest_paid", paid, flow("pip:InterestPaidOnLeases", "4")) == (
+        None,
+        None,
+    )
+    assert one("interest_paid", paid, flow("pip:InterestReceivedAndPaid", "0")) == (
+        6,
+        "tag",
+    )
+
+
+def test_s407_t2_spending_first_printed_on_another_page_is_unknown():
+    highlights = [FLOWS[0], FLOWS[1]]
+    own = flow("pip:InvestmentsInNewbuildings", "70")
+    body = [*highlights, flow(PLANT, "30"), own, FLOWS[2]]
+    assert one("capital_spending", *body) == (None, None)

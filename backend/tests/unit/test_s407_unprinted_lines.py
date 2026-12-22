@@ -225,3 +225,41 @@ def test_s407_t2_no_living_stock_is_no_gain():
         not in st(*INCOME, TOP[1], flow("pip:FairValueAdjustmentBiomass", "8")).lines
     )
     assert line not in st(TOP[0], TOP[1]).lines
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "RepaymentOfLeaseDebt",
+        "LeaseRepayments",
+        "PrincipalElementOfLeases",
+        "SettlementOfLeaseLiabilities",
+        "PaymentsOfLeasePrincipalAndInterest",
+    ],
+)
+def test_s407_t2_a_tagged_lease_payment_beside_an_own_one(name):
+    tagged = flow("PaymentsOfLeaseLiabilitiesClassifiedAsFinancingActivities", "10")
+    assert (
+        "lease_payments"
+        not in st(*SHEET, *FLOWS, tagged, flow(f"pip:{name}", "40")).lines
+    )
+    interest = flow("pip:InterestPaidOnLeases", "4")
+    assert value(st(*SHEET, *FLOWS, tagged, interest), "lease_payments") == 10 * M
+    owed = bs("pip:LeasePayables", "4")
+    assert value(st(*SHEET, *FLOWS, tagged, owed), "lease_payments") == 10 * M
+
+
+def test_s407_t2_a_fish_farmers_own_gain():
+    gain = flow("GainsLossesOnFairValueAdjustmentBiologicalAssets", "5")
+    body = [*INCOME, TOP[1], gain]
+    assert value(st(*body), "living_stock_gains") == 5 * M
+    assert (
+        "living_stock_gains"
+        not in st(*body, flow("pip:FairValueGainFishInSea", "20")).lines
+    )
+    add_back = flow("pip:AdjustmentsForFairValueBiomass", "5")
+    assert value(st(*body, add_back), "living_stock_gains") == 5 * M
+    assert (
+        "living_stock_gains"
+        not in st(*INCOME, TOP[1], flow("pip:NetFairValueAdjustment", "9")).lines
+    )

@@ -209,6 +209,16 @@ HOLDS_NO_DEBT = frozenset(
         "OtherNonfinancialLiabilities",
         "OtherNoncurrentNonfinancialLiabilities",
         "OtherCurrentNonfinancialLiabilities",
+        "OnerousContractsProvision",
+        "LongtermOnerousContractsProvision",
+        "ShorttermOnerousContractsProvision",
+        "RecognisedLiabilitiesDefinedBenefitPlan",
+        "NoncurrentRecognisedLiabilitiesDefinedBenefitPlan",
+        "CurrentRecognisedLiabilitiesDefinedBenefitPlan",
+        "NetDeferredTaxLiabilities",
+        "RentDeferredIncome",
+        "RentDeferredIncomeClassifiedAsCurrent",
+        "RentDeferredIncomeClassifiedAsNoncurrent",
     }
 )
 # These may hold loans, so they never prove zero. Beside a printed borrowings line they are something else.
@@ -228,10 +238,13 @@ FINE_BESIDE_DEBT = frozenset(
 )
 # A company's own line for borrowings and leases together (plan, decision 7): a word of each, no others.
 DEBT_WORDS = frozenset(
-    {"borrowing", "borrowings", "debt", "loan", "loans", "bond", "bonds", "bearing"}
+    {"borrowing", "borrowings", "loan", "loans", "bond", "bonds", "debt"}
 )
+# Words that put two things into one name. Without one, "lease debt" is only a lease.
+JOINING_WORDS = frozenset({"and", "or", "other", "including", "incl", "excluding"})
 LEASE_WORDS = frozenset({"lease", "leases", "leasing"})
-WORDS_BESIDE_DEBT = WORDS_THAT_ADD_NOTHING | {"interest"}
+INTEREST_WORDS = frozenset({"interest", "bearing"})
+WORDS_BESIDE_DEBT = WORDS_THAT_ADD_NOTHING | INTEREST_WORDS
 
 # An own line off the liabilities side that sounds like debt unsettles the figure...
 SOUNDS_LIKE_DEBT = re.compile(
@@ -239,9 +252,9 @@ SOUNDS_LIKE_DEBT = re.compile(
     r"|notes|convertible|subordinat",
     re.IGNORECASE,
 )
-# ...unless it is money owed to the company.
+# ...unless it is money owed to the company, not borrowed yet, or a net figure of the company's own making.
 OWED_TO_US = re.compile(
-    r"(assets?|receivables?|held|granted)$|^prepa|^(other|current|noncurrent|longterm|shortterm)*loans?"
+    r"(assets?|receivables?|held|granted)$|^(prepa|undrawn|net)|^(other|current|noncurrent|longterm|shortterm)*loans?"
     r"(andadvances|andreceivables)?to",
     re.IGNORECASE,
 )
@@ -311,15 +324,15 @@ SPENDING_UNCLEAR = (
 )
 # An own investing line is no spending when it is money in, or names a financial thing and no asset bought.
 MONEY_IN = re.compile(
-    r"^(Net)?(Proceeds|Sales?|Disposals?|Receipts?|CashReceipts?)(?=[A-Z])"
+    r"^(?!.*(Purchase|Acqui|Investments))(Net)?(Proceeds|Sales?|Disposals?|Receipts?|CashReceipts?)(?=[A-Z])"
 )
 FINANCIAL_THING = re.compile(
-    r"Dividend|Interest|Loan|Share|Subsidiar|Associate|JointVenture|Business|Deposit|Grant|Financial"
+    r"Dividend|Interest|Loan|Share(?!d)|Subsidiar|Associate|JointVenture|Business|Deposit|Grant|Financial"
     r"|Securit|Bond|Fund|Derivative|Currency|Tax"
 )
 BOUGHT_THING = re.compile(
     r"Propert|Plant|Equipment|Intangible|Explor|Development|Asset|Vessel|Ship|Rig|Newbuild|Building|Land"
-    r"|Licen[cs]e|Software|Capital|Capex|Library|Field|Mine|Construction|Machine"
+    r"|Licen[cs]e|Software|Capital|Capex|Library|Field|Mine|Construction|Machine|Infrastructure"
 )
 OWN_INVESTING = re.compile(r"ClassifiedAsInvestingActivities$|CapitalExpenditure|Capex")
 
@@ -335,13 +348,24 @@ DECOMMISSIONING_PAYMENT_OWN = re.compile(
 # Any tag that sounds like the thing at all. One of these means "not printed" does not mean "none".
 SOUNDS_LIKE_LEASE = re.compile(r"Leas|(?<![Rr]e)leas|[Rr]ight[Oo]f[Uu]se|IFRS16")
 SOUNDS_LIKE_DECOMMISSIONING = re.compile(
-    r"Decommission|Abandon|Retirement(?!Benefit)|Dismantl|Removal|Restoration|Rehabilitat|Plugg|ARO"
+    r"Decommission|Abandon|Retirement(?!Benefit)|Dismantl|Removal|Restoration|Rehabilitat|Plugg|ARO|PAndA"
 )
 SOUNDS_LIKE_DISCONTINUED = re.compile(r"Discontinu|HeldForSale")
-SOUNDS_LIKE_LIVING_STOCK = re.compile(r"Biolog|Biomass|Living|Livestock|Harvest")
+SOUNDS_LIKE_LIVING_STOCK = re.compile(
+    r"Biolog|Biomass|Living|Livestock|Harvest|Fish|Salmon|Smolt|FairValueAdj"
+)
+# An own gain on living stock beside the IFRS line: which one counts is unclear. Cash flow add-backs aside.
+OWN_LIVING_STOCK_GAIN = re.compile(
+    r"^(?!Adjustment)(?=.*FairValue)(?=.*(Biolog|Biomass|Living|Livestock|Fish|Salmon|Smolt))"
+)
+OWN_INTEREST_PAID = re.compile(
+    r"^(?=.*Interest)(?=.*([Pp]ay|Paid))(?!.*(Receiv|Payables?$))"
+)
 SOUNDS_LIKE_HYBRID = re.compile(r"Hybrid|Perpetual|AdditionalTier|Tier1", re.IGNORECASE)
 # An own cash line about leases or decommissioning that is not matched above is a payment nobody can place.
-SOUNDS_LIKE_A_PAYMENT = re.compile(r"Pay|Paid|Instal|Cash|Expenditure|Activities$")
+SOUNDS_LIKE_A_PAYMENT = re.compile(
+    r"[Pp]ay|Paid|Settle|Principal|Instal|Cash|Outflow|Expenditure|Activities$"
+)
 
 # ---- shares ------------------------------------------------------------------------
 SHARES_OUTSTANDING = "NumberOfSharesOutstanding"

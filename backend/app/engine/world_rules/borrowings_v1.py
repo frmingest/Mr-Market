@@ -34,8 +34,9 @@ def is_borrowing(line: TaggedLine) -> bool:
     if not line.own:
         return line.name in t.BORROWING_LINES
     said = words(line.name)
-    known = t.DEBT_WORDS | t.LEASE_WORDS | t.WORDS_BESIDE_DEBT
-    return bool(said & t.DEBT_WORDS and said & t.LEASE_WORDS) and said <= known
+    if not said <= t.DEBT_WORDS | t.LEASE_WORDS | t.WORDS_BESIDE_DEBT:
+        return False
+    return bool(said & t.DEBT_WORDS and said & t.LEASE_WORDS and said & t.JOINING_WORDS)
 
 
 def holds_no_debt(line: TaggedLine) -> bool:
@@ -43,8 +44,13 @@ def holds_no_debt(line: TaggedLine) -> bool:
     if not line.own and line.name in t.HOLDS_NO_DEBT:
         return True
     said = words(line.name)
-    if said & t.DERIVATIVE_WORDS:
-        said -= {"financial"}
+    if (
+        not said & t.JOINING_WORDS
+    ):  # one thing: "derivative financial", "interest bearing lease debt"
+        if said & t.DERIVATIVE_WORDS:
+            said -= {"financial"}
+        if said & t.LEASE_WORDS:
+            said -= t.INTEREST_WORDS | {"debt"}
     return bool(said & t.WORDS_THAT_SETTLE) and (
         said <= t.WORDS_THAT_SETTLE | t.WORDS_THAT_ADD_NOTHING
     )
@@ -95,18 +101,24 @@ def owed(year: YearLines) -> list[list[TaggedLine]] | None:
         if len(sections) < len(subtotals):
             continue
         rest = EXACT.subtract(assets.value, equity.value)
-        if agree(add_lines(printed).value, rest, (*printed, assets, equity)):
-            return sections
+        if not agree(add_lines(printed).value, rest, (*printed, assets, equity)):
+            continue
+        total = year.ifrs(t.LIABILITIES, instant=True)
+        if total is None:
+            return None if t.LIABILITIES in year.unclear_ifrs else sections
+        fits = agree(add_lines(printed).value, total.value, (*printed, total))
+        return sections if fits else None
     return None
 
 
 def _borrowed_in(section: Sequence[TaggedLine]) -> list[TaggedLine] | None:
     """The borrowings in one section, or None when a line in it cannot be placed."""
     borrowed = [line for line in section if is_borrowing(line)]
+    prints_debt = any(line.value != 0 for line in borrowed)
     for line in section:
         if line.value == 0 or is_borrowing(line) or holds_no_debt(line):
             continue
-        if not borrowed or line.own or line.name not in t.FINE_BESIDE_DEBT:
+        if not prints_debt or line.own or line.name not in t.FINE_BESIDE_DEBT:
             return None
     return borrowed
 

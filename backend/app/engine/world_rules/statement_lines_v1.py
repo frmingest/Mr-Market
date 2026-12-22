@@ -32,6 +32,8 @@ from app.engine.world_rules.tagged_lines_v1 import (
     agree,
 )
 
+_MORE_THAN_INTEREST = re.compile(r"Principal|Includ|Incl|And")
+
 
 class _UnclearError(Exception):
     """The report tags this line, but not in a way that can be used."""
@@ -73,12 +75,14 @@ class _Year:
 
     def unplaced(self, sounds_like: re.Pattern[str], placed: re.Pattern[str]) -> bool:
         """An own cash line that sounds like this payment, but is not one this reader can place."""
-        names = [x.name for x in self.year.lines if x.own and x.value != 0]
+        names = [
+            x.name for x in self.year.lines if x.own and not x.instant and x.value != 0
+        ]
         return any(
             sounds_like.search(n)
             and t.SOUNDS_LIKE_A_PAYMENT.search(n)
             and not placed.search(n)
-            and "Interest" not in n
+            and not ("Interest" in n and not _MORE_THAN_INTEREST.search(n))
             for n in (*names, *self.year.unclear_own)
         )
 
@@ -144,6 +148,8 @@ def _interest_expense(y: _Year) -> Amount | None:
 
 
 def _interest_paid(y: _Year) -> Amount | None:
+    if y.own(t.OWN_INTEREST_PAID):
+        return None  # more of it than the IFRS lines say
     return _some([_size(line) for line in y.find_all(t.INTEREST_PAID)])
 
 
@@ -210,6 +216,8 @@ def _discontinued(y: _Year) -> Amount | None:
 
 
 def _living_stock(y: _Year) -> Amount | None:
+    if y.own(t.OWN_LIVING_STOCK_GAIN):
+        return None
     printed = y.find(t.LIVING_STOCK_GAINS)
     if printed is not None:
         return _one(printed)
@@ -259,7 +267,9 @@ def _spending(y: _Year) -> Amount | None:
     else:
         main = y.find_all(t.SPENDING_MAIN)
         parts = [*main, *y.find_all(t.SPENDING_MORE)] if main else []
-    return add_lines([_size(line) for line in parts]) if parts else None
+    if not parts or parts[0] not in section:
+        return None  # printed somewhere else first, so this is not the whole statement
+    return add_lines([_size(line) for line in parts])
 
 
 def _none_paid(y: _Year, sounds_like: re.Pattern[str]) -> Amount | None:
