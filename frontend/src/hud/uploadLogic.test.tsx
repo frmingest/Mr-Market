@@ -17,14 +17,35 @@ describe("uploadLogic", () => {
     const a = parseAnswer(200, { outcome: "stored", holdings_read: 3, zero_skipped: 0, taken_at: "2026-12-20T10:00:00Z" });
     expect(answerLine(a)).toBe("3 holdings read");
   });
-  it("S404-AC1: one holding reads in the singular; zero skipped adds nothing, some are named", () => {
+  it("S404-AC1: one holding reads in the singular", () => {
     expect(answerLine(parseAnswer(200, { outcome: "stored", holdings_read: 1, zero_skipped: 0, taken_at: "t" }))).toBe("1 holding read");
-    expect(answerLine(parseAnswer(200, { outcome: "stored", holdings_read: 2, zero_skipped: 1, taken_at: "t" }))).toBe(
-      "2 holdings read. 1 with nothing held left out.",
-    );
   });
-  it("S404-AC1: the same file says so", () => {
-    expect(answerLine(parseAnswer(200, { outcome: "same_file", last_upload: "2026-12-19" }))).toBe(uploadWords.sameFile);
+  it("S404-AC4: the same file shows the spec's line and the date of the last upload", () => {
+    const a = parseAnswer(200, { outcome: "same_file", last_upload: "2026-12-07T12:01:00+00:00" });
+    expect(answerLine(a)).toBe("Same file as your last upload: 2026-12-07");
+  });
+  it("S404-AC4: a missing or odd date says it is not stored, never a made-up day", () => {
+    for (const last_upload of [undefined, null, "", "t", 20261207, "2026-02-30", "2026-12-07junk"]) {
+      const a = parseAnswer(200, { outcome: "same_file", last_upload });
+      expect(answerLine(a), String(last_upload)).toBe("Same file as your last upload: date not stored");
+    }
+  });
+  it("S404-AC5: rows with zero are counted in the spec's words", () => {
+    const line = (holdings_read: number, zero_skipped: number) =>
+      answerLine(parseAnswer(200, { outcome: "stored", holdings_read, zero_skipped, taken_at: "t" }));
+    expect(line(1, 1)).toBe("1 holding read, 1 row with zero skipped");
+    expect(line(2, 3)).toBe("2 holdings read, 3 rows with zero skipped");
+    expect(line(2, 0)).toBe("2 holdings read");
+  });
+  it("S404-AC8: sample mode shows the spec's words, from the route's 409 or the guard's 403", () => {
+    for (const [status, body] of [[409, { error: "sample_mode" }], [403, { detail: "This is the sample town: nothing is saved." }]] as const) {
+      expect(answerLine(parseAnswer(status, body)), String(status)).toBe("Uploads are off in sample mode");
+    }
+  });
+  it("S404-AC8: a 403 that is not the sample guard's does not claim sample mode", () => {
+    for (const body of [null, {}, { detail: "Forbidden" }]) {
+      expect(answerLine(parseAnswer(403, body))).toContain(uploadWords.refused.failed);
+    }
   });
   it("S404-AC1: an unknown count is never a number (empty, stale, wrong shape)", () => {
     for (const body of [null, {}, { outcome: "stored" }, { outcome: "stored", holdings_read: "3" }, { outcome: "stored", holdings_read: -1 }, "x"]) {
@@ -41,7 +62,6 @@ describe("uploadLogic", () => {
     }
     expect(answerLine(parseAnswer(413, {}))).toContain(uploadWords.refused.too_big);
     expect(answerLine(parseAnswer(415, {}))).toContain(uploadWords.refused.not_a_file);
-    expect(answerLine(parseAnswer(409, { error: "sample_mode" }))).toContain(uploadWords.refused.sample_mode);
     expect(answerLine(parseAnswer(500, null))).toContain(uploadWords.refused.failed);
   });
   it("S404-AC14: a refusal never shows a value it was sent", () => {

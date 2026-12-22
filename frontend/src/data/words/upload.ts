@@ -9,8 +9,11 @@ export const uploadWords = {
   readOne: "{n} holding read",
   readMany: "{n} holdings read",
   /** Added after the read line when rows with nothing held were left out (S404-AC5). */
-  leftOut: "{n} with nothing held left out.",
-  sameFile: "This file is already your towers.",
+  leftOutOne: "{n} row with zero skipped",
+  leftOutMany: "{n} rows with zero skipped",
+  /** "{date}" is the day of the last upload as stored, or noDate (S404-AC4). */
+  sameFile: "Same file as your last upload: {date}",
+  noDate: "date not stored",
   replaceAsk: "Replace your towers?",
   replaceYes: "Replace",
   replaceNo: "Keep my towers",
@@ -26,7 +29,7 @@ export const uploadWords = {
     too_many_rows: "The file has too many rows.",
     too_big: "The file is too big.",
     not_a_file: "This is not a file I can read.",
-    sample_mode: "The practice town takes no upload.",
+    sample_mode: "Uploads are off in sample mode",
     failed: "No answer. Your towers are unchanged.",
   },
   /** Joined after a refusal that names rows. "{rows}" is row numbers only. */

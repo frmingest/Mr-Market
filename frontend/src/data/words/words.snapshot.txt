@@ -155,8 +155,10 @@ data/words/upload.ts item: Upload your holdings file
 data/words/upload.ts reading: Reading your file.
 data/words/upload.ts readOne: {n} holding read
 data/words/upload.ts readMany: {n} holdings read
-data/words/upload.ts leftOut: {n} with nothing held left out.
-data/words/upload.ts sameFile: This file is already your towers.
+data/words/upload.ts leftOutOne: {n} row with zero skipped
+data/words/upload.ts leftOutMany: {n} rows with zero skipped
+data/words/upload.ts sameFile: Same file as your last upload: {date}
+data/words/upload.ts noDate: date not stored
 data/words/upload.ts replaceAsk: Replace your towers?
 data/words/upload.ts replaceYes: Replace
 data/words/upload.ts replaceNo: Keep my towers
@@ -171,7 +173,7 @@ data/words/upload.ts refused.all_zero: Every quantity is zero.
 data/words/upload.ts refused.too_many_rows: The file has too many rows.
 data/words/upload.ts refused.too_big: The file is too big.
 data/words/upload.ts refused.not_a_file: This is not a file I can read.
-data/words/upload.ts refused.sample_mode: The practice town takes no upload.
+data/words/upload.ts refused.sample_mode: Uploads are off in sample mode
 data/words/upload.ts refused.failed: No answer. Your towers are unchanged.
 data/words/upload.ts rowsOne: Check row {rows}.
 data/words/upload.ts rowsMany: Check rows {rows}.

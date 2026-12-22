@@ -94,7 +94,7 @@ Owner currency: NOK (log 1). Price day: the Oslo run date. Trading date: the sou
 
 ### S405-AC11 [manual] (US1, US2): the first real week
 
-- **Given** the live app after S404-AC10
+- **Given** the live app after S404-AC17
 - **When** Faiz checks the town after a weekday run
 - **Then** every tower Masked or Asleep with a reason; prices show trading dates; a line in `evidence.md`
 - Who looks: Faiz at look-and-judge
@@ -131,10 +131,10 @@ Owner currency: NOK (log 1). Price day: the Oslo run date. Trading date: the sou
 
 | State | Covered by |
 |---|---|
-| Empty (no price yet) | S404-AC7 |
+| Empty (no price yet) | S404-AC16 |
 | Unknown, error, offline | AC4 to AC7, AC13, AC15 |
 | Weekend, holiday | AC2, AC3; a gap over 5 days: stale, Asleep (AC4) |
-| First and return visit | S404-AC7; AC11 |
+| First and return visit | S404-AC16; AC11 |
 | Phone, motion, screen reader | not applicable: no new screen |
 
 ## Constraints

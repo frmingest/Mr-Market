@@ -100,7 +100,7 @@ Terms. Market: the row's market from the file, mapped by S404-AC11's rule to Osl
 
 ### S406-AC12 [manual] (US1): the first real run
 
-- **Given** the live app after Faiz's first real upload (S404-AC10)
+- **Given** the live app after Faiz's first real upload (S404-AC17)
 - **When** Faiz checks the town after the next weekday run
 - **Then** his Oslo holdings show a price and trading date, or Asleep "No price yet" where no single match was found; `evidence.md` gives counts, not names
 - Who looks: Faiz at look-and-judge
