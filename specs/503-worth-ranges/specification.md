@@ -9,7 +9,7 @@
 
 ## In plain words
 
-The game works out a low, middle and high worth for each company from its yearly reports. Mr Market's price is compared with that range, so his mood on real towers means something. Too little data: no range, with a reason.
+The game works out a low, middle and high worth for each company from its yearly reports. Mr Market's price is compared with that range. Too little data: no range, with a reason.
 
 ## User stories
 
@@ -19,9 +19,9 @@ The game works out a low, middle and high worth for each company from its yearly
 
 ## Worth rule (v1)
 
-Inputs: S407's statement lines and share splits. Settings live in one table, `worth_v1`: Aladdin's rules, except the hurdle rate (D-020) and rounding.
+Inputs: S407's statement lines and share splits. Settings: `worth_v1`.
 
-**Owner earnings** of a year: profit to ordinary shareholders, plus depreciation and amortisation, minus investment spending, lease payments and decommissioning payments. A tagged cash flow statement that prints neither of the last two counts as none paid.
+**Owner earnings** of a year: profit to ordinary shareholders without discontinued operations, plus depreciation, amortisation and impairment, minus investment spending, lease payments and decommissioning payments. Neither of the last two printed counts as none, but only with no matching debt on the balance sheet.
 
 **Most companies.** The latest five fiscal years, of which at least three have owner earnings, the newest among them.
 
@@ -30,11 +30,11 @@ Inputs: S407's statement lines and share splits. Settings live in one table, `wo
 3. Low, middle, high: that growth minus 3 points, as is, plus 3. Growth fades in even steps to 2.5% by year ten, then stays.
 4. Discount every year at the hurdle rate, 10%. Divide by shares.
 
-**Banks and insurers.** Average return on equity over up to five years (at least three), at most 20%; low and high are 2 points below and above. Worth is book value per share times (return minus 2.5%) over (10% minus 2.5%), never under zero.
+**Banks and insurers.** Average return (profit over the year's mean equity) over up to five years (at least three), at most 20%; low and high are 2 points below and above. Worth is book value per share times (return minus 2.5%) over (10% minus 2.5%). A return of 4.5% or less: no range.
 
-**Shares.** The filed count at year end; else profit divided by basic earnings per share, only when rounding of that figure moves the count by 1% or less. Later splits multiply it. A savings bank's certificate holders get only their part: certificates times earnings per certificate, over profit, when that is 5% to 85%.
+**Shares.** The filed count at year end; else profit divided by basic earnings per share, only when rounding of that figure moves the count by 1% or less. Later splits multiply it. A savings bank's certificate holders get only their part: certificates times earnings per certificate, over profit, when that is 5% to 85%; under 5%, no range.
 
-**Rounding.** Three significant digits (17.0, 1230): more would pretend.
+**Rounding.** Three significant digits (17.0, 1230).
 
 ## Acceptance criteria
 
@@ -63,7 +63,7 @@ Made-up examples (D-009). PIP: NOK, 10 million shares, 2021 to 2025.
 
 ### S503-AC4 (US2): no range, with a reason
 
-- **Given** in turn: two usable years; the newest year lacks a needed line, or is a loss; a median of zero or less; two currencies; no share count; a bank's equity zero or below; a fund; no report
+- **Given** in turn: two usable years; the newest year lacks a needed line, or is a loss; a median of zero or less; two currencies; no share count; a bank's equity zero or below, or return too low; a fund; no report
 - **When** the worth rule runs
 - **Then** no range; the reason names the case ("only 2 of 5 years have full figures"); the mood is Masked, "No worth guess yet"
 - Checked by: unit, API
@@ -98,7 +98,7 @@ Made-up examples (D-009). PIP: NOK, 10 million shares, 2021 to 2025.
 
 ### S503-AC9 (US2): what was not read is not confirmed
 
-- **Given** Newsweb or the split source fails for PIP
+- **Given** Newsweb or the split source fails for PIP, or its newest report is refused
 - **When** the worth step runs
 - **Then** no new row; the older range keeps its older date, and is Masked after S501's 180 days
 - Checked by: integration
@@ -156,7 +156,7 @@ Made-up examples (D-009). PIP: NOK, 10 million shares, 2021 to 2025.
 
 | Check | Answer |
 |---|---|
-| **Nudge check** | No. Shown only at the cart; no alert, badge, timer or list by mood; nothing pays for a mood. Owner's-mind: fog when figures are thin |
+| **Nudge check** | No. Shown only at the cart; no alert, badge, timer or list by mood; nothing pays for a mood. |
 | **Data check** | Stores derived ranges. Asks D-045's price source for splits of symbols it already sees |
 | **Truth check** | Yes. Tested sums; gaps give a reason |
 | **Name check** | No new names or art |
@@ -164,7 +164,7 @@ Made-up examples (D-009). PIP: NOK, 10 million shares, 2021 to 2025.
 ## Out of scope
 
 - Your own written range (D-006, v1.1); what his price assumes; funds.
-- A split between two runs: up to a week the range is per old share.
+- A split between two runs: per old share until the next good run.
 
 ## Clarifications log
 
