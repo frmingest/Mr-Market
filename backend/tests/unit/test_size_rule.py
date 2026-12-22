@@ -364,8 +364,8 @@ def p2(price="1", qty="1", cur="NOK", age=0):
     return V2.PositionInput(D(qty), D(price), cur, age)
 
 
-def c2(cid, *positions, fund=False, stmt="NOK"):
-    return V2.CompanyInput(cid, fund, stmt, tuple(positions))
+def c2(cid, *positions, fund=False):
+    return V2.CompanyInput(cid, fund, tuple(positions))
 
 
 def run2(companies, rates=None):
@@ -382,7 +382,7 @@ def test_s401_ac13_nok_and_usd_example_shares_exact():
     r = run2(
         [
             c2("pip", p2("100")),
-            c2("demo", p2("10", cur="USD"), stmt="USD"),
+            c2("demo", p2("10", cur="USD")),
         ],
         {"USD": D("10.5")},
     )
@@ -392,36 +392,30 @@ def test_s401_ac13_nok_and_usd_example_shares_exact():
 
 
 def test_s401_ac13_usd_price_usd_statement_priced():
-    r = run2([c2("d", p2("10", cur="USD"), stmt="USD")], {"USD": D(10)})
+    r = run2([c2("d", p2("10", cur="USD"))], {"USD": D(10)})
     assert r.sizes["d"].size == "great" and r.unpriced == 0
 
 
-def test_s401_ac13_step3_uses_original_currency_not_converted():
-    # a USD price with a NOK statement is a mismatch even though its value is in NOK
-    r = run2(
-        [
-            c2("a", p2("10", cur="USD"), stmt="NOK"),
-            c2("b", p2("10")),
-            c2("c", p2("10")),
-        ],
-        {"USD": D(10)},
+def test_s401_ac13_no_statement_company_is_sized_from_price_alone():
+    r = run2([c2("a", p2("30")), c2("b", p2("70"))])
+    assert r.sizes["a"].share == Fraction(3, 10) and r.sizes["b"].share == Fraction(
+        7, 10
     )
-    assert r.sizes["a"].reason == "price is in USD, statement in NOK"
-    # and a NOK price with a USD statement too
-    r = run2([c2("a", p2("10"), stmt="USD"), c2("b", p2("10")), c2("c", p2("10"))])
-    assert r.sizes["a"].reason == "price is in NOK, statement in USD"
+    assert r.unpriced == 0 and r.note is None
 
 
-def test_s401_ac13_fund_skips_statement_but_is_converted():
+@pytest.mark.parametrize("fund", [True, False])
+def test_s401_ac13_funds_and_non_funds_are_sized_alike(fund):
     nok = c2("pip", p2("20"))  # a second price currency, so step 2 runs
-    r = run2([c2("f", p2("2", cur="USD"), fund=True, stmt=None), nok], {"USD": D(10)})
+    usd = c2("f", p2("2", cur="USD"), fund=fund)
+    r = run2([usd, nok], {"USD": D(10)})
     assert r.sizes["f"].size == "great" and r.sizes["f"].share == Fraction(1, 2)
-    r = run2([c2("f", p2("2", cur="USD"), fund=True, stmt=None), nok])
+    r = run2([usd, nok])
     assert r.sizes["f"].reason == "no exchange rate for USD"
 
 
 def test_s401_ac13_no_rate_is_unpriced_with_reason():
-    r = run2([c2("pip", p2("100")), c2("d", p2("10", cur="USD"), stmt="USD")])
+    r = run2([c2("pip", p2("100")), c2("d", p2("10", cur="USD"))])
     assert r.sizes["d"].size == "unknown"
     assert r.sizes["d"].reason == "no exchange rate for USD"
     assert r.sizes["pip"].share == 1  # 1 of 2 priced is half: PIP keeps its size
@@ -432,8 +426,8 @@ def test_s401_ac13_one_nok_two_usd_no_rate_too_few_prices():
     r = run2(
         [
             c2("pip", p2("100")),
-            c2("d2", p2("10", cur="USD"), stmt="USD"),
-            c2("d3", p2("10", cur="USD"), stmt="USD"),
+            c2("d2", p2("10", cur="USD")),
+            c2("d3", p2("10", cur="USD")),
         ]
     )
     assert r.sizes["pip"].size == "unknown"
@@ -443,9 +437,7 @@ def test_s401_ac13_one_nok_two_usd_no_rate_too_few_prices():
 
 @pytest.mark.parametrize("bad", [D(0), D(-1), D("NaN"), D("Infinity")])
 def test_s401_ac13_unusable_rate_is_no_rate(bad):
-    r = run2(
-        [c2("d", p2("10", cur="USD"), stmt="USD"), c2("pip", p2("10"))], {"USD": bad}
-    )
+    r = run2([c2("d", p2("10", cur="USD")), c2("pip", p2("10"))], {"USD": bad})
     assert r.sizes["d"].reason == "no exchange rate for USD"
 
 
@@ -457,7 +449,6 @@ def test_s401_ac13_missing_values_stay_unknown_never_zero():
                 p2(None, cur="USD")
                 if False
                 else V2.PositionInput(D(1), None, "USD", 0),
-                stmt="USD",
             )
         ],
         {"USD": D(10)},
@@ -467,7 +458,7 @@ def test_s401_ac13_missing_values_stay_unknown_never_zero():
 
 
 def test_s401_ac13_stale_usd_price_still_stale_not_rate_reason():
-    r = run2([c2("d", p2("10", cur="USD", age=6), stmt="USD")], {"USD": D(10)})
+    r = run2([c2("d", p2("10", cur="USD", age=6))], {"USD": D(10)})
     assert "older than 5 days" in r.sizes["d"].reason and r.stale == 1
 
 
@@ -499,10 +490,19 @@ def test_s401_ac13_v2_no_float():
         assert not (isinstance(node, ast.Name) and node.id == "float")
 
 
-def test_s401_ac13_v2_bad_usd_price_does_not_turn_conversion_on_for_everyone():
-    # b's USD price fails step 3 (statement in NOK), so only NOK prices count: no rate is needed for a
-    a = c2("a", p2("100"))
-    b = c2("b", p2("10", cur="USD"), stmt="NOK")
+def test_s401_ac13_two_priced_currencies_turn_conversion_on():
+    # no statements anywhere: the two price currencies alone decide
+    a, b = c2("a", p2("100")), c2("b", p2("10", cur="USD"))
+    r = run2([a, b], {"USD": D(30)})
+    assert r.sizes["a"].share == Fraction(1, 4) and r.sizes["b"].share == Fraction(3, 4)
     r = run2([a, b], {})
-    assert r.sizes["a"].size == "great" and r.sizes["a"].share == Fraction(1)
-    assert r.sizes["b"].reason == "price is in USD, statement in NOK"
+    assert r.sizes["b"].reason == "no exchange rate for USD"
+
+
+def test_s401_ac13_position_failing_step1_does_not_turn_conversion_on():
+    # b's USD price is stale, so only NOK prices count: no rate is needed for a
+    a = c2("a", p2("100"))
+    b = c2("b", p2("10", cur="USD", age=6))
+    r = run2([a, b], {})
+    assert r.sizes["a"].share == Fraction(1)
+    assert "older than 5 days" in r.sizes["b"].reason

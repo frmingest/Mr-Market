@@ -84,7 +84,6 @@ def _size_input(company: CompanyIn, judged_on: date) -> CompanyInput:
     return CompanyInput(
         company_id=company.id,
         is_fund=kind in INSTRUMENT_TYPES and kind != STOCK,
-        statement_currency=company.statement.currency if company.statement else None,
         positions=(PositionInput(pos.quantity, pos.price, pos.currency, age),),
     )
 

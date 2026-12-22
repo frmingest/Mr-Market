@@ -15,14 +15,21 @@ from app.world.sample_town import CompanyIn, PositionIn, StatementIn
 DAY = date(2026, 12, 8)  # a Tuesday
 
 
-def comp(cid: str, cur: str, price: str = "100") -> CompanyIn:
+def comp(
+    cid: str, cur: str, price: str = "100", statement: str | None = "same"
+) -> CompanyIn:
     return CompanyIn(
         id=cid,
         name=f"Made Up {cid}",
         ticker=cid.upper(),
         sector="Industrials",
         instrument_type="stock",
-        statement=StatementIn(as_of=date(2026, 9, 30), currency=cur),
+        statement=None
+        if statement is None
+        else StatementIn(
+            as_of=date(2026, 9, 30),
+            currency=cur if statement == "same" else statement,
+        ),
         position=PositionIn(
             quantity="1", price=price, currency=cur, price_date=date(2026, 12, 8)
         ),
@@ -107,3 +114,32 @@ def test_s405_ac13_one_currency_coin_only_needs_no_rate():
 def test_s405_ac13_two_currencies_still_need_a_rate():
     s = sizes(world(None, comp("a", "NOK"), comp("b", "NOK"), comp("c", "USD")))
     assert s["c"] == ("unknown", "no exchange rate for USD")
+
+
+def test_s405_ac13_no_statement_is_sized_from_price_alone():
+    s = sizes(
+        world(
+            None,
+            comp("a", "NOK", "300", statement=None),
+            comp("b", "NOK", "100", statement=None),
+        )
+    )
+    assert s["a"][1].startswith("share of the priced total is 75%")
+    assert s["b"][1].startswith("share of the priced total is 25%")
+
+
+def test_s405_ac13_nok_price_usd_statement_is_sized():
+    s = sizes(world(None, comp("a", "NOK", statement="USD"), comp("b", "NOK")))
+    assert s["a"][1].startswith("share of the priced total is 50%")
+
+
+def test_s405_ac13_usd_price_nok_statement_is_converted_and_sized():
+    # 100 USD at 10 = 1000 NOK against 1000 NOK
+    s = sizes(
+        world(
+            date(2026, 12, 8),
+            comp("a", "USD", "100", statement="NOK"),
+            comp("b", "NOK", "1000"),
+        )
+    )
+    assert s["a"][1].startswith("share of the priced total is 50%")

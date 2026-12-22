@@ -42,10 +42,10 @@ COOKIE = "__Host-mm_session"
 APP_DIR = Path(__file__).resolve().parents[2] / "app"
 KEYS = {"rules_version", "as_of", "mode", "places", "towers", "note"}
 
-# Written by hand from the town file's facts, not from the builder's code: 8 of the 30 have no size.
+# Written by hand from the town file's facts, not from the builder's code: 6 of the 30 have no size.
 EXPECTED_NOTE_V1 = (
-    "8 of 30 companies have no size yet: price is older than 5 days (3), "
-    "no statement stored (2), no price stored (3)."
+    "6 of 30 companies have no size yet: price is older than 5 days (3), "
+    "no price stored (3)."
 )
 
 

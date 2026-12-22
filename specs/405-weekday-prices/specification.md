@@ -110,7 +110,7 @@ Owner currency: NOK (log 1). Price day: the Oslo run date. Trading date: the sou
 
 - **Given** PIP priced in NOK, DEMO-3 in USD; the newest USD to NOK rate dated on or before today is 5, then 6, whole calendar days old; then none
 - **When** the world answer is read
-- **Then** 5 days: both sized from NOK values (S401 revised). 6 or none: DEMO-3's size unknown, "No exchange rate for USD", unpriced for its own size only; PIP keeps its size; the town-wide "too few prices" rule follows S401 as revised (plan defines it). S401's statement-currency check uses the price currency before conversion
+- **Then** 5 days: both sized from NOK values (S401 revised). 6 or none: DEMO-3's size unknown, "No exchange rate for USD", unpriced for its own size only; PIP keeps its size; the town-wide "too few prices" rule follows S401 as revised (plan defines it).
 - Checked by: API
 
 ### S405-AC14 (US1): one retry

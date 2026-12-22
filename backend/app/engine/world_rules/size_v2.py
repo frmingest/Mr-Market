@@ -4,12 +4,13 @@ Pure: stored numbers in, a size and a reason per company out. No clock, no datab
 shares are exact (`Decimal` in, `Fraction` out). Unknown stays unknown: a company with any unpriced position
 is unknown with a reason, never tiny (rule 2).
 
-The five steps run in this order (spec S401 rev 3, "Wall and size rules"):
+The four steps run in this order (spec S401 rev 3, "Wall and size rules"):
 1 priced; 2 when two or more price currencies appear among the priced positions, a price not in the
 owner currency is converted by the rate passed in (none: unpriced, "no exchange rate for X"); with one
-price currency, shares are ratios, so the prices are used as they are and no rate is needed; 3 the price's own currency, before step 2, is the statement's; 4 at least half
+price currency, shares are ratios, so the prices are used as they are and no rate is needed; 3 at least half
 the companies priced (a company with no usable rate counts as unpriced) and a priced total above zero;
-5 share of the NOK total. The rate is picked outside (`facts/market/fx_pick.py`), so this file has no clock.
+4 share of the NOK total. Funds and other companies are treated alike: no statement is needed. The rate is
+picked outside (`facts/market/fx_pick.py`), so this file has no clock.
 Dropping a company that cannot be converted shrinks the priced total for the rest: their shares are of
 what is priced (the existing priced-total rule), so they can read larger than with a full town.
 v1 (`size_v1.py`) is untouched, so stored v1 frames still resolve by v1.
@@ -40,7 +41,6 @@ class PositionInput:
 class CompanyInput:
     company_id: str
     is_fund: bool
-    statement_currency: str | None  # None: no statement stored
     positions: tuple[PositionInput, ...] = field(default_factory=tuple)
 
 
@@ -126,17 +126,6 @@ def _step2(
     return value * Fraction(rate), None
 
 
-def _step3(company: CompanyInput, pos: PositionInput) -> str | None:
-    """Why a position is unpriced after the statement check, or None. Uses the price's own currency."""
-    if company.is_fund:
-        return None
-    if not company.statement_currency:
-        return "no statement stored"
-    if (pos.price_currency or "").upper() != company.statement_currency.upper():
-        return f"price is in {pos.price_currency}, statement in {company.statement_currency}"
-    return None
-
-
 def size_companies(
     companies: list[CompanyInput],
     max_age_days: int,
@@ -148,12 +137,12 @@ def size_companies(
     stale_ids: set[str] = set()
     values: dict[str, Fraction] = {}
     # Shares are ratios: one price currency among the priced positions needs no rate (S405 clarification 6).
-    # Only positions that pass step 3 count: one that is rejected later cannot turn conversion on for the rest.
+    # Only positions that pass step 1 count: an unpriced one cannot turn conversion on for the rest.
     currencies = {
         (pos.price_currency or "").upper()
         for company in companies
         for pos in company.positions
-        if _step1(pos, max_age_days)[0] is not None and _step3(company, pos) is None
+        if _step1(pos, max_age_days)[0] is not None
     }
     convert = len(currencies) >= 2
 
@@ -166,8 +155,6 @@ def size_companies(
                 value, why_not = _step2(
                     value, pos.price_currency or "", rates
                 )  # step 2
-            if value is not None:
-                why_not = _step3(company, pos)  # step 3
             if why_not is not None or value is None:
                 if why is None:  # the first reason is the one shown
                     why = why_not
@@ -180,7 +167,7 @@ def size_companies(
         else:
             values[company.company_id] = total
 
-    total = sum(values.values(), Fraction(0))  # step 4
+    total = sum(values.values(), Fraction(0))  # step 3
     if len(values) * 2 < len(companies) or not values:
         return _finish(companies, unknown_reason, stale_ids, {}, TOO_FEW_REASON)
     if total <= 0:

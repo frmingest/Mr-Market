@@ -226,14 +226,8 @@ def test_s401_ac8_empty_town_has_note() -> None:
 
 def test_s401_ac8_note_never_claims_a_price_when_currencies_mix() -> None:
     base = company("bb")
-    shell_statement = (
-        StatementIn.model_validate(  # the statement matches the price: step 3 passes
-            {**base.statement.model_dump(mode="json"), "currency": "SHELL"}
-        )
-    )
     other = base.model_copy(
         update={
-            "statement": shell_statement,
             "position": PositionIn.model_validate(
                 {
                     "quantity": "2",
@@ -266,8 +260,8 @@ def test_s401_ac8_note_counts_by_each_towers_own_reason() -> None:
         max_age_days=LIMIT,
     )
     assert state.note == (
-        "3 of 7 companies have no size yet: no price stored (1), "
-        "no statement stored (1), price is older than 5 days (1)."
+        "2 of 7 companies have no size yet: no price stored (1), "
+        "price is older than 5 days (1)."
     )
 
 
@@ -326,12 +320,11 @@ def test_s401_ac3_fog_case_stale_price_and_no_worth_range() -> None:
 
 
 def test_s401_ac3_fog_case_no_statement() -> None:
-    """S401-AC3: no statement: wall unsurveyed and size unknown, with reasons."""
+    """S401-AC3: no statement: wall unsurveyed with a reason; the size needs only the price."""
     _, (tower,) = fogged(company("cc", statement=False))
     assert tower.wall.value == "unsurveyed" and tower.wall.reason
     assert tower.wall.source is None
-    assert tower.size.value == "unknown"
-    assert tower.size.reason == "no statement stored"
+    assert tower.size.value == "great"  # the only priced company: all of the total
     assert tower.price.amount == "10"  # the price itself is stored and fresh
 
 
