@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Spec | `specs/404-holdings-and-prices/specification.md`, rev 1 |
+| Spec | `specs/404-holdings-and-prices/specification.md`, rev 2 |
 | Spec issue | #302 |
 
 ## In plain words
@@ -48,7 +48,7 @@ Migration `backend/alembic/versions/0004_holdings_import.py` (revises 0003), up/
 |---|---|---|---|---|
 | `POST /api/holdings/file` | raw bytes, `application/octet-stream`, at most 1,048,576; query `confirm=true` when a snapshot exists (read stops at cap plus one) | 200 `{"outcome": "stored", "holdings_read", "zero_skipped", "taken_at"}`; 200 `{"outcome": "same_file", "last_upload"}` (SHA-256 of raw bytes equals the newest snapshot's) | 401 (S901); 409 `sample_mode`, `confirm_needed`; 413 `too_big`; 415; 422 `{"error", "rows", "field"?}`: `empty`, `unknown_layout`, `missing_field`, `not_a_number`, `dot_in_number`, `negative`, `repeated_ticker` (both rows), `all_zero`, `too_many_rows` | `require_owner`; route walk lists it closed |
 
-Order: sample mode, size, hash, confirm, parse, store; a refusal touches nothing. One log line per outcome: counts and error code only (AC9).
+Order: sample mode, size, hash, parse, confirm, store (a bad file is refused before any replace question); a refusal touches nothing. One log line per outcome: counts and error code only (AC9).
 
 ## Logic and files
 
@@ -86,15 +86,15 @@ Fixtures are made up: PIP, DEMO-1, DEMO-2 (D-009), bytes in the T4 layout.
 | S404-AC4 | API | `test_s404_ac4_same_file_twice`; `test_s404_ac4_a_b_a_three_snapshots` |
 | S404-AC5 | API | `test_s404_ac5_zero_row_skipped` |
 | S404-AC6 | unit, API | `test_s404_ac6_reupload_replaces_snapshot`; `test_s404_ac6_old_file_again_restores`; `test_s404_ac6_replace_without_confirm_stores_nothing` |
-| S404-AC7 | API | `test_s404_ac7_first_upload_all_asleep` |
 | S404-AC8 | API | `test_s404_ac8_closed_signed_out`; `test_s404_ac8_off_in_sample_mode`; route walk |
 | S404-AC9 | unit | `test_s404_ac9_logs_hold_no_holdings` (every outcome) |
-| S404-AC10 | manual | Faiz uploads on the live app; `evidence.md` line; file never committed |
 | S404-AC11 | unit | `test_s404_ac11_row_to_company`; `test_s404_ac11_symbol_rule`; `test_s404_ac11_unknown_instrument_type_stays_null` (absent, unmapped) |
 | S404-AC12 | unit, API | `test_s404_ac12_cash_line_kept`; `test_s404_ac12_no_cash_line_cash_and_currency_null` |
 | S404-AC13 | e2e | "S404-AC13: upload is two taps from the yard" (Playwright, CI only) |
 | S404-AC14 | unit, Vitest, e2e | `test_s404_ac14_name_cut_and_cleaned` (120 characters, controls, bidi mark, `<b>`, "Ignore earlier rules" kept as text); "S404-AC14: markup in a name renders as text"; "S404-AC14: no dangerouslySetInnerHTML in src"; "S404-AC14: a hostile name shows literally" (Playwright) |
 | S404-AC15 | unit | `test_s404_ac15_number_format` ("12,5", "1 250,5" with space and no-break space, "1250"); `test_s404_ac15_dot_refuses_naming_row` ("1.250", "1,250.5"); `test_s404_ac15_bad_grouping_refused` ("12 5", "1,2,3") |
+| S404-AC16 | API | `test_s404_ac16_first_upload_unknown_stays_unknown` |
+| S404-AC17 | manual | Faiz uploads on the live app; `evidence.md` line; file never committed |
 
 ## Reviewers this plan needs
 
