@@ -33,3 +33,8 @@ def price_symbol(ticker: str | None, exchange: str | None) -> str | None:
     if market in US_EXCHANGES:
         return base
     return None
+
+
+def fx_symbol(base: str, quote: str) -> str:
+    """The Yahoo-style symbol for one unit of `base` priced in `quote` (USD, NOK: "USDNOK=X")."""
+    return f"{base.upper()}{quote.upper()}=X"
