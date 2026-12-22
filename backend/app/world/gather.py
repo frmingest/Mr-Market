@@ -6,20 +6,22 @@ Quantities across accounts add exactly (Decimal). The statement's as-of is its o
 is the lines' own when they all agree, else the company's (each money line keeps its own currency).
 `no_interest_paid` is True only when its stored value is exactly 1. Absent, NULL or any other value means
 "not asserted" and gives False, the non-flattering default (StatementIn has no unknown state for it).
-It runs a fixed handful of queries (held, companies, prices, statements, ranges), never one per company (S401-AC5).
+It runs a fixed handful of queries (held, companies, prices, statements, ranges, rates), never one per company (S401-AC5).
 Every "latest" pick is deterministic: the tables refuse a duplicate (company, date) and the order has a stable tie-break.
 """
 
 from __future__ import annotations
 
 from collections import defaultdict
-from datetime import date
+from datetime import date, timedelta
 from decimal import Context, Decimal
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.facts.market.fx_pick import MAX_AGE_DAYS, FxRate
+from app.models.prices import FxRate as FxRateRow
 from app.models.world_facts import (
     Company,
     FinancialFact,
@@ -133,6 +135,19 @@ def _worth(rows: list[WorthRange]) -> WorthRangeIn | None:
     )
 
 
+def _rates(session: Session, today: date) -> tuple[FxRate, ...]:
+    """Stored rates dated on or before `today`, no older than the pick limit: one query."""
+    rows = session.scalars(
+        select(FxRateRow)
+        .where(
+            FxRateRow.as_of <= today,
+            FxRateRow.as_of >= today - timedelta(days=MAX_AGE_DAYS),
+        )
+        .order_by(FxRateRow.base, FxRateRow.quote, FxRateRow.as_of.desc())
+    )
+    return tuple(FxRate(r.as_of, r.base, r.quote, r.rate) for r in rows)
+
+
 def gather_inputs(session: Session, today: date) -> WorldInputs:
     """Stored rows in, the same `WorldInputs` the sample reader gives. Selects only."""
     held = _held(session)
@@ -163,5 +178,9 @@ def gather_inputs(session: Session, today: date) -> WorldInputs:
             )
         )
     return WorldInputs(
-        mode="real", source=SOURCE, judged_on=today, companies=tuple(companies)
+        mode="real",
+        source=SOURCE,
+        judged_on=today,
+        companies=tuple(companies),
+        fx_rates=_rates(session, today),
     )

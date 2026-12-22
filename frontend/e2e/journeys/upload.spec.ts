@@ -62,11 +62,14 @@ test("S404-AC13: Enter and Space on the Upload item open the file chooser", asyn
   const item = page.getByRole("button", { name: "Upload your holdings file" });
   await page.keyboard.press("Tab");
   await expect(item).toBeFocused();
-  for (const key of ["Enter", "Space"]) {
+  // One listener for both keys. Playwright catches choosers only while something listens, and a waitForEvent per key
+  // switches that on and off while the key is pressed, so on a slow machine a chooser went uncaught.
+  let choosers = 0;
+  page.on("filechooser", () => choosers++);
+  for (const [i, key] of ["Enter", "Space"].entries()) {
     await item.focus();
-    const chooser = page.waitForEvent("filechooser");
     await page.keyboard.press(key);
-    await chooser;
+    await expect.poll(() => choosers, { message: `${key} opened the file chooser` }).toBe(i + 1);
   }
 });
 

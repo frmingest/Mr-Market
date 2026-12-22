@@ -2,7 +2,7 @@
   "/world": {
     "as_of": "2026-12-01",
     "mode": "sample",
-    "note": "8 of 30 companies have no size yet: price is older than 5 days (3), no statement stored (2), no price stored (3).",
+    "note": "6 of 30 companies have no size yet: price is older than 5 days (3), no price stored (3).",
     "places": [
       {
         "id": "practice_yard",
@@ -31,7 +31,7 @@
     ],
     "rules_version": {
       "mood": "mood_v1",
-      "world_rules": "world_rules_v1"
+      "world_rules": "world_rules_v2"
     },
     "towers": [
       {
@@ -52,7 +52,7 @@
         },
         "size": {
           "as_of": "2026-12-01",
-          "reason": "share of the priced total is 18.18% (great: 15% or more)",
+          "reason": "share of the priced total is 17.91% (great: 15% or more)",
           "source": "sample_town_v1: price and quantity",
           "value": "great"
         },
@@ -90,7 +90,7 @@
         },
         "size": {
           "as_of": "2026-11-30",
-          "reason": "share of the priced total is 14.39% (medium: 7% or more)",
+          "reason": "share of the priced total is 14.18% (medium: 7% or more)",
           "source": "sample_town_v1: price and quantity",
           "value": "medium"
         },
@@ -128,7 +128,7 @@
         },
         "size": {
           "as_of": "2026-11-29",
-          "reason": "share of the priced total is 9.09% (medium: 7% or more)",
+          "reason": "share of the priced total is 8.96% (medium: 7% or more)",
           "source": "sample_town_v1: price and quantity",
           "value": "medium"
         },
@@ -166,7 +166,7 @@
         },
         "size": {
           "as_of": "2026-11-29",
-          "reason": "share of the priced total is 7.58% (medium: 7% or more)",
+          "reason": "share of the priced total is 7.46% (medium: 7% or more)",
           "source": "sample_town_v1: price and quantity",
           "value": "medium"
         },
@@ -204,7 +204,7 @@
         },
         "size": {
           "as_of": "2026-11-28",
-          "reason": "share of the priced total is 6.82% (small: 3% or more)",
+          "reason": "share of the priced total is 6.72% (small: 3% or more)",
           "source": "sample_town_v1: price and quantity",
           "value": "small"
         },
@@ -242,7 +242,7 @@
         },
         "size": {
           "as_of": "2026-11-30",
-          "reason": "share of the priced total is 6.06% (small: 3% or more)",
+          "reason": "share of the priced total is 5.97% (small: 3% or more)",
           "source": "sample_town_v1: price and quantity",
           "value": "small"
         },
@@ -280,7 +280,7 @@
         },
         "size": {
           "as_of": "2026-11-27",
-          "reason": "share of the priced total is 5.3% (small: 3% or more)",
+          "reason": "share of the priced total is 5.22% (small: 3% or more)",
           "source": "sample_town_v1: price and quantity",
           "value": "small"
         },
@@ -318,7 +318,7 @@
         },
         "size": {
           "as_of": "2026-12-01",
-          "reason": "share of the priced total is 4.55% (small: 3% or more)",
+          "reason": "share of the priced total is 4.48% (small: 3% or more)",
           "source": "sample_town_v1: price and quantity",
           "value": "small"
         },
@@ -356,7 +356,7 @@
         },
         "size": {
           "as_of": "2026-11-26",
-          "reason": "share of the priced total is 3.79% (small: 3% or more)",
+          "reason": "share of the priced total is 3.73% (small: 3% or more)",
           "source": "sample_town_v1: price and quantity",
           "value": "small"
         },
@@ -394,7 +394,7 @@
         },
         "size": {
           "as_of": "2026-11-30",
-          "reason": "share of the priced total is 3.41% (small: 3% or more)",
+          "reason": "share of the priced total is 3.36% (small: 3% or more)",
           "source": "sample_town_v1: price and quantity",
           "value": "small"
         },
@@ -432,9 +432,9 @@
         },
         "size": {
           "as_of": "2026-11-29",
-          "reason": "share of the priced total is 3.03% (small: 3% or more)",
+          "reason": "share of the priced total is 2.99% (tiny: under 3%)",
           "source": "sample_town_v1: price and quantity",
-          "value": "small"
+          "value": "tiny"
         },
         "wall": {
           "as_of": "2026-11-20",
@@ -470,7 +470,7 @@
         },
         "size": {
           "as_of": "2026-11-28",
-          "reason": "share of the priced total is 2.65% (tiny: under 3%)",
+          "reason": "share of the priced total is 2.61% (tiny: under 3%)",
           "source": "sample_town_v1: price and quantity",
           "value": "tiny"
         },
@@ -508,7 +508,7 @@
         },
         "size": {
           "as_of": "2026-12-01",
-          "reason": "share of the priced total is 2.42% (tiny: under 3%)",
+          "reason": "share of the priced total is 2.39% (tiny: under 3%)",
           "source": "sample_town_v1: price and quantity",
           "value": "tiny"
         },
@@ -546,7 +546,7 @@
         },
         "size": {
           "as_of": "2026-11-30",
-          "reason": "share of the priced total is 1.89% (tiny: under 3%)",
+          "reason": "share of the priced total is 1.87% (tiny: under 3%)",
           "source": "sample_town_v1: price and quantity",
           "value": "tiny"
         },
@@ -584,7 +584,7 @@
         },
         "size": {
           "as_of": "2026-11-29",
-          "reason": "share of the priced total is 1.52% (tiny: under 3%)",
+          "reason": "share of the priced total is 1.49% (tiny: under 3%)",
           "source": "sample_town_v1: price and quantity",
           "value": "tiny"
         },
@@ -622,7 +622,7 @@
         },
         "size": {
           "as_of": "2026-11-30",
-          "reason": "share of the priced total is 1.14% (tiny: under 3%)",
+          "reason": "share of the priced total is 1.12% (tiny: under 3%)",
           "source": "sample_town_v1: price and quantity",
           "value": "tiny"
         },
@@ -660,7 +660,7 @@
         },
         "size": {
           "as_of": "2026-12-01",
-          "reason": "share of the priced total is 0.76% (tiny: under 3%)",
+          "reason": "share of the priced total is 0.75% (tiny: under 3%)",
           "source": "sample_town_v1: price and quantity",
           "value": "tiny"
         },
@@ -698,7 +698,7 @@
         },
         "size": {
           "as_of": "2026-11-28",
-          "reason": "share of the priced total is 0.61% (tiny: under 3%)",
+          "reason": "share of the priced total is 0.6% (tiny: under 3%)",
           "source": "sample_town_v1: price and quantity",
           "value": "tiny"
         },
@@ -812,7 +812,7 @@
         },
         "size": {
           "as_of": "2026-11-30",
-          "reason": "share of the priced total is 3.79% (small: 3% or more)",
+          "reason": "share of the priced total is 3.73% (small: 3% or more)",
           "source": "sample_town_v1: price and quantity",
           "value": "small"
         },
@@ -850,7 +850,7 @@
         },
         "size": {
           "as_of": "2026-11-29",
-          "reason": "share of the priced total is 2.27% (tiny: under 3%)",
+          "reason": "share of the priced total is 2.24% (tiny: under 3%)",
           "source": "sample_town_v1: price and quantity",
           "value": "tiny"
         },
@@ -1001,10 +1001,10 @@
           "source": "sample_town_v1: price"
         },
         "size": {
-          "as_of": null,
-          "reason": "no statement stored",
-          "source": null,
-          "value": "unknown"
+          "as_of": "2026-11-30",
+          "reason": "share of the priced total is 0.75% (tiny: under 3%)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "tiny"
         },
         "wall": {
           "as_of": null,
@@ -1039,10 +1039,10 @@
           "source": "sample_town_v1: price"
         },
         "size": {
-          "as_of": null,
-          "reason": "no statement stored",
-          "source": null,
-          "value": "unknown"
+          "as_of": "2026-11-29",
+          "reason": "share of the priced total is 0.75% (tiny: under 3%)",
+          "source": "sample_town_v1: price and quantity",
+          "value": "tiny"
         },
         "wall": {
           "as_of": null,

@@ -46,7 +46,9 @@ export default defineConfig({
   use: {
     ...devices["Desktop Chrome"],
     viewport: { width: 1440, height: 900 },
-    trace: "retain-on-failure",
+    // In CI only the retry of a failed test is traced. "retain-on-failure" records every test and throws the passing ones
+    // away; with it the guide tests took 72 s instead of 47 s on one local run, and shards were reaching their 8-minute step.
+    trace: CI ? "on-first-retry" : "retain-on-failure",
     screenshot: "only-on-failure",
     timezoneId: "Europe/Oslo",
     locale: "en-GB",
@@ -86,7 +88,8 @@ export default defineConfig({
       testMatch: "smoke/**/*.spec.ts",
       timeout: 90_000,
       retries: 0,
-      use: { baseURL: process.env.SMOKE_BASE_URL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
+      // No retry here, so a failure's only trace is the first try's.
+      use: { baseURL: process.env.SMOKE_BASE_URL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, trace: "retain-on-failure" },
     },
     {
       // Only when asked: PLAYTEST=1 npx playwright test --project=playtest. Output in playtest-out/ (gitignored).

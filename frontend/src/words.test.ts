@@ -57,6 +57,16 @@ describe("words", () => {
     expect(moodWords.gloomy).toEqual({ label: "Lots of room", line: "Price under your low guess." });
     expect(moodWords.asleep).toEqual({ label: "Back soon", line: "No fresh price." });
   });
+  it("S405-AC8: price words hold no move", () => {
+    // Every string shown with a tower's price: his shouts, the price panel and the six looks.
+    const texts = lines().filter((l) => /^data\/words\/(cart|mood)\.ts /.test(l)).map((l) => l.slice(l.indexOf(": ") + 2));
+    expect(texts).toContain(cartWords.weigh.price);
+    // The same words the API half refuses (test_world_api.py, MOVE_WORDS), plus "last week/price".
+    const move = /\b(up|down|rise|rose|rising|fall|fell|falling|gain|loss|change[sd]?|previous|yesterday|earlier|last (week|price))\b|[▲▼↑↓]|%/i;
+    for (const t of texts) expect(t, t).not.toMatch(move);
+    // One price and its date: no line has room for a second, earlier one.
+    for (const t of texts) expect(t.match(/\{price\}/g)?.length ?? 0, t).toBeLessThanOrEqual(1);
+  });
   it("S301-AC4: the words snapshot matches every string (CI never writes it)", () => {
     const text = lines().join("\n") + "\n";
     if (!existsSync(snapshotPath) && !process.env.CI) writeFileSync(snapshotPath, text);

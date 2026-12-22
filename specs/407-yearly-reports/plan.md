@@ -55,7 +55,7 @@ Lines stored: operating profit, D&A and impairment, living-stock gains, interest
 
 Pure, in `backend/app/facts/filings/`:
 
-- `extraction/ix_contexts.py`, `ix_numbers.py`, `ix_document.py`, `extraction/ifrs_statement.py`: the split port.
+- `extraction/ix_file.py`, `ix_contexts.py`, `ix_numbers.py`, `ix_document.py`, `extraction/ifrs_statement.py`: the split port.
 - `newest_report.py`: decision 3, the newest four, already-read reports skipped.
 
 Pure and frozen, in `engine/world_rules/`: `borrowings_v1.py` (decision 7), `wall_lines_v1.py`.
