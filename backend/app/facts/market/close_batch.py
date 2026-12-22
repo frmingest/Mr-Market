@@ -41,6 +41,12 @@ class Failed:
     rate_limited: bool = False
 
 
+def is_rate_limited(exc: Exception) -> bool:
+    """Judged by the error's type name, never its message. One rule for prices and search."""
+    name = type(exc).__name__
+    return "RateLimit" in name or "TooManyRequests" in name
+
+
 @dataclass(frozen=True)
 class Bar:
     value: Decimal
