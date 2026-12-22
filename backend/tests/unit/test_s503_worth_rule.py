@@ -159,7 +159,7 @@ def test_s503_ac1_a_gap_year_does_not_shorten_the_growth_span():
 def test_s503_ac1_the_answer_does_not_depend_on_order_or_ambient_precision():
     years = _years("10", "10.4", "10.8", "11.2", "11.7")
     want = company_worth(years, SHARES)
-    with localcontext(Context(prec=4)):
+    with localcontext(Context(prec=2)):
         assert company_worth(years[::-1], SHARES) == want
 
 
@@ -245,7 +245,12 @@ def test_s503_ac3_a_return_uses_the_mean_of_opening_and_closing_equity():
     assert yearly_return(D(12), closing=D(110), opening=D(90)) == D("0.12")
     assert yearly_return(D(12), closing=D(100), opening=None) == D("0.12")
     assert yearly_return(D(-12), closing=D(100), opening=None) == D("-0.12")
-    for closing, opening in ((D(0), None), (D(-10), D(50)), (D(10), D(-5))):
+    for closing, opening in (
+        (D(0), None),
+        (D(-10), D(50)),
+        (D(10), D(-5)),
+        (D(10), D(0)),
+    ):
         assert yearly_return(D(12), closing=closing, opening=opening) is None
     assert yearly_return(None, closing=D(100), opening=None) is None
     assert yearly_return(D(12), closing=None, opening=D(100)) is None
