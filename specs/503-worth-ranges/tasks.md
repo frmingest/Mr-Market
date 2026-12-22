@@ -6,7 +6,7 @@ Spec: `specs/503-worth-ranges/specification.md`, rev 1. Plan: `specs/503-worth-r
 
 Tests first in every task. T1 needs nothing outside this spec; T2 needs S407-T3.
 
-- [ ] S503-T1 The worth rule: the `worth_v1` table and steps for most companies and for banks, bank returns, checked by a second route (S503-AC1, S503-AC2, S503-AC3 bank half) · after: none · 4 h
+- [x] S503-T1 The worth rule: the `worth_v1` table and steps for most companies and for banks, bank returns, checked by a second route (S503-AC1, S503-AC2, S503-AC3 bank half) · after: none · 4 h
 - [ ] S503-T2 Owner earnings, share count, certificates and splits from statement lines, and every reason for no range. The PR body gives Faiz the freeze lines for T1's and T2's files and the three reused ones (S503-AC3 certificate half, S503-AC4 unit half, S503-AC5 unit half, S503-AC12 unit half, S503-AC13 words half) · after: T1, S407-T3 · 4 h
 - [ ] S503-T3 Migration, store and the weekend step after S407's job, with splits read once; register and data-map lines (S503-AC5, S503-AC7, S503-AC8 stored half, S503-AC9, S503-AC12, S503-AC13 log half) · after: T2, S407-T6 · 4 h
 - [ ] S503-T4 Ranges in the world answer: reasons, the belief limit, two currencies compared in NOK; freeze line for `compare_worth_v1.py` (S503-AC4, S503-AC6, S503-AC8, S503-AC10) · after: T3, S407-T7 · 4 h
