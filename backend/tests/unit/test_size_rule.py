@@ -471,7 +471,7 @@ def test_s401_ac13_v1_edges_and_all_nok_match_v1():
     }
 
 
-def test_size_v1_v1_frame_resolves_by_v1():
+def test_s401_ac13_v1_frame_resolves_by_v1():
     # v1 still answers as it did: two price currencies, every size unknown
     r = size_companies(
         [co("a", pos("10", cur="NOK")), co("b", pos("10", cur="USD"))], LIMIT
@@ -506,3 +506,18 @@ def test_s401_ac13_position_failing_step1_does_not_turn_conversion_on():
     r = run2([a, b], {})
     assert r.sizes["a"].share == Fraction(1)
     assert "older than 5 days" in r.sizes["b"].reason
+
+
+@pytest.mark.parametrize(
+    ("share", "size"),
+    [
+        (Fraction(15, 100), "great"),
+        (Fraction(15, 100) - Fraction(1, 10**12), "medium"),
+        (Fraction(7, 100), "medium"),
+        (Fraction(7, 100) - Fraction(1, 10**12), "small"),
+        (Fraction(3, 100), "small"),
+        (Fraction(3, 100) - Fraction(1, 10**12), "tiny"),
+    ],
+)
+def test_s401_ac13_v2_size_class_edges(share, size):
+    assert V2.size_class(share)[0] == size

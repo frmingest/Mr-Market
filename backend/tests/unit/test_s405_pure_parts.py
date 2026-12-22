@@ -152,7 +152,7 @@ def test_s405_ac15_huge_number_is_refused():
         assert clean_rate(huge, "JPY", "NOK") is None
 
 
-# ---- AC13 rate half --------------------------------------------------------
+# ---- AC16 rate half --------------------------------------------------------
 _PAIR = ("USD", "NOK")
 
 
@@ -160,14 +160,14 @@ def _r(d, rate="10.9", pair=_PAIR):
     return FxRate(d, pair[0], pair[1], Decimal(rate))
 
 
-def test_s405_ac13_rate_age_five_ok_six_not():
+def test_s405_ac16_rate_age_five_ok_six_not():
     today = date(2027, 1, 20)
     assert pick_rate([_r(today - timedelta(days=5))], _PAIR, today) == Decimal("10.9")
     assert pick_rate([_r(today - timedelta(days=6))], _PAIR, today) is None
     assert pick_rate([], _PAIR, today) is None
 
 
-def test_s405_ac13_newest_on_or_before_today_later_ignored():
+def test_s405_ac16_newest_on_or_before_today_later_ignored():
     today = date(2027, 1, 20)
     rates = [
         _r(date(2027, 1, 18), "10.1"),
@@ -181,7 +181,7 @@ def test_s405_ac13_newest_on_or_before_today_later_ignored():
     assert pick_rate(rates, ("GBP", "NOK"), today) is None
 
 
-def test_s405_ac13_monday_close_tuesday_rate():
+def test_s405_ac16_monday_close_tuesday_rate():
     assert pick_rate([_r(date(2027, 1, 12))], _PAIR, date(2027, 1, 12)) == Decimal(
         "10.9"
     )

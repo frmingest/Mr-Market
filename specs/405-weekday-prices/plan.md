@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Spec | `specs/405-weekday-prices/specification.md`, rev 1 |
+| Spec | `specs/405-weekday-prices/specification.md`, rev 2 |
 | Spec issue | #303 |
 
 ## In plain words
@@ -26,8 +26,8 @@ Biggest risk: Yahoo is unofficial and unlicensed, fine only while you are the on
 | 7 | Currency: the price's own currency must equal the file's (AC6). Yahoo's `GBp` (pence) never equals one: a mismatch, counted | Divide by 100 | London has no symbol yet (S404); a guess is worse than Asleep | 2 |
 | 8 | Insert once on the unique keys; never updated or copied forward | Upsert | A stored price is what the source said | 2 |
 | 9 | One rate per non-NOK price currency, `USDNOK=X` (S404's `yahoo_symbol.py`); all-NOK holdings: no FX call or row. `OWNER_CURRENCY = "NOK"` in `engine/tables/world_rules_v2.py` | A setting | Log 1; one home (ET-2) | 1, 3 |
-| 10 | Rate choice, pure `pick_rate(rates, pair, today)`: the newest rate dated on or before `today` (Oslo price day, passed in); age `today - as_of` in whole calendar days: 5 accepted, 6 refused; later dates ignored. A Monday USD close with Tuesday's rate is accepted | Match rate date to price date | S501's 5-day limit (log 5); AC13 | 1, 2 |
-| 11 | New `engine/world_rules/size_v2.py`, `engine/tables/world_rules_v2.py` (v1 edges copied); `rules_version.world_rules` is `world_rules_v2`; v1 files unchanged, so v1 frames still resolve. v2 drops v1's statement-currency step: no statements exist in real mode before S407, and conversion makes it unneeded. No usable rate: unpriced, counted in step 4 like a stale price (1 NOK and 1 USD company: half, PIP keeps its size; 1 NOK and 2 USD: "too few prices"). Walls and moods never use a rate | Delete v1; leave no-rate companies out of the half count | Rule 3; the half rule stops shares looking bigger than they are | 1, 2, 3, 8 |
+| 10 | Rate choice, pure `pick_rate(rates, pair, today)`: the newest rate dated on or before `today` (Oslo price day, passed in); age `today - as_of` in whole calendar days: 5 accepted, 6 refused; later dates ignored. A Monday USD close with Tuesday's rate is accepted | Match rate date to price date | S501's 5-day limit (log 5); AC16 | 1, 2 |
+| 11 | New `engine/world_rules/size_v2.py`, `engine/tables/world_rules_v2.py` (v1 edges copied); `rules_version.world_rules` is `world_rules_v2`; v1 files unchanged, so v1 frames still resolve. v2 drops v1's statement-currency step: no statements exist in real mode before S407, and conversion makes it unneeded. No usable rate: unpriced, counted in step 3 like a stale price (1 NOK and 1 USD company: half, PIP keeps its size; 1 NOK and 2 USD: "too few prices"). Walls and moods never use a rate | Delete v1; leave no-rate companies out of the half count | Rule 3; the half rule stops shares looking bigger than they are | 1, 2, 3, 8 |
 
 S401 rev 3 (AC12 retired, AC13 added, steps 2 and 3 as decision 11) lands in T4. Decision 1 changes architecture section 9: the main session adds a `specs/decisions.md` row.
 
@@ -84,7 +84,7 @@ Fixtures: made-up PIP (NOK), DEMO-1 to DEMO-3 (D-009); fake `latest_closes`; out
 | S405-AC10 | unit | `test_s405_ac10_price_source_registered` |
 | S405-AC11 | manual | Faiz after a weekday run; `evidence.md` line |
 | S405-AC12 | integration, unit | `test_s405_ac12_trading_date_not_run_date`; `test_s405_ac12_open_session_bar_dropped` |
-| S405-AC13 | API, unit | `test_s405_ac13_two_currency_sizes`; `test_s405_ac13_rate_age_five_ok_six_not`; `test_s405_ac13_monday_close_tuesday_rate`; `test_s405_ac13_no_rate_counts_unpriced` (1 of 2 keeps PIP, 1 of 3 too few) |
+| S405-AC16 | API, unit | `test_s405_ac16_two_currency_sizes`; `test_s405_ac16_rate_age_five_ok_six_not`; `test_s405_ac16_monday_close_tuesday_rate`; `test_s405_ac16_no_rate_counts_unpriced` (1 of 2 keeps PIP, 1 of 3 too few) |
 | S405-AC14 | unit, integration | `test_s405_ac14_one_retry_after_outage_only`; `test_s405_ac14_no_third_run` |
 | S405-AC15 | unit | `test_s405_ac15_plausible_rate` (10.9 exact; NaN, infinity, 0, -1, 0.9 refused); `test_s405_ac15_jpy_size_rate_kept` |
 

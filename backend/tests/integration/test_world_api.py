@@ -1,5 +1,5 @@
 """S401-T5: the world address. Criteria: S401-AC1, S401-AC5, S401-AC6, S401-AC9.
-S405-T4 adds S405-AC7, S405-AC8 and S405-AC13 (API half) at the end.
+S405-T4 adds S405-AC7, S405-AC8 and S405-AC16 (API half) at the end.
 
 TestClient on https://testserver, in-memory SQLite, a fixed clock, a session made in code, sockets blocked.
 The test town is S402's 30 made-up companies stored as rows (real mode, sample mode off).
@@ -481,7 +481,7 @@ def _rate(factory: sessionmaker[Session], age_days: int, base: str = "USD") -> N
         db.commit()
 
 
-def test_s405_ac13_one_currency_town_is_sized_with_no_rate(
+def test_s405_ac16_one_currency_town_is_sized_with_no_rate(
     signed_in: TestClient,
 ) -> None:
     towers = signed_in.get("/api/world").json()["towers"]
@@ -490,7 +490,7 @@ def test_s405_ac13_one_currency_town_is_sized_with_no_rate(
     assert not any("exchange rate" in (t["size"].get("reason") or "") for t in towers)
 
 
-def test_s405_ac13_two_currencies_rate_five_days_sizes_six_does_not(
+def test_s405_ac16_two_currencies_rate_five_days_sizes_six_does_not(
     signed_in: TestClient, factory: sessionmaker[Session]
 ) -> None:
     _pip_in_usd(factory)
@@ -508,7 +508,7 @@ def test_s405_ac13_two_currencies_rate_five_days_sizes_six_does_not(
     )
 
 
-def test_s405_ac13_rates_add_no_more_than_the_query_budget(
+def test_s405_ac16_rates_add_no_more_than_the_query_budget(
     signed_in: TestClient, factory: sessionmaker[Session]
 ) -> None:
     _pip_in_usd(factory)
