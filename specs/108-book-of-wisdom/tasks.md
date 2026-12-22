@@ -4,7 +4,7 @@ Spec: `specs/108-book-of-wisdom/specification.md`, rev 1. Plan: `specs/108-book-
 
 ## Tasks
 
-- [ ] S108-T1 The due-day rule with its table, and the Book: `book_pages`, its migration, its two routes, data-map and decisions rows; tests first (S108-AC1, S108-AC8 moods half, S108-AC10) · after: none · 3 h
+- [ ] S108-T1 The due-day rule with its table, and the Book: `book_pages`, its migration, its two routes, data-map and decisions rows, ET-14's wording for Faiz's click; tests first (S108-AC1, S108-AC8 moods half, S108-AC10) · after: none · 3 h
 - [ ] S108-T2 Look backs on the server: table and migration, `due` on the whys, answer, same-day replace, refusals, the page in the same step; then the freeze lines (Faiz's click) (S108-AC4, S108-AC7, S108-AC8) · after: T1, S104-T2 · 4 h
 - [ ] S108-T3 The owner menu and the Book panel: open, closed, unread, failed, words (S108-AC5, S108-AC9 Book half, S108-AC11 Book half) · after: T1 · 4 h
 - [ ] S108-T4 The four days from the Book, the clean run and the cheer (S108-AC6) · after: T3 · 3 h

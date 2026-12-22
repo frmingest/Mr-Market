@@ -9,7 +9,7 @@
 
 The server gets one small table for your whys. The browser asks for them once after your towers load. A tower's card shows your why and opens a short form to write one. Poles and flags are drawn on the towers from the same answer.
 
-Two choices to know. A pinned why is never edited; a new one goes on top. The wall is saved with each why, so a later look back works even if the nightly snapshots are not running yet.
+Two choices. A pinned why is never edited; a new one goes on top. The wall is saved with each why, so a later look back works even if the nightly snapshots are not running yet.
 
 Biggest risk: your private words sit in the Railway database as plain text, like your holdings. Undo: revert the pull requests. Removing the table would delete your words, so that step is yours.
 
@@ -89,7 +89,7 @@ Budget: at most two draws and about 1,000 triangles for 32 towers. S309's protot
 | S104-AC11 | unit | "S104-AC11: no banned word, count or colour alone" |
 | S104-AC12 | manual | `evidence.md` |
 
-The demo stack runs the sample town, so e2e fulfils `/api/world` and `/api/whys`, as S404's upload tests do. Test words, towers and screenshots are made up; `evidence.md` names no company. T3 counts fixed words per screen against player rule 20; his own text is not counted.
+The demo stack runs the sample town, so e2e fulfils `/api/world` and `/api/whys`, as S404's do. Test words, towers and screenshots are made up; `evidence.md` names no company. T3 counts fixed words per screen against player rule 20; his own text is not counted.
 
 ## Reviewers this plan needs
 

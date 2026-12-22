@@ -25,7 +25,7 @@ Six and twelve months after you pin a why, a cracked seal on that tower asks you
 
 - **Given** a current why
 - **When** the day is judged
-- **Then** the six-month look back is due from the same day of the month six months later, until the twelve-month day, also counted from the why's day; from then only the twelve-month one is due; a missing day becomes that month's last
+- **Then** the six-month look back is due from the same day of the month six months later, until the twelve-month day, also counted from the why's day; then only the twelve-month one is; a missing day becomes that month's last
 - **And** nothing is due before six months, once that look back is answered, or after the twelve-month one is; a new why starts its own months
 - Test level: unit
 
@@ -58,7 +58,7 @@ Six and twelve months after you pin a why, a cracked seal on that tower asks you
 - **Given** the real town, in the yard or the Plain view
 - **When** the owner opens the Menu and presses "Book of Wisdom"
 - **Then** the Book opens with two pages, "Mr Market's moods" and "Look back"
-- **And** an open page shows its lesson and the day it opened; a closed page shows its title and how it opens; nothing says how many
+- **And** a closed page also says how it opens; pressing an open one shows its lesson and day, one page at a time; nothing says how many
 - **And** the practice town has no Menu, so no Book
 - Test level: unit, e2e
 
@@ -101,8 +101,8 @@ Six and twelve months after you pin a why, a cracked seal on that tower asks you
 
 ### S108-AC11 (US1, US2, US3): keyboard, reader, phone and words
 
-- **Given** the look back or the Book open
-- **When** used by keyboard, screen reader or touch
+- **Given** the look back or Book open
+- **When** used by key, reader or touch
 - **Then** each is a named dialog, focus starts on its heading, Esc closes the top one and returns focus; a new page is announced once; at 390 x 844 and 360 x 640 no text is cut, buttons are 44 px or more, and the stick hides
 - **And** no string holds a banned word, a count, or praise or blame for an answer
 - Test level: unit, e2e
