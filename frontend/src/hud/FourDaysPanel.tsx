@@ -1,7 +1,7 @@
 // Mr Market's four days at Pip's Lemonade (S102-AC2 to AC4, AC6, AC7; plan decision 4). One dialog plays the
 // four days, then the lessons. It draws only what places/practice-yard/fourDays.ts writes; it fetches nothing and
 // stores nothing, so every opening starts at Monday. Esc or "Back to the yard" closes it; focus moves to each
-// day's heading, and on close goes back to the button that opened it when that button is still in the page.
+// day's heading and to the result of an answer (the answered button is disabled and would drop it), and on close goes back to the button that opened it when that button is still in the page.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { dayLines, judge, type Answer } from "../places/practice-yard/fourDays";
 import { yardWords } from "../places/practice-yard/words";
@@ -13,6 +13,7 @@ export function FourDaysPanel({ onClose, inline = false }: { onClose: () => void
   const [day, setDay] = useState(0);
   const [pick, setPick] = useState<Answer | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const resultLine = useRef<HTMLParagraphElement>(null);
   const opener = useRef<Element | null>(null);
 
   // The opener is the element that had focus when the panel mounted; on close focus goes back to it.
@@ -28,6 +29,10 @@ export function FourDaysPanel({ onClose, inline = false }: { onClose: () => void
   useEffect(() => {
     heading.current?.focus();
   }, [day]);
+
+  useEffect(() => {
+    if (pick !== null) resultLine.current?.focus();
+  }, [pick]);
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -46,7 +51,7 @@ export function FourDaysPanel({ onClose, inline = false }: { onClose: () => void
   const result = lines !== null && pick !== null ? judge(day, pick) : null;
 
   return (
-    <div className={inline ? "four-days four-days-inline" : "four-days"} role="dialog" aria-labelledby="four-days-title" data-testid="four-days">
+    <div className={inline ? "four-days four-days-inline" : "four-days"} role="dialog" tabIndex={-1} aria-labelledby="four-days-title" data-testid="four-days">
       <h2 id="four-days-title" className="four-days-title">
         {W.title}
       </h2>
@@ -74,7 +79,7 @@ export function FourDaysPanel({ onClose, inline = false }: { onClose: () => void
               </button>
             ))}
           </div>
-          <p className="four-days-result" role="status" data-testid="four-days-result">
+          <p ref={resultLine} tabIndex={-1} className="four-days-result" role="status" data-testid="four-days-result">
             {result !== null ? result.line : ""}
             {result !== null && result.answer !== null ? (
               <>

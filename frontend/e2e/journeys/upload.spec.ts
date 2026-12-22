@@ -93,3 +93,19 @@ test("S404-AC13: the Menu button sits clear of the guide line and Sign out", { t
     expect(apart).toBe(true);
   }
 });
+
+test("S311-AC4: the replace question takes focus when it appears, so Space does not jump behind it", async ({ page }) => {
+  await page.route("**/api/world", (r) => r.fulfill({ json: world("real") }));
+  // The browser logs a real 409 as a console error, which the fixtures refuse, so the page's own fetch answers it.
+  await page.addInitScript(() => {
+    const real = window.fetch;
+    window.fetch = (input, init) =>
+      String(input).includes("/api/holdings/file")
+        ? Promise.resolve(new Response(JSON.stringify({ error: "confirm_needed" }), { status: 409 }))
+        : real(input, init);
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByTestId("upload-input").setInputFiles({ name: "holdings.csv", mimeType: "text/csv", buffer: Buffer.from("practice") });
+  await expect(page.getByRole("alertdialog")).toBeFocused();
+});

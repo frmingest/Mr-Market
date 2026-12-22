@@ -50,7 +50,7 @@ Owner: 3D Tech Lead. Applies to everything under `src/engine/`, `src/world/`, `s
 
 ## Physics and movement
 
-29. **No physics engine and no jump in v1** (decision D-T2). Movement is a circle against boxes and cylinders in XZ, a fixed 1/60 s step, at most 3 steps per drawn frame, sliding along walls, on flat ground. Check: unit tests for corners, thin walls (0.4 m or more at 11 m/s), and a long frame.
+29. **No physics engine** (decision D-T2). Movement is a circle against boxes and cylinders in XZ, a fixed 1/60 s step, at most 3 steps per drawn frame, sliding along walls, on flat ground. A jump (decision D-066) only changes the hero's height: obstacles block at every height, and the hero always lands on the ground. Check: unit tests for corners, thin walls (0.4 m or more at 11 m/s), a long frame, and a jump against a wall.
 30. **Colliders are pure data in the place's plan**, tested for no overlap with the spawn and every door. Check: plan test.
 
 ## Reduced motion, sound and input

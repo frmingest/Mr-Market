@@ -2,8 +2,8 @@ import { FAKE_API } from "../../playwright.auth";
 import { expect, figureAt, test, viewOf } from "../support/fixtures";
 
 /**
- * S310-AC1, S310-AC9 and S306-AC5 on desktop: Shift held runs, keys let go when the window does, and the canvas
- * name names the run. The walk is read from the hook's
+ * S310-AC1, S310-AC9 and S311-AC6 on desktop: Shift held runs, keys let go when the window does, and the canvas
+ * name names the run and the jump. The walk is read from the hook's
  * position, never from pixels. CI's software GL drops frame time past the mover's step cap, so this checks the
  * ratio of two equal holds; the exact speeds are the unit tests' (engine/move/run.test.ts).
  */
@@ -66,8 +66,8 @@ for (const event of ["blur", "contextmenu", "pointerlockchange", "hidden tab"] a
   });
 }
 
-test("S306-AC5: on desktop the canvas name ends with the run, and the visible hint does not name it", async ({ page, taps }) => {
+test("S311-AC6: on desktop the canvas name ends with the run and the jump, and the visible hint names neither", async ({ page, taps }) => {
   await taps.coldLoad("/");
-  await expect(page.locator("canvas")).toHaveAttribute("aria-label", /Hold Shift to run\.$/);
-  await expect(page.locator(".world-hint")).not.toContainText("Shift");
+  await expect(page.locator("canvas")).toHaveAttribute("aria-label", /Hold Shift to run\. Press Space to jump\.$/);
+  await expect(page.locator(".world-hint")).not.toContainText(/Shift|Space/);
 });

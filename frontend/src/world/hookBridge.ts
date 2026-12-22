@@ -22,7 +22,7 @@ export function screenAspect(): number {
 export const shared = {
   mover: newMover(yardPlan.spawn.x, yardPlan.spawn.z),
   /** Where the hero is drawn this frame (S310-AC12): written by the Walker, read by the camera. */
-  drawn: { x: yardPlan.spawn.x, z: yardPlan.spawn.z, heading: 0 } as Pose,
+  drawn: { x: yardPlan.spawn.x, y: 0, z: yardPlan.spawn.z, heading: 0 } as Pose,
   /** The thumb stick's wish, written by hud/TouchStick, read by the Walker. */
   stick: { x: 0, z: 0 },
   /** The player's view round the hero (S304 plan decision 9): changed by input, read by the camera and the Walker. */
@@ -77,6 +77,7 @@ export function installTestHook(): Promise<void> {
           return r.known ? { draws: r.draws, triangles: r.triangles } : null;
         },
         position: () => ({ x: shared.mover.x, z: shared.mover.z }),
+        height: () => shared.mover.y,
         view: () => ({ yaw: shared.view.yaw, pitch: shared.view.pitch, distance: shared.view.distance }),
         activeLoops: () => shared.loops.count(),
         towerCount: () => shared.towerCount,
