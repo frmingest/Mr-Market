@@ -31,6 +31,10 @@ _IFRS = re.compile(
     r"https?://xbrl\.ifrs\.org/taxonomy/\d{4}-\d{2}-\d{2}/ifrs-full", re.ASCII
 )
 _EXACT = Context(prec=100)
+# The longest IFRS name has 234 letters and a real report uses some hundreds of tags. Later steps match
+# names against patterns, so a file far past both is refused.
+_LONGEST_NAME = 500
+_MOST_TAGS = 20_000
 
 
 @dataclass(frozen=True)
@@ -49,6 +53,7 @@ class ReadReport:
     year_ends: tuple[date, ...]  # newest first
     _by_key: dict[tuple[str, date], AnnualFact] = field(repr=False, compare=False)
     _tagged: frozenset[tuple[str, date]] = field(repr=False, compare=False)
+    _undated: frozenset[str] = field(repr=False, compare=False)
 
     def fact(self, concept: str, year_end: date) -> AnnualFact | None:
         return self._by_key.get((concept, year_end))
@@ -60,10 +65,9 @@ class ReadReport:
     def unclear(self, year_end: date) -> frozenset[str]:
         """Tags the report uses for this year that gave no fact: two values, no unit, only a part of the
         group. They are not the same as tags the report does not use: a line named here is not absent."""
+        tagged = {concept for concept, year in self._tagged if year == year_end}
         return frozenset(
-            concept
-            for concept, year in self._tagged
-            if year == year_end and (concept, year) not in self._by_key
+            c for c in tagged | self._undated if (c, year_end) not in self._by_key
         )
 
 
@@ -81,6 +85,8 @@ def _concept(element: etree._Element, scope: dict[str, str]) -> str | None:
     space = scope.get(prefix) if prefix else None
     if not name or space is None:
         return None
+    if len(name) > _LONGEST_NAME:
+        raise ReportUnreadableError("a tag name is too long")
     return f"{'ifrs-full' if _IFRS.fullmatch(space) else 'own'}:{name}"
 
 
@@ -122,26 +128,44 @@ def _one_value(printings: Sequence[_Printing]) -> _Printing | None:
     return best
 
 
+@dataclass
+class _Tags:
+    """The usable printings of each line and year, every line and year tagged at all, and the tags whose
+    period cannot be read: those could belong to any year."""
+
+    found: dict[tuple[str, date], list[_Printing]] = field(
+        default_factory=lambda: defaultdict(list)
+    )
+    tagged: set[tuple[str, date]] = field(default_factory=set)
+    undated: set[str] = field(default_factory=set)
+
+
 def _printings(
     root: etree._Element, periods: dict[str, Period], years: set[date]
-) -> tuple[dict[tuple[str, date], list[_Printing]], set[tuple[str, date]]]:
-    """The usable printings of each line and year, and every line and year tagged at all."""
+) -> _Tags:
     units = read_units(root)
-    found: dict[tuple[str, date], list[_Printing]] = defaultdict(list)
-    tagged: set[tuple[str, date]] = set()
+    tags = _Tags()
+    names: set[str] = set()
     for element, scope in in_scope(root, f"{{{IX}}}nonFraction"):
         concept = _concept(element, scope)
         period = periods.get(element.get("contextRef") or "")
         if concept is None:
             continue
-        # A tag whose period cannot be read could belong to any year.
-        tagged |= {(concept, y) for y in years if period is None or period.end == y}
-        if period is None or not period.whole_group or period.end not in years:
+        names.add(concept)
+        if len(names) > _MOST_TAGS:
+            raise ReportUnreadableError("the file uses too many different tags")
+        if period is None:
+            tags.undated.add(concept)
+            continue
+        if period.end not in years:
+            continue
+        tags.tagged.add((concept, period.end))
+        if not period.whole_group:
             continue
         if not (period.instant or period.full_year):
             continue
         stated, decimals = read_decimals(element)
-        found[(concept, period.end)].append(
+        tags.found[(concept, period.end)].append(
             _Printing(
                 value=read_number(element),
                 unit=units.get(element.get("unitRef") or ""),
@@ -150,7 +174,7 @@ def _printings(
                 instant=period.instant,
             )
         )
-    return found, tagged
+    return tags
 
 
 def read_report(content: bytes) -> ReadReport:
@@ -161,8 +185,8 @@ def read_report(content: bytes) -> ReadReport:
         raise ReportUnreadableError("the file has no tagged periods")
     years = {p.end for p in periods.values() if p.whole_group and p.full_year}
     facts: dict[tuple[str, date], AnnualFact] = {}
-    found, tagged = _printings(root, periods, years)
-    for (concept, year_end), printings in found.items():
+    tags = _printings(root, periods, years)
+    for (concept, year_end), printings in tags.found.items():
         best = _one_value(printings)
         if best is None or best.value is None or best.unit is None:
             continue
@@ -173,7 +197,8 @@ def read_report(content: bytes) -> ReadReport:
         facts=tuple(facts[key] for key in sorted(facts)),
         year_ends=tuple(sorted(years, reverse=True)),
         _by_key=facts,
-        _tagged=frozenset(tagged),
+        _tagged=frozenset(tags.tagged),
+        _undated=frozenset(tags.undated),
     )
 
 
