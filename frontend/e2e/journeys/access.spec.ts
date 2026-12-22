@@ -32,6 +32,14 @@ test("S301-AC7: the canvas names the place and how to move; a polite live region
   await expect(page.locator("[role='status'][data-mark='first']")).toHaveText("Practice yard");
 });
 
+test("S311-AC6: on a phone the canvas name says how to walk and look, and names neither Shift nor Space @phone", async ({ page, taps, isMobile }) => {
+  test.skip(!isMobile, "the desktop name is in run.spec.ts");
+  await taps.coldLoad("/");
+  const canvas = page.locator("canvas");
+  await expect(canvas).toHaveAttribute("aria-label", /Pinch to come closer\.$/);
+  await expect(canvas).not.toHaveAttribute("aria-label", /Shift|Space/);
+});
+
 test("S301-AC7: with labels off the name plate hides and the canvas still names the place", async ({ page, taps }) => {
   await taps.coldLoad("/?labels=off");
   await expect(page.getByTestId("world-label")).toHaveCount(0);
