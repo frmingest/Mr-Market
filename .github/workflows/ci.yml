@@ -255,8 +255,8 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
       - name: Install the browser
-        # The runner image already holds every library Chromium needs. --with-deps only added Asian, Thai and Cyrillic
-        # fonts the app never shows, and a slow Ubuntu mirror made that take over 6 minutes (2026-12-22, 57 kB/s).
+        # The system packages were 22 MB of extra fonts (Asian, Thai, Cyrillic, fallback) and newer pango libraries. The app
+        # needs none of those fonts, and a slow Ubuntu mirror made this step take over 6 minutes (2026-12-22, 57 kB/s).
         # So: start the browser first, and install system packages only if it cannot start.
         working-directory: frontend
         run: |

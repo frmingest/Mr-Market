@@ -113,7 +113,7 @@ before Done. Every spec that teaches gets one newcomer playtest. Who plays is Fa
 
 ## 7. Flaky tests and time
 
-- CI retries a failed test once, and records a trace of that retry only: tracing every test slows the 3D ones a lot. A test that needs that retry twice in a month is rewritten or deleted.
+- CI retries a failed test once, and records a trace of that retry only: tracing every test slows the 3D ones a lot. The smoke run has no retry, so it traces every test. A test that needs that retry twice in a month is rewritten or deleted.
 - A shard over 8 minutes is split, never given more time. The run summary lists the eight slowest tests on every run.
 - Fixed sleeps are a review finding. Wait for a state (`__mm.ready`, a dialog, a URL), never for a clock.
 
