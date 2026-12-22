@@ -39,7 +39,8 @@ def owner_earnings(lines: Mapping[str, Line], currency: str) -> Decimal | None:
     """None when any of the six lines is unknown or in another currency."""
     wear, stopped = (lines.get(n) for n in ("depreciation_and_impairment", _MINUS[0]))
     if wear and stopped and wear.how == STAND_IN and stopped.value != 0:
-        # Wear from the cash flow statement covers the stopped operations too: it would be added twice.
+        # Stand-in wear may be the cash flow statement's, which covers the stopped operations too:
+        # it would be added twice.
         return None
     total = Decimal(0)
     for names, add in ((_PLUS, _EXACT.add), (_MINUS, _EXACT.subtract)):

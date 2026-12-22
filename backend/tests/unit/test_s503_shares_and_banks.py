@@ -231,3 +231,17 @@ def test_s503_ac3_an_unclear_opening_equity_is_not_the_closing_one(
 ):
     # 2023 has no return then, and 2022 none either: two years are left.
     assert reason([*before, *bank()]) == why.too_few(2, 5)
+
+
+@pytest.mark.parametrize("dollar_years", [(2024,), (2023, 2024), (2023,), (2022,)])
+def test_s503_ac4_a_bank_that_changed_currency_is_told_so(
+    dollar_years: tuple[int, ...],
+):
+    dollars = {**BANK_LINES, "profit_to_ordinary": nok("12", "USD"), "ordinary_equity": nok("100", "USD")}  # fmt: skip
+    years = [
+        year(y, dollars, currency="USD", bank=True)
+        if y in dollar_years
+        else year(y, BANK_LINES, bank=True)
+        for y in range(2021, 2026)
+    ]
+    assert reason(years) == why.TWO_CURRENCIES

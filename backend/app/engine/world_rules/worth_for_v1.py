@@ -85,6 +85,14 @@ def _bank_return(filed: Mapping[int, ReportedYear | None], name: int) -> Decimal
     )
 
 
+def _alone(year: ReportedYear) -> bool:
+    """A bank's year that is complete by itself, whatever the year before was printed in."""
+    return year.currency is not None and None not in (
+        amount(year.lines, "profit_to_ordinary", year.currency),
+        _equity(year, year.currency),
+    )
+
+
 def _book_value(
     newest: ReportedYear, currency: str, shares: ShareCount | None
 ) -> Decimal | NoWorth:
@@ -133,9 +141,9 @@ def worth_for(
         for n, year in window.items()
     ]
     used = {
-        y.currency
-        for (_, v), y in zip(figures, window.values(), strict=True)
-        if y and v is not None
+        year.currency
+        for (_, figure), year in zip(figures, window.values(), strict=True)
+        if year and (figure is not None or (newest.bank_or_insurer and _alone(year)))
     }
     if len(used) > 1:
         return none(why.TWO_CURRENCIES)
