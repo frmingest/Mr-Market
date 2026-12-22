@@ -22,7 +22,8 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Mapping
+import time
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Any
@@ -42,6 +43,7 @@ ANNUAL_REPORT_CATEGORY_ID = 1001  # ÅRSRAPPORT
 INTERIM_REPORT_CATEGORY_ID = 1002  # HALVÅRSRAPPORT
 
 MAX_JSON_BYTES = 5 * 1024 * 1024
+MAX_SECONDS = 300.0  # for one answer; the client's own limit is for each read
 _CHUNK_BYTES = 64 * 1024
 _REPORT_EXTENSIONS = (".xhtml", ".html", ".htm")
 _ID = re.compile(r"[0-9]{1,18}", re.ASCII)
@@ -161,13 +163,16 @@ def parse_attachments(payload: Any, *, issuer_sign: str) -> list[Attachment]:
         raise NewswebFilingUnavailableError("Newsweb did not say whose report it is")
     if sign.strip().upper() != issuer_sign:
         raise ReportRefusedError("the announcement is another issuer's")
-    return [
-        Attachment(_id(item["id"]), item["name"].strip())
-        for item in attachments
-        if isinstance(item, dict)
-        and item.get("id") is not None
-        and isinstance(item.get("name"), str)
-    ]
+    found: list[Attachment] = []
+    for item in attachments:
+        name = item.get("name") if isinstance(item, dict) else None
+        if not isinstance(name, str):
+            # Skipping it would end in "no tagged file", a refusal that lasts.
+            raise NewswebFilingUnavailableError("Newsweb sent an odd attachment")
+        found.append(Attachment(_id(item.get("id")), name.strip()))
+    if not found:  # the list said there was one
+        raise NewswebFilingUnavailableError("Newsweb sent no attachment")
+    return found
 
 
 def pick_tagged_file(attachments: list[Attachment]) -> tuple[Attachment, bool]:
@@ -188,10 +193,12 @@ class NewswebFilingProvider:
         timeout_seconds: float = 30.0,
         max_file_bytes: int = MAX_FILE_BYTES,
         client: httpx.Client | None = None,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self._timeout = timeout_seconds
         self._max_file_bytes = max_file_bytes
         self._client = client
+        self._clock = clock
 
     def _read(
         self,
@@ -202,6 +209,7 @@ class NewswebFilingProvider:
     ) -> bytes | None:
         """The answer's bytes, or None as soon as they pass `limit`. A redirect is not followed."""
         content = bytearray()
+        end = self._clock() + MAX_SECONDS
         with client.stream(
             "GET",
             url,
@@ -220,6 +228,8 @@ class NewswebFilingProvider:
                 content += chunk
                 if len(content) > limit:
                     return None
+                if self._clock() > end:
+                    raise NewswebFilingUnavailableError("Newsweb is too slow")
         return bytes(content)
 
     def _get(self, url: str, params: Mapping[str, str], limit: int) -> bytes | None:
@@ -246,6 +256,7 @@ class NewswebFilingProvider:
         self, issuer_sign: str, *, since: date, today: date
     ) -> list[YearlyReport]:
         """Every yearly report published in these days, each once, in no promised order. Two requests."""
+        issuer_sign = issuer_sign.strip().upper()
         found: dict[str, YearlyReport] = {}
         for category_id in (ANNUAL_REPORT_CATEGORY_ID, INTERIM_REPORT_CATEGORY_ID):
             payload = self._get_json(
@@ -267,7 +278,7 @@ class NewswebFilingProvider:
         """The tagged file of one announcement. Two requests, or one when there is nothing to download."""
         attachments = parse_attachments(
             self._get_json(MESSAGE_URL, {"messageId": message_id}),
-            issuer_sign=issuer_sign,
+            issuer_sign=issuer_sign.strip().upper(),
         )
         chosen, packed = pick_tagged_file(attachments)
         content = self._get(

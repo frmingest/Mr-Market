@@ -144,13 +144,12 @@ def test_s407_t5_the_package_comes_before_a_bare_page():
     assert pick_tagged_file(files[:2]) == (Attachment("2", "pip.xhtml"), False)
 
 
-@pytest.mark.parametrize("names", [("Annual report 2025.pdf",), ()])
-def test_s407_ac12_only_a_pdf_is_refused_and_not_downloaded(names: tuple[str, ...]):
+def test_s407_ac12_only_a_pdf_is_refused_and_not_downloaded():
     asked: list[str] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
         asked.append(request.url.path)
-        return httpx.Response(200, json=message(*names))
+        return httpx.Response(200, json=message("Annual report 2025.pdf"))
 
     with pytest.raises(ReportRefusedError, match="no tagged file"):
         provider(handler).fetch_report_file("10", issuer_sign="PIP")
@@ -174,6 +173,10 @@ def test_s407_ac12_another_issuers_announcement_is_refused():
         {"data": {"message": {"issuerSign": "PIP"}}},
         message("a.zip", issuerSign=None),  # whose is it?
         message("a.zip", issuerSign=" "),
+        message(),
+        message("a.pdf", attachments=[{"id": 1, "fileName": "a.zip"}]),
+        message("a.pdf", attachments=["a.zip"]),
+        message("a.pdf", attachments=[{"name": "a.zip"}]),
         {
             "data": {
                 "message": {
@@ -282,3 +285,23 @@ def test_s407_ac12_an_answer_that_is_not_a_list_is_a_failure(
         provider(lambda _: answer()).list_yearly_reports(
             "PIP", since=SINCE, today=TODAY
         )
+
+
+def test_s407_t5_the_sign_may_be_in_any_case():
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/list"):
+            assert request.url.params["issuer"] == "PIP"
+            return httpx.Response(200, json=listed(row(10)))
+        return with_file(lambda: httpx.Response(200, content=b"x"))(request)
+
+    source = provider(handler)
+    assert source.list_yearly_reports(" pip", since=SINCE, today=TODAY)
+    assert source.fetch_report_file("10", issuer_sign="pip ").content == b"x"
+
+
+def test_s407_t5_a_download_that_trickles_is_given_up():
+    now = iter(range(0, 10_000, 100))
+    handler = with_file(lambda: httpx.Response(200, stream=Endless()))
+    source = provider(handler, clock=lambda: float(next(now)))
+    with pytest.raises(NewswebFilingUnavailableError, match="slow"):
+        source.fetch_report_file("10", issuer_sign="PIP")
