@@ -117,7 +117,7 @@ def said(db: Session, message_id: str) -> dict[tuple[date, str], Decimal]:
     return {(end, line): value for end, line, value in rows}
 
 
-def test_s407_ac1_a_report_is_stored_with_both_its_years(db: Session, pip: uuid.UUID):
+def test_s407_ac8_a_report_is_stored_with_both_its_years(db: Session, pip: uuid.UUID):
     assert save(db, pip, listed("500"), year(Y25, 70), year(Y24, 60))
     filing = db.scalars(select(Filing)).one()
     assert (filing.message_id, filing.sha256, filing.outcome) == ("500", HASH, "read")
@@ -245,3 +245,22 @@ def test_s407_ac12_a_later_refusal_does_not_hide_the_report_that_was_read(
     db.commit()
     assert walls(db, pip, Y25)["ebitda"] == 100
     assert filing_for_each_year(db, pip)[Y25].outcome == "read"
+
+
+def test_s407_ac12_a_year_the_new_rules_no_longer_find_is_unknown(
+    db: Session, pip: uuid.UUID, monkeypatch: pytest.MonkeyPatch
+):
+    save(db, pip, listed("100", -365), year(Y23, 50))
+    save(db, pip, listed("200"), year(Y25, 70), year(Y24, 60))
+    monkeypatch.setattr(store, "READER_VERSION", "ifrs_lines_v2")
+    save(db, pip, listed("200"), year(Y25, 75))
+    assert walls(db, pip, Y25)["ebitda"] == 105
+    assert set(walls(db, pip, Y24).values()) == {None}
+    assert walls(db, pip, Y23)["ebitda"] == 80
+
+
+def test_s407_ac5_a_sum_too_big_to_store_is_left_out(db: Session, pip: uuid.UUID):
+    save(db, pip, listed("200"), year(Y25, 10**18))
+    assert (Y25, "operating_profit") not in said(db, "200")
+    assert (Y25, "cash") in said(db, "200")
+    assert walls(db, pip, Y25)["ebitda"] is None

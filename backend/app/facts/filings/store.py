@@ -12,6 +12,7 @@ import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
+from decimal import Decimal
 
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
@@ -26,6 +27,7 @@ from app.models.world_facts import FinancialFact
 READER_VERSION = ifrs_lines_v1.__name__.rpartition(".")[2]
 READ, REFUSED = "read", "refused"
 _SOURCE = "newsweb:"
+_TOO_BIG = Decimal(10) ** 18  # `Numeric(28, 10)` holds 18 digits before the point
 
 
 @dataclass(frozen=True)
@@ -163,6 +165,7 @@ def store_report(
                 how=line.how,
             )
             for name, line in statement.lines.items()
+            if abs(line.value) < _TOO_BIG  # a sum may pass it: left out is unknown
         )
     # This report first: it also wins over an earlier reading of itself.
     covering = {
@@ -172,5 +175,10 @@ def store_report(
     for year, newest in report_for_each_year(covering).items():
         if newest is report:
             _write_wall(db, company_id, covered[year], report.message_id)
+    for year, older in current.items():
+        if older.message_id == report.message_id and year not in covered:
+            # Newer rules no longer find this year in the same report: unknown, not the old reading.
+            empty = Statement(year, None, {}, None)
+            _write_wall(db, company_id, empty, report.message_id)
     db.flush()
     return True
