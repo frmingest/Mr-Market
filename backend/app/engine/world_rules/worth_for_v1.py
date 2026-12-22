@@ -69,15 +69,19 @@ def _equity(year: ReportedYear | None, currency: str) -> Decimal | None:
     return None if year is None else amount(year.lines, "ordinary_equity", currency)
 
 
-def _bank_return(
-    year: ReportedYear | None, before: ReportedYear | None
-) -> Decimal | None:
+def _bank_return(filed: Mapping[int, ReportedYear | None], name: int) -> Decimal | None:
+    """Closing equity alone only when no year before is stored. One that is stored but unclear leaves the
+    return unknown: it may hold a much higher equity."""
+    year = filed[name]
     if year is None or year.currency is None:
+        return None
+    opening = _equity(filed.get(name - 1), year.currency)
+    if opening is None and name - 1 in filed:
         return None
     return yearly_return(
         amount(year.lines, "profit_to_ordinary", year.currency),
         closing=_equity(year, year.currency),
-        opening=_equity(before, year.currency),
+        opening=opening,
     )
 
 
@@ -124,9 +128,7 @@ def worth_for(
     figures = [
         (
             n,
-            _bank_return(year, filed.get(n - 1))
-            if newest.bank_or_insurer
-            else _earnings(year),
+            _bank_return(filed, n) if newest.bank_or_insurer else _earnings(year),
         )
         for n, year in window.items()
     ]
@@ -149,7 +151,7 @@ def worth_for(
     result: Worth | NoWorth
     if newest.bank_or_insurer:
         book = _book_value(newest, newest.currency, shares)
-        # Its years are judged first; a missing book value is the last thing to say.
+        # No equity left is said first; anything else missing from the book value, last.
         result = bank_worth(figures, None if isinstance(book, NoWorth) else book)
         if isinstance(book, NoWorth) and (
             book.reason == why.NO_EQUITY

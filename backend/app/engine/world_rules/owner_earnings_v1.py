@@ -13,6 +13,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from decimal import Context, Decimal
 
+from app.engine.world_rules.tagged_lines_v1 import STAND_IN
 from app.engine.world_rules.wall_lines_v1 import Line
 
 _EXACT = Context(prec=100)
@@ -36,6 +37,10 @@ def amount(lines: Mapping[str, Line], name: str, currency: str) -> Decimal | Non
 
 def owner_earnings(lines: Mapping[str, Line], currency: str) -> Decimal | None:
     """None when any of the six lines is unknown or in another currency."""
+    wear, stopped = (lines.get(n) for n in ("depreciation_and_impairment", _MINUS[0]))
+    if wear and stopped and wear.how == STAND_IN and stopped.value != 0:
+        # Wear from the cash flow statement covers the stopped operations too: it would be added twice.
+        return None
     total = Decimal(0)
     for names, add in ((_PLUS, _EXACT.add), (_MINUS, _EXACT.subtract)):
         for name in names:

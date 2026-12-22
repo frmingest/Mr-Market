@@ -9,7 +9,8 @@ splits after that day.
 
 Provenance: `certificate_holder_share` in Aladdin's `reuse-parts/backend/app/engine/metrics.py`. Added here:
 the count is brought to the day of publication first, or a split between the two days would make an ordinary
-bank look like a savings bank.
+bank look like a savings bank; coarse earnings per share show no part; and a part under 5% is no longer taken
+for an ordinary bank.
 """
 
 from __future__ import annotations
@@ -64,7 +65,7 @@ def _precise_enough(per_share: PrintedLine) -> bool:
         exponent = per_share.value.normalize(_CONTEXT).as_tuple().exponent
         places = -exponent if isinstance(exponent, int) else 0
     half = Decimal(5).scaleb(-places - 1, _CONTEXT)
-    return half <= _CONTEXT.multiply(t.SHARE_COUNT_SLACK, abs(per_share.value))
+    return half <= _CONTEXT.multiply(t.SHARE_COUNT_SLACK, per_share.value.copy_abs())
 
 
 def _positive(line: Line | None) -> Decimal | None:

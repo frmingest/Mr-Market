@@ -1,6 +1,6 @@
 """Every sentence that says why a company has no worth range, in one place (S503 plan, "Logic and files").
 
-Counts and dates only: no name, no amount. Frozen with `worth_v1.py`, as one rule version.
+Counts and dates only: no name, no amount. Words are never frozen (constitution rule 3).
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ NO_SHARES = "no share count"
 EQUITY_UNKNOWN = "its equity per share is not known"
 NO_EQUITY = "its equity is zero or below"
 RETURN_TOO_LOW = "its return on equity is too low to judge"
-PART_UNKNOWN = "no earnings per share, so its holders' part of the profit is not known"
+PART_UNKNOWN = "its holders' part of the profit is not known"
 PART_TOO_SMALL = "its holders own under 5% of the profit"
 
 
