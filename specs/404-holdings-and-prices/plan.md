@@ -48,7 +48,7 @@ Migration `backend/alembic/versions/0004_holdings_import.py` (revises 0003), up/
 |---|---|---|---|---|
 | `POST /api/holdings/file` | raw bytes, `application/octet-stream`, at most 1,048,576; query `confirm=true` when a snapshot exists (read stops at cap plus one) | 200 `{"outcome": "stored", "holdings_read", "zero_skipped", "taken_at"}`; 200 `{"outcome": "same_file", "last_upload"}` (SHA-256 of raw bytes equals the newest snapshot's) | 401 (S901); 409 `sample_mode`, `confirm_needed`; 413 `too_big`; 415; 422 `{"error", "rows", "field"?}`: `empty`, `unknown_layout`, `missing_field`, `not_a_number`, `dot_in_number`, `negative`, `repeated_ticker` (both rows), `all_zero`, `too_many_rows` | `require_owner`; route walk lists it closed |
 
-Order: sample mode, size, hash, confirm, parse, store; a refusal touches nothing. One log line per outcome: counts and error code only (AC9).
+Order: sample mode, size, hash, parse, confirm, store (a bad file is refused before any replace question); a refusal touches nothing. One log line per outcome: counts and error code only (AC9).
 
 ## Logic and files
 

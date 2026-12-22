@@ -174,10 +174,18 @@ def test_s404_ac2_quantity_only_file_never_kept(
     assert list(tmp_path.rglob("*")) == []
     cols = inspect(town.factory.kw["bind"]).get_columns("positions")
     assert {c["name"] for c in cols} == {"id", "snapshot_id", "company_id", "quantity"}
-    stored = repr(town.dump())
-    # cost, price, value and return cells of the made-up rows
+    # cost, price, value and return cells of the made-up rows. Only text and number cells are searched: a hash
+    # or a timestamp can hold "101" or "350" by chance.
+    cells = [
+        v
+        for rows in town.dump().values()
+        for row in rows
+        for v in row
+        if isinstance(v, (str, int, float, Decimal))
+        and not (isinstance(v, str) and len(v) == 64)
+    ]
     for never in ("99,5", "99.5", "101", "7777", "9999", "350", "Belåning"):
-        assert never not in stored, never
+        assert all(never not in str(v) for v in cells), never
     for secret in SECRETS:
         assert secret not in caplog.text, secret
 
@@ -348,6 +356,14 @@ def test_s404_ac6_replace_without_confirm_stores_nothing(town: Town) -> None:
         assert (r.status_code, r.json()) == (409, {"error": "confirm_needed"}), url
     assert town.dump() == before
     assert town.upload(FILE_B, CONFIRM).status_code == 200
+
+
+def test_s404_ac6_bad_file_is_refused_before_the_replace_question(town: Town) -> None:
+    town.upload(FILE_A)
+    before = town.dump()
+    r = town.upload(blob([PIP, line("Demo One AS", "71x5", "NO0000000022")]), URL)
+    assert (r.status_code, r.json()["error"]) == (422, "not_a_number")
+    assert town.dump() == before
 
 
 # S404-AC16 --------------------------------------------------------------------------------

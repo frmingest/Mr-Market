@@ -1,7 +1,7 @@
 """`POST /api/holdings/file`: the broker file in, towers out (S404-T5, plan "API contracts").
 
 The body is the raw file, read into memory and never written anywhere; only its SHA-256 is kept. Order: sample
-mode, content type, size, hash, confirm, parse, store; a refusal touches nothing. Replacing a snapshot needs
+mode, content type, size, hash, parse, confirm, store; a refusal touches nothing. Replacing a snapshot needs
 `confirm=true`. One log line per outcome: counts, outcome and error type only, never a name, ISIN, quantity or
 hash (S404-AC9). A failure is caught here, so no traceback (which would carry the row values) is ever logged.
 """
@@ -74,18 +74,20 @@ def _take(
     if newest is not None and newest[0] == file_hash:
         log.info("holdings upload: same_file")
         return _answer(200, {"outcome": "same_file", "last_upload": newest[1]})
-    if newest is not None and not confirmed:
-        return _refuse(409, "confirm_needed")
+    # Parse before asking to replace: a bad file is refused at once, never after a "Replace your towers?" press.
     parsed = parse_holdings(data)
     if isinstance(parsed, Refusal):
         more: dict[str, object] = {"rows": list(parsed.rows)}
         if parsed.field is not None:
             more["field"] = parsed.field
         return _refuse(422, parsed.error, **more)
+    if newest is not None and not confirmed:
+        return _refuse(409, "confirm_needed")
     # The broker's layout has no cash line, so cash and its currency stay unknown.
     count = store_holdings(session, parsed.rows, None, file_hash, now)
     stored = _newest(session)
-    assert stored is not None
+    if stored is None:  # the store just wrote one; never claim a time it did not keep
+        raise RuntimeError("snapshot_missing")
     session.commit()
     log.info(
         "holdings upload: stored holdings=%d zero_skipped=%d",
