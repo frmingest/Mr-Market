@@ -13,18 +13,18 @@ One answer holds every tower's wall, size and mood; unknowns are fog. S402's sam
 
 ## User stories
 
-- **S401-US1.** As the owner, I want the world in one answer, so that it is never half shown.
-- **S401-US2.** As a 3D developer, I want one fixed answer shape, so that I draw without guessing.
-- **S401-US3.** As the owner, I want unknown facts as fog with a reason, so that nothing invented looks real.
-- **S401-US4.** As a reviewer, I want proof the world calls nothing outside, so that it spends no quota.
-- **S401-US5.** As the owner, I want one written rule per wall and size, so that I see why.
+- **S401-US1.** As the owner, I want the world in one answer, never half shown.
+- **S401-US2.** As a 3D developer, I want one fixed answer shape, to draw without guessing.
+- **S401-US3.** As the owner, I want unknown facts as fog with a reason, so nothing invented looks real.
+- **S401-US4.** As a reviewer, I want proof the world calls nothing outside.
+- **S401-US5.** As the owner, I want one written rule per wall and size, to see why.
 
-## Wall and size rules (v1)
+## Wall and size rules
 
-Aladdin's tested rules as v1, with a provenance line (rules 3, 9). Each wall's reason line gives the deciding number and edge ("net debt is 1.8x EBITDA (brick: up to 2.5x)" for Pip's Lemonade) or what is missing. A figure that would round onto an edge it is not on shows three decimals, or more until it differs (net debt to EBITDA, cover, equity to assets).
+Aladdin's tested rules, with provenance (rules 3, 9). Each wall's reason gives the deciding number and edge ("net debt is 1.8x EBITDA (brick: up to 2.5x)") or what is missing. A figure that would round onto an edge it is not on shows three decimals, or more until it differs (net debt to EBITDA, cover, equity to assets).
 
-- **Walls.** Funds (no balance sheet): not applicable. The stored sector picks the ladder; none stored: unsurveyed, "sector not stored". Others (latest filed statement): net debt below zero basalt; zero basalt, "cash covers all debt"; net debt to EBITDA up to 1x granite, 2.5x brick, 4x timber, above (or EBITDA zero or below) rotted. Interest cover under 3x, negative too, drops a tier, never below rotted; basalt never drops. No drop with "no interest paid" or "cover not stored". Banks and insurers: equity to assets 10% or more granite, 7% brick, 5% timber, below rotted; negative equity rotted. Unsurveyed: a needed input missing, bank assets zero or below, or paired figures in two currencies.
-- **Size.** One tower per company, its positions summed. In order: (1) priced: price and quantity above zero, price within S501's age limit; (2) two price currencies among these: every size unknown ("exchange rates come later"); (3) a price not in its statement's currency: that position unpriced (a fund skips this; another company with no statement is unpriced); (4) under half the companies priced ("too few prices") or a zero priced total: every size unknown; (5) else share (D-021) is its value over the total of priced companies, an exact fraction: 0.15 or more great, 0.07 medium, 0.03 small, below tiny. A company with any unpriced position is unpriced: unknown with a reason, never tiny; the note counts them, naming stale.
+- **Walls.** Funds (no balance sheet): not applicable. The stored sector picks the ladder; none stored: unsurveyed, "sector not stored". Others (latest filed statement): net debt below zero basalt; zero basalt, "cash covers all debt"; net debt to EBITDA up to 1x granite, 2.5x brick, 4x timber, above (or EBITDA zero or below) rotted. Interest cover under 3x (negative too) drops a tier, never below rotted; basalt never drops. No drop with "no interest paid" or "cover not stored". Banks and insurers: equity to assets 10% or more granite, 7% brick, 5% timber, below rotted; negative equity rotted. Unsurveyed: a needed input missing, bank assets zero or below, or paired figures in two currencies.
+- **Size (v2).** One tower per company, positions summed. In order: (1) priced: price and quantity above zero, price within S501's age limit; (2) with two or more price currencies, a price not in NOK is converted by its pair's newest rate dated today or earlier, at most 5 days old, else unpriced ("no exchange rate for USD"; counts in step 3); (3) under half the companies priced ("too few prices") or a zero priced total: every size unknown; (4) else share (D-021) is its value (NOK when converted) over the priced total, exact: 0.15 or more great, 0.07 medium, 0.03 small, below tiny. A company with any unpriced position is unpriced: unknown with a reason, never tiny; the note counts them, naming stale.
 
 ## Acceptance criteria
 
@@ -60,7 +60,7 @@ Aladdin's tested rules as v1, with a provenance line (rules 3, 9). Each wall's r
 
 - **Given** the test town (30 towers); an outside call fails the test
 - **When** the state is requested
-- **Then** it answers; no world-table write (S901's session bookkeeping excluded); 15 queries or fewer; 150 KB gzipped or less (architecture targets)
+- **Then** it answers; no world-table write (S901's session bookkeeping excluded); 15 queries or fewer; 150 KB gzipped or less
 - Checked by: API, a CI gate.
 
 ### S401-AC6 (US1): quick repeat
@@ -95,7 +95,7 @@ Aladdin's tested rules as v1, with a provenance line (rules 3, 9). Each wall's r
 
 - **Given** the test town on the test stack
 - **When** at least 100 requests are timed
-- **Then** p95 is 300 ms or less, logged in evidence.md; by hand until S601's nightly job; not a PR gate
+- **Then** p95 is 300 ms or less, logged in evidence.md; by hand until S601's nightly job
 - Who looks: Faiz at look-and-judge.
 
 ### S401-AC11 (US5): wall rule
@@ -105,11 +105,13 @@ Aladdin's tested rules as v1, with a provenance line (rules 3, 9). Each wall's r
 - **Then** each wall and reason line is as the wall rule says
 - Checked by: unit.
 
-### S401-AC12 (US5): size rule
+### S401-AC12 (US5): retired in rev 3, replaced by AC13
 
-- **Given** shares of 0.15, 0.149, 0.07, 0.03 and 0.029; one of five unpriced, one stale; a two-position company; zero price, quantity or total; three USD prices and one EUR price, USD statement; two of four companies priced; two of five; price and statement currencies differing
+### S401-AC13 (US5): size rule with exchange rates
+
+- **Given** each step and share edge; NOK and USD companies, statements in any currency or none; a USD rate 5 or 6 days old, or none; 1 NOK, 2 USD, no rate; a v1 frame
 - **When** the size rule runs
-- **Then** great, medium, medium, small, tiny; one tower for the two positions; EUR case: "exchange rates come later"; two of four sized; two of five "too few prices"; the rest as the size rule says; shares are exact fractions
+- **Then** as the size rule says, shares exact; 6 days or none: unknown, "no exchange rate for USD"; 1 of 3: "too few prices"; v1 frames resolve by v1
 - Checked by: unit.
 
 ## States that are easy to forget
@@ -117,7 +119,7 @@ Aladdin's tested rules as v1, with a provenance line (rules 3, 9). Each wall's r
 | State | Covered by |
 |---|---|
 | Empty | AC8 |
-| Unknown data | AC3, AC7, AC11, AC12 |
+| Unknown data | AC3, AC7, AC11, AC13 |
 | Error or offline | AC7 (as-of); last world: S301 |
 | First and return visit | AC6, AC9 |
 | Phone, portrait | payload, AC5 |
@@ -126,9 +128,9 @@ Aladdin's tested rules as v1, with a provenance line (rules 3, 9). Each wall's r
 ## Constraints
 
 - Judgement in backend code only; reads never fetch; no LLM.
-- Tests use made-up data; the test town is S402's companies as stored rows, sample mode off.
-- openapi-typescript: dev only, sends nothing, licence checked by the Compliance and Security Officer before the PR.
-- Needs S901 (session), S501 (moods, price age) and S601 (CI contract layer, nightly job).
+- Tests use made-up data: the test town is S402's companies as stored rows, sample mode off.
+- openapi-typescript: dev only, sends nothing, licence checked.
+- Needs S901, S501 and S601.
 
 ## Checks every spec answers
 
@@ -136,12 +138,12 @@ Aladdin's tested rules as v1, with a provenance line (rules 3, 9). Each wall's r
 |---|---|
 | **Nudge check** | No: stored facts; no alert or visit count. Owner's-mind test: pass |
 | **Data check** | Stored facts only; nothing sent; no new runtime vendor |
-| **Truth check** | Yes: AC3, AC4, AC7, AC11, AC12 |
+| **Truth check** | Yes: AC3, AC4, AC7, AC11, AC13 |
 | **Name check** | No new names |
 
 ## Out of scope
 
-- Loading real positions, prices and statements.
+- Loading filed statements.
 - Damped size (moves only 0.01 past an edge): later, before real-price size.
 - The Brain and moat (fog, R11), standing (D-012), the vault (D-001).
 - Today's watch: the later journal spec.
@@ -153,11 +155,12 @@ Aladdin's tested rules as v1, with a provenance line (rules 3, 9). Each wall's r
 | 1 | 2026-12-06 | Wall and size rules? | "Reuse Aladdin's tested rules as v1" | Faiz | AC11, AC12 |
 | 2 | 2026-12-06 | 300 ms? | Proposed target, measured nightly, not a PR gate | Faiz | AC10 |
 | 3 | 2026-12-06 | Budgets in sample mode? | Test town | spec-writer | AC5 |
-| 4 | 2026-12-06 | Plan-gate findings | As the rules read; "holdings" means companies; the priced total counts priced companies only | main session (Faiz's delegation) | AC1, AC4, AC5, AC9, AC11, AC12 |
+| 4 | 2026-12-06 | Plan-gate findings | As the rules read; "holdings" means companies; the priced total counts priced companies only | main session, for Faiz | AC1, AC4, AC5, AC9, AC11, AC12 |
 
 ## Revisions
 
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
-| 1 | 2026-12-03 | First version, split at Clarify; plan-gate revisions | AC1 to AC12 (rest to S402); AC1, 4 to 7, 9, 11, 12 revised | the spec PR |
-| 2 | 2026-12-10 | References to retired S501 criteria point at live ones (AC4: practice yard is S102) | none | the S501 spec PR |
+| 1 | 2026-12-03 | First version; plan-gate revisions | AC1 to AC12 (rest to S402); AC1, 4 to 7, 9, 11, 12 revised | the spec PR |
+| 2 | 2026-12-10 | S501 references point at live criteria (AC4: S102) | none | the S501 spec PR |
+| 3 | 2026-12-18 | FX in size step 2; wording cut. S405-T4 dropped the statement-currency step from size v2: no statements in real mode before S407; conversion makes it unneeded | AC12 retired, AC13 added | the S405-T4 PR |

@@ -13,9 +13,9 @@ from decimal import Decimal
 
 from app.engine.instrument_types import INSTRUMENT_TYPES, STOCK
 from app.engine.tables import mood_v1 as mood_table
-from app.engine.tables import world_rules_v1
+from app.engine.tables import world_rules_v2
 from app.engine.world_rules.mood_v1 import MoodInputs, PriceInput, RangeInput, mood_for
-from app.engine.world_rules.size_v1 import (
+from app.engine.world_rules.size_v2 import (
     CompanyInput,
     PositionInput,
     SizeResult,
@@ -23,6 +23,7 @@ from app.engine.world_rules.size_v1 import (
     size_companies,
 )
 from app.engine.world_rules.wall_v1 import Figure, WallInputs, WallResult, wall_for
+from app.facts.market.fx_pick import pick_rate
 from app.schemas.world_v1 import (
     Fact,
     MoneyFact,
@@ -38,7 +39,7 @@ from app.world.sample_town import CompanyIn, MoneyIn, StatementIn
 
 FUTURE_PRICE = "price date is after the as-of day"
 EMPTY_NOTE = "No holdings are stored yet, so there are no towers."
-WORLD_RULES = world_rules_v1.__name__.rsplit(".", maxsplit=1)[-1]
+WORLD_RULES = world_rules_v2.__name__.rsplit(".", maxsplit=1)[-1]
 
 
 def _text(value: Decimal) -> str:
@@ -83,7 +84,6 @@ def _size_input(company: CompanyIn, judged_on: date) -> CompanyInput:
     return CompanyInput(
         company_id=company.id,
         is_fund=kind in INSTRUMENT_TYPES and kind != STOCK,
-        statement_currency=company.statement.currency if company.statement else None,
         positions=(PositionInput(pos.quantity, pos.price, pos.currency, age),),
     )
 
@@ -237,13 +237,29 @@ def _newest(towers: list[Tower]) -> date | None:
     return max(dates) if dates else None
 
 
+def _rates(inputs: WorldInputs, companies: tuple[CompanyIn, ...]) -> dict[str, Decimal]:
+    """NOK per one unit, for each price currency held: the newest rate dated today or earlier, at most 5 days old."""
+    out: dict[str, Decimal] = {}
+    for code in {c.position.currency.upper() for c in companies}:
+        if code == world_rules_v2.OWNER_CURRENCY:
+            continue
+        rate = pick_rate(
+            inputs.fx_rates, (code, world_rules_v2.OWNER_CURRENCY), inputs.judged_on
+        )
+        if rate is not None:
+            out[code] = rate
+    return out
+
+
 def build_world(
     inputs: WorldInputs, *, max_age_days: int = mood_table.PRICE_AGE_LIMIT_DAYS
 ) -> WorldStateV1:
     """Assemble places, towers and the note. `max_age_days` is S501's price-age limit."""
     companies = inputs.companies
     sizes = size_companies(
-        [_size_input(c, inputs.judged_on) for c in companies], max_age_days
+        [_size_input(c, inputs.judged_on) for c in companies],
+        max_age_days,
+        _rates(inputs, companies),
     )
     towers = [
         _tower(c, sizes, inputs.source, inputs.judged_on, max_age_days)

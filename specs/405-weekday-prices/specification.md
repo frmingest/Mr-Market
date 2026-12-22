@@ -94,7 +94,7 @@ Owner currency: NOK (log 1). Price day: the Oslo run date. Trading date: the sou
 
 ### S405-AC11 [manual] (US1, US2): the first real week
 
-- **Given** the live app after S404-AC10
+- **Given** the live app after S404-AC17
 - **When** Faiz checks the town after a weekday run
 - **Then** every tower Masked or Asleep with a reason; prices show trading dates; a line in `evidence.md`
 - Who looks: Faiz at look-and-judge
@@ -106,11 +106,11 @@ Owner currency: NOK (log 1). Price day: the Oslo run date. Trading date: the sou
 - **Then** DEMO-3 is dated 2027-01-11, PIP 2027-01-12
 - Checked by: integration (fake source)
 
-### S405-AC13 (US1): sizes across two currencies
+### S405-AC16 (US1): sizes across two currencies
 
 - **Given** PIP priced in NOK, DEMO-3 in USD; the newest USD to NOK rate dated on or before today is 5, then 6, whole calendar days old; then none
 - **When** the world answer is read
-- **Then** 5 days: both sized from NOK values (S401 revised). 6 or none: DEMO-3's size unknown, "No exchange rate for USD", unpriced for its own size only; PIP keeps its size; the town-wide "too few prices" rule follows S401 as revised (plan defines it). S401's statement-currency check uses the price currency before conversion
+- **Then** 5 days: both sized from NOK values (S401 revised). 6 or none: DEMO-3's size unknown, "no exchange rate for USD", unpriced for its own size only; PIP keeps its size; the town-wide "too few prices" rule follows S401 as revised (plan defines it).
 - Checked by: API
 
 ### S405-AC14 (US1): one retry
@@ -124,24 +124,24 @@ Owner currency: NOK (log 1). Price day: the Oslo run date. Trading date: the sou
 
 - **Given** a NOK-per-USD rate of 10.9; in turn NaN, infinity, 0, -1, 0.9
 - **When** the job runs
-- **Then** 10.9 stored as the exact decimal shown, never float-rounded; the others refused, treated as missing (AC13), counted
+- **Then** 10.9 stored as the exact decimal shown, never float-rounded; the others refused, treated as missing (AC16), counted
 - Checked by: unit
 
 ## States that are easy to forget
 
 | State | Covered by |
 |---|---|
-| Empty (no price yet) | S404-AC7 |
-| Unknown, error, offline | AC4 to AC7, AC13, AC15 |
+| Empty (no price yet) | S404-AC16 |
+| Unknown, error, offline | AC4 to AC7, AC15, AC16 |
 | Weekend, holiday | AC2, AC3; a gap over 5 days: stale, Asleep (AC4) |
-| First and return visit | S404-AC7; AC11 |
+| First and return visit | S404-AC16; AC11 |
 | Phone, motion, screen reader | not applicable: no new screen |
 
 ## Constraints
 
 - Rules 1, 2, 7, 8, 9; ET-3, ET-4, ET-7, ET-8, ET-10, ET-13.
 - Needs S404, S401, S501. The job ends before S403's 21:00 UTC frame.
-- S401 rev 3 lands in S405-T4: its two-currency-unknown criterion retired, a new one added (AC13). This PR changes no S401 file.
+- S401 rev 3 lands in S405-T4: S401-AC12 retired, S401-AC13 added.
 
 ## Checks every spec answers
 
@@ -164,10 +164,12 @@ Owner currency: NOK (log 1). Price day: the Oslo run date. Trading date: the sou
 | 2 | 2026-12-18 | Run time, with US markets open at 18:30? | Recommended: keep; a US price is the prior session's close | open: Faiz (spec PR) | AC2, AC12 |
 | 3 | 2026-12-18 | Sizes across two currencies? | Recommended: convert with stored FX; no rate, size unknown | open: Faiz (spec PR) | AC13 |
 | 4 | 2026-12-18 | Unknown ticker, rerun keys, retry? | One empty symbol: unknown; whole call fails: outage. Keys as AC1. Once at 19:30 | sources | AC1, AC4, AC5, AC14 |
-| 5 | 2026-12-18 | Rate age and checks; register timing; long holiday? | S501's 5 days, own size only, finite, NOK per USD at least 1, currency checked before conversion; S405-T2; Asleep | plan gate | AC10, AC13, AC15, states |
+| 5 | 2026-12-18 | Rate age and checks; register timing; long holiday? | S501's 5 days, own size only, finite, NOK per USD at least 1; S405-T2; Asleep | plan gate | AC10, AC13, AC15, states |
+| 6 | 2026-12-20 | One price currency (COIN town, USD-only)? | Shares are ratios: one currency, no rate; two or more, convert to NOK, no rate unpriced | main session, for Faiz | AC13 |
 
 ## Revisions
 
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-18 | First version, Clarify and plan-gate answers | Added AC1 to AC15 | the spec PR |
+| 2 | 2026-12-22 | Size v2 drops the statement-currency step (no statements before S407) | AC13 retired; added AC16 | the S405-T4 PR |

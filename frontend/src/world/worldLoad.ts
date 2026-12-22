@@ -1,4 +1,4 @@
-// Loading the world answer once (S302-AC6, plan decision 6). Pure apart from the fetch and timer it is given.
+// Loading the world answer (S302-AC6, plan decision 6; again after a stored upload, S404). Pure apart from the fetch and timer it is given.
 // Pending first; a failure or a 10 s timeout retries once, then failed. A 401 is signed out: the caller reloads,
 // and the server sends the sign-in page. Nothing is stored or cached, so no older answer is ever drawn.
 import type { WorldFetch, WorldState } from "../api/world";
@@ -44,4 +44,30 @@ export async function loadWorld(deps: LoadDeps, timeoutMs: number = TIMEOUT_MS):
     if (r.kind === "signedOut") return { kind: "signedOut" };
   }
   return { kind: "failed" };
+}
+
+export interface WorldSource {
+  /** Asks for the world answer: once on open, and again after a stored upload (S404-AC1, AC6). */
+  refresh(): void;
+  stop(): void;
+}
+
+/**
+ * Hands each answer to `onLoad`, never "pending": the town on screen stays until the new answer is in. Only the newest
+ * ask is delivered, so a slow older answer never draws over a newer one.
+ */
+export function worldSource(deps: LoadDeps, onLoad: (load: WorldLoad) => void): WorldSource {
+  let asked = 0;
+  let stopped = false;
+  return {
+    refresh() {
+      const mine = ++asked;
+      void loadWorld(deps).then((r) => {
+        if (!stopped && mine === asked) onLoad(r);
+      });
+    },
+    stop() {
+      stopped = true;
+    },
+  };
 }

@@ -87,7 +87,7 @@ export default function WorldPage() {
   const [open, setOpen] = useState<View>("yard");
   const toggle = useCallback(() => setOpen(nextView), []);
   const forced = view === "world" && armed && open === "yard" && shared.failStart;
-  const load = useWorld();
+  const { load, refetch } = useWorld();
   const town = useMemo(() => townView(load), [load]);
   const plainTown = useMemo(() => townPlain(load), [load]);
   // The newcomer's guide (S201): the town's state and what the figure stands next to, by S302's one reach.
@@ -233,7 +233,7 @@ export default function WorldPage() {
       {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} fourDays={town.practice} /> : yard}
       {view === "world" ? <GuideLine town={guideSees} nearNow={nearNow} watchNear={watchNear} plainOpen={open === "plain"} /> : null}
       {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} /> : null}
-      {view === "world" ? <UploadHoldings show={showUpload({ kind: load.kind, mode: load.kind === "ready" ? load.world.mode : undefined })} /> : null}
+      {view === "world" ? <UploadHoldings show={showUpload({ kind: load.kind, mode: load.kind === "ready" ? load.world.mode : undefined })} onStored={refetch} /> : null}
       <PracticeBadge show={town.practice} />
       <DevOverlay read={readStats} plain={view === "plain" || open === "plain"} />
       <LiveName name={yardWords.name} />

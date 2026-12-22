@@ -24,7 +24,7 @@ Template files I own: `template/docs/test-strategy.md` and `template/dot-github/
 
 1. Mr Market tests the world's **rules** without a browser, and uses the browser only to prove each place opens, stays clean and keeps its tap count.
 2. Every acceptance criterion gets an ID (`S003-AC2`). Test names start with it. A one-second CI check fails when a finished task or spec has a criterion with no test.
-3. The pull-request run finishes in **under 10 minutes**: six browser shards, a built bundle instead of the dev server, and long playthroughs moved to a nightly run.
+3. The pull-request run finishes in **under 10 minutes**: eight browser shards, a built bundle instead of the dev server, and long playthroughs moved to a nightly run.
 4. Numbers a person must see (draw calls, taps, slowest tests) go into the **run summary** on every run, and draw calls **gate** once calibrated.
 5. Biggest change from Aladdin: from "add a test, raise the timeout" to **spec-driven tests with budgets**. Aladdin's one E2E job grew to 14 to 21 minutes and twice ran out of time in one day.
 
@@ -149,7 +149,7 @@ Effort: S under 2 hours, M half a day, L more.
 ## 4. Target design for Mr Market
 
 **The pyramid with budgets** (full table in `template/docs/test-strategy.md`, section 2). L0 static and L1 pure logic
-carry about 80 % of the tests and finish in under 2 minutes. L4 scene and L5 journeys run in six Playwright shards of
+carry about 80 % of the tests and finish in under 2 minutes. L4 scene and L5 journeys run in eight Playwright shards of
 under 8 minutes. L6 nightly holds `@slow` playthroughs and screenshots. L8 is people: real GPU, real phone, playtest.
 
 **What a 3D game needs that a page app does not:**
@@ -177,7 +177,7 @@ count as a test. pytest names use underscores (`test_s003_ac2_...`) and still ma
 
 **CI** (`template/dot-github/workflows/ci.yml`), job names as the Actions page shows them: *Specs and hygiene* (AC check,
 words lint, asset gate, frozen files, hook tests), *Backend*, *Migrations*, *Frontend* (also the test-hook grep and the
-bundle scan), six *E2E shard* jobs, *E2E report*, *Secret scan*, *Dependencies* (audit, licences, register), *PR check*
+bundle scan), eight *E2E shard* jobs, *E2E report*, *Secret scan*, *Dependencies* (audit, licences, register), *PR check*
 (PR runs only), one required check **CI passed**, and a *Nightly* job. Round 2 closed the compliance gaps; see
 `workroom/reviews/06-quality.md`.
 

@@ -201,7 +201,7 @@ def test_s404_ac6_failure_keeps_old_snapshot(s: Session) -> None:
     assert len(s.scalars(select(PositionSnapshot)).all()) == 1
 
 
-def test_s404_ac7_unknown_instrument_type_world_is_unsurveyed(s: Session) -> None:
+def test_s404_ac16_unknown_instrument_type_world_is_unsurveyed(s: Session) -> None:
     """T1 note: a NULL type reaches the world build and stays unknown, never 'stock'."""
     store_holdings(s, [row("PIP")], None, "h1", T1)
     world = build_world(gather_inputs(s, date(2026, 12, 3)))

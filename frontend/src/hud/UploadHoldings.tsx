@@ -1,10 +1,10 @@
 // "Upload your holdings file" in the owner menu (S404-T3, AC13): tap 1 the menu, tap 2 the item, which opens the system
 // file picker. DOM only: no draw call, no 3D. It only draws what uploadLogic returns; nothing here counts or judges.
 // Hidden unless the real town is loaded (signed out never reaches this page; sample mode takes no upload).
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { sendFile } from "../api/holdingsFile";
 import { uploadWords } from "../data/words/upload";
-import { answerLine, askConfirm, type UploadAnswer } from "./uploadLogic";
+import { answerLine, askConfirm, escKeeps, redrawsTown, type UploadAnswer } from "./uploadLogic";
 import "./hud.css";
 
 export function UploadHoldings({ show, initiallyOpen = false, onStored }: { show: boolean; initiallyOpen?: boolean; onStored?: () => void }) {
@@ -18,9 +18,24 @@ export function UploadHoldings({ show, initiallyOpen = false, onStored }: { show
   useEffect(() => {
     if (pending) question.current?.focus();
   }, [pending]);
+  // The Menu button is never disabled or removed here, so focus goes back to it and never drops to <body>.
+  const menu = useRef<HTMLButtonElement>(null);
+  const keep = useCallback(() => {
+    menu.current?.focus();
+    setPending(null);
+  }, []);
+  const asking = open && pending !== null;
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (escKeeps(e.key, asking)) keep();
+    };
+    window.addEventListener("keydown", down);
+    return () => window.removeEventListener("keydown", down);
+  }, [asking, keep]);
   if (!show) return null;
 
   const send = async (file: File, confirm: boolean) => {
+    menu.current?.focus(); // the item is disabled while the file is read, and the question closes
     setBusy(true);
     setLine(uploadWords.reading);
     const a: UploadAnswer = await sendFile(file, confirm);
@@ -36,12 +51,12 @@ export function UploadHoldings({ show, initiallyOpen = false, onStored }: { show
     }
     setPending(null);
     setLine(answerLine(a));
-    if (a.kind === "stored") onStored?.();
+    if (redrawsTown(a)) onStored?.();
   };
 
   return (
     <div className="upload-menu" data-testid="upload-menu">
-      <button type="button" className="upload-menu-button" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <button ref={menu} type="button" className="upload-menu-button" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         {uploadWords.menu}
       </button>
       {open ? (
@@ -63,10 +78,13 @@ export function UploadHoldings({ show, initiallyOpen = false, onStored }: { show
           {pending ? (
             <div ref={question} role="alertdialog" tabIndex={-1} aria-label={uploadWords.replaceAsk}>
               <p>{uploadWords.replaceAsk}</p>
-              <button type="button" onClick={() => void send(pending, true)}>
+              <button type="button" onClick={() => {
+                  setPending(null);
+                  void send(pending, true);
+                }}>
                 {uploadWords.replaceYes}
               </button>
-              <button type="button" onClick={() => setPending(null)}>
+              <button type="button" onClick={keep}>
                 {uploadWords.replaceNo}
               </button>
             </div>
