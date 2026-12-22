@@ -6,7 +6,7 @@ import logging
 import sys
 from datetime import UTC, datetime
 
-JOBS = ("world-frame",)
+JOBS = ("world-frame", "prices-daily")
 
 log = logging.getLogger("app.jobs")
 
@@ -18,9 +18,10 @@ def main(argv: list[str]) -> int:
         return 2
     from app.config import database
     from app.config.auth_settings import AuthSettings
-    from app.jobs import world_frame
+    from app.jobs import prices_daily, world_frame
 
-    return world_frame.run(database.SessionLocal, datetime.now(UTC), AuthSettings())
+    job = prices_daily if argv[0] == "prices-daily" else world_frame
+    return job.run(database.SessionLocal, datetime.now(UTC), AuthSettings())
 
 
 if __name__ == "__main__":
