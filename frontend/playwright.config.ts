@@ -46,7 +46,9 @@ export default defineConfig({
   use: {
     ...devices["Desktop Chrome"],
     viewport: { width: 1440, height: 900 },
-    trace: "retain-on-failure",
+    // In CI only the retry of a failed test is traced. "retain-on-failure" records every test and throws the passing ones
+    // away; that recording made the slowest 3D tests take nearly twice as long, and one shard reached its 8-minute step.
+    trace: CI ? "on-first-retry" : "retain-on-failure",
     screenshot: "only-on-failure",
     timezoneId: "Europe/Oslo",
     locale: "en-GB",

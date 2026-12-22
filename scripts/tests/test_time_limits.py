@@ -63,6 +63,12 @@ class TimeLimits(unittest.TestCase):
         config = read("frontend/playwright.config.ts")
         self.assertRegex(config, r'name: "journeys",[^\n]*timeout: 90_000')
 
+    def test_s601_ac5_ci_records_no_trace_of_a_first_try(self) -> None:
+        # Recording every test made the slowest ones take nearly twice as long, which pushed a shard to its 8-minute step.
+        config = read("frontend/playwright.config.ts")
+        self.assertIn('trace: CI ? "on-first-retry" : "retain-on-failure"', config)
+        self.assertIn("retries: CI ? 1 : 0", config)  # without a retry nothing would be traced
+
 
 if __name__ == "__main__":
     unittest.main()
