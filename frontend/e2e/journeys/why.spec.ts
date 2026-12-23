@@ -78,6 +78,9 @@ test("S104-AC1, S104-AC2, S104-AC7, S104-AC8, S104-AC10: write, fail, close, com
   const town = await realTown(page);
   await knock(page);
 
+  const flags = () => page.evaluate(() => (window as unknown as { __mm: { whyMarks: () => { poles: number; flags: number } | null } }).__mm.whyMarks());
+  expect(await flags()).toEqual({ poles: placed.length, flags: 0 });
+
   // AC1: no why yet. AC10: the form is a named dialog and focus starts on its heading.
   await expect(page.getByTestId("tower-card-why")).toHaveText(W.none);
   const tapsBefore = taps.count;
@@ -123,6 +126,7 @@ test("S104-AC1, S104-AC2, S104-AC7, S104-AC8, S104-AC10: write, fail, close, com
   await down(page, true);
   await form(page).getByRole("button", { name: W.pin }).click();
   await expect(page.getByTestId("why-form-status")).toHaveText(W.notSaved);
+  expect(await flags(), "no flag goes up for a failed save").toEqual({ poles: placed.length, flags: 0 });
   await expect(whyBox(page)).toHaveValue(MARKUP);
   await page.keyboard.press("Escape");
   await expect(form(page)).toHaveCount(0);
@@ -143,6 +147,8 @@ test("S104-AC1, S104-AC2, S104-AC7, S104-AC8, S104-AC10: write, fail, close, com
   await expect(page.getByTestId("tower-card-why").locator("b")).toHaveCount(0);
   await expect(card(page).getByRole("button", { name: W.openAgain })).toBeFocused();
   expect(town.sent).toEqual([{ company, why: MARKUP, wrong_if: `${W.ready.earns} Quokka.` }]);
+
+  await expect.poll(flags, { message: "the flag goes up without a reload" }).toEqual({ poles: placed.length, flags: 1 });
 
   // AC5's browser half: a new why starts from empty boxes.
   await card(page).getByRole("button", { name: W.openAgain }).click();

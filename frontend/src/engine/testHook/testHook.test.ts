@@ -32,10 +32,10 @@ describe("testHook", () => {
     r = true;
     expect(h.ready).toBe(true);
   });
-  it("S301-AC8: the hook is frozen and refuses writes to all twelve keys (S302 adds towerCount, S303 models, S101 cart, S304 view, S105 card, S107 knocked, S311 height)", () => {
+  it("S301-AC8: the hook is frozen and refuses writes to all thirteen keys (S302 adds towerCount, S303 models, S101 cart, S304 view, S105 card, S107 knocked, S311 height, S104 whyMarks)", () => {
     const h = buildHook(src());
     expect(Object.isFrozen(h)).toBe(true);
-    expect(Object.keys(h).sort()).toEqual(["activeLoops", "card", "cart", "height", "knocked", "models", "place", "position", "ready", "stats", "towerCount", "view"]);
+    expect(Object.keys(h).sort()).toEqual(["activeLoops", "card", "cart", "height", "knocked", "models", "place", "position", "ready", "stats", "towerCount", "view", "whyMarks"]);
     for (const k of ["ready", "place", "stats", "position", "activeLoops", "towerCount", "models", "cart", "card", "view", "knocked", "height"]) {
       expect(() => {
         (h as unknown as Record<string, unknown>)[k] = 1;
