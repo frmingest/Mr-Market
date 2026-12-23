@@ -168,6 +168,14 @@ export default function WorldPage() {
       shared.stick.z = 0;
     }
   }, [card, fourDays, formFor]);
+  // S905: a panel from the Menu covers the yard; the stick hides under it too.
+  const [covered, setCovered] = useState(false);
+  useEffect(() => {
+    if (covered) {
+      shared.stick.x = 0;
+      shared.stick.z = 0;
+    }
+  }, [covered]);
   const plainCart = useMemo(() => cartPlain(slate), [slate]);
 
   useEffect(() => {
@@ -238,7 +246,7 @@ export default function WorldPage() {
       <KnockPlate name={nearTower ? nearTower.name : null} phone={tier === "phone"} cardOpen={card !== null} onKnock={knock} />
       <TowerCard card={card} onClose={closeCard} extra={cardExtra} why={cardWhy} onWhy={writeWhy} covered={fourDays || formFor !== null} />
       {fourDays ? <FourDaysPanel onClose={closeFourDays} /> : null}
-      {tier === "phone" && card === null && !fourDays && formFor === null ? <TouchStick wish={shared.stick} /> : null}
+      {tier === "phone" && card === null && !fourDays && formFor === null && !covered ? <TouchStick wish={shared.stick} /> : null}
     </main>
   );
 
@@ -248,7 +256,7 @@ export default function WorldPage() {
       {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} fourDays={town.practice} onWhy={openWhy} /> : yard}
       {view === "world" ? <GuideLine town={guideSees} nearNow={nearNow} watchNear={watchNear} plainOpen={open === "plain"} /> : null}
       {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} keysOff={formFor !== null} /> : null}
-      {view === "world" ? <UploadHoldings show={showUpload({ kind: load.kind, mode: load.kind === "ready" ? load.world.mode : undefined })} onStored={refetch} /> : null}
+      {view === "world" ? <UploadHoldings show={showUpload({ kind: load.kind, mode: load.kind === "ready" ? load.world.mode : undefined })} onStored={refetch} onCover={setCovered} /> : null}
       {formFor !== null ? (
         <WhyForm key={formFor.id} name={formFor.name} draft={draftOf(formFor.id)} onDraft={(d) => keepDraft(formFor.id, d)} save={save} onPin={(d) => void pin(formFor.id, d)} onClose={closeWhy} />
       ) : null}
