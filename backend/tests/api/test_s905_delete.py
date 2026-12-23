@@ -10,6 +10,7 @@ import pytest
 from sqlalchemy import event
 from sqlalchemy.orm import Session
 
+from app.api import holdings as holdings_api
 from app.records.my_data import store
 from app.records.my_data.kinds import KINDS
 from tests.my_data_helpers import MARK, URL, Town, fill, open_town
@@ -122,3 +123,20 @@ def test_s905_ac4_sign_in_records_are_never_deleted_here(town: Town) -> None:
     session: Session
     with town.factory() as session, pytest.raises(ValueError, match="sign-in"):
         store.delete_kinds(session, "mine", "sign_in")
+
+
+def test_s905_ac5_delete_and_upload_take_the_one_lock(
+    town: Town, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The lock itself needs Postgres (tests/postgres); here, that both ask for it before they touch a row."""
+    asked: list[str] = []
+    monkeypatch.setattr(store, "take_lock", lambda _: asked.append("delete"))
+    monkeypatch.setattr(holdings_api, "take_lock", lambda _: asked.append("upload"))
+    town.client.delete(CONFIRM)
+    assert asked == ["delete"]
+    town.client.post(
+        "/api/holdings/file",
+        content=b"x",
+        headers={"Content-Type": "application/octet-stream"},
+    )
+    assert asked == ["delete", "upload"]

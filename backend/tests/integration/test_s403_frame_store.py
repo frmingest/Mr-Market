@@ -120,19 +120,14 @@ def test_s403_ac15_no_update_or_delete_names_world_frames() -> None:
     assert hits == []
 
 
+_BY_TABLE = re.compile(r"\.delete\(\)|\bdelete\(\s*(table|t)\b|\bTRUNCATE\b")
+
+
 def test_s403_ac15_only_the_owners_full_delete_removes_a_frame() -> None:
     """A delete by table names no model, so the scan above cannot see it: it may live in one file, with one caller."""
     mine = APP / "records" / "my_data" / "store.py"
-    route = APP / "api" / "my_data.py"
     texts = {p: p.read_text(encoding="utf-8") for p in APP.rglob("*.py")}
-    assert [p for p, text in texts.items() if ".delete()" in text] == [mine]
-    callers = [
-        p
-        for p, text in texts.items()
-        if p != mine and re.search(r"my_data(\.store| import .*\bstore\b)", text)
-    ]
-    assert set(callers) == {
-        route,
-        APP / "api" / "holdings.py",
-    }  # holdings: the lock only
-    assert "delete_" not in texts[APP / "api" / "holdings.py"]
+    assert [p for p, text in texts.items() if _BY_TABLE.search(text)] == [mine]
+    names = re.compile(r"\b(delete_kinds|put_back)\b")
+    callers = [p for p, text in texts.items() if p != mine and names.search(text)]
+    assert callers == [APP / "api" / "my_data.py"]
