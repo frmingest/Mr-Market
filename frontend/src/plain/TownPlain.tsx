@@ -12,7 +12,7 @@ export interface TownPlainProps {
   readonly showEmpty: boolean;
 }
 
-export function TownPlain({ town, emptyLine, onWhy }: { town: TownPlainProps | null; emptyLine: string | null; onWhy?: (id: string, name: string) => void }) {
+export function TownPlain({ town, emptyLine, onWhy, onLookBack }: { town: TownPlainProps | null; emptyLine: string | null; onWhy?: (id: string, name: string) => void; onLookBack?: (id: string, name: string) => void }) {
   const v = town ?? { rows: [], line: null, whysLine: null, showEmpty: true };
   return (
     <>
@@ -25,6 +25,11 @@ export function TownPlain({ town, emptyLine, onWhy }: { town: TownPlainProps | n
               {r.why !== null ? (
                 <div className="plain-why">
                   <WhyLines why={r.why} />
+                  {r.why.lookBack !== undefined ? (
+                    <button type="button" aria-label={`${r.why.lookBack.button}: ${r.name}`} onClick={() => onLookBack?.(r.id, r.name)}>
+                      {r.why.lookBack.button}
+                    </button>
+                  ) : null}{" "}
                   {r.why.button !== null ? (
                     <button type="button" aria-label={`${r.why.button}: ${r.name}`} onClick={() => onWhy?.(r.id, r.name)}>
                       {r.why.button}

@@ -11,16 +11,18 @@ export function PlainPage({
   cart = null,
   fourDays = false,
   onWhy,
+  onLookBack,
 }: {
   placeId?: string;
   town?: TownPlainProps | null;
   cart?: CartPlainProps | null;
   fourDays?: boolean;
   onWhy?: (id: string, name: string) => void;
+  onLookBack?: (id: string, name: string) => void;
 }) {
   return (
     <main className="plain">
-      <YardPlain placeId={placeId} town={town} cart={cart} fourDays={fourDays} onWhy={onWhy} />
+      <YardPlain placeId={placeId} town={town} cart={cart} fourDays={fourDays} onWhy={onWhy} onLookBack={onLookBack} />
     </main>
   );
 }

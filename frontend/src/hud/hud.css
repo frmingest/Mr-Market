@@ -131,7 +131,8 @@ body:has(.guide-on) .four-days { top: calc(6.75rem + env(safe-area-inset-top, 0p
 .book-pages .knock-button { font-weight: 700; text-align: left; }
 .book-panel [role="status"]:empty { margin: 0; }
 .book-note { font-weight: 700; }
-.book-panel .book-note p:not(:empty) { margin: 0.5rem 0; }
+.look-back .four-days-answers .knock-button { text-align: left; }
+:is(.book-panel, .look-back) .book-note p:not(:empty) { margin: 0.5rem 0; }
 .book-note:has(.knock-button) { margin: 0 0 0.5rem; }
 /* The four days inside the Book: one frame, the Book's own; the Practice mark stands in it, not on the page behind. */
 .book-panel .four-days { border: 0; padding: 0; margin: 0; width: auto; }
