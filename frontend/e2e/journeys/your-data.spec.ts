@@ -128,7 +128,7 @@ test("S905-AC16: a lost bring back reads not known, and closing reloads", async 
   await page.goto("/");
   await openPanel(page);
   await page.getByTestId("your-data-input").setInputFiles(copyFile);
-  await expect(line(page)).toHaveText("Not known if your copy is back. Reload.");
+  await expect(line(page)).toHaveText("Not known if restored. Close to reload.");
   await expect(panel(page).getByRole("button")).toHaveText(["Close"]);
   const loaded = page.waitForEvent("load");
   await page.keyboard.press("Escape");

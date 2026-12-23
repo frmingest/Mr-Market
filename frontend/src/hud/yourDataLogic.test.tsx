@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { bringBack, saveCopy } from "../api/myData";
 import { yourDataWords as W } from "../data/words/yourData";
@@ -47,6 +47,8 @@ describe("saving a copy", () => {
     }
     expect(answerLine(parseSave(429, null, ""))).toBe("Too many tries. Wait an hour.");
     expect(parseSave(401, null, "").kind).toBe("signedOut");
+    expect(answerLine(parseSave(404, null, '{"error":"sample_mode"}'))).toBe(W.refused.practice);
+    expect(answerLine(parseSave(404, null, "Not Found"))).toBe(W.saveFailed);
     const lost = await saveCopy(down);
     expect(answerLine(lost)).toBe(W.saveLost);
   });
@@ -67,7 +69,7 @@ describe("bringing a copy back", () => {
     expect(answerLine(a)).toBe("Your copy is back. Made 2026-12-24.");
   });
   it("S905-AC15: a day that was not sent, or is odd, is said to be unknown", () => {
-    for (const made_at of [undefined, null, "", "soon", 5, "2026-13-40T00:00:00Z"]) {
+    for (const made_at of [undefined, null, "", "soon", 5, "2026-13-40T00:00:00Z", "2026-02-30T12:00:00Z"]) {
       expect(answerLine(parseBring(200, { outcome: "restored", made_at })), String(made_at)).toBe(W.restoredNoDay);
     }
   });
@@ -96,10 +98,18 @@ describe("bringing a copy back", () => {
   it("S905-AC16: a lost or odd answer reads not known, reload", async () => {
     const odd = [parseBring(200, null), parseBring(200, { outcome: "deleted" }), parseBring(502, null), parseBring(500, null), parseBring(422, { error: "<b>" })];
     for (const a of [...odd, await bringBack(new File(["x"], "c"), down)]) {
-      expect(answerLine(a)).toBe("Not known if your copy is back. Reload.");
+      expect(answerLine(a)).toBe("Not known if restored. Close to reload.");
       expect(reloadsOnClose(a)).toBe(true);
     }
     expect(reloadsOnClose(parseBring(200, { outcome: "restored" }))).toBe(true);
+  });
+  it("S905-AC16: a server that never answers does not hold the panel for ever", async () => {
+    const limit = vi.spyOn(AbortSignal, "timeout").mockReturnValue(AbortSignal.abort());
+    const silent = ((_: string, init?: RequestInit) =>
+      new Promise((_ok, no) => (init?.signal?.aborted ? no(new Error("too long")) : undefined))) as unknown as typeof fetch;
+    expect((await bringBack(new File(["x"], "c"), silent)).kind).toBe("unknown");
+    expect(limit).toHaveBeenCalledWith(300_000);
+    limit.mockRestore();
   });
 });
 

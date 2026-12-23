@@ -27,7 +27,7 @@ const COPY_NAME = /filename="(mr-market-\d{4}-\d{2}-\d{2}\.json)"/;
 
 const asRecord = (body: unknown) => (typeof body === "object" && body !== null ? body : {}) as Record<string, unknown>;
 
-/** `head` is the first few characters of a 200's body; `disposition` its Content-Disposition header. */
+/** `head` is the first few characters of the body; `disposition` its Content-Disposition header. */
 export function parseSave(status: number, disposition: string | null, head: string): SaveAnswer {
   if (status === 200) {
     const name = COPY_NAME.exec(disposition ?? "")?.[1];
@@ -35,7 +35,7 @@ export function parseSave(status: number, disposition: string | null, head: stri
   }
   if (status === 401) return { kind: "signedOut" };
   if (status === 429) return { kind: "no", act: "save", code: "too_many" };
-  if (status === 404) return { kind: "no", act: "save", code: "practice" };
+  if (status === 404 && head.includes('"sample_mode"')) return { kind: "no", act: "save", code: "practice" };
   return { kind: "no", act: "save", code: "failed" };
 }
 
@@ -55,6 +55,8 @@ function osloDay(v: unknown): string | null {
   if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}T/.test(v)) return null;
   const at = new Date(v);
   if (Number.isNaN(at.getTime())) return null;
+  // A day that does not exist (30 February) rolls over instead of failing.
+  if (!new Date(`${v.slice(0, 10)}T00:00:00Z`).toISOString().startsWith(v.slice(0, 10))) return null;
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Oslo", year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
 }
 

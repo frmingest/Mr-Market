@@ -7,11 +7,11 @@ export type Saved = Exclude<SaveAnswer, { kind: "copy" }> | { kind: "copy"; name
 export async function saveCopy(fetchFn: typeof fetch = fetch): Promise<Saved> {
   try {
     const res = await fetchFn(URL_COPY, { credentials: "same-origin", cache: "no-store" });
-    const blob = res.status === 200 ? await res.blob() : null;
-    const head = blob ? await blob.slice(0, 80).text() : "";
+    const blob = await res.blob();
+    const head = await blob.slice(0, 80).text();
     const a = parseSave(res.status, res.headers.get("Content-Disposition"), head);
     if (a.kind !== "copy") return a;
-    return blob ? { ...a, blob } : { kind: "no", act: "save", code: "failed" };
+    return { ...a, blob };
   } catch {
     return { kind: "no", act: "save", code: "lost" };
   }
@@ -30,9 +30,12 @@ export function download(blob: Blob, name: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
+/** A change with no answer by then ends as "not known". Long enough for a 64 MB copy over a slow line. */
+const GIVE_UP_MS = 5 * 60_000;
+
 async function change(init: RequestInit, fetchFn: typeof fetch): Promise<{ status: number; body: unknown }> {
   try {
-    const res = await fetchFn(URL_CHANGE, { ...init, credentials: "same-origin" });
+    const res = await fetchFn(URL_CHANGE, { ...init, credentials: "same-origin", signal: AbortSignal.timeout(GIVE_UP_MS) });
     let body: unknown = null;
     try {
       body = await res.json();

@@ -88,7 +88,7 @@ export function UploadHoldings({
             <button type="button" disabled={busy} onClick={() => picker.current?.click()}>
               {uploadWords.item}
             </button>
-            <button ref={dataItem} type="button" onClick={() => setData(true)}>
+            <button ref={dataItem} type="button" disabled={busy || pending !== null} onClick={() => setData(true)}>
               {yourDataWords.title}
             </button>
             <input

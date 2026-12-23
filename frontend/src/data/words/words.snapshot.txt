@@ -206,14 +206,14 @@ data/words/yourData.ts saveFailed: No copy was saved. Try again.
 data/words/yourData.ts saveLost: No answer. Try again.
 data/words/yourData.ts restored: Your copy is back. Made {day}.
 data/words/yourData.ts restoredNoDay: Your copy is back. Day not known.
-data/words/yourData.ts bringLost: Not known if your copy is back. Reload.
+data/words/yourData.ts bringLost: Not known if restored. Close to reload.
 data/words/yourData.ts refused.too_many: Too many tries. Wait an hour.
 data/words/yourData.ts refused.practice: Off in the practice town.
-data/words/yourData.ts refused.failed: That did not work. Nothing changed.
+data/words/yourData.ts refused.failed: That did not work. Nothing changed. Try again.
 data/words/yourData.ts refused.cut_off: Only part arrived. Nothing changed. Try again.
 data/words/yourData.ts refused.not_empty: Delete everything first.
 data/words/yourData.ts refused.too_big: The file is too big. Nothing changed.
-data/words/yourData.ts refused.not_a_file: This is not a file I can read.
+data/words/yourData.ts refused.not_a_file: I cannot read this file.
 data/words/yourData.ts refused.empty: The file is empty. Nothing changed.
 data/words/yourData.ts refused.not_a_copy: This is not a Mr Market copy.
 data/words/yourData.ts refused.broken_copy: This copy is broken. Nothing changed.
