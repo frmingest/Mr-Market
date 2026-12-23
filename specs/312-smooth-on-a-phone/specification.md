@@ -9,7 +9,7 @@
 
 ## In plain words
 
-The game loads with under half the data. It stops flickering between sharp and soft, rests while you stand still, and
+The game loads with under half the data. It stops flickering between sharp and soft, rests when you do, and
 redraws itself if the phone drops the picture. A 30-second speed check tells you how fast your phone runs it.
 
 ## User stories
