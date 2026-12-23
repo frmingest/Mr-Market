@@ -55,6 +55,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/whys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Whys */
+        get: operations["get_whys_api_whys_get"];
+        put?: never;
+        /** Post Why */
+        post: operations["post_why_api_whys_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/world": {
         parameters: {
             query?: never;
@@ -300,6 +318,44 @@ export interface components {
             /** Today */
             today: string | null;
         };
+        /**
+         * WhyRefusedV1
+         * @description A refusal is a code only, never the text.
+         */
+        WhyRefusedV1: {
+            /**
+             * Error
+             * @enum {string}
+             */
+            error: "not_held" | "too_big" | "not_valid" | "why_empty" | "why_long" | "wrong_if_empty" | "wrong_if_long";
+        };
+        /** WhyV1 */
+        WhyV1: {
+            /** Company */
+            company: string;
+            /** Id */
+            id: string;
+            wall_then: components["schemas"]["Fact"];
+            /** Why */
+            why: string;
+            /** World Rules */
+            world_rules: string;
+            /**
+             * Written On
+             * Format: date
+             */
+            written_on: string;
+            /** Wrong If */
+            wrong_if: string;
+        };
+        /**
+         * WhysV1
+         * @description The current why of each company held now, in the towers' order.
+         */
+        WhysV1: {
+            /** Whys */
+            whys: components["schemas"]["WhyV1"][];
+        };
         /** WorldStateV1 */
         WorldStateV1: {
             /** As Of */
@@ -425,6 +481,91 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_whys_api_whys_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhysV1"];
+                };
+            };
+            /** @description No whys in sample mode */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_why_api_whys_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Company */
+                    company: string;
+                    /** Why */
+                    why: string;
+                    /** Wrong If */
+                    wrong_if: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhyV1"];
+                };
+            };
+            /** @description The company is not held now */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhyRefusedV1"];
+                };
+            };
+            /** @description Over 8 KB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhyRefusedV1"];
+                };
+            };
+            /** @description A line is empty or too long */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WhyRefusedV1"];
                 };
             };
         };
