@@ -1,4 +1,4 @@
-"""S407-T4: migration 0006 up, down, up on throw-away SQLite (CI runs the same on Postgres 16)."""
+"""S407-T4: migration 0007 up, down, up on throw-away SQLite (CI runs the same on Postgres 16)."""
 
 from __future__ import annotations
 
@@ -33,8 +33,8 @@ def _now() -> Inspector:
     return inspect(create_engine(os.environ["DATABASE_URL"]))
 
 
-def test_s407_ac8_migration_0006_up_down_up_matches_the_models(cfg: Config) -> None:
-    command.upgrade(cfg, "0006")
+def test_s407_ac8_migration_0007_up_down_up_matches_the_models(cfg: Config) -> None:
+    command.upgrade(cfg, "0007")
     for _ in range(2):
         found = _now()
         for table in FILING_TABLES:
@@ -48,7 +48,7 @@ def test_s407_ac8_migration_0006_up_down_up_matches_the_models(cfg: Config) -> N
             }
             assert len(found.get_unique_constraints(table)) == 1
             assert len(found.get_foreign_keys(table)) == 1
-        command.downgrade(cfg, "0005")
+        command.downgrade(cfg, "0006")
         assert not set(FILING_TABLES) & set(_now().get_table_names())
         assert "financial_facts" in _now().get_table_names()
-        command.upgrade(cfg, "0006")
+        command.upgrade(cfg, "0007")
