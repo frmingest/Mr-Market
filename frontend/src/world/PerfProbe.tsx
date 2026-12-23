@@ -11,7 +11,7 @@ import { shared } from "./hookBridge";
 export function PerfProbe({ tier, onStep, onReady }: { tier: Tier; onStep: (step: number) => void; onReady: () => void }) {
   const told = useRef(false);
   const loaded = useRef(false);
-  const cause = useMemo<FrameCause>(() => ({ drawnOnce: false, modelsLoading: true }), []);
+  const cause = useMemo<FrameCause>(() => ({ drawnOnce: false, modelsLoading: true, resting: false }), []);
   useFrame(({ gl }, delta) => {
     const info = gl.info.render;
     if (info.calls > 0) {
@@ -27,6 +27,7 @@ export function PerfProbe({ tier, onStep, onReady }: { tier: Tier; onStep: (step
     loaded.current ||= shared.models.state() !== "loading";
     cause.drawnOnce = told.current;
     cause.modelsLoading = !loaded.current;
+    cause.resting = shared.resting;
     const next = judged(cause) ? qualityStep(q, delta * 1000, performance.now()) : pauseQuality(q);
     shared.quality = next;
     if (next.step !== q.step) onStep(next.step);

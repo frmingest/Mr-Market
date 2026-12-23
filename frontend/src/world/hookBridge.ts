@@ -33,6 +33,8 @@ export const shared = {
   frameStats: newFrameStats(),
   /** This visit's quality step and what it learned (S312-AC4): null until the first frame. Never stored. */
   quality: null as QualityState | null,
+  /** The phone rests (S312-AC5): written by Pace, read by the probe. Always false on desktop. */
+  resting: false,
   /** True only when a test asked for a failed start (set by the gated hook module; always false in production). */
   failStart: false,
   loops: newLoopCounter(reducedMotion),
@@ -62,6 +64,7 @@ export function resetShared(): void {
   releaseViewKeys(shared.viewKeys);
   shared.frameStats.reset();
   shared.quality = null;
+  shared.resting = false;
   shared.towerCount = null;
   shared.models.reset();
   shared.cart = "none";
@@ -96,6 +99,7 @@ export function installTestHook(): Promise<void> {
         card: () => shared.card,
         knocked: () => shared.knocked,
         whyMarks: () => shared.whyMarks,
+        resting: () => shared.resting,
       }),
     );
   });
