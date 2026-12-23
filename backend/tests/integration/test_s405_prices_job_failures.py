@@ -166,6 +166,12 @@ def test_s405_ac4_job_row_counts_are_numbers_only(
         "rates_stored": 1,
         "rates_refused": 0,
         "rates_missing": 0,
+        "lookup_found": 0,  # S406: DEMO-4 has no ISIN, so nothing is searched
+        "lookup_none": 0,
+        "lookup_many": 0,
+        "lookup_invalid_isin": 1,
+        "lookup_unknown_market": 0,
+        "lookup_refused_shape": 0,
     }
     with factory() as s:
         row = s.scalars(select(JobRun)).one()
