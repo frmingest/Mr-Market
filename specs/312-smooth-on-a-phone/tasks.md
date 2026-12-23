@@ -10,7 +10,7 @@ in 3D rule 7.
 
 - [x] S312-T1 Files travel small (S312-AC1, S312-AC2) · after: none · 3 h · engine-builder
   - `precompress.ts` and its test, `vite.config.ts`; `web/encoding.py`, `web/pages.py` and their tests; the phone load e2e (decisions 1, 2).
-- [ ] S312-T2 Sharpness settles (S312-AC3, S312-AC4) · after: none · 3 h · world-builder
+- [x] S312-T2 Sharpness settles (S312-AC3, S312-AC4) · after: none · 3 h · world-builder
   - `quality.ts`, `PerfProbe.tsx`, `hookBridge.ts`, `WorldPage.tsx`; S301 rev 3 (`specs/301-scene-shell/specification.md`) retires S301-AC3, and
     `quality.test.ts`, `tier.test.ts` and `e2e/journeys/yard.spec.ts` take the new IDs; 3D rule 7's exception; `pauseQuality` for the frames before the models (decisions 3, 4, 6).
 - [ ] S312-T3 A resting phone draws half as often (S312-AC5) · after: T2 (both edit `quality.ts` and `PerfProbe.tsx`) · 3 h · world-builder

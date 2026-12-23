@@ -1,16 +1,17 @@
-// Copies the 3D library's own counts into frameStats once a frame, and steps quality down and up (S301-AC3, AC12).
+// Copies the 3D library's own counts into frameStats once a frame, and steps quality down and up (S301-AC12, S312-AC4).
 // useFrame runs before the render, so `renderer.info` still holds the last frame's counts. A frame that drew nothing
 // is not a frame: the first answer stays unknown ("?") until something was drawn.
 import { useFrame } from "@react-three/fiber";
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import { recordFrame } from "../engine/perf/frameStats";
-import { initialQuality, qualityStep, type QualityState } from "../engine/tier/quality";
+import { initialQuality, judged, pauseQuality, qualityStep, type FrameCause } from "../engine/tier/quality";
 import type { Tier } from "../engine/tier/tier";
 import { shared } from "./hookBridge";
 
 export function PerfProbe({ tier, onStep, onReady }: { tier: Tier; onStep: (step: number) => void; onReady: () => void }) {
   const told = useRef(false);
-  const quality = useRef<QualityState>(initialQuality(tier, import.meta.env.MODE));
+  const loaded = useRef(false);
+  const cause = useMemo<FrameCause>(() => ({ drawnOnce: false, modelsLoading: true }), []);
   useFrame(({ gl }, delta) => {
     const info = gl.info.render;
     if (info.calls > 0) {
@@ -20,10 +21,14 @@ export function PerfProbe({ tier, onStep, onReady }: { tier: Tier; onStep: (step
         onReady();
       }
     }
-    const q = quality.current;
+    // Kept in `shared` for the visit, so the Plain view and back keeps the step and what was learned (S312-AC4).
+    const q = (shared.quality ??= initialQuality(tier, import.meta.env.MODE));
     if (!q.enabled) return;
-    const next = qualityStep(q, delta * 1000, performance.now());
-    quality.current = next;
+    loaded.current ||= shared.models.state() !== "loading";
+    cause.drawnOnce = told.current;
+    cause.modelsLoading = !loaded.current;
+    const next = judged(cause) ? qualityStep(q, delta * 1000, performance.now()) : pauseQuality(q);
+    shared.quality = next;
     if (next.step !== q.step) onStep(next.step);
   });
   return null;
