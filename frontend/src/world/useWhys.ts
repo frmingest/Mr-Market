@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchWhys, sendWhy } from "../api/whys";
 import { EMPTY_DRAFT, type WhyDraft, type WhySave } from "../hud/whyFormLogic";
-import { OFF, UNREAD, afterFailure, readyWith, storedAfterAll, withStored, type WhysLoad } from "./whysLogic";
+import { OFF, UNREAD, afterFailure, readyWith, saveOnce, withStored, type WhysLoad } from "./whysLogic";
 import type { WorldLoad } from "./worldLoad";
 
 export interface WhyFormFor {
@@ -19,6 +19,8 @@ export function useWhys(load: WorldLoad) {
   const drafts = useRef(new Map<string, WhyDraft>());
   const [saves, setSaves] = useState<ReadonlyMap<string, WhySave>>(new Map());
   const sending = useRef(new Set<string>());
+  /** Saves that got no answer, with the whys as they were before: they may be stored, so a retry looks first. */
+  const unsure = useRef(new Map<string, WhysLoad>());
   const latest = useRef(whys);
   latest.current = whys;
   const asked = useRef(0); // only the newest ask is drawn
@@ -55,15 +57,10 @@ export function useWhys(load: WorldLoad) {
         });
       sending.current.add(id);
       mark({ kind: "sending" }); // the form takes no typing now, so the draft stays what was sent
-      const before = latest.current;
-      const r = await sendWhy(id, d.why, d.wrongIf);
-      const lost = r.kind === "failed" && !r.signedOut;
-      const why = r.kind === "stored" ? r.why : lost ? storedAfterAll(before, await fetchWhys(), id, d) : null;
+      const r = await saveOnce({ send: sendWhy, read: fetchWhys }, unsure.current, latest.current, id, d);
       sending.current.delete(id);
-      if (why === null) {
-        if (r.kind !== "stored") mark(r);
-        return;
-      }
+      if (r.kind !== "stored") return mark(r);
+      const why = r.why;
       mark(null);
       drafts.current.delete(id);
       setWhys((was) => withStored(was, why));

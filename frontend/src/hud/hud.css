@@ -96,7 +96,7 @@ body:has(.guide-on) .four-days { top: calc(6.75rem + env(safe-area-inset-top, 0p
 .why-form { margin: 0; right: auto; bottom: auto; } /* the browser centres a modal; this one sits where the card does */
 .why-form::backdrop { background: none; }
 .why-form textarea:read-only, .why-form [aria-disabled="true"] { opacity: 0.6; }
-.tower-card h2 { position: sticky; top: -0.75rem; background: Canvas; } /* the name stays when a long why scrolls */
+.tower-card h2 { position: sticky; top: -0.75rem; margin: -0.5rem 0 0.25rem; padding: 0.5rem 0 0.25rem; background: Canvas; } /* the name stays when a long why scrolls */
 .why-form h2 { margin: 0 0 0.5rem; font-size: 1.1rem; overflow-wrap: anywhere; }
 .why-form label { display: block; font-weight: 700; }
 .why-form textarea { display: block; width: 100%; box-sizing: border-box; margin: 0.25rem 0; padding: 0.5rem; font: inherit; font-size: max(1rem, 16px); border: 2px solid CanvasText; border-radius: 0.25rem; background: Canvas; color: CanvasText; resize: vertical; }

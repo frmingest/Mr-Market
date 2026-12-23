@@ -1,6 +1,6 @@
 // The whys the browser holds, and a tower's why as its card shows it (S104-AC1, AC6; plan decision 8). Pure.
 // "Not read" is never "no why": only `ready` says a tower has none and offers the button.
-import type { Why, WhysFetch } from "../api/whys";
+import type { Why, WhySent, WhysFetch } from "../api/whys";
 import { whyWords as W } from "../data/words/why";
 import { cleanLine, type CardWhy, type WhyDraft } from "../hud/whyFormLogic";
 
@@ -40,6 +40,35 @@ export function storedAfterAll(before: WhysLoad, now: WhysFetch, company: string
   const w = now.whys.find((x) => x.company === company);
   if (w === undefined || w.id === before.whys.get(company)?.id) return null;
   return w.why === cleanLine(sent.why) && w.wrong_if === cleanLine(sent.wrongIf) ? w : null;
+}
+
+export interface SaveDeps {
+  send(company: string, why: string, wrongIf: string): Promise<WhySent>;
+  read(): Promise<WhysFetch>;
+}
+
+/**
+ * One press of "Pin it" (S104-AC8). `unsure` holds each company whose last save got no answer, with the whys as they
+ * were before it. While one is unsure, the server is asked first, and nothing is sent until it says what it holds.
+ */
+export async function saveOnce(deps: SaveDeps, unsure: Map<string, WhysLoad>, now: WhysLoad, company: string, d: WhyDraft): Promise<WhySent> {
+  const lost: WhySent = { kind: "failed", signedOut: false };
+  const before = unsure.get(company);
+  if (before !== undefined) {
+    const held = await deps.read();
+    if (held.kind !== "ok") return lost;
+    unsure.delete(company);
+    const why = storedAfterAll(before, held, company, d);
+    if (why !== null) return { kind: "stored", why };
+  }
+  const r = await deps.send(company, d.why, d.wrongIf);
+  if (r.kind !== "failed" || r.signedOut) return r;
+  const first = before ?? now;
+  unsure.set(company, first);
+  const why = storedAfterAll(first, await deps.read(), company, d);
+  if (why === null) return r;
+  unsure.delete(company);
+  return { kind: "stored", why };
 }
 
 /** The why part of one tower's card, or null when there is nothing to say yet. */

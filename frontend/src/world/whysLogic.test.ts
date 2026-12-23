@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { fetchWhys, sendWhy, type Why } from "../api/whys";
+import { fetchWhys, sendWhy, type Why, type WhySent, type WhysFetch } from "../api/whys";
 import { whyWords as W } from "../data/words/why";
-import { FAILED, OFF, UNREAD, afterFailure, readyWith, storedAfterAll, whyCard, withStored } from "./whysLogic";
+import { FAILED, OFF, UNREAD, afterFailure, readyWith, saveOnce, storedAfterAll, whyCard, withStored } from "./whysLogic";
 
 const why = (company: string, over: Partial<Why> = {}): Why => ({
   id: `why-${company}`,
@@ -55,6 +55,42 @@ describe("a save with no answer", () => {
     expect(storedAfterAll(readyWith([]), ok(why("b")), "a", sent)).toBeNull();
     expect(storedAfterAll(readyWith([]), { kind: "failed" }, "a", sent)).toBeNull();
     expect(storedAfterAll(UNREAD, ok(why("a")), "a", sent)).toBeNull();
+  });
+});
+
+describe("one press of Pin it", () => {
+  const d = { why: "Queues", wrongIf: "No queues" };
+  const none: WhysFetch = { kind: "ok", whys: [] };
+  const held: WhysFetch = { kind: "ok", whys: [why("a")] };
+  const lost: WhySent = { kind: "failed", signedOut: false };
+  const stored: WhySent = { kind: "stored", why: why("a") };
+  /** Answers in turn; `sent` counts the writes. */
+  const line = (sends: WhySent[], reads: WhysFetch[]) => {
+    const l = { sent: 0, send: async () => sends[l.sent++]!, read: async () => reads.shift()! };
+    return l;
+  };
+  it("S104-AC8: after a lost answer and a failed look, a retry looks first and never sends the same words twice", async () => {
+    const unsure = new Map();
+    const l = line([lost], [{ kind: "failed" }, { kind: "failed" }, held]);
+    expect(await saveOnce(l, unsure, readyWith([]), "a", d)).toEqual(lost);
+    expect(await saveOnce(l, unsure, readyWith([]), "a", d)).toEqual(lost); // still no answer: nothing is sent
+    expect(await saveOnce(l, unsure, readyWith([why("a")]), "a", d)).toEqual(stored); // judged by what was held before
+    expect(l.sent).toBe(1);
+    expect(unsure.size).toBe(0);
+  });
+  it("S104-AC8: when the server holds nothing new, the retry sends", async () => {
+    const l = line([lost, stored], [none, none]);
+    const unsure = new Map();
+    expect(await saveOnce(l, unsure, readyWith([]), "a", d)).toEqual(lost);
+    expect(await saveOnce(l, unsure, readyWith([]), "a", d)).toEqual(stored);
+    expect(l.sent).toBe(2);
+  });
+  it("S104-AC8: a refusal or a signed-out answer is certain, so nothing is looked up", async () => {
+    for (const r of [{ kind: "refused", code: "why_long" }, { kind: "failed", signedOut: true }] as WhySent[]) {
+      const unsure = new Map();
+      expect(await saveOnce(line([r], []), unsure, readyWith([]), "a", d)).toEqual(r);
+      expect(unsure.size).toBe(0);
+    }
   });
 });
 
