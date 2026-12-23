@@ -22,6 +22,7 @@ import { TowerCard } from "../hud/TowerCard";
 import { UploadHoldings } from "../hud/UploadHoldings";
 import { showUpload } from "../hud/uploadLogic";
 import { FourDaysPanel } from "../hud/FourDaysPanel";
+import { WhyForm } from "../hud/WhyForm";
 import { opensFourDays } from "../places/practice-yard/fourDays";
 import { yardWords } from "../places/practice-yard/words";
 import { CanvasName } from "./CanvasName";
@@ -41,7 +42,9 @@ import { guideTown, townView } from "./townView";
 import { cartLook, cartTower } from "./cartLogic";
 import { useWhatChanged } from "./useWhatChanged";
 import { knockCard, knockTarget, towerById } from "./knockLogic";
+import { useWhys } from "./useWhys";
 import { useWorld } from "./useWorld";
+import { whyCard } from "./whysLogic";
 import { WorldLabel } from "./WorldLabel";
 import { YardScene } from "./YardScene";
 import "./world.css";
@@ -146,14 +149,19 @@ export default function WorldPage() {
     () => (opensFourDays(card?.id, town.practice) ? { label: yardWords.fourDays.open, onClick: openFourDays } : null),
     [card?.id, town.practice, openFourDays],
   );
+  // S104: the owner's why on the card, and the one form that pins it, over the card in the yard.
+  const { whys, formFor, save, open: openWhy, close: closeWhy, draftOf, keepDraft, pin } = useWhys(load);
+  const cardWhy = useMemo(() => (card ? whyCard(whys, card.id) : null), [whys, card]);
+  const writeWhy = useCallback(() => void (card && openWhy(card.id, card.title)), [card, openWhy]);
   useEffect(() => {
     shared.knocked = card?.id ?? null;
+    shared.formOpen = formFor !== null;
     // A phone's stick hides under the card; its wish is let go so the hero stops (plan decision 7).
-    if (card !== null || fourDays) {
+    if (card !== null || fourDays || formFor !== null) {
       shared.stick.x = 0;
       shared.stick.z = 0;
     }
-  }, [card, fourDays]);
+  }, [card, fourDays, formFor]);
   const plainCart = useMemo(() => cartPlain(slate), [slate]);
 
   useEffect(() => {
@@ -221,9 +229,9 @@ export default function WorldPage() {
       <CartSlate slate={slate} />
       <WhatChangedCard words={whatChanged.words} onPick={whatChanged.pick} onClose={whatChanged.close} onState={cardShown} />
       <KnockPlate name={nearTower ? nearTower.name : null} phone={tier === "phone"} cardOpen={card !== null} onKnock={knock} />
-      <TowerCard card={card} onClose={closeCard} extra={cardExtra} covered={fourDays} />
+      <TowerCard card={card} onClose={closeCard} extra={cardExtra} why={cardWhy} onWhy={writeWhy} covered={fourDays || formFor !== null} />
       {fourDays ? <FourDaysPanel onClose={closeFourDays} /> : null}
-      {tier === "phone" && card === null && !fourDays ? <TouchStick wish={shared.stick} /> : null}
+      {tier === "phone" && card === null && !fourDays && formFor === null ? <TouchStick wish={shared.stick} /> : null}
     </main>
   );
 
@@ -232,10 +240,13 @@ export default function WorldPage() {
     <>
       {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} fourDays={town.practice} /> : yard}
       {view === "world" ? <GuideLine town={guideSees} nearNow={nearNow} watchNear={watchNear} plainOpen={open === "plain"} /> : null}
-      {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} /> : null}
+      {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} keysOff={formFor !== null} /> : null}
       {view === "world" ? <UploadHoldings show={showUpload({ kind: load.kind, mode: load.kind === "ready" ? load.world.mode : undefined })} onStored={refetch} /> : null}
+      {formFor !== null ? (
+        <WhyForm key={formFor.id} name={formFor.name} draft={draftOf(formFor.id)} onDraft={(d) => keepDraft(formFor.id, d)} save={save} onPin={(d) => void pin(formFor.id, d)} onClose={closeWhy} />
+      ) : null}
       <PracticeBadge show={town.practice} />
-      <DevOverlay read={readStats} plain={view === "plain" || open === "plain"} />
+      <DevOverlay read={readStats} plain={view === "plain" || open === "plain"} keysOff={formFor !== null} />
       <LiveName name={yardWords.name} />
     </>
   );

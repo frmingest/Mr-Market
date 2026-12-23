@@ -178,3 +178,19 @@ data/words/upload.ts refused.failed: No answer. Your towers are unchanged.
 data/words/upload.ts rowsOne: Check row {rows}.
 data/words/upload.ts rowsMany: Check rows {rows}.
 data/words/upload.ts nothingStored: Nothing was stored.
+data/words/why.ts none: No why pinned yet.
+data/words/why.ts unreadable: Your whys could not be read.
+data/words/why.ts pinned: Pinned on {day}.
+data/words/why.ts open: Pin your why
+data/words/why.ts openAgain: Write a new why
+data/words/why.ts why: Why I own it
+data/words/why.ts wrongIf: I'm wrong if
+data/words/why.ts ready.owes: It owes much more than it did.
+data/words/why.ts ready.earns: It earns less, year after year.
+data/words/why.ts ready.lost: I can no longer say how it earns.
+data/words/why.ts pin: Pin it
+data/words/why.ts back: Back
+data/words/why.ts empty: Write a line here first.
+data/words/why.ts long: Too long. Keep it to 280 characters.
+data/words/why.ts notSaved: Not saved. Try again.
+data/words/why.ts signedOut: You are signed out.
