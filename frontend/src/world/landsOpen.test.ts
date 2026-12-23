@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { LANDS_OPEN, YARD_MEASURED, landsOpen, tableAllowsOpening, yardPhoneRuns } from "./landsOpen";
 
 const HEAD = [
@@ -11,6 +11,18 @@ const row = (fps: string, device = "Faiz's phone", place = "Practice yard", how 
 const table = (...rows: string[]) => ["# Performance table", "", ...HEAD, ...rows, "", "Some words."].join("\n");
 
 describe("the door on the live app", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it("S103-AC12: a live build reads the yard's mark, not a fixed answer", async () => {
+    vi.stubEnv("MODE", "production");
+    vi.resetModules();
+    const live = await import("./landsOpen");
+    expect(live.LANDS_OPEN).toBe(live.YARD_MEASURED);
+  });
+
   it("S103-AC12: closed on the live app until the yard is measured, open in test builds", () => {
     expect(landsOpen(false, "production")).toBe(false);
     expect(landsOpen(true, "production")).toBe(true);
@@ -50,6 +62,7 @@ describe("the door on the live app", () => {
     expect(tableAllowsOpening(table(one, row("60", "phone tier, 390 x 844", "Practice yard, sample town", "headless Chromium, start view")))).toBe(false);
     expect(tableAllowsOpening(table(one, row("60", "Faiz's phone", "Practice yard", "headless Chromium")))).toBe(false);
     expect(tableAllowsOpening(table(one, row("60", "Faiz's phone", "A company's land")))).toBe(false);
+    expect(tableAllowsOpening(table(one, row("60", "Sam's phone")))).toBe(false);
     expect(tableAllowsOpening(table(row("60", "desktop"), row("60", "desktop")))).toBe(false);
   });
 

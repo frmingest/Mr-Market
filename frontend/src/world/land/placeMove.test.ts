@@ -49,19 +49,28 @@ describe("going in", () => {
     expect(placeMove(IN_THE_YARD, enter("", true))).toBe(IN_THE_YARD);
   });
 
-  it("S103-AC1: skip ends the fade that is running, and only that", () => {
+  it("S103-AC1: skip ends the whole fade, out and in", () => {
     const skip: MoveAction = { type: "skip" };
-    expect(placeMove(goingOut, skip)).toEqual(goingLoading);
+    for (const [out, there] of [[goingOut, onLand], [backOut, home]] as const) {
+      const dark = placeMove(out, skip);
+      expect(dark).toMatchObject({ phase: "loading", land: there.land, skipped: true });
+      expect(drawn(dark)).toEqual(there);
+    }
     expect(placeMove(goingIn, skip)).toEqual(onLand);
-    expect(placeMove(backOut, skip)).toEqual(backLoading);
     expect(placeMove(backIn, skip)).toEqual(home);
     for (const s of [IN_THE_YARD, onLand, home]) expect(placeMove(s, skip)).toBe(s);
+    // The next move fades again.
+    const second = placeMove(drawn(placeMove(goingOut, skip)), leave());
+    expect(drawn(done(second)).phase).toBe("fadingIn");
   });
 
-  it("S103-AC1: skip while loading never shows a scene that is not drawn", () => {
-    for (const s of [goingLoading, backLoading]) expect(placeMove(s, { type: "skip" })).toBe(s);
-    // A second tap right after skipping the fade out is still in the dark.
-    expect(run([enter(), { type: "skip" }, { type: "skip" }]).phase).toBe("loading");
+  it("S103-AC1: skip while loading is kept, and never shows a scene that is not drawn", () => {
+    for (const [s, there] of [[goingLoading, onLand], [backLoading, home]] as const) {
+      const once = placeMove(s, { type: "skip" });
+      expect(once.phase).toBe("loading");
+      expect(placeMove(once, { type: "skip" })).toBe(once);
+      expect(drawn(once)).toEqual(there);
+    }
   });
 
   it("S103-AC1: ready before the dark, or twice, changes nothing", () => {
@@ -135,6 +144,17 @@ describe("coming back", () => {
     expect(placeMove(goingLoading, leave(true))).toMatchObject({ land: null, phase: "idle" });
     expect(placeMove(backLoading, enter("b", true))).toMatchObject({ land: "b", phase: "idle" });
   });
+
+  it("S103-AC2: an instant leave ends every move in the yard, also one already on its way home", () => {
+    const failed = placeMove(onLand, { type: "gone" });
+    for (const s of [goingOut, goingLoading, goingIn, onLand, backOut, backLoading, backIn, failed]) {
+      const cut = placeMove(s, leave(true));
+      expect(cut, s.phase).toMatchObject({ land: null, next: null, phase: "idle", failed: s.failed });
+      // The move it ended can no longer change anything.
+      expect(placeMove(cut, { type: "fadeDone", move: s.move, phase: "fadingOut" })).toBe(cut);
+      expect(placeMove(cut, { type: "ready", move: s.move })).toBe(cut);
+    }
+  });
 });
 
 describe("a land that cannot be shown", () => {
@@ -170,7 +190,7 @@ describe("a land that cannot be shown", () => {
   it("S103-AC9: the yard shows only once it is drawn, and a second report changes nothing", () => {
     const failed = placeMove(onLand, { type: "gone" });
     expect(placeMove(failed, { type: "fail" })).toBe(failed);
-    expect(placeMove(failed, { type: "skip" })).toBe(failed);
+    expect(placeMove(failed, { type: "skip" }).phase).toBe("loading");
     const there = done(drawn(failed));
     expect(there).toMatchObject({ land: null, phase: "idle", failed: true });
   });
