@@ -63,7 +63,7 @@ redraws itself if the phone drops the picture. A 30-second speed check tells you
 - **When** the game judges them
 - **Then** it goes down one level when slow, up one when quick; frames before the models are drawn or have failed are not judged
 - **And** a level that was slow twice in a visit is not tried again: a phone slow only when sharp changes at most three times
-- **And** when the lowest level is still slow, and its average is over 90 % of the sharpest level's, softness does not
+- **And** when the lowest level is slow right after a step down, over 90 % of the sharpest level's average, softness does not
   help (a power saver at 30 frames a second, a busy processor): it returns to sharp for the rest of the visit
 - **And** opening the Plain view and coming back keeps the level and what was learned
 - Test level: unit
@@ -137,7 +137,7 @@ redraws itself if the phone drops the picture. A 30-second speed check tells you
 - 3D rules 3, 4, 6 and 8 hold as written. AC4 adds one exception to rule 7: softness that does not help is dropped.
 - No new draw, triangle or library; no new words on the default screen.
 - AC3 and AC4 replace S301-AC3, which retires in the task that builds them.
-- New words: "The picture stopped. Drawing it again."; "Speed check"; "Stopped"; "Copy"; "view still".
+- New words: "The picture stopped. Drawing it again."; in the developer view only, the speed check's own.
 
 ## Checks every spec answers
 
