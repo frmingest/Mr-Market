@@ -36,6 +36,22 @@ places/practice-yard/words.ts fourDays.lessons.0: The price fell. The business d
 places/practice-yard/words.ts fourDays.lessons.1: A high price doesn't make better lemonade.
 places/practice-yard/words.ts fourDays.lessons.2: If the business changes, that is news.
 places/practice-yard/words.ts fourDays.back: Back to the yard
+places/holding-land/words.ts goIn: Go in
+places/holding-land/words.ts goOut: Go out
+places/holding-land/words.ts itsLand: Its land
+places/holding-land/words.ts allTowers: Back to all towers
+places/holding-land/words.ts readIt: Read it
+places/holding-land/words.ts keyed: {act} (K)
+places/holding-land/words.ts stone: Wall stone
+places/holding-land/words.ts gate: Gate
+places/holding-land/words.ts places.0: Strongest of five.
+places/holding-land/words.ts places.1: Second strongest of five.
+places/holding-land/words.ts places.2: Middle of five.
+places/holding-land/words.ts places.3: Second weakest of five.
+places/holding-land/words.ts places.4: Weakest of five.
+places/holding-land/words.ts dated: Figures dated {date}
+places/holding-land/words.ts source: Source: {source}
+places/holding-land/words.ts failed: That land could not be shown.
 data/words/shell.ts plainView: Plain view
 data/words/shell.ts walkHint: Walk with the arrow keys or the stick.
 data/words/shell.ts viewHintDesktop: Click to look around (Q, E, R, F); Esc lets go. Scroll to come closer (+, -).
