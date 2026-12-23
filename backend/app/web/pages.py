@@ -8,6 +8,7 @@ answers with `login.html` (see `login_page_from`). Everything else a signed-in o
 from __future__ import annotations
 
 from collections.abc import Callable
+from mimetypes import guess_type
 from pathlib import Path
 
 from fastapi import APIRouter, Request
@@ -15,9 +16,13 @@ from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Respon
 
 from app.auth import open_routes
 from app.auth.gate import LOGIN_PLACEHOLDER, NO_STORE
+from app.web.encoding import SUFFIX, encodings_accepted
 
 _PAGE_HEADERS = {**NO_STORE, "Vary": "Cookie"}
-_ASSET_HEADERS = {"Cache-Control": "public, max-age=31536000, immutable"}
+_ASSET_HEADERS = {
+    "Cache-Control": "public, max-age=31536000, immutable",
+    "Vary": "Accept-Encoding",
+}
 
 
 def login_page_from(dist: Path) -> Callable[[], Response]:
@@ -45,9 +50,26 @@ def build_router(dist: Path) -> APIRouter:
             return JSONResponse(
                 {"detail": "Not found"}, status_code=404, headers=NO_STORE
             )
-        return FileResponse(assets / rest, headers=_ASSET_HEADERS)
+        return _asset_response(assets, rest, request.headers.get("accept-encoding"))
 
     return router
+
+
+def _asset_response(assets: Path, rest: str, accept: str | None) -> FileResponse:
+    """The built file, or its smaller copy when the build made one and the browser takes it (S312-AC1).
+
+    Only these public build files are ever sent compressed. Pages and /api answers are not: they sit next to the session.
+    """
+    plain = assets / rest
+    for encoding in encodings_accepted(accept):
+        small = f"{rest}{SUFFIX[encoding]}"
+        if open_routes.is_static_asset(f"{open_routes.ASSETS_PREFIX}{small}", assets):
+            return FileResponse(
+                assets / small,
+                headers={**_ASSET_HEADERS, "Content-Encoding": encoding},
+                media_type=guess_type(plain.name)[0] or "application/octet-stream",
+            )
+    return FileResponse(plain, headers=_ASSET_HEADERS)
 
 
 def not_found_handler(dist: Path) -> Callable[[Request, Exception], Response]:
