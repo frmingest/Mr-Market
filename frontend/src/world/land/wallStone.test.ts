@@ -5,7 +5,7 @@ import { WALL_LOOKS } from "../towerLooks";
 import { merlons } from "../towerShape";
 import { PLANK_PROUD, STONE, stoneKey, stoneParts, WALL_ORDER, wallStone } from "./wallStone";
 
-const UNKNOWN = [null, undefined, "", "marble", "Basalt", "constructor", "toString"];
+const UNKNOWN = [null, undefined, "unsurveyed", "unknown", "", "marble", "Basalt", "constructor", "toString"];
 const parts = (word: string | null | undefined) => stoneParts(wallStone(word));
 const courses = (word: string | null) => parts(word).filter((p) => p.id.startsWith("course-"));
 
