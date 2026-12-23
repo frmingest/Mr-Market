@@ -20,6 +20,7 @@ Owner of the data and of this file: Faiz. Not legal advice.
 | account name (a label chosen by the owner) | `accounts` | personal | UNKNOWN - owner: Faiz | optional | until deleted |
 | account number | none | identifier | no | **never stored** | n/a |
 | the owner's why: two lines in his own words, the day and time, and that day's wall (word, reason, source, date, rule version); no price, mood, size, worth or quantity (S104) | `whys` | private opinion | yes (the look back, S108); the need D-043 asks for, see D-068 | yes; owner-only, never logged or sent out, plain text at rest | until deleted; a copy and a full delete will cover it (S905, kind `mine`) |
+| which page of the Book of Wisdom opened, and the day (S108) | `book_pages` | personal (what the owner has learned) | yes (a page opens once, on every device) | yes; owner-only | until deleted; a copy and a full delete will cover it (S905, kind `mine`) |
 | other notes, analysis or journal text | none | private opinion | no for v1 | no | n/a |
 | uploaded documents and extracted text | none | financial documents | no | **not in v1** | n/a |
 | LLM prompts and responses | none | evidence copies | no | **not in v1** | n/a |

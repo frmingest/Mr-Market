@@ -1,9 +1,10 @@
-"""Write or check `contract/openapi.json`, the fixed shape of the world answer (S401-AC2), the frames (S403) and the whys (S104).
+"""Write or check `contract/openapi.json`, the fixed shape of the world answer (S401-AC2), the frames (S403),
+the whys (S104) and the Book (S108).
 
     python -m scripts.export_openapi           write the file
     python -m scripts.export_openapi --check   exit 1 if the file is not what the code gives now
 
-The document holds the world, frame, what-changed and whys routes only, built from its own router: no settings, no database, no secret is read.
+The document holds the world, frame, what-changed, whys and Book routes only, built from its own router: no settings, no database, no secret is read.
 Keys are sorted and the text ends with one newline, so the same code always gives the same bytes.
 """
 
@@ -16,6 +17,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 
+from app.api import book as book_api
 from app.api import frames as frames_api
 from app.api import what_changed as what_changed_api
 from app.api import whys as whys_api
@@ -30,6 +32,7 @@ def build_contract() -> str:
     application.include_router(frames_api.router)
     application.include_router(what_changed_api.router)
     application.include_router(whys_api.router)
+    application.include_router(book_api.router)
     return (
         json.dumps(application.openapi(), indent=2, sort_keys=True, ensure_ascii=False)
         + "\n"
