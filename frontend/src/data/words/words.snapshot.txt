@@ -212,3 +212,13 @@ data/words/why.ts empty: Write a line here first.
 data/words/why.ts long: Too long. Keep it to 280 characters.
 data/words/why.ts notSaved: Not saved. Try again.
 data/words/why.ts signedOut: You are signed out.
+data/words/book.ts title: Book of Wisdom
+data/words/book.ts reading: Opening the Book.
+data/words/book.ts unreadable: The Book could not be read.
+data/words/book.ts opened: Opened on {day}.
+data/words/book.ts back: Back
+data/words/book.ts moods.title: Mr Market's moods
+data/words/book.ts moods.how: Get all four days right in one play.
+data/words/book.ts lookBack.title: Look back
+data/words/book.ts lookBack.how: Answer your first look back.
+data/words/book.ts lookBack.lesson: Judge your reasons by the business, not the price.

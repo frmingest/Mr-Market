@@ -4,10 +4,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sendFile } from "../api/holdingsFile";
 import { uploadWords } from "../data/words/upload";
+import { OwnerMenu } from "./OwnerMenu";
 import { answerLine, askConfirm, escKeeps, redrawsTown, type UploadAnswer } from "./uploadLogic";
 import "./hud.css";
 
-export function UploadHoldings({ show, initiallyOpen = false, onStored }: { show: boolean; initiallyOpen?: boolean; onStored?: () => void }) {
+export function UploadHoldings({ show, initiallyOpen = false, onStored, onBook }: { show: boolean; initiallyOpen?: boolean; onStored?: () => void; onBook?: () => void }) {
   const [open, setOpen] = useState(initiallyOpen);
   const [busy, setBusy] = useState(false);
   const [line, setLine] = useState("");
@@ -55,45 +56,38 @@ export function UploadHoldings({ show, initiallyOpen = false, onStored }: { show
   };
 
   return (
-    <div className="upload-menu" data-testid="upload-menu">
-      <button ref={menu} type="button" className="upload-menu-button" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-        {uploadWords.menu}
+    <OwnerMenu button={menu} open={open} onOpen={setOpen} onBook={onBook}>
+      <button type="button" disabled={busy} onClick={() => picker.current?.click()}>
+        {uploadWords.item}
       </button>
-      {open ? (
-        <div className="upload-menu-list">
-          <button type="button" disabled={busy} onClick={() => picker.current?.click()}>
-            {uploadWords.item}
+      <input
+        ref={picker}
+        type="file"
+        hidden
+        data-testid="upload-input"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (f) void send(f, false);
+        }}
+      />
+      {pending ? (
+        <div ref={question} role="alertdialog" tabIndex={-1} aria-label={uploadWords.replaceAsk}>
+          <p>{uploadWords.replaceAsk}</p>
+          <button type="button" onClick={() => {
+              setPending(null);
+              void send(pending, true);
+            }}>
+            {uploadWords.replaceYes}
           </button>
-          <input
-            ref={picker}
-            type="file"
-            hidden
-            data-testid="upload-input"
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              e.target.value = "";
-              if (f) void send(f, false);
-            }}
-          />
-          {pending ? (
-            <div ref={question} role="alertdialog" tabIndex={-1} aria-label={uploadWords.replaceAsk}>
-              <p>{uploadWords.replaceAsk}</p>
-              <button type="button" onClick={() => {
-                  setPending(null);
-                  void send(pending, true);
-                }}>
-                {uploadWords.replaceYes}
-              </button>
-              <button type="button" onClick={keep}>
-                {uploadWords.replaceNo}
-              </button>
-            </div>
-          ) : null}
-          <p role="status" data-testid="upload-line">
-            {line}
-          </p>
+          <button type="button" onClick={keep}>
+            {uploadWords.replaceNo}
+          </button>
         </div>
       ) : null}
-    </div>
+      <p role="status" data-testid="upload-line">
+        {line}
+      </p>
+    </OwnerMenu>
   );
 }
