@@ -40,11 +40,12 @@ test("S312-AC6: given back in time, the yard goes on in the same canvas", async 
 test("S312-AC6: not given back, the yard is drawn afresh as it was; the third time the Plain view opens @phone", async ({ page, taps }) => {
   await taps.coldLoad("/");
   await expect.poll(() => modelsState(page)).toBe("drawn");
-  // Turn the view and walk a little, so "as it was" says something.
-  await page.keyboard.down("e");
+  // Walk a little, then turn the view, so "as it was" says something. Both at once walks a circle, too small on a slow machine.
   await page.keyboard.down("ArrowLeft");
   await expect.poll(async () => Math.abs((await figureAt(page))!.x)).toBeGreaterThan(0.5);
   await page.keyboard.up("ArrowLeft");
+  await page.keyboard.down("e");
+  await expect.poll(async () => Math.abs((await viewOf(page))!.yaw)).toBeGreaterThan(0.2);
   await page.keyboard.up("e");
   const line = page.getByTestId("picture-lost");
   for (let loss = 1; loss <= 2; loss++) {

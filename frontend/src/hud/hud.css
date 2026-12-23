@@ -4,6 +4,20 @@
 .plain-view-button { position: fixed; right: calc(0.5rem + env(safe-area-inset-right, 0px)); bottom: calc(3rem + env(safe-area-inset-bottom, 0px)); z-index: 3; min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; }
 .dev-overlay { position: fixed; top: calc(4rem + env(safe-area-inset-top, 0px)); right: calc(0.5rem + env(safe-area-inset-right, 0px)); z-index: 3; margin: 0; padding: 0.25rem 0.5rem; font: 0.75rem/1.3 monospace; border: 1px solid CanvasText; background: Canvas; color: CanvasText; opacity: 0.85; pointer-events: none; user-select: none; }
 .dev-overlay p { margin: 0; }
+/* S312: the speed check, under the developer view and its three lines, and above Mr Market's slate; a long list scrolls. Buttons 44 px or more. */
+.speed-check { position: fixed; top: calc(8.25rem + env(safe-area-inset-top, 0px)); right: calc(0.5rem + env(safe-area-inset-right, 0px)); z-index: 3; max-width: 17rem; max-height: max(3.5rem, calc(100% - 27rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); overflow: auto; font: 0.75rem/1.3 monospace; text-align: right; }
+.speed-check button { min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: 1rem/1.2 system-ui, sans-serif; }
+.speed-check button:focus-visible { outline: 3px solid CanvasText; outline-offset: -3px; }
+.speed-check dl, .speed-check p { margin: 0.25rem 0; text-align: left; }
+.speed-check dl, .speed-check p:not(:empty) { padding: 0.25rem 0.5rem; border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
+.speed-check dl div { display: flex; justify-content: space-between; gap: 0.75rem; }
+.speed-check dd { margin: 0; font-weight: 700; }
+.speed-line { user-select: all; }
+/* A phone held sideways: the right edge is full, so the check stands between the stick and the cart's slate, under the guide. */
+@media (max-height: 500px) {
+  .speed-check { top: calc(7.5rem + env(safe-area-inset-top, 0px)); left: calc(8.5rem + env(safe-area-inset-left, 0px)); right: auto; width: 15rem; max-height: calc(100% - 7.75rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); line-height: 1.15; text-align: left; }
+  .speed-check dl, .speed-check p { margin: 0.125rem 0; }
+}
 .practice-badge { position: fixed; top: calc(0.5rem + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 3; margin: 0; padding: 0.25rem 0.6rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; font-weight: 700; pointer-events: none; }
 /* S101: Mr Market's slate and the worth panel. Bottom right, clear of the stick; the cart stays in view above. */
 .cart-slate { position: fixed; right: calc(0.5rem + env(safe-area-inset-right, 0px)); bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)); z-index: 2; max-width: min(18rem, 60vw); margin: 0; padding: 0.5rem 0.75rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }

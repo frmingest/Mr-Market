@@ -8,6 +8,7 @@ import { newStartPolicy, type StartPolicy } from "../engine/start/startPolicy";
 import { chooseTier, tierSettings } from "../engine/tier/tier";
 import { shellWords } from "../data/words/shell";
 import { DevOverlay } from "../hud/DevOverlay";
+import { SpeedCheck } from "../hud/SpeedCheck";
 import { GuideLine } from "../hud/GuideLine";
 import { PlainViewButton } from "../hud/PlainViewButton";
 import { PracticeBadge } from "../hud/PracticeBadge";
@@ -35,7 +36,9 @@ import { PerfProbe } from "./PerfProbe";
 import { townPlain } from "./townPlainLogic";
 import { guideTown, townView } from "./townView";
 import { cartLook, cartTower } from "./cartLogic";
+import { SpeedRunner } from "./SpeedRunner";
 import { useLostPicture } from "./useLostPicture";
+import { useSpeedCheck } from "./useSpeedCheck";
 import { useWhatChanged } from "./useWhatChanged";
 import { knockCard, knockTarget, towerById } from "./knockLogic";
 import { useWhys } from "./useWhys";
@@ -198,6 +201,9 @@ export default function WorldPage() {
   }, []);
   const picture = useLostPicture(view === "world" && open === "yard", giveUp);
 
+  // S312-AC7: the speed check, offered with the developer view; the runner in the canvas walks and counts.
+  const check = useSpeedCheck(view === "plain" || open === "plain", formFor !== null);
+
   // A test can ask for a failed start: it counts as a failed start and draws no frame (S301-AC7, "two starts").
   useEffect(() => {
     if (forced) failed();
@@ -243,6 +249,7 @@ export default function WorldPage() {
             <CameraRig />
             {tier === "phone" ? <Pace /> : null}
             <ViewControls />
+            {check.speed === "running" ? <SpeedRunner onEnd={check.end} /> : null}
             <CanvasName name={canvasName(yardWords.name, nameHint, town.practice ? shellWords.practice : undefined)} />
             <PerfProbe tier={tier} onStep={setStep} onReady={() => policy.current?.ready()} />
           </Canvas>
@@ -285,7 +292,8 @@ export default function WorldPage() {
         {gaveUp ? shellWords.pictureGone : picture.lost ? shellWords.pictureLost : null}
       </p>
       <PracticeBadge show={town.practice} />
-      <DevOverlay read={readStats} plain={view === "plain" || open === "plain"} keysOff={formFor !== null} />
+      {check.dev && view === "world" && open === "yard" && formFor === null ? <SpeedCheck state={check.speed} onStart={check.start} onStop={check.stop} /> : null}
+      <DevOverlay on={check.dev} read={readStats} plain={view === "plain" || open === "plain"} />
       <LiveName name={yardWords.name} />
     </>
   );
