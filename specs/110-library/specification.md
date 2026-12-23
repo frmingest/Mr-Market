@@ -9,9 +9,8 @@
 
 ## In plain words
 
-A library stands in your yard. Each company you hold has a place on its shelves. When the game has read a company's
-yearly report from Newsweb, a book stands there. Open it to see the figures the game took, year by year, and follow the link to
-the report itself.
+In your yard, a library has a place for each company you hold. A book means its yearly Newsweb report is read. Open it
+for the figures, year by year, and the report's link.
 
 ## User stories
 
@@ -37,8 +36,9 @@ Examples are made up: Pip's Lemonade, DEMO-1.
 
 - **Given** a signed-in owner in the real town
 - **When** he stands within 2 m of the library
-- **Then** a plate says "Library" and "Look in"; one key, click or tap opens its panel; when a tower and a building are both
-  in reach, the nearer one has the plate; Esc, "Walk on" or walking away closes it
+- **Then** a plate says "Library" and "Look in (K)", on a phone "Look in" (the nearest tower or building has it); K, a click or a
+  tap opens its panel; Esc, "Walk on" or walking away closes it
+- **And** none held, or a failed read, shows the States table's line
 - Test level: e2e
 
 ### S110-AC2 (US1): the shelves show what is read
@@ -46,8 +46,9 @@ Examples are made up: Pip's Lemonade, DEMO-1.
 - **Given** none to 32 held companies, some with a read report
 - **When** the yard is drawn
 - **Then** each has one place, in name order; a read one is a book, any other a gap with mist; every book looks the same, whatever its
-  figures; past 32, the first 32 have places and the panel lists all
-- Test level: unit
+  figures; one whose newest year is past S407's 18 months has mist over it; past 32, the panel lists the rest; no answer: mist, no books
+- **And** S303-AC8's caps hold with 32 towers and twelve stalls
+- Test level: unit, headless 3D
 
 ### S110-AC3 (US1): the list says why
 
@@ -56,7 +57,7 @@ Examples are made up: Pip's Lemonade, DEMO-1.
 - **When** the panel opens
 - **Then** all are listed in name order: "2025"; "Not read yet"; "Could not be read"; "Reports come from Oslo only"; "A fund: no
   report"; "Exchange not known"
-- **And** a company with a read report and a newer refused one shows its read year, and inside it "A newer report could not be read"
+- **And** a company with a read report and a newer refused one shows its read year, and inside it "A newer report could not be read"; one past 18 months says "2023, too old"
 - Test level: API, unit
 
 ### S110-AC4 (US2): a company's figures, year by year
@@ -70,9 +71,9 @@ Examples are made up: Pip's Lemonade, DEMO-1.
 
 ### S110-AC5 (US2): figures as people read them
 
-- **Given** 1 234 567 890 NOK, 950 000 NOK, -45 600 000 NOK, 0 NOK, 12 345 678 shares
+- **Given** 1 234 567 890 NOK, 950 000 NOK, -45 600 000 NOK, 4 000 NOK, 0 NOK, 12 345 678 shares
 - **When** they are shown
-- **Then** "1 235 million", "0.95 million", "-46 million", "0", "12.3 million"; the currency is named once per year
+- **Then** "1 235 million", "0.95 million", "-46 million", "4 000", "0", "12.3 million"; the currency is named once per year
 - Test level: unit
 
 ### S110-AC6 (US3): the source
@@ -136,7 +137,6 @@ Examples are made up: Pip's Lemonade, DEMO-1.
 
 - Rules 1, 2, 5, 6, 8; ET-3 (source and date), ET-4, ET-9, ET-10, ET-11 (one formatter).
 - A building in the yard, not a new place (decision #451), so 3D rule 4 does not apply.
-- S303-AC8's draw caps hold with the library, the marketplace and 32 towers.
 
 ## Dependencies
 
@@ -167,13 +167,13 @@ Examples are made up: Pip's Lemonade, DEMO-1.
 ## Out of scope
 
 - Revenue: S407 does not store it. Half-year reports, news and other announcements; US reports.
-- Charts, notes, your old whys (S104, S108), companies you only follow (S109).
+- Charts, notes, followed companies (S109).
 
 ## Clarifications log
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-23 | Does "captured newsweb data" mean yearly report figures, or all announcements? | Yearly reports: they are what the game captures today. Announcements would be their own spec | open: Faiz (spec PR) | AC3, AC4 |
+| 1 | 2026-12-23 | Report figures, or all announcements? | Yearly reports: what the game captures today | open: Faiz (spec PR) | AC3, AC4 |
 | 2 | 2026-12-23 | Which figures? | Nine of the lines S407 stores, the ones an owner reads first | open: Faiz (spec PR) | AC4 |
 
 ## Revisions

@@ -9,15 +9,15 @@
 
 ## In plain words
 
-A marketplace stands in your yard. Walk up, type a company's name, and pick it from the list. It gets its own stall,
-with its last closing price. Up to twelve; they never mix with your towers.
+Walk up to the marketplace, find a company and follow it. It gets a stall with its last closing price. Up to twelve,
+apart from your towers.
 
 ## User stories
 
-- **S109-US1.** As the owner, I want to find a listed company by name, so that I can start studying it.
-- **S109-US2.** As the owner, I want companies I follow to have a stall, so that I see them in the world.
+- **S109-US1.** As the owner, I want to find a listed company, so that I can study it.
+- **S109-US2.** As the owner, I want a stall per followed company, so that I see them.
 - **S109-US3.** As the owner, I want them kept apart from my holdings, so that my town shows only what I own.
-- **S109-US4.** As a reviewer, I want outside text and sent data held tight, so that rules 5 and 9 hold.
+- **S109-US4.** As a reviewer, I want outside text and sent data held tight.
 
 ## Acceptance criteria
 
@@ -28,7 +28,7 @@ marketplace, not held. Real town: the world answer's mode is `real`. Examples ar
 
 - **Given** a signed-in owner in the real town
 - **When** he stands within 2 m of the marketplace
-- **Then** a plate says "Marketplace" and "Look in" (the nearest tower or building has it); one key, click or tap opens the panel; Esc, "Walk on" or
+- **Then** a plate says "Marketplace" and "Look in (K)", on a phone "Look in" (the nearest tower or building has it); K, a click or a tap opens the panel; Esc, "Walk on" or
   walking away closes it
 - Test level: e2e
 
@@ -58,7 +58,7 @@ marketplace, not held. Real town: the world answer's mode is `real`. Examples ar
 
 ### S109-AC5 (US2, US3): who cannot be followed
 
-- **Given** PIP.OL is held; or followed already; or twelve are followed; or the symbol was in none of his last search's listings
+- **Given** PIP.OL is held (known by its symbol); or followed already; or twelve are followed; or the symbol was in none of his last search's listings
 - **When** a follow is asked for
 - **Then** it is refused, nothing is stored and the source is not called: "One of your towers"; "Already here"; "Twelve is
   the most"; "Search again"
@@ -76,8 +76,9 @@ marketplace, not held. Real town: the world answer's mode is `real`. Examples ar
 - **Given** none to twelve followed companies, some with a price older than S501's limit
 - **When** the yard is drawn
 - **Then** one stall stands per company, in name order; one with a fresh price has a board, one without has mist;
-  stalls are otherwise the same, whatever the price; with none, the marketplace stands alone
-- Test level: unit
+  stalls are otherwise the same, whatever the price; with none, the marketplace stands alone; with no answer, mist and no stalls
+- **And** S303-AC8's caps hold with 32 mixed towers
+- Test level: unit, headless 3D
 
 ### S109-AC8 (US3): the town does not change
 
@@ -98,7 +99,7 @@ marketplace, not held. Real town: the world answer's mode is `real`. Examples ar
 
 - **Given** a followed company that a later upload brings in with the same price symbol
 - **When** the panel and the yard are read
-- **Then** the panel says "One of your towers", no stall stands
+- **Then** its row stays, saying "One of your towers"; no stall stands
 - Test level: API, unit
 
 ### S109-AC11 (US4): outside text is only text
@@ -114,7 +115,7 @@ marketplace, not held. Real town: the world answer's mode is `real`. Examples ar
 - **When** the routes are called and the logs read
 - **Then** signed out: 401. Sample town: refused, no building or stall drawn. Logs hold outcomes, counts and error types, never the
   typed text, a name or a symbol
-- Test level: API
+- Test level: API, e2e
 
 ### S109-AC13 (US1, US2): Plain view, keys and phone
 
@@ -136,7 +137,7 @@ marketplace, not held. Real town: the world answer's mode is `real`. Examples ar
 | State | Covered by |
 |---|---|
 | Empty (none followed) | AC7 |
-| Unknown data, stale price | AC4, AC7 |
+| Unknown, stale | AC4, AC7 |
 | Error or offline | AC4; a failed search says "The search did not answer" |
 | First visit and return visit | AC7 |
 | Phone, portrait | AC13 |
@@ -146,18 +147,17 @@ marketplace, not held. Real town: the world answer's mode is `real`. Examples ar
 ## Constraints
 
 - Rules 2, 5, 6, 7, 8, 9; ET-9: no list is ordered by price, and no price change is shown.
-- A building in the yard, not a new place (decision #451), so 3D rule 4 does not apply.
-- S303-AC8's draw caps hold.
+- A building, not a new place (decision #451): 3D rule 4 does not apply.
 
 ## Dependencies
 
-- **S405**, **S406**: prices, symbols, search. **S404**: names. **S107**: the plate. **S905**: its table list.
+- **S405** (S405-AC9 is retired: a press calls out too), **S406**: prices, search. **S404**: names. **S107**: the plate. **S905**: its table list.
 
 ## Checks every spec answers
 
 | Check | Answer |
 |---|---|
-| **Nudge check.** | No. No trending list, price change, alert or reward; the stall is the same whatever the price |
+| **Nudge check.** | No: no trending list, price change, alert or reward |
 | **Data check.** | New: typed search text and followed symbols go to Yahoo through `yfinance` (registered, D-045). Stored: followed companies, public prices. No library |
 | **Truth check.** | Prices are stored closes with a date |
 | **Name check.** | A plain word; no outside art |
@@ -175,14 +175,14 @@ marketplace, not held. Real town: the world answer's mode is `real`. Examples ar
 
 ## Out of scope
 
-- Reports, walls and worth for followed companies: a later revision.
-- Lists by sector or size, charts, other markets, notes.
+- Reports and walls for followed companies: a later revision.
+- Charts, other markets.
 
 ## Clarifications log
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-23 | Does "stocks I can add" mean a new tower, or a company to study? | To study: towers are what you own, from your file | open: Faiz (spec PR) | AC4, AC8 |
+| 1 | 2026-12-23 | New tower, or a company to study? | To study: towers are what you own, from your file | open: Faiz (spec PR) | AC4, AC8 |
 | 2 | 2026-12-23 | Which markets? | Oslo and the US, as for prices (D-067) | open: Faiz (spec PR) | AC2 |
 | 3 | 2026-12-23 | How many? | Twelve | open: Faiz (spec PR) | AC5 |
 

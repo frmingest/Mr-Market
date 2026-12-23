@@ -10,7 +10,7 @@
 ## In plain words
 
 Every company you hold stands as a stone tower from the day you upload. No more white boxes. If its walls are not
-read yet, the tower is bare and has a scaffold round it. If its size is not known, a cloud hides its top. Each clears
+read yet, the tower is bare and has a scaffold round it. If its size is not known, it rises out of a cloud. Each clears
 by itself when the fact arrives.
 
 ## User stories
@@ -26,7 +26,7 @@ by itself when the fact arrives.
 | Unread wall | The answer's wall is "unsurveyed", missing, or a word the browser does not know |
 | Unknown size | The answer's size is missing or a word the browser does not know; a stale price reaches the browser this way (S302) |
 | Scaffold | Four poles and two rings of rails round the shaft |
-| Cloud | See-through mist round the tower's top |
+| Cloud | See-through mist round the upper shaft, below the crown |
 | Foot mist | Thin see-through mist at the tower's foot |
 
 ## Acceptance criteria
@@ -39,12 +39,12 @@ by itself when the fact arrives.
   and no battlements, a scaffold from the ground to its top and foot mist; no cloud
 - Test level: unit
 
-### S313-AC2 (US1, US2): an unknown size hides in a cloud
+### S313-AC2 (US1, US2): an unknown size rises out of a cloud
 
 - **Given** a tower with an unknown size and a known wall
 - **When** the yard draws it
 - **Then** it is a keep in its wall's colour and battlements, with its top at 3 m, a height no size word uses, and a
-  cloud that reaches from below its crown band to above its highest point; no scaffold and no foot mist
+  cloud round its upper shaft that ends below the crown band, so the battlements stay in sight; no scaffold and no foot mist
 - Test level: unit
 
 ### S313-AC3 (US1, US2): both unknown shows both
@@ -115,8 +115,8 @@ by itself when the fact arrives.
 ## Dependencies
 
 - **S302** and **S307**: heights, wall looks, keeps, layout. All on `main`.
-- When the code lands, S302 rev 3 retires S302-AC4, S307 rev 2 retires S307-AC3 and S307-AC4, and S308 rev 2 retires
-  S308-AC2; AC1 to AC7 here replace them.
+- When the code lands, S302 rev 3 retires S302-AC3 and S302-AC4, S307 rev 2 retires S307-AC3 and S307-AC4, and S308 rev 2
+  retires S308-AC2 and S308-AC4; AC1 to AC7 here replace them.
 
 ## Checks every spec answers
 
