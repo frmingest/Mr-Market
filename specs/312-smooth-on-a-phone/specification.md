@@ -137,7 +137,7 @@ redraws itself if the phone drops the picture. A 30-second speed check tells you
 - 3D rules 3, 4, 6 and 8 hold as written. AC4 adds one exception to rule 7: softness that does not help is dropped.
 - No new draw, triangle or library; no new words on the default screen.
 - AC3 and AC4 replace S301-AC3, which retires in the task that builds them.
-- New words: "The picture stopped. Drawing it again."; in the developer view only, the speed check's own.
+- New words: "The picture stopped. Drawing it again.", and the speed check's own.
 
 ## Checks every spec answers
 
