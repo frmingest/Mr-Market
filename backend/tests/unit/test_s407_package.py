@@ -26,7 +26,7 @@ def package(*members: tuple[str, bytes], method: int = zipfile.ZIP_DEFLATED) -> 
 PAGE = report(flow("ProfitLoss", "50"))
 
 
-def test_s407_t5_the_report_is_found_beside_a_viewers_copy():
+def test_s407_ac12_the_report_is_found_beside_a_viewers_copy():
     data = package(
         ("pip/META-INF/taxonomyPackage.xml", b"<xml/>"),
         ("pip/reports/viewer/pip-viewer.xhtml", PAGE + b" " * 500),
