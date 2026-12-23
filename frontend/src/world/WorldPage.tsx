@@ -12,21 +12,15 @@ import { GuideLine } from "../hud/GuideLine";
 import { PlainViewButton } from "../hud/PlainViewButton";
 import { PracticeBadge } from "../hud/PracticeBadge";
 import { nextView, type View } from "../hud/plainViewLogic";
-import { TouchStick } from "../hud/TouchStick";
 import { PlainPage } from "../plain/PlainPage";
 import { cartPlain, slateFor } from "../plain/cartLines";
-import { CartSlate } from "../hud/CartSlate";
-import { WhatChangedCard, type CardState } from "../hud/WhatChangedCard";
-import { KnockPlate } from "../hud/KnockPlate";
-import { TowerCard } from "../hud/TowerCard";
+import type { CardState } from "../hud/WhatChangedCard";
 import { UploadHoldings } from "../hud/UploadHoldings";
 import { showUpload } from "../hud/uploadLogic";
-import { FourDaysPanel } from "../hud/FourDaysPanel";
 import { WhyForm } from "../hud/WhyForm";
 import { opensFourDays } from "../places/practice-yard/fourDays";
 import { yardWords } from "../places/practice-yard/words";
 import { CanvasName } from "./CanvasName";
-import { TowerReason } from "./TowerReason";
 import { nearKind } from "./nearestTower";
 import { NearWatch } from "./NearWatch";
 import type { NearKind } from "./nearWatch";
@@ -46,6 +40,7 @@ import { useWhys } from "./useWhys";
 import { useWorld } from "./useWorld";
 import { whyCard } from "./whysLogic";
 import { WorldLabel } from "./WorldLabel";
+import { YardHud } from "./YardHud";
 import { YardScene } from "./YardScene";
 import "./world.css";
 
@@ -225,13 +220,24 @@ export default function WorldPage() {
           </Canvas>
         </StartGuard>
       ) : null}
-      <TowerReason placed={town.layout.placed} where={figureSpot} />
-      <CartSlate slate={slate} />
-      <WhatChangedCard words={whatChanged.words} onPick={whatChanged.pick} onClose={whatChanged.close} onState={cardShown} />
-      <KnockPlate name={nearTower ? nearTower.name : null} phone={tier === "phone"} cardOpen={card !== null} onKnock={knock} />
-      <TowerCard card={card} onClose={closeCard} extra={cardExtra} why={cardWhy} onWhy={writeWhy} covered={fourDays || formFor !== null} />
-      {fourDays ? <FourDaysPanel onClose={closeFourDays} /> : null}
-      {tier === "phone" && card === null && !fourDays && formFor === null ? <TouchStick wish={shared.stick} /> : null}
+      <YardHud
+        placed={town.layout.placed}
+        where={figureSpot}
+        slate={slate}
+        whatChanged={whatChanged}
+        onCardState={cardShown}
+        nearName={nearTower ? nearTower.name : null}
+        phone={tier === "phone"}
+        onKnock={knock}
+        card={card}
+        onCloseCard={closeCard}
+        cardExtra={cardExtra}
+        cardWhy={cardWhy}
+        onWhy={writeWhy}
+        fourDays={fourDays}
+        onCloseFourDays={closeFourDays}
+        formOpen={formFor !== null}
+      />
     </main>
   );
 
