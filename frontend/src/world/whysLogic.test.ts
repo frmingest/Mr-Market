@@ -11,6 +11,7 @@ const why = (company: string, over: Partial<Why> = {}): Why => ({
   written_on: "2026-12-07",
   wall_then: { value: "unsurveyed", reason: "sector not stored" },
   world_rules: "world_rules_v2",
+  due: null,
   ...over,
 });
 const answer = (status: number, body: unknown) => async () => new Response(JSON.stringify(body), { status });

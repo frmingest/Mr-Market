@@ -21,6 +21,7 @@ Owner of the data and of this file: Faiz. Not legal advice.
 | account number | none | identifier | no | **never stored** | n/a |
 | the owner's why: two lines in his own words, the day and time, and that day's wall (word, reason, source, date, rule version); no price, mood, size, worth or quantity (S104) | `whys` | private opinion | yes (the look back, S108); the need D-043 asks for, see D-068 | yes; owner-only, never logged or sent out, plain text at rest | until deleted; a copy and a full delete will cover it (S905, kind `mine`) |
 | which page of the Book of Wisdom opened, and the day (S108) | `book_pages` | personal (what the owner has learned) | yes (a page opens once, on every device) | yes; owner-only | until deleted; a copy and a full delete will cover it (S905, kind `mine`) |
+| his look backs: which seal, which of three answers, the day and the rule version (S108) | `look_backs` | private opinion | yes (a look back is asked for once) | yes; owner-only, never logged or sent out | until deleted; a copy and a full delete will cover it (S905, kind `mine`) |
 | followed company: which company, and when the follow began; no quantity, no reason (S109) | `followed` | personal (what he studies) | yes (the marketplace's stalls) | yes; owner-only, never logged | until he stops following, or deletes everything (S905, kind `mine`); the company and its stored prices stay after a stop. `yfinance` also keeps the symbol and its time zone in a cache file on the server's disk; neither act clears it (how long it lives there: UNKNOWN - owner: Faiz) |
 | other notes, analysis or journal text | none | private opinion | no for v1 | no | n/a |
 | uploaded documents and extracted text | none | financial documents | no | **not in v1** | n/a |
@@ -73,7 +74,7 @@ Planned in S905; each act arrives with its own task. All three follow one list, 
 
 | Kind | Tables | Save a copy | Delete everything | Bring a copy back |
 |---|---|---|---|---|
-| `mine` | companies, accounts, snapshots, positions, prices, statement lines, worth ranges, yearly reports read and their lines, whys, Book pages, followed companies | in it | deleted | only when all are empty |
+| `mine` | companies, accounts, snapshots, positions, prices, statement lines, worth ranges, yearly reports read and their lines, whys, Book pages, look backs, followed companies | in it | deleted | only when all are empty |
 | `game` | exchange rates, job runs, nightly frames | in it | deleted | replaced by the copy's |
 | `sign_in` | owner sessions, failed logins | left out, and the copy says so | stay, so the owner is not locked out | untouched |
 

@@ -197,6 +197,7 @@ def test_s104_ac4_nothing_else_is_kept(town: Town) -> None:
         "written_on",
         "wall_then",
         "world_rules",
+        "due",  # S108: which look back is due, never a price
     }
     columns = set(Why.__table__.columns.keys())
     for never in ("price", "mood", "size", "worth", "quantity"):

@@ -178,11 +178,12 @@ def _plain(row: dict[str, Any]) -> dict[str, Any]:
 def test_s905_ac9_a_copy_from_before_a_table_and_a_field(town: Town) -> None:
     old = json.loads(copy_bytes())
     del old["tables"]["whys"]
+    del old["tables"]["look_backs"]  # they point to whys, and came later (S108)
     for row in old["tables"]["accounts"]:
         del row["cash"]
     assert bring(town, json.dumps(old).encode()).status_code == 200
     tables = town.client.get(URL).json()["tables"]
-    assert tables["whys"] == []
+    assert tables["whys"] == tables["look_backs"] == []
     assert [r["cash"] for r in tables["accounts"]] == [None, None]
     assert len(tables["positions"]) == 2
 

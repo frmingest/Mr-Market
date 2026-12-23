@@ -179,5 +179,7 @@ def test_s905_ac9_a_worth_saved_before_reasons_reads_back() -> None:
 
 
 def test_s905_ac9_missing_table_is_empty() -> None:
-    copy = read_copy(edited(lambda c: c["tables"].pop("whys")))
-    assert copy.rows["whys"] == []
+    # A copy saved before S108 has no look backs; none of its other rows points to them.
+    copy = read_copy(edited(lambda c: c["tables"].pop("look_backs")))
+    assert copy.rows["look_backs"] == []
+    assert copy.rows["whys"] != []
