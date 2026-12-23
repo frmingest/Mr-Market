@@ -157,7 +157,7 @@ export async function seedSave(page: Page, key: string, save: unknown): Promise<
  */
 const WORLD_FILE = new URL(`../../../fixtures/worlds/${process.env.MM_WORLD ?? "sample-town"}.json`, import.meta.url);
 
-export const test = base.extend<{ problems: string[]; taps: Taps; fakeApi: void; noNights: void }>({
+export const test = base.extend<{ problems: string[]; taps: Taps; fakeApi: void; noNights: void; noWhys: void }>({
   fakeApi: [
     async ({ page }, use) => {
       if (process.env.MM_FAKE_API) {
@@ -185,6 +185,15 @@ export const test = base.extend<{ problems: string[]; taps: Taps; fakeApi: void;
     async ({ page, fakeApi }, use) => {
       void fakeApi;
       await page.route("**/api/what-changed**", (route) => route.fulfill({ json: { today: null, since: null, cards: [] } }));
+      await use();
+    },
+    { auto: true },
+  ],
+  /** S104: the same for /api/whys, which a "real" world asks for: no why is pinned yet. A test's own route wins. */
+  noWhys: [
+    async ({ page, fakeApi }, use) => {
+      void fakeApi;
+      await page.route("**/api/whys", (route) => route.fulfill({ json: { whys: [] } }));
       await use();
     },
     { auto: true },

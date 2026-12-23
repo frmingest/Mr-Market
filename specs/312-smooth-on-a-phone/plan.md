@@ -50,7 +50,7 @@ No table, field or endpoint changes. `GET /assets/...` gains two headers (decisi
 
 | Item | Change | Budget effect |
 |---|---|---|
-| First load | Compressed files | About 1.13 MB over local http (gzip); less over https (brotli) |
+| First load | Compressed files | About 0.96 MB (brotli, headless); about 1.13 MB if a browser takes gzip only |
 | Draws, triangles | None | 0 |
 | `WorldPage.tsx` | About 20 more lines (242 now, limit 300) | none |
 
