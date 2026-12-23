@@ -111,7 +111,7 @@ def test_s403_ac11_frame_starts_fall_in_the_21_utc_hour() -> None:
     assert rest == ["*", "*", "*"]
 
 
-def test_s403_ac4_job_needs_only_the_database_url_and_stores_once(
+def test_s403_ac15_job_needs_only_the_database_url_and_stores_once(
     tmp_path: Path,
 ) -> None:
     """The real command, through the entrypoint, with the one variable the service is given."""
