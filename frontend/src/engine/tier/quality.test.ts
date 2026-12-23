@@ -161,8 +161,12 @@ describe("quality step", () => {
   });
 
   it("S312-AC4: a frame is judged only once this canvas has drawn and its models are drawn or have failed", () => {
-    expect(judged({ drawnOnce: true, modelsLoading: false })).toBe(true);
-    expect(judged({ drawnOnce: false, modelsLoading: false })).toBe(false);
-    expect(judged({ drawnOnce: true, modelsLoading: true })).toBe(false);
+    expect(judged({ drawnOnce: true, modelsLoading: false, resting: false })).toBe(true);
+    expect(judged({ drawnOnce: false, modelsLoading: false, resting: false })).toBe(false);
+    expect(judged({ drawnOnce: true, modelsLoading: true, resting: false })).toBe(false);
+  });
+
+  it("S312-AC5: a resting frame is never judged", () => {
+    expect(judged({ drawnOnce: true, modelsLoading: false, resting: true })).toBe(false);
   });
 });

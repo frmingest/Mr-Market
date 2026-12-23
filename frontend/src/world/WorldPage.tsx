@@ -36,6 +36,7 @@ import { ViewControls } from "./ViewControls";
 import { canvasName } from "./accessLogic";
 import { installTestHook, resetShared, shared } from "./hookBridge";
 import { LiveName } from "./LiveName";
+import { Pace } from "./Pace";
 import { PerfProbe } from "./PerfProbe";
 import { townPlain } from "./townPlainLogic";
 import { guideTown, townView } from "./townView";
@@ -212,7 +213,7 @@ export default function WorldPage() {
         <StartGuard key={attempt} onFail={failed}>
           <Canvas
             className="world-canvas"
-            frameloop="always"
+            frameloop={tier === "phone" ? "demand" : "always"}
             shadows={tier === "desktop"}
             dpr={settings.dpr}
             onCreated={({ gl }) => {
@@ -224,6 +225,7 @@ export default function WorldPage() {
             <YardScene tier={tier} shadowMapSize={settings.shadowMapSize} towers={town.layout} cart={cart.look} whyMarks={marks} />
             <NearWatch placed={town.layout.placed} onChange={nearChanged} />
             <CameraRig />
+            {tier === "phone" ? <Pace /> : null}
             <ViewControls />
             <CanvasName name={canvasName(yardWords.name, nameHint, town.practice ? shellWords.practice : undefined)} />
             <PerfProbe tier={tier} onStep={setStep} onReady={() => policy.current?.ready()} />

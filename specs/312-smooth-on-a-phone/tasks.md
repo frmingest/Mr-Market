@@ -13,7 +13,7 @@ in 3D rule 7.
 - [x] S312-T2 Sharpness settles (S312-AC3, S312-AC4) · after: none · 3 h · world-builder
   - `quality.ts`, `PerfProbe.tsx`, `hookBridge.ts`, `WorldPage.tsx`; S301 rev 3 (`specs/301-scene-shell/specification.md`) retires S301-AC3, and
     `quality.test.ts`, `tier.test.ts` and `e2e/journeys/yard.spec.ts` take the new IDs; 3D rule 7's exception; `pauseQuality` for the frames before the models (decisions 3, 4, 6).
-- [ ] S312-T3 A resting phone draws half as often (S312-AC5) · after: T2 (both edit `quality.ts` and `PerfProbe.tsx`) · 3 h · world-builder
+- [x] S312-T3 A resting phone draws half as often (S312-AC5) · after: T2 (both edit `quality.ts` and `PerfProbe.tsx`) · 3 h · world-builder
   - `pace.ts` and its test, `Pace.tsx`, the pause while resting, `WorldPage.tsx`, `hookBridge.ts`, `testHook.ts` with `resting()` (decisions 5, 6).
 - [ ] S312-T4 A lost picture comes back (S312-AC6) · after: T3 (a lost picture pauses the judging) · 3 h · world-builder
   - `lostPicture.ts` and its test, `useLostPicture.ts`, the line in the shell words, `WorldPage.tsx`, the pause while lost in `PerfProbe.tsx`; e2e (decision 7).
