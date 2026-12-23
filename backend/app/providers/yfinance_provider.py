@@ -33,6 +33,7 @@ from app.facts.market.close_batch import (
     Failed,
     Refused,
     clean_price,
+    is_rate_limited,
     last_closed_bar,
 )
 from app.providers.base import (
@@ -92,11 +93,6 @@ def _get(obj: object, key: str) -> object:
 # Error type names that mean "the source does not know this symbol", not "the source is down".
 _UNKNOWN_SYMBOL_ERRORS = frozenset({"YFTickerMissingError", "YFPricesMissingError"})
 _LONG_AGO = datetime(1970, 1, 1, tzinfo=timezone.utc)
-
-
-def _is_rate_limited(exc: Exception) -> bool:
-    name = type(exc).__name__
-    return "RateLimit" in name or "TooManyRequests" in name
 
 
 def _bars_from_history(history: object, meta: object) -> tuple[list[Bar], str | None]:
@@ -310,7 +306,7 @@ class YFinanceMarketDataProvider(MarketDataProvider):
                 out[symbol] = (
                     Empty()
                     if name in _UNKNOWN_SYMBOL_ERRORS
-                    else Failed(name, rate_limited=_is_rate_limited(exc))
+                    else Failed(name, rate_limited=is_rate_limited(exc))
                 )
         return out
 
