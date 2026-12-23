@@ -13,12 +13,12 @@ Knock on a tower and go in. You stand on that company's own land: its keep up cl
 
 ## User stories
 
-- **S103-US1.** As the owner, I want to walk into one company's land, so that I see one business at a time.
-- **S103-US2.** As the owner, I want its walls explained there, so that I learn strong from weak.
-- **S103-US3.** As the owner, I want his price only when I walk up to him, so that the business comes first.
+- **S103-US1.** As the owner, I want to walk into one company's land, to see one business at a time.
+- **S103-US2.** As the owner, I want its walls explained, so that I learn strong from weak.
+- **S103-US3.** As the owner, I want his price only when I walk up to him, so the business comes first.
 - **S103-US4.** As a phone, keyboard or screen-reader player, I want the same.
 
-A **land** is one tower's place, with four **spots**: the keep's door, wall stone, cart and gate. **Next to** is S302's 2 m reach. A **reason** is the world answer's line for a fact.
+A **land** is one tower's place, with four **spots**: the keep's door, wall stone, cart and gate. **Next to** is S302's 2 m reach.
 
 ## Acceptance criteria
 
@@ -26,7 +26,7 @@ A **land** is one tower's place, with four **spots**: the keep's door, wall ston
 
 - **Given** a tower's card open, the yard's models drawn
 - **When** the player presses "Go in"
-- **Then** the screen fades, the company's name shows, and within 1 second the hero stands on its land, facing its keep
+- **Then** the screen fades out and in (0.8 seconds, plus loading), the company's name shows, and the hero stands on its land, facing its keep
 - **And** a second press changes nothing; Esc or a tap skips the fade; reduced motion makes it an instant cut, name shown
 - **And** Pip's card keeps "Watch his four days"
 - Test level: unit, e2e
@@ -34,8 +34,8 @@ A **land** is one tower's place, with four **spots**: the keep's door, wall ston
 ### S103-AC2 (US1): coming back
 
 - **Given** the hero on a land
-- **When** he uses "Back to the yard" by the gate, or "Go out" on the keep's card
-- **Then** the same fade leads to the yard, hero and view as he left them, focus on the Knock button
+- **When** he uses "Go out" at the gate or on the keep's card
+- **Then** the same fade leads to the yard, hero and view as he left them, focus as after a closed card (S107-AC4)
 - Test level: unit, e2e
 
 ### S103-AC3 (US1): the keep is the yard's tower, closer
@@ -44,7 +44,7 @@ A **land** is one tower's place, with four **spots**: the keep's door, wall ston
 - **When** its land is drawn
 - **Then** the keep has the yard tower's colour, battlements and marks, 1.5 times as large; an unknown tower is the same haze
 - **And** at arrival the whole keep, the stone and the cart are in view at 1440 x 900, 390 x 844 and 360 x 640
-- **And** its door opens the yard's tower card, with "Go out" for "Go in"
+- **And** its door opens the tower card, with "Go out" for "Go in" and no cart line
 - Test level: unit, e2e
 
 ### S103-AC4 (US2): the wall stone shows where the walls stand
@@ -59,7 +59,7 @@ A **land** is one tower's place, with four **spots**: the keep's door, wall ston
 
 - **Given** the hero next to the stone
 - **When** the player chooses "Read it" (K, click or tap)
-- **Then** a card shows the wall's words, its place ("Second strongest of five."), the reason, and "Figures dated" with the fact's date
+- **Then** a card shows the wall's words, its place (strongest, second strongest, middle, second weakest or weakest of five), the reason, and "Figures dated" with the fact's date; a missing one reads "not known"
 - **And** an unsurveyed wall says "Walls: unknown.", a fund "No walls to judge.", each with its reason, no place or date
 - Test level: unit, e2e
 
@@ -90,16 +90,16 @@ A **land** is one tower's place, with four **spots**: the keep's door, wall ston
 ### S103-AC9 (US1): a land that cannot be shown leads home
 
 - **Given** a land
-- **When** it fails to draw, or an upload removes its company
+- **When** it fails to draw, or the answer fails or loses its company
 - **Then** the player is in the yard, where he stood, told "That land could not be shown."
-- **And** an upload that keeps the company redraws its land
+- **And** a lost picture (S312) returns as the same land
 - Test level: unit, e2e
 
 ### S103-AC10 (US4): the land in the Plain view
 
 - **Given** the Plain view opened on a land, or "Its land" pressed in the yard's list, with or without 3D
 - **When** it shows
-- **Then** it lists the name, wall words, place, reason, source and date, size and its reason, then S101's worth lines; "Back to all towers" returns
+- **Then** it lists the name, wall words, place, reason, source and date, size and its reason, then "Weigh it", which opens S101's worth lines; "Back to all towers" returns; every listed tower has one
 - **And** the Plain and 3D views always show the same place
 - Test level: unit, e2e
 
@@ -108,13 +108,13 @@ A **land** is one tower's place, with four **spots**: the keep's door, wall ston
 - **Given** a land
 - **When** it is played by keyboard, by touch at 390 x 844, or read aloud
 - **Then** each spot's plate names spot and act, with K on a desktop only; one plate and one card at most; a card takes focus, Esc closes it, focus returns; the stick hides
-- **And** each arrival is announced once by the company's name, which names the canvas; fixed lines have 12 words at most, none banned; the arrival screen 35
+- **And** each arrival is announced once by the company's name; the canvas is named as the yard's is; lines have 12 words at most, none banned; the arrival screen 35
 - Test level: unit, e2e
 
 ### S103-AC12 (US1): no land goes live before the yard is measured
 
 - **Given** the live app
-- **When** the performance table lacks the yard's frame rate on Faiz's phone (S312-AC9)
+- **When** the performance table lacks two yard runs of 30 frames a second or more on Faiz's phone (S312-AC9)
 - **Then** "Go in" and "Its land" are not there; test builds have both
 - Test level: unit
 
@@ -131,24 +131,24 @@ A **land** is one tower's place, with four **spots**: the keep's door, wall ston
 |---|---|
 | Empty (no towers) | Not applicable: no land |
 | Unknown data | AC3 to AC6 |
-| Error or offline | AC9; no new request |
+| Error or offline | AC9 |
 | First visit and return visit | AC7; a reload starts in the yard |
 | Phone, portrait | AC3, AC11 |
-| Reduced motion | AC1, AC2 |
+| Reduced motion | AC1 |
 | Screen reader | AC10, AC11 |
 
 ## Constraints
 
-- Rules 2, 6, 7: the browser computes no amount; no reward; no new library, model file or service.
-- D-028: Pip's practice land has the stall; others look alike.
-- The guide, "What changed?" and town line stay in the yard.
+- The browser computes no amount; no reward, new library, model file or service.
+- D-028: only Pip's practice land has the stall.
+- The guide, "What changed?", town line, Menu and speed check stay in the yard.
 
 ## Checks every spec answers
 
 | Check | Answer |
 |---|---|
-| **Nudge check.** | No: a price shows only next to the cart; nothing calls him there |
-| **Data check.** | The world answer's facts; nothing stored or sent; no vendor or library |
+| **Nudge check.** | No. Every price can now be seen, but nothing calls him to it |
+| **Data check.** | The world answer's facts; nothing stored or sent |
 | **Truth check.** | No number is made; unknown is haze with its reason |
 | **Name check.** | Plain words; no new art |
 
@@ -156,21 +156,21 @@ A **land** is one tower's place, with four **spots**: the keep's door, wall ston
 
 | Field | Answer |
 |---|---|
-| Visual verb + scene | Read the wall stone, on a company's land |
+| Visual verb + scene | Read the wall stone |
 | Real fact shown | Its wall among five; keep; mood |
 | Identity score target | 2 |
-| Main task and taps | Read the stone: 3 (knock, go in, read) |
+| Main task and taps | Read the stone: 1; 3 from the yard |
 | Key labels | "Go in", "Read it" |
 
 ## Out of scope
 
-- The returns ring (S505); figures by year; a quiz; the practice hand-over; bells, ravens; more themes.
+- The returns ring (S505); figures by year; a quiz; the practice hand-over.
 
 ## Clarifications log
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-23 | Every company's price, on its land? The yard shows one a day | Yes: he never calls | open: Faiz confirms at spec PR | AC6 |
+| 1 | 2026-12-23 | Every company's price? The yard shows one a day | Yes: he never calls | open: Faiz confirms at spec PR | AC6 |
 | 2 | 2026-12-23 | Wait for the phone measurement? | Yes (3D rule 4): build now, open after | open: Faiz confirms at spec PR | AC12 |
 
 ## Revisions
