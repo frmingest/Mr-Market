@@ -149,13 +149,13 @@ Owner currency: NOK (log 1). Price day: the Oslo run date. Trading date: the sou
 | Check | Answer |
 |---|---|
 | **Nudge check** | No. Prices arrive quietly: no alert, badge, change or arrow (AC8). Owner's-mind PASS |
-| **Data check** | Stores prices and FX rates. Sends tickers to Yahoo data (D-045). No new library or vendor (AC10) |
+| **Data check** | Stores prices and FX rates. Sends tickers to Yahoo data (D-045). No new vendor (AC10) |
 | **Truth check** | Yes. Prices stored as fetched, never computed or copied; unknown is Asleep or Masked |
 | **Name check** | No new names or art |
 
 ## Out of scope
 
-- The upload (S404); worth ranges; charts, intraday prices, a second source.
+- The upload (S404); worth ranges; price history, charts, intraday prices, a second source.
 
 ## Clarifications log
 

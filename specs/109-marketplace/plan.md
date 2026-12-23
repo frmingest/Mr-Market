@@ -10,7 +10,7 @@
 The server gets a small table of followed companies and three requests: search, follow, stop following. Only a press
 of Find or Follow goes out to Yahoo. The yard gets one building and up to twelve small stalls, made from plain shapes.
 
-One choice to know: following asks Yahoo for the last close at once, so the stall is not blank until the next run. Biggest risk: Yahoo's data is unofficial and may refuse; then the panel says so and stores nothing.
+One choice to know: following asks Yahoo for the last close at once, so the stall is not blank until the next run. Biggest risk: Yahoo may refuse; then nothing is stored.
 Undo: revert the pull requests; the table can stay, unread.
 
 ## Decisions
@@ -89,6 +89,7 @@ S402's guard refuses sample-town writes. Money is a decimal string.
 | S109-AC11 | unit, e2e | `test_s109_ac11_hostile_rows`; "S109-AC11: markup shows as text" | hostile rows |
 | S109-AC12 | API, e2e | `test_s109_ac12_closed_and_quiet`; "S109-AC12: no marketplace in practice" | every outcome |
 | S109-AC13 | e2e | "S109-AC13: Plain view, keys and phone" | routed |
+| S109-AC15 | API | `test_s109_ac15_follow_presses_are_limited_too` | fake clock |
 | S109-AC14 | manual | `evidence.md` | no names written |
 
 No test calls out.

@@ -93,8 +93,13 @@ def _get(obj: object, key: str) -> object:
 
 
 # Error type names that mean "the source does not know this symbol", not "the source is down".
-_UNKNOWN_SYMBOL_ERRORS = frozenset({"YFTickerMissingError", "YFPricesMissingError"})
+_UNKNOWN_SYMBOL_ERRORS = frozenset(
+    {"YFTickerMissingError", "YFTzMissingError", "YFPricesMissingError"}
+)
 _LONG_AGO = datetime(1970, 1, 1, tzinfo=timezone.utc)
+
+
+_SWITCH = threading.Lock()
 
 
 @contextmanager
@@ -102,16 +107,17 @@ def failures_shown() -> Iterator[None]:
     """Inside, a source that is down is an error, not an empty history (S109-AC4).
 
     yfinance hides its errors by default, so an outage looks like a ticker with no prices. The switch is one per
-    process, so the weekday job, which judges a whole batch (S405-AC4, AC5), does not use it.
+    process, so presses wait for each other here, and the weekday job, which judges a whole batch (S405-AC4, AC5), does not use it.
     """
     from yfinance.config import YfConfig
 
-    before = YfConfig.debug.hide_exceptions
-    YfConfig.debug.hide_exceptions = False
-    try:
-        yield
-    finally:
-        YfConfig.debug.hide_exceptions = before
+    with _SWITCH:
+        before = YfConfig.debug.hide_exceptions
+        YfConfig.debug.hide_exceptions = False
+        try:
+            yield
+        finally:
+            YfConfig.debug.hide_exceptions = before
 
 
 def _bars_from_history(history: object, meta: object) -> tuple[list[Bar], str | None]:

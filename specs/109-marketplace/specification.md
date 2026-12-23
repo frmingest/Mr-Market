@@ -9,7 +9,7 @@
 
 ## In plain words
 
-Walk up to the marketplace, find a company and follow it. It gets a stall with its last closing price. Up to twelve,
+Find a company in the marketplace and follow it. It gets a stall with its last closing price. Up to twelve,
 apart from your towers.
 
 ## User stories
@@ -22,7 +22,7 @@ apart from your towers.
 ## Acceptance criteria
 
 Listing: a search result with a name, a symbol, and Oslo or US by S406's rules (D-067). Follow: keep a company in the
-marketplace, not held. Real town: the world answer's mode is `real`. Examples are made up.
+marketplace, not held. Real town: the world answer's mode is `real`.
 
 ### S109-AC1 (US1): the building and its panel
 
@@ -125,11 +125,18 @@ marketplace, not held. Real town: the world answer's mode is `real`. Examples ar
   words or fewer
 - Test level: e2e
 
+### S109-AC15 (US4): follows have a limit
+
+- **Given** twenty follows sent out in ten minutes
+- **When** he presses Follow
+- **Then** "Wait a little"; nothing is sent
+- Test level: API
+
 ### S109-AC14 [manual] (US1, US2): Faiz looks
 
 - **Given** the deployed app
-- **When** Faiz finds and follows two companies
-- **Then** both have stalls and a price he can check; nothing urges him to act
+- **When** Faiz follows two companies
+- **Then** both have stalls and a price he can check
 - Who looks: Faiz at look-and-judge
 
 ## States that are easy to forget
@@ -138,7 +145,7 @@ marketplace, not held. Real town: the world answer's mode is `real`. Examples ar
 |---|---|
 | Empty (none followed) | AC7 |
 | Unknown, stale | AC4, AC7 |
-| Error or offline | AC4; a failed search says "The search did not answer" |
+| Error or offline | AC4; "The search did not answer" |
 | First visit and return visit | AC7 |
 | Phone, portrait | AC13 |
 | Reduced motion | Nothing moves |
@@ -147,18 +154,18 @@ marketplace, not held. Real town: the world answer's mode is `real`. Examples ar
 ## Constraints
 
 - Rules 2, 5, 6, 7, 8, 9; ET-9: no list is ordered by price, and no price change is shown.
-- A building, not a new place (question #451): 3D rule 4 does not apply.
+- A building, not a place (D-072).
 
 ## Dependencies
 
-- **S405** (retires S405-AC9: a press calls out), **S406**: prices, search. **S404**: names. **S107**: the plate. **S905**: its table list.
+- **S405** (retires S405-AC9), **S406**, **S404**: prices, search, names. **S107**: plate. **S905**: tables.
 
 ## Checks every spec answers
 
 | Check | Answer |
 |---|---|
-| **Nudge check.** | No: no trending list, price change, alert or reward |
-| **Data check.** | New: typed search text and followed symbols go to Yahoo through `yfinance` (registered, D-045). Stored: followed companies, public prices. No library |
+| **Nudge check.** | No trending list, price change, alert or reward |
+| **Data check.** | New: typed text and followed symbols go to Yahoo (D-045). Stored: followed companies, public prices |
 | **Truth check.** | Prices are stored closes with a date |
 | **Name check.** | A plain word; no outside art |
 
@@ -167,7 +174,7 @@ marketplace, not held. Real town: the world answer's mode is `real`. Examples ar
 | Field | Answer |
 |---|---|
 | Visual verb + scene | Look in at the marketplace |
-| Real fact shown visually | One stall per followed company, board or mist |
+| Real fact shown visually | One stall per followed company |
 | Identity score target (0 to 3) | 2 |
 | Main task and taps from a cold load | Open: 1 tap when there. Follow: type, then 2 taps |
 | Plain view | AC13 |
@@ -175,8 +182,7 @@ marketplace, not held. Real town: the world answer's mode is `real`. Examples ar
 
 ## Out of scope
 
-- Reports and walls for followed companies: a later revision.
-- Charts, other markets.
+- Reports for followed companies; charts; other markets.
 
 ## Clarifications log
 
@@ -191,3 +197,4 @@ marketplace, not held. Real town: the world answer's mode is `real`. Examples ar
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-23 | First version | AC1 to AC14 added | the spec PR |
+| 2 | 2026-12-23 | Follow is limited too | AC15 added | S109-T2's |

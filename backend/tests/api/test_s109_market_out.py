@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
@@ -22,7 +23,7 @@ from app.facts.market.company_search import CompanyRow
 from app.models.followed import Followed
 from app.models.world_facts import Company, PricePoint
 from app.providers import yfinance_search
-from app.providers.yfinance_provider import YFinanceMarketDataProvider
+from app.providers.yfinance_provider import YFinanceMarketDataProvider, failures_shown
 from app.world.sample_guard import REFUSED
 from tests.api.market_town import TODAY, URL, follow, listed, stop
 from tests.api.test_s404_holdings_route import FILE_A, Town, _town
@@ -283,7 +284,33 @@ def test_s109_ac4_a_source_that_is_down_is_not_a_missing_price(
     assert town.count(Company) == 0
 
 
-def test_s109_t2_follow_presses_are_limited_too(town: Town, yahoo: Yahoo) -> None:
+def test_s109_ac4_two_presses_at_once_leave_the_library_as_it_was() -> None:
+    before = YfConfig.debug.hide_exceptions
+    inside, leave, seen = threading.Event(), threading.Event(), []
+
+    def first() -> None:
+        with failures_shown():
+            inside.set()
+            leave.wait(5)
+
+    def second() -> None:
+        with failures_shown():
+            seen.append(YfConfig.debug.hide_exceptions)
+
+    a, b = threading.Thread(target=first), threading.Thread(target=second)
+    a.start()
+    assert inside.wait(5)
+    b.start()
+    b.join(0.1)
+    assert seen == []  # it waits
+    leave.set()
+    a.join(5)
+    b.join(5)
+    assert seen == [False]
+    assert YfConfig.debug.hide_exceptions == before
+
+
+def test_s109_ac15_follow_presses_are_limited_too(town: Town, yahoo: Yahoo) -> None:
     yahoo.close = Empty()
     find(town)
     for _ in range(20):
