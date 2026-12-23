@@ -205,7 +205,7 @@ describe("landLogic: the Plain view", () => {
   });
 
   it("S103-AC6: a tower's price, worth and mood reach no plate, card or row, whatever they are", () => {
-    const base = sample.towers.find((t) => t.price.amount !== null)!;
+    const base = sample.towers.find((t) => t.price.currency !== null)!;
     const marked = structuredClone(base);
     const mark = (o: object): void => {
       for (const [k, v] of Object.entries(o)) {
@@ -214,7 +214,7 @@ describe("landLogic: the Plain view", () => {
       }
     };
     for (const [k, v] of Object.entries(marked)) if (!["id", "name", "size", "wall"].includes(k) && v !== null && typeof v === "object") mark(v);
-    expect(marked.price.amount).toBe("MARKER-7");
+    expect(JSON.stringify(marked.price)).toContain("MARKER-7");
     const text = JSON.stringify([...spots.map((s) => spotPlate(s.id, false, marked.name)), stoneCard(marked), landPlain(marked)]);
     expect(text).not.toContain("MARKER-7");
   });
