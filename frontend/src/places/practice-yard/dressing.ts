@@ -1,26 +1,11 @@
 // The yard's dressing as data (S303 plan decisions 4 and 5): which piece of which file stands where. Pure, no three, and
 // it reads no world answer: the dressing is the same for every town (S303-AC6). Fixed positions, so no seed.
 // Metres; origin at the yard's centre, +x east, +z south (as plan.ts). `turn` is radians about the vertical.
-import type { ModelGroup } from "../../engine/assets/modelFiles";
+import type { DressingGroup, DressingPiece } from "../../engine/assets/modelFiles";
 import type { Box } from "../../engine/move/mover";
 import { yardPlan } from "./plan";
 
-export type DressingGroup = Exclude<ModelGroup, "hero">;
-
-export interface DressingPiece {
-  readonly group: DressingGroup;
-  /** The top-level node in the group's file. */
-  readonly node: string;
-  readonly x: number;
-  /** Height of the node's origin; below 0 sinks a hex tile's earth rim into the ground. */
-  readonly y: number;
-  readonly z: number;
-  readonly turn: number;
-  /** Multiplies the node's own size: KayKit packs come in different units. */
-  readonly scale: number;
-  /** A box the figure cannot walk through, centred on the piece (plan decision 9). */
-  readonly solid?: { readonly w: number; readonly d: number };
-}
+export type { DressingGroup, DressingPiece };
 
 /** The wall's outer face, from the centre (S301's yard: 20 m plus the 0.5 m wall). */
 export const WALL_OUTER = yardPlan.size / 2 + yardPlan.wall.thickness;

@@ -7,7 +7,7 @@ Spec: `specs/103-a-companys-land/specification.md`, rev 1. Plan: `specs/103-a-co
 One task is one branch and one PR against `main`. Each starts with its failing test, named `S103-ACn: ...`.
 A box is ticked in the task's own PR. No task edits `ci.yml` or `.claude/`.
 
-- [ ] S103-T1 The land's plan and the wall stone's rule (unit parts of S103-AC3, S103-AC4) · after: none · 3 h · world-builder
+- [x] S103-T1 The land's plan and the wall stone's rule (unit parts of S103-AC3, S103-AC4) · after: none · 3 h · world-builder
   - `places/holding-land/plan.ts`, `dressing.ts` (the stall on Pip's only), `world/land/wallStone.ts`; the start tilt and `inView` (decisions 4, 5, 7, 8).
 - [ ] S103-T2 The land's words, spots and lines (unit parts of S103-AC5, S103-AC6, S103-AC10, S103-AC11) · after: T1 · 3 h · world-builder
   - `world/land/landLogic.ts`, `places/holding-land/words.ts`, the words snapshot (decisions 9 to 11).
