@@ -51,7 +51,7 @@ marketplace, not held. Real town: the world answer's mode is `real`. Examples ar
 
 - **Given** the row PIP.OL and a last closed price of 40 NOK on 2026-12-01
 - **When** he presses Follow
-- **Then** the company, the follow and that price with its date are stored together; the panel lists "Pip's Lemonade, 40 NOK,
+- **Then** the company, the follow and that price with its date are stored together; the panel lists "Pip's Lemonade, 40.00 NOK,
   1 Dec 2026"; a stall stands without a reload
 - **And** if the source fails, or gives no usable price, nothing is stored and one line says which
 - Test level: API, e2e
@@ -151,7 +151,7 @@ marketplace, not held. Real town: the world answer's mode is `real`. Examples ar
 
 ## Dependencies
 
-- **S405** (S405-AC9 is retired: a press calls out too), **S406**: prices, search. **S404**: names. **S107**: the plate. **S905**: its table list.
+- **S405** (retires S405-AC9: a press calls out), **S406**: prices, search. **S404**: names. **S107**: the plate. **S905**: its table list.
 
 ## Checks every spec answers
 

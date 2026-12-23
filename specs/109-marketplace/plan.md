@@ -44,7 +44,7 @@ Migration: the next free number when T1 starts; up/down/up in CI.
 
 T1 names it `mine` in `records/my_data/kinds.py` (S905) and adds it to `docs/compliance/data-map.md`. T2 updates Yahoo's row in the
 third-party register and section 3 of the data map: the typed text and followed symbols, from a press as well as the job.
-T2 also adds S405 rev 3: S405-AC9 retired, replaced by "only the job, or a press of Find or Follow, calls out".
+T2 also adds S405 rev 3: S405-AC9 retired, replaced by "only the job, or a press of Find or Follow, calls out", as S405-AC17; tests move.
 
 ## API contracts
 
