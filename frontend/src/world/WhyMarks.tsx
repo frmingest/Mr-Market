@@ -1,9 +1,9 @@
-// The poles and flags on the towers (S104-AC6, plan decision 9): at most two draws, one per part, whatever the number
-// of towers. Static, no shadow. The marks come from whyMarks.ts; a new answer sets every matrix again (3D rule 22).
+// The poles and flags on the towers (S104-AC6, plan decision 9) and the cracked seals (S108-AC2, plan decision 13): at
+// most three draws, one per part, whatever the number of towers. Static, no shadow. The marks come from whyMarks.ts; a new answer sets every matrix again (3D rule 22).
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { BoxGeometry, Matrix4, type BufferGeometry, type InstancedMesh } from "three";
+import { BoxGeometry, ExtrudeGeometry, Float32BufferAttribute, Matrix4, Shape, BufferGeometry, type InstancedMesh } from "three";
 import { colours, type ColourToken } from "../engine/look/gameTokens";
-import { CLOTH, POLE, type WhyMark } from "./whyMarks";
+import { CLOTH, POLE, SEAL, type WhyMark } from "./whyMarks";
 
 const STAYS_OUT = { noBatch: true };
 
@@ -17,7 +17,48 @@ export function clothGeometry(): BufferGeometry {
   return new BoxGeometry(CLOTH.width, CLOTH.height, CLOTH.depth).translate(POLE.side / 2 + CLOTH.width / 2, POLE.rise - CLOTH.height / 2, 0);
 }
 
-function Part({ geometry, marks, colour }: { geometry: BufferGeometry; marks: readonly WhyMark[]; colour: ColourToken }) {
+/** The seal's two pieces, centred on x and y, their backs at z = 0. The backs are inside the wall and not drawn. */
+export function sealGeometry(): BufferGeometry {
+  const piece = (side: 1 | -1) => {
+    const s = new Shape();
+    const x = (side * SEAL.gap) / 2;
+    const y = -side * SEAL.slip;
+    const r = SEAL.radius - SEAL.gap / 2;
+    for (let i = 0; i <= SEAL.arc; i++) {
+      const a = Math.PI * (i / SEAL.arc - 0.5);
+      const at = [x + side * r * Math.cos(a), y + SEAL.radius * Math.sin(a)] as const;
+      if (i === 0) s.moveTo(...at);
+      else s.lineTo(...at);
+    }
+    // The broken edge: the same zigzag on both pieces, so they read as one disc that cracked.
+    s.lineTo(x + 0.05, y + SEAL.radius / 3);
+    s.lineTo(x - 0.05, y - SEAL.radius / 3);
+    s.closePath();
+    return s;
+  };
+  const whole = new ExtrudeGeometry([piece(1), piece(-1)], { depth: SEAL.depth, bevelEnabled: false });
+  const seen = (name: "position" | "normal") => {
+    const from = whole.getAttribute(name);
+    const z = whole.getAttribute("position");
+    const out: number[] = [];
+    for (let i = 0; i < z.count; i += 3) {
+      if (z.getZ(i) + z.getZ(i + 1) + z.getZ(i + 2) === 0) continue; // a back
+      for (let k = i; k < i + 3; k++) out.push(from.getX(k), from.getY(k), from.getZ(k));
+    }
+    return new Float32BufferAttribute(out, 3);
+  };
+  const g = new BufferGeometry().setAttribute("position", seen("position")).setAttribute("normal", seen("normal"));
+  whole.dispose();
+  return g;
+}
+
+/** Where a seal's back is: a little proud of the tower's footprint, so no part of the tower lies in its plane. */
+export function sealAt(k: WhyMark): Spot {
+  return { x: k.x, y: SEAL.height, z: k.front + 0.02 - SEAL.depth };
+}
+
+type Spot = Pick<WhyMark, "x" | "y" | "z">;
+function Part({ geometry, marks, colour }: { geometry: BufferGeometry; marks: readonly Spot[]; colour: ColourToken }) {
   const mesh = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
     const m = mesh.current;
@@ -35,20 +76,23 @@ function Part({ geometry, marks, colour }: { geometry: BufferGeometry; marks: re
 }
 
 export function WhyMarks({ marks }: { marks: readonly WhyMark[] }) {
-  const geo = useMemo(() => ({ pole: poleGeometry(), cloth: clothGeometry() }), []);
+  const geo = useMemo(() => ({ pole: poleGeometry(), cloth: clothGeometry(), seal: sealGeometry() }), []);
   useEffect(
     () => () => {
       geo.pole.dispose();
       geo.cloth.dispose();
+      geo.seal.dispose();
     },
     [geo],
   );
   const flags = useMemo(() => marks.filter((m) => m.kind === "flag"), [marks]);
+  const seals = useMemo(() => marks.filter((m) => m.seal).map(sealAt), [marks]);
   return (
     <>
       {/* A new count remounts the batch, so its buffer is sized for it. */}
       {marks.length > 0 && <Part key={`pole-${marks.length}`} geometry={geo.pole} marks={marks} colour="whyPole" />}
       {flags.length > 0 && <Part key={`cloth-${flags.length}`} geometry={geo.cloth} marks={flags} colour="whyFlag" />}
+      {seals.length > 0 && <Part key={`seal-${seals.length}`} geometry={geo.seal} marks={seals} colour="whyFlag" />}
     </>
   );
 }

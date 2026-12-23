@@ -71,10 +71,11 @@ describe("testHook", () => {
     expect(buildHook(src()).market()).toBeNull();
     expect(buildHook(src({ market: () => ({ stalls: 3, boards: NaN }) })).market()).toBeNull();
   });
-  it("S104-AC6: whyMarks gives two counts; a missing source or a bad count is unknown (null), never a passing 0", () => {
-    expect(buildHook(src({ whyMarks: () => ({ poles: 30, flags: 2 }) })).whyMarks()).toEqual({ poles: 30, flags: 2 });
+  it("S104-AC6, S108-AC2: whyMarks gives three counts; a missing source or a bad count is unknown (null), never a passing 0", () => {
+    expect(buildHook(src({ whyMarks: () => ({ poles: 30, flags: 2, seals: 1 }) })).whyMarks()).toEqual({ poles: 30, flags: 2, seals: 1 });
     expect(buildHook(src()).whyMarks()).toBeNull();
-    expect(buildHook(src({ whyMarks: () => ({ poles: NaN, flags: 0 }) })).whyMarks()).toBeNull();
+    expect(buildHook(src({ whyMarks: () => ({ poles: NaN, flags: 0, seals: 0 }) })).whyMarks()).toBeNull();
+    expect(buildHook(src({ whyMarks: () => ({ poles: 1, flags: 0, seals: NaN }) })).whyMarks()).toBeNull();
   });
   it("S311-AC2: height is the source's metres; a bad or missing one is unknown (null), never a passing 0", () => {
     expect(buildHook(src()).height()).toBe(0.5);

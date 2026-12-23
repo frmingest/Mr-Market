@@ -9,7 +9,8 @@ import { expect, test, worldReady } from "../support/fixtures";
 import { sampleAnswer, sampleLayout, walkTo } from "../support/walk";
 
 /**
- * S108-AC2, AC3, AC4, AC7, AC9 and AC11: the look back from the Plain view and the tower card (S108-T5). The demo
+ * S108-AC2, AC3, AC4, AC7, AC9 and AC11: the look back from the Plain view and the tower card (S108-T5),
+ * and the seal on the tower (S108-T6). The demo
  * stack serves the sample town, so the real town, its whys and the answer are served here, with made-up words and days.
  */
 
@@ -184,13 +185,15 @@ test("S108-AC4: after an answer, a new why opens on the same company", async ({ 
   await expect.poll(() => page.evaluate(() => document.activeElement !== document.body)).toBe(true);
 });
 
-test("S108-AC2, S108-AC11: from the tower's card: the panel takes the keys, Esc comes back to the button, and an answer takes it away", { tag: "@slow" }, async ({ page }) => {
+test("S108-AC2, S108-AC11: from the tower's card: the panel takes the keys, Esc comes back to the button, and an answer takes the seal away", { tag: "@slow" }, async ({ page }) => {
   await dueTown(page);
   await page.goto("/");
   await worldReady(page);
   await walkTo(page, spot.x, spot.z);
   await page.getByRole("button", { name: `Knock on ${name}` }).click();
   const card = page.getByTestId("tower-card");
+  const seals = () => page.evaluate(() => (window as unknown as { __mm: { whyMarks: () => { seals: number } | null } }).__mm.whyMarks()?.seals);
+  expect(await seals()).toBe(1);
   await expect(card).toContainText(W.cracked);
   const look = card.getByRole("button", { name: W.open });
   await look.click();
@@ -210,6 +213,7 @@ test("S108-AC2, S108-AC11: from the tower's card: the panel takes the keys, Esc 
   await look.click();
   await answer(page, "stands").click();
   await expect(said(page)).toContainText(W.kept);
+  await expect.poll(seals, { message: "the seal goes without a reload" }).toBe(0);
   await page.keyboard.press("Escape");
   await expect(card).not.toContainText(W.cracked);
   await expect(look).toHaveCount(0);

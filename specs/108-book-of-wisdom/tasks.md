@@ -9,7 +9,7 @@ Spec: `specs/108-book-of-wisdom/specification.md`, rev 1. Plan: `specs/108-book-
 - [x] S108-T3 The owner menu and the Book panel: open, closed, unread, failed, words (S108-AC5, S108-AC9 Book half, S108-AC11 Book half) · after: T1 · 4 h
 - [x] S108-T4 The four days from the Book, the clean run and the cheer (S108-AC6) · after: T3 · 3 h
 - [x] S108-T5 The look-back panel from the tower card and the Plain view, with its words (S108-AC2 line and button, S108-AC3, S108-AC4, S108-AC7 cheer, S108-AC9 answer half, S108-AC11 look-back half) · after: T2, T3, S104-T3, S104-T5 · 4 h
-- [ ] S108-T6 The cracked seal on the towers, with screenshots for Faiz (S108-AC2 drawing) · after: T5, S104-T4 · 2 h
+- [x] S108-T6 The cracked seal on the towers, with screenshots for Faiz (S108-AC2 drawing) · after: T5, S104-T4 · 2 h
 - [ ] S108-T7 [manual] Faiz opens the moods page on his phone (S108-AC12) · after: T4 · 1 h
 
 ## AC coverage
