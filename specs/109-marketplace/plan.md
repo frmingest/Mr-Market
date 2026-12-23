@@ -23,7 +23,7 @@ Undo: revert the pull requests; the table can stay, unread.
 | 4 | `search_companies(text)` sits beside `search_listings` in `providers/yfinance_search.py`: symbol, exchange, kind and name copied, the rest dropped; 8 s timeout, 25 results asked | Extend `search_listings` | S406's job stays unchanged | 5, 7 |
 | 5 | Pure `facts/market/company_search.py`: cleans the text, keeps Oslo and US by S406's `clean_symbol` and `US_LISTING_CODES`, kinds `EQUITY`, `ETF` and `MUTUALFUND`, first eight, no symbol twice | In the route | Unit tests on hostile rows | 5, 8 |
 | 6 | The server keeps the last search's listings per session in memory for 30 minutes; a follow names only a symbol and must be among them | Trust the browser's name and market | No made-up name is stored | 5, 9 |
-| 7 | Limit: 20 searches in ten minutes, in memory, through a pure window rule with the clock passed in | A table | One owner, one server | 8 |
+| 7 | Limit: 20 searches and 20 follows in ten minutes, in memory, by a pure window rule | A table | One owner, one server | 8 |
 | 8 | A follow calls `latest_closes([symbol])` once, off the event loop, then stores company, price (`store_prices`) and follow in one transaction | Wait for the weekday job | AC4. Reads still never fetch: only these two POST routes do | 1, 2 |
 | 9 | `prices_daily.read_holdings` adds followed companies whose symbol is not held; currency pairs are built from held ones only | A second job | AC9: one request per symbol | 8 |
 | 10 | The building and stalls are pure part lists (`world/marketParts.ts`), merged with colours in the vertices: one draw for everything solid, one for mist, both shared with S110's library and rebuilt when a fact changes | Models from a pack | At most two draws for both buildings, no download | 7, 8 |
@@ -52,7 +52,7 @@ T2 also adds S405 rev 3: S405-AC9 retired, replaced by "only the job, or a press
 |---|---|---|---|---|
 | `GET /api/market` | none | 200 `{rules_version, as_of, followed: [{id, name, symbol, market, price: {amount, currency, source, as_of, reason}, held}]}`, name order | 404 in the sample town | owner |
 | `POST /api/market/search` | `{text}`, 1 KB cap | 200 `{listings: [{name, symbol, market}]}` | 422 `length`; 429 `wait`; 502 `no_answer` | owner |
-| `POST /api/market/followed` | `{symbol}` | 201, one item as above | 409 `held`, `followed`, `full`, `search_again`; 422 `no_price`; 502 `no_answer` | owner |
+| `POST /api/market/followed` | `{symbol}` | 201, one item as above | 409 `held`, `followed`, `full`, `search_again`; 422 `no_price`; 429 `wait`; 502 `no_answer` | owner |
 | `DELETE /api/market/followed/{id}?confirm=true` | none | 204 | 400 without `confirm`; 404 | owner |
 
 Search is a POST so the typed text stays out of access logs. An old price has `amount` null and a reason, by S501's age limit.

@@ -2,7 +2,7 @@
 
 Search sends the typed words, follow sends one symbol, both to the price source; nothing else goes. A follow names a
 symbol only: its name and market come from the session's last search, so nothing the browser made up is stored. No
-session is open while the source is asked. One log line per press: the outcome or the error's type, never the typed
+session is open while the source is asked. Log lines hold the outcome or the error's type, never the typed
 text, a name or a symbol (S109-AC12).
 """
 
@@ -43,8 +43,8 @@ log = logging.getLogger(__name__)
 
 MAX_BYTES = 1_024
 CONTENT_TYPE = "application/json"
-SEARCHES = 20
-SEARCH_WINDOW = timedelta(minutes=10)
+PRESSES = 20  # of Find, and as many of Follow
+PRESS_WINDOW = timedelta(minutes=10)
 
 
 def _said(description: str) -> dict[str, Any]:
@@ -71,6 +71,7 @@ _FOLLOW: dict[int | str, dict[str, Any]] = {
     409: _said("Held, followed already, twelve followed, or not in the last search"),
     413: _said("Over 1 KB"),
     422: _said("Not valid, or the source gave no usable price"),
+    429: _said("Over 20 follows in ten minutes"),
     502: _said("The source did not answer"),
 }
 
@@ -136,10 +137,14 @@ def _latest_close(symbol: str, now: datetime) -> tuple[object, str]:
     from app.providers import (
         yfinance_search,  # noqa: F401  importing it mutes the vendor's log
     )
-    from app.providers.yfinance_provider import YFinanceMarketDataProvider
+    from app.providers.yfinance_provider import (
+        YFinanceMarketDataProvider,
+        failures_shown,
+    )
 
     source = YFinanceMarketDataProvider()
-    return source.latest_closes([symbol], now).get(symbol, Empty()), source.name
+    with failures_shown():
+        return source.latest_closes([symbol], now).get(symbol, Empty()), source.name
 
 
 def _follow(
@@ -147,6 +152,7 @@ def _follow(
     session_id: str,
     now: datetime,
     factory: Callable[[], Session],
+    slots: Slots,
     last: LastSearch,
 ) -> JSONResponse:
     symbol = clean_symbol(raw)
@@ -159,6 +165,8 @@ def _follow(
     listing = last.find(session_id, symbol, now)
     if listing is None:
         return refuse("follow", 409, "search_again")
+    if not slots.take(now):
+        return refuse("follow", 429, "wait")
     close, source = _latest_close(symbol, now)
     if isinstance(close, Failed):
         log.warning("market follow: no_answer %s", close.error_type)
@@ -183,7 +191,8 @@ def _follow(
 def build_router() -> APIRouter:
     """One app's routes, with its own search limit and last listings in memory (plan decisions 6 and 7)."""
     router = APIRouter()
-    slots = Slots(SEARCHES, SEARCH_WINDOW)
+    searches = Slots(PRESSES, PRESS_WINDOW)
+    follows = Slots(PRESSES, PRESS_WINDOW)
     last = LastSearch()
 
     @router.post(
@@ -202,7 +211,7 @@ def build_router() -> APIRouter:
         def run() -> JSONResponse:
             try:
                 now = request.app.state.clock()
-                return _find(text, session_id, now, slots, last)
+                return _find(text, session_id, now, searches, last)
             except Exception as exc:  # noqa: BLE001  type only
                 return failed("search", exc)
 
@@ -226,7 +235,7 @@ def build_router() -> APIRouter:
             try:
                 state = request.app.state
                 return _follow(
-                    symbol, session_id, state.clock(), state.db_factory, last
+                    symbol, session_id, state.clock(), state.db_factory, follows, last
                 )
             except Exception as exc:  # noqa: BLE001  type only
                 return failed("follow", exc)

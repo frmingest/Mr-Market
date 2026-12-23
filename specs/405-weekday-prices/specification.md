@@ -84,7 +84,7 @@ Owner currency: NOK (log 1). Price day: the Oslo run date. Trading date: the sou
 
 - **Given** any outside call fails the test
 - **When** the world is read, a file uploaded; then the job runs in sample mode (S402)
-- **Then** read and upload succeed; only the job, Find and Follow (S109) call out; in sample mode it calls and stores nothing, one log line
+- **Then** read and upload succeed; only the job, Find and Follow (S109) call out; sample mode calls and stores nothing, one log line
 - Checked by: API, integration
 
 ### S405-AC10 (US4): the price source is registered
@@ -155,7 +155,7 @@ Owner currency: NOK (log 1). Price day: the Oslo run date. Trading date: the sou
 
 ## Out of scope
 
-- The upload (S404); worth ranges; price history, charts, intraday prices, a second source.
+- The upload (S404); worth ranges; charts, intraday prices, a second source.
 
 ## Clarifications log
 

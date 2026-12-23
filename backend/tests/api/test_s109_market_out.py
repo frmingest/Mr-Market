@@ -14,6 +14,8 @@ from decimal import Decimal
 
 import pytest
 from sqlalchemy import event, select
+from yfinance.config import YfConfig
+from yfinance.data import YfData
 
 from app.facts.market.close_batch import Close, Empty, Failed, Refused
 from app.facts.market.company_search import CompanyRow
@@ -30,6 +32,7 @@ __all__ = ["no_outside_call"]  # autouse fixture: sockets refused
 
 FIND = f"{URL}/search"
 FOLLOW = f"{URL}/followed"
+REAL_CLOSES = YFinanceMarketDataProvider.latest_closes
 JSON = {"Content-Type": "application/json"}
 LAST = date(2026, 12, 4)
 ROWS = [
@@ -250,6 +253,43 @@ def test_s109_ac4_followed_again_after_a_stop_keeps_one_company(
     yahoo.close = Close(Decimal(4), "USD", TODAY)
     refused(press_follow(town), 422, "no_price")
     assert town.count(PricePoint) == 1
+
+
+def test_s109_ac4_a_us_fund_is_stored_as_one(town: Town, yahoo: Yahoo) -> None:
+    yahoo.close = Close(Decimal("20.25"), "USD", LAST)
+    find(town)
+    r = press_follow(town, "DEMO").json()
+    assert (r["market"], r["price"]["currency"]) == ("US", "USD")
+    with town.factory() as db:
+        company = db.scalars(select(Company)).one()
+        assert (company.exchange, company.instrument_type) == ("US", "fund")
+
+
+def test_s109_ac4_a_source_that_is_down_is_not_a_missing_price(
+    town: Town, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The real provider and library with the network cut: yfinance alone would answer "no prices"."""
+    monkeypatch.setattr(YFinanceMarketDataProvider, "latest_closes", REAL_CLOSES)
+
+    def down(*_: object, **__: object) -> None:
+        raise ConnectionError("quokka")
+
+    monkeypatch.setattr(YfData, "get", down)
+    monkeypatch.setattr(YfData, "cache_get", down)
+    hidden = YfConfig.debug.hide_exceptions
+    find(town)
+    refused(press_follow(town), 502, "no_answer")
+    assert YfConfig.debug.hide_exceptions == hidden
+    assert town.count(Company) == 0
+
+
+def test_s109_t2_follow_presses_are_limited_too(town: Town, yahoo: Yahoo) -> None:
+    yahoo.close = Empty()
+    find(town)
+    for _ in range(20):
+        refused(press_follow(town), 422, "no_price")
+    refused(press_follow(town), 429, "wait")
+    assert len(yahoo.asked) == 20
 
 
 # S109-AC5 ---------------------------------------------------------------------------------

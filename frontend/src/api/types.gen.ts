@@ -654,6 +654,15 @@ export interface operations {
                     "application/json": components["schemas"]["MarketRefusedV1"];
                 };
             };
+            /** @description Over 20 follows in ten minutes */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketRefusedV1"];
+                };
+            };
             /** @description The source did not answer */
             502: {
                 headers: {

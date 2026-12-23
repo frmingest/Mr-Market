@@ -1228,6 +1228,16 @@
             },
             "description": "Not valid, or the source gave no usable price"
           },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketRefusedV1"
+                }
+              }
+            },
+            "description": "Over 20 follows in ten minutes"
+          },
           "502": {
             "content": {
               "application/json": {
