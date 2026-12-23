@@ -45,7 +45,7 @@ Saturdays and Sundays do nothing. The summer and winter clock changes need nothi
    - start command `/app/entrypoint.sh job prices-daily`;
    - no health check path.
 
-Do not start the job by hand. A start in the 18:00 or 19:00 hour, Oslo time, counts as that day's run or retry.
+Do not start the job by hand. A start in the 18:00 hour, Oslo time, on a weekday counts as that day's run. A start in the 19:00 hour runs only to retry after an outage on a weekday.
 
 ## After the first weekday
 

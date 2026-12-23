@@ -212,7 +212,7 @@ serves as before. Railway's cron runs in UTC.
 
 `world-frame` stores one row in `world_frames` per UTC date (21:00 to 21:59 UTC is Oslo's same date). A second start
 that day stores nothing. It needs `DATABASE_URL` only, calls nothing outside, and writes no `job_runs` row.
-`prices-daily` runs on the start that falls at 18:30 Oslo and retries at 19:30 only after an outage. The third
+`prices-daily` runs on the start that falls at 18:30 Oslo and retries at 19:30 only after an outage. The other
 start, and every weekend start, exits 0 with one log line. The job works out Oslo time itself, so summer time needs
 no change. It keeps its one retry in `job_runs` (S405 plan decision 3). It needs `DATABASE_URL` only and sends
 ticker symbols and FX pairs to Yahoo.
