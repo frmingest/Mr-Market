@@ -20,6 +20,7 @@ from starlette.responses import JSONResponse
 from app.api import auth as auth_api
 from app.api import frames as frames_api
 from app.api import holdings as holdings_api
+from app.api import my_data as my_data_api
 from app.api import what_changed as what_changed_api
 from app.api import whys as whys_api
 from app.api import world as world_api
@@ -89,6 +90,7 @@ def create_app(
     application.include_router(frames_api.router)
     application.include_router(what_changed_api.router)
     application.include_router(holdings_api.build_router(cfg, now, db_factory))
+    application.include_router(my_data_api.build_router(cfg, now, db_factory))
     application.include_router(whys_api.router)
     application.include_router(pages.build_router(dist))
     application.add_exception_handler(404, pages.not_found_handler(dist))

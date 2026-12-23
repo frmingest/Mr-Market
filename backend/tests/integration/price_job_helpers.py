@@ -109,13 +109,18 @@ def hold(factory: sessionmaker[Session], *rows: HeldRow) -> None:
         s.commit()
 
 
+def no_search(isin: str):
+    """The S405 rows give nothing to look up; a search here would be a mistake."""
+    raise AssertionError("a search was made")
+
+
 def run(
     factory: Callable[[], Session] | None,
     source: Source,
     now: datetime = FIRST,
     cfg: Mode = REAL,
 ) -> int:
-    return prices_daily.run(factory, now, cfg, lambda: source)
+    return prices_daily.run(factory, now, cfg, lambda: source, lambda: no_search)
 
 
 def count(factory: sessionmaker[Session], model: type) -> int:

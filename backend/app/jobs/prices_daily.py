@@ -1,12 +1,13 @@
 """The weekday price job (S405-T3): one price per held company, dated by its market.
 
-Order (S405 plan): sample mode ends it first; then the Oslo slot and the retry memory; then the held
+Order (S405 plan): sample mode ends it first; then the Oslo slot and the retry memory; then, in the
+18:30 slot only, a symbol lookup by ISIN (S406, `symbol_lookup.py`, its own commit); then the held
 companies and currency pairs; one provider pass; judge; store; one `job_runs` row. Exit 1 on an outage
-or a failure, else 0. This is the only code that calls outside (S405-AC9), and the provider is imported
+or a failure, else 0. This is the only code that calls outside (S405-AC9), and a provider is imported
 only when a real run needs it.
 
 Log lines and `job_runs.counts` hold the day, the slot, the outcome, counts and error type names only:
-never a company, ticker, price, rate or quantity, and never an error's message (S405-AC4, rule 9).
+never a company, ticker, ISIN, price, rate or quantity, and never an error's message (S405-AC4, rule 9).
 """
 
 from __future__ import annotations
@@ -34,6 +35,7 @@ from app.facts.market.close_batch import (
 from app.facts.market.oslo_clock import price_day, run_slot
 from app.facts.market.yahoo_symbol import fx_symbol
 from app.jobs import runs
+from app.jobs.symbol_lookup import Search, look_up_symbols
 from app.models.world_facts import Company
 from app.records.prices_store import PriceItem, store_prices, store_rate
 from app.world.gather import held_quantities
@@ -69,6 +71,12 @@ def yahoo_source() -> PriceSource:
     from app.providers.yfinance_provider import YFinanceMarketDataProvider
 
     return YFinanceMarketDataProvider()
+
+
+def yahoo_search() -> Search:
+    from app.providers.yfinance_search import search_listings
+
+    return search_listings
 
 
 def read_holdings(session: Session) -> list[Holding]:
@@ -198,6 +206,7 @@ def run(
     now: datetime,
     cfg: ModeSettings,
     make_source: Callable[[], PriceSource] = yahoo_source,
+    make_search: Callable[[], Search] = yahoo_search,
 ) -> int:
     """One start. 0: done, or nothing to do. 1: outage or failure."""
     day = price_day(now)
@@ -216,6 +225,10 @@ def run(
             if not runs.may_run(slot, runs.outcomes(session, JOB, day)):
                 log.info("%s %s slot %d: no run, nothing to do", JOB, day, slot)
                 return EXIT_OK
+            lookup_counts: dict[str, int] = {}
+            if slot == 1:  # the retry never searches (S406-AC5)
+                _quiet_vendor_logs()
+                lookup_counts = look_up_symbols(session, make_search()).as_counts()
             holdings = read_holdings(session)
 
         # No session is open while the source is asked.
@@ -245,6 +258,7 @@ def run(
                     outcome = runs.FAILED
 
         counts = _zero_counts(holdings)
+        counts.update(lookup_counts)
         _tally(holdings, pairs, results, counts)
         with factory() as session:
             if outcome != runs.OUTAGE:  # an outage stores nothing (S405-AC4)
