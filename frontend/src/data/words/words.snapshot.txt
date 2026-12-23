@@ -217,6 +217,17 @@ data/words/yourData.ts keepPrivate: The copy holds your data. Keep it private.
 data/words/yourData.ts save: Save a copy
 data/words/yourData.ts bring: Bring a copy back
 data/words/yourData.ts close: Close
+data/words/yourData.ts deleteOpen: Delete everything
+data/words/yourData.ts goes: All your companies and records go.
+data/words/yourData.ts onlyCopy: Only a copy undoes this.
+data/words/yourData.ts backups: Host backups may last longer.
+data/words/yourData.ts typeIt: Type DELETE
+data/words/yourData.ts deleteNow: Delete for good
+data/words/yourData.ts back: Back
+data/words/yourData.ts deleting: Deleting.
+data/words/yourData.ts deleted: Everything is deleted.
+data/words/yourData.ts deleteFailed: That did not work. Nothing was deleted.
+data/words/yourData.ts deleteLost: Not known if deleted. Reload.
 data/words/yourData.ts saving: Saving your copy.
 data/words/yourData.ts bringing: Reading your copy.
 data/words/yourData.ts saved: Copy saved. Keep it private.

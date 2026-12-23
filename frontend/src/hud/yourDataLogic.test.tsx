@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { bringBack, saveCopy } from "../api/myData";
+import { bringBack, deleteEverything, saveCopy } from "../api/myData";
 import { yourDataWords as W } from "../data/words/yourData";
 import { UploadHoldings } from "./UploadHoldings";
 import { YourDataPanel } from "./YourDataPanel";
-import { answerLine, parseBring, parseSave, reloadsOnClose, stepWords, type Step } from "./yourDataLogic";
+import { answerLine, canDelete, clearMarks, parseBring, parseDelete, parseSave, reloadsOnClose, stepWords, type Step } from "./yourDataLogic";
 
 const HEAD = '{\n"format": "mr-market-copy-v1",\n"made_at": "2026-12-23T10:00:00+00:00",';
 const NAMED = 'attachment; filename="mr-market-2026-12-23.json"';
@@ -113,13 +113,62 @@ describe("bringing a copy back", () => {
   });
 });
 
+describe("deleting everything", () => {
+  it("S905-AC14: the button waits for DELETE", () => {
+    for (const typed of ["DELETE", "delete", "  Delete \n"]) expect(canDelete(typed), typed).toBe(true);
+    for (const typed of ["", " ", "DELET", "DELETED", "DE LETE", "slett", "yes"]) expect(canDelete(typed), typed).toBe(false);
+  });
+  it("S905-AC14: the delete goes with confirm=true, and says everything is deleted", async () => {
+    const seen: [string, RequestInit | undefined][] = [];
+    const a = await deleteEverything((async (u: string, init?: RequestInit) => {
+      seen.push([u, init]);
+      return new Response('{"outcome":"deleted"}', { status: 200 });
+    }) as unknown as typeof fetch);
+    expect(seen[0]?.[0]).toBe("/api/my-data?confirm=true");
+    expect(seen[0]?.[1]?.method).toBe("DELETE");
+    expect(answerLine(a)).toBe("Everything is deleted.");
+    expect(reloadsOnClose(a)).toBe(true);
+  });
+  it("S905-AC14: the game's marks in the browser go, and no other key", () => {
+    const kept = new Map([["mm.guide", "1"], ["other", "2"], ["mm.lastLook", "3"], ["mmx", "4"], ["mm.why.draft", "5"], ["a.mm.b", "6"]]);
+    clearMarks({
+      get length() {
+        return kept.size;
+      },
+      key: (i: number) => [...kept.keys()][i] ?? null,
+      removeItem: (k: string) => void kept.delete(k),
+    });
+    expect([...kept.keys()]).toEqual(["other", "mmx", "a.mm.b"]);
+  });
+  it("S905-AC16: a delete claims only what the server said", async () => {
+    const said: [number, unknown, string][] = [
+      [409, { error: "confirm_needed" }, "That did not work. Nothing was deleted."],
+      [429, { error: "too_many" }, "Too many tries. Wait an hour."],
+      [500, { error: "failed" }, "That did not work. Nothing was deleted."],
+      [403, { detail: "This is the sample town: nothing is saved." }, W.refused.practice],
+      [404, { error: "sample_mode" }, W.refused.practice],
+    ];
+    for (const [status, body, line] of said) {
+      const a = parseDelete(status, body);
+      expect(answerLine(a), String(status)).toBe(line);
+      expect(reloadsOnClose(a)).toBe(false);
+    }
+    expect(parseDelete(401, null).kind).toBe("signedOut");
+    const odd = [parseDelete(200, null), parseDelete(200, { outcome: "restored" }), parseDelete(500, null), parseDelete(502, {}), await deleteEverything(down)];
+    for (const a of odd) {
+      expect(answerLine(a)).toBe("Not known if deleted. Reload.");
+      expect(reloadsOnClose(a)).toBe(true);
+    }
+  });
+});
+
 describe("the panel", () => {
   const strings = (v: unknown): string[] => (typeof v === "string" ? [v] : Object.values(v as object).flatMap(strings));
   const count = (s: string) => s.split(/\s+/).filter(Boolean).length;
   it("S905-AC17: words", () => {
-    const lines = [...strings(W.refused), W.saved, W.saveLost, W.saveFailed, W.restored.replace("{day}", "2026-12-23"), W.restoredNoDay, W.bringLost, W.saving, W.bringing];
+    const lines = [...strings(W.refused), W.saved, W.saveLost, W.saveFailed, W.restored.replace("{day}", "2026-12-23"), W.restoredNoDay, W.bringLost, W.saving, W.bringing, W.deleting, W.deleted, W.deleteLost, W.deleteFailed];
     const longest = Math.max(...lines.map(count));
-    for (const step of ["choose", "done"] as Step[]) {
+    for (const step of ["choose", "delete", "done"] as Step[]) {
       expect(count(stepWords(step).join(" ")) + longest, step).toBeLessThanOrEqual(35);
     }
   });
