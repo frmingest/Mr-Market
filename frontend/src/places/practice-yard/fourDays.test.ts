@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ANSWERS, DAYS, LAST_WEEK, dayLines, judge, opensFourDays } from "./fourDays";
+import { ANSWERS, DAYS, LAST_WEEK, cleanRun, dayLines, judge, opensFourDays } from "./fourDays";
 import { yardWords } from "./words";
 
 const W = yardWords.fourDays;
@@ -96,5 +96,20 @@ describe("Mr Market's four days", () => {
     expect(opensFourDays("pip", false)).toBe(false);
     for (const id of ["bmiw", "", null, undefined, "Pip's Lemonade"]) expect(opensFourDays(id, true)).toBe(false);
     expect(W.open).toBe("Watch his four days");
+  });
+
+  it("S108-AC6: one of 81 runs opens the page, the one where every day is caught", () => {
+    const runs = ANSWERS.flatMap((a) => ANSWERS.flatMap((b) => ANSWERS.flatMap((c) => ANSWERS.map((d) => [a, b, c, d]))));
+    expect(new Set(runs.map(String)).size).toBe(81);
+    const clean = runs.filter(cleanRun);
+    expect(clean).toEqual([["price", "owes", "made", "price"]]);
+    // The second route: the days' own judge calls each of its picks caught.
+    expect(runs.filter((r) => r.every((p, i) => judge(i, p)?.right === true))).toEqual(clean);
+  });
+
+  it("S108-AC6: a run cut short, too long or unknown never opens it", () => {
+    for (const bad of [[], ["price", "owes", "made"], ["price", "owes", "made", "price", "price"], [null, "owes", "made", "price"], ["price", "price", "owes", "made"]]) {
+      expect(cleanRun(bad), String(bad)).toBe(false);
+    }
   });
 });

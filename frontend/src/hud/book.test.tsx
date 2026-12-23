@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { fetchBook } from "../api/book";
+import { fetchBook, sendMoods } from "../api/book";
 import { bookWords as W } from "../data/words/book";
 import { yardWords } from "../places/practice-yard/words";
 import { BookPanel } from "./BookPanel";
 import { UploadHoldings } from "./UploadHoldings";
-import { FAILED_BOOK, UNREAD_BOOK, bookView, pageView, type BookLoad } from "./bookLogic";
+import { FAILED_BOOK, UNREAD_BOOK, asksForMoods, bookView, pageView, saveAfter, saveLine, withMoods, type BookLoad, type PageSave } from "./bookLogic";
 
 const ready = (moods: string | null, look_back: string | null): BookLoad => ({ kind: "ready", days: { moods, look_back } });
 const draw = (book: BookLoad, page: "moods" | "look_back" | null = null) => renderToStaticMarkup(<BookPanel book={book} onClose={() => {}} initialPage={page} />);
+const drawSave = (save: PageSave) => renderToStaticMarkup(<BookPanel book={ready(null, null)} save={save} onClose={() => {}} />);
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();
 
 describe("the Book's pages", () => {
@@ -45,13 +46,40 @@ describe("the Book's pages", () => {
   });
   it("S108-AC5, S108-AC11: no view says how many, and none passes 35 words", () => {
     const both = ready("2026-12-23", "2027-06-23");
-    for (const html of [draw(ready(null, null)), draw(both), draw(both, "moods"), draw(both, "look_back"), draw(FAILED_BOOK)]) {
+    for (const html of [draw(ready(null, null)), draw(both), draw(both, "moods"), draw(both, "look_back"), draw(FAILED_BOOK), drawSave({ kind: "failed" })]) {
       expect(text(html).replace("2026-12-23", "").replace("2027-06-23", "")).not.toMatch(/\d|%|\b(one|two|both) (of|pages?)\b/i);
       expect(text(html).split(" ").length).toBeLessThanOrEqual(35);
     }
   });
   it("S108-AC11: the dialog is named by its heading", () => {
     expect(draw(ready(null, null))).toMatch(/<dialog[^>]*aria-labelledby="book-title"/);
+  });
+});
+
+describe("the moods page opens", () => {
+  it("S108-AC6, S108-AC8: the first opening cheers once; one already open says its day; a failure offers another try", () => {
+    expect(saveLine(saveAfter({ kind: "open", day: "2026-12-23", first: true }))).toEqual({ line: "A new page in your Book.", again: false });
+    expect(saveLine(saveAfter({ kind: "open", day: "2026-12-23", first: false }))).toEqual({ line: "Opened on 2026-12-23.", again: false });
+    expect(saveLine(saveAfter({ kind: "failed" }))).toEqual({ line: "Not saved.", again: true });
+    expect(text(drawSave({ kind: "failed" }))).toContain("Not saved. Try again");
+    for (const kind of ["none", "sending"] as const) expect(saveLine({ kind })).toEqual({ line: null, again: false });
+  });
+  it("S108-AC8, S108-AC9: only a read Book opens a page, and an open page keeps its day and is not asked for", () => {
+    expect(withMoods(ready(null, null), "2026-12-23")).toEqual(ready("2026-12-23", null));
+    expect(withMoods(ready("2026-12-23", null), "2027-01-01")).toEqual(ready("2026-12-23", null));
+    for (const b of [UNREAD_BOOK, FAILED_BOOK]) expect(withMoods(b, "2026-12-23")).toBe(b);
+    expect([ready(null, null), ready("2026-12-23", null), UNREAD_BOOK, FAILED_BOOK].map(asksForMoods)).toEqual([true, false, false, false]);
+  });
+  it("S108-AC6: the way in stands on the moods page, closed or open, and not without a read Book", () => {
+    const button = ">Watch his four days</button>";
+    expect(draw(ready(null, null))).toContain(button);
+    expect(draw(ready("2026-12-23", null), "moods")).toContain(button);
+    expect(draw(ready("2026-12-23", "2027-06-23"), "look_back")).not.toContain(button);
+    expect(draw(FAILED_BOOK)).not.toContain(button);
+  });
+  it("S108-AC6: the four days in the Book say Practice", () => {
+    const html = renderToStaticMarkup(<BookPanel book={ready(null, null)} onClose={() => {}} initiallyPlaying />);
+    expect(text(html)).toMatch(/^Practice Mr Market's four days Monday/);
   });
 });
 
@@ -89,5 +117,19 @@ describe("reading the Book", () => {
       expect(await fetchBook(answer(status, body)), JSON.stringify([status, body])).toEqual({ kind: "failed" });
     }
     expect(await fetchBook((async () => { throw new Error("offline"); }) as unknown as typeof fetch)).toEqual({ kind: "failed" });
+  });
+  it("S108-AC10: opening the moods page sends no body; an odd answer is not saved", async () => {
+    const seen: RequestInit[] = [];
+    const good = (async (_: string, init: RequestInit) => {
+      seen.push(init);
+      return new Response(JSON.stringify({ opened_on: "2026-12-23", opened: true }));
+    }) as unknown as typeof fetch;
+    expect(await sendMoods(good)).toEqual({ kind: "open", day: "2026-12-23", first: true });
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toMatchObject({ method: "PUT" });
+    expect(seen[0]).not.toHaveProperty("body");
+    for (const [status, body] of [[500, {}], [403, { opened_on: "2026-12-23", opened: true }], [200, null], [200, { opened: true }], [200, { opened_on: "soon", opened: true }], [200, { opened_on: "2026-12-23" }]] as const) {
+      expect(await sendMoods(answer(status, body)), JSON.stringify([status, body])).toEqual({ kind: "failed" });
+    }
   });
 });

@@ -1,6 +1,6 @@
 // What the Book shows (S108-AC5, AC9; plan decision 11). Pure. "Not read" is never "closed": only a read Book lists
 // its pages. Nothing here counts pages.
-import type { BookDays, PageKey } from "../api/book";
+import type { BookDays, PageKey, PageSent } from "../api/book";
 import { bookWords as W } from "../data/words/book";
 import { yardWords } from "../places/practice-yard/words";
 
@@ -31,4 +31,42 @@ export function bookView(load: BookLoad): { readonly line: string | null; readon
 export function pageView(load: BookLoad, page: PageKey): { readonly title: string; readonly lesson: readonly string[]; readonly day: string } | null {
   const day = load.kind === "ready" ? load.days[page] : null;
   return day === null ? null : { title: WORDS[page].title, lesson: WORDS[page].lesson, day: W.opened.replace("{day}", () => day) };
+}
+
+/** Where the saving of the moods page stands. `kept`: it was open already, as after a save whose answer was lost. */
+export type PageSave =
+  | { readonly kind: "none" }
+  | { readonly kind: "sending" }
+  | { readonly kind: "failed" }
+  | { readonly kind: "opened" }
+  | { readonly kind: "kept"; readonly day: string };
+export const NO_SAVE: PageSave = Object.freeze({ kind: "none" });
+
+export function saveAfter(sent: PageSent): PageSave {
+  if (sent.kind === "failed") return { kind: "failed" };
+  return sent.first ? { kind: "opened" } : { kind: "kept", day: sent.day };
+}
+
+/** The Book with the moods page open, once the server says so and never before (S108-AC9). */
+export function withMoods(load: BookLoad, day: string): BookLoad {
+  return load.kind === "ready" ? { kind: "ready", days: { ...load.days, moods: load.days.moods ?? day } } : load;
+}
+
+/** A clean run asks for the page only while the Book says it is closed: an open one stays as it is (S108-AC8). */
+export function asksForMoods(load: BookLoad): boolean {
+  return load.kind === "ready" && load.days.moods === null;
+}
+
+/** The one line about a save, and whether it can be tried again. */
+export function saveLine(save: PageSave): { readonly line: string | null; readonly again: boolean } {
+  switch (save.kind) {
+    case "opened":
+      return { line: W.cheer, again: false };
+    case "kept":
+      return { line: W.opened.replace("{day}", () => save.day), again: false };
+    case "failed":
+      return { line: W.notSaved, again: true };
+    default:
+      return { line: null, again: false };
+  }
 }

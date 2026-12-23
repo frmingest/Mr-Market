@@ -74,7 +74,7 @@ body:has(.guide-on) .four-days { top: calc(6.75rem + env(safe-area-inset-top, 0p
 .four-days h3 { margin: 0 0 0.5rem; font-size: 1.1rem; }
 .four-days h3:focus { outline: none; }
 /* An open card takes focus from a click on its text, so Space stays with the card (S311-AC4). A mouse click draws no ring; a keyboard player sees one. */
-[role="dialog"]:focus:not(:focus-visible), [role="alertdialog"]:focus:not(:focus-visible), .four-days-result:focus:not(:focus-visible) { outline: none; }
+[role="dialog"]:focus:not(:focus-visible), [role="alertdialog"]:focus:not(:focus-visible), .four-days-result:focus:not(:focus-visible), .book-note [role="status"]:focus:not(:focus-visible) { outline: none; }
 .four-days h3:focus-visible, .four-days .knock-button:focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
 .four-days p { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
 .four-days-shout, .four-days-question, .four-days-result { font-weight: 700; }
@@ -113,6 +113,11 @@ body:has(.guide-on) .four-days { top: calc(6.75rem + env(safe-area-inset-top, 0p
 .book-pages li { margin: 0 0 0.75rem; }
 .book-pages .knock-button { font-weight: 700; text-align: left; }
 .book-panel [role="status"]:empty { margin: 0; }
+.book-note { font-weight: 700; }
+.book-note:has(.knock-button) { margin: 0 0 0.5rem; }
+/* The four days inside the Book: one frame, the Book's own; the Practice mark stands in it, not on the page behind. */
+.book-panel .four-days { border: 0; padding: 0; margin: 0; width: auto; }
+.book-panel .practice-badge { position: static; transform: none; width: max-content; margin: 0 0 0.5rem; }
 /* S905: "Your data" covers what is open. No motion; 44 px targets; scrolls if a small screen needs it. */
 .your-data { position: fixed; inset: 0; z-index: 10; overflow-y: auto; box-sizing: border-box; padding: calc(1rem + env(safe-area-inset-top, 0px)) calc(1rem + env(safe-area-inset-right, 0px)) calc(1rem + env(safe-area-inset-bottom, 0px)) calc(1rem + env(safe-area-inset-left, 0px)); background: Canvas; color: CanvasText; }
 .your-data-box { display: flex; flex-direction: column; gap: 0.75rem; max-width: 26rem; margin: 0 auto; }

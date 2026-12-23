@@ -218,6 +218,9 @@ data/words/book.ts reading: Opening the Book.
 data/words/book.ts unreadable: The Book could not be read.
 data/words/book.ts opened: Opened on {day}.
 data/words/book.ts back: Back
+data/words/book.ts cheer: A new page in your Book.
+data/words/book.ts notSaved: Not saved.
+data/words/book.ts again: Try again
 data/words/book.ts moods.title: Mr Market's moods
 data/words/book.ts moods.how: Opens when you get all four days right in one play.
 data/words/book.ts lookBack.title: Look back

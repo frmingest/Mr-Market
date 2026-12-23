@@ -6,6 +6,11 @@ export const bookWords = {
   unreadable: "The Book could not be read.",
   opened: "Opened on {day}.",
   back: "Back",
+  /** Said once, when a page opens. */
+  cheer: "A new page in your Book.",
+  /** The line, then its button. */
+  notSaved: "Not saved.",
+  again: "Try again",
   /** Each page: its title, and how it opens while it is closed. The moods lesson is S102's own three lines. */
   moods: { title: "Mr Market's moods", how: "Opens when you get all four days right in one play." },
   lookBack: { title: "Look back", how: "Opens with your first look back.", lesson: "Judge your reasons by the business, not the price." },
