@@ -74,6 +74,8 @@ def _value(table: Table, column: Column[Any], n: int) -> Any:
         return "frame_v1"
     if column.name in {"currency", "base", "quote"}:
         return "NOK"
+    if column.name == "url":
+        return f"https://example.test/{n}/{MARK}"
     length = column.type.length or 1000  # type: ignore[attr-defined]
     return f"{n}{MARK}"[:length]
 
