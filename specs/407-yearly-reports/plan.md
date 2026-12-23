@@ -21,9 +21,9 @@ Biggest risk: companies tag their figures in different ways. A figure the reader
 | 2 | Two layers. `filings` and append-only `filing_lines` keep what each report said. `financial_facts` holds the wall lines the game reads, derived by a pure rule | Write wall lines only | S503 needs the statement lines, and a restatement must not erase the older one (AC8) | 1, 2 |
 | 3 | For each year, all lines come from the newest report that covers it (publication time, then message id), never mixed. Every wall kind is written for each year, NULL when unknown | Newest non-empty line | `gather` takes the newest row of each kind: without the NULL it would borrow 2024's EBITDA (AC5) | 2 |
 | 4 | Port Aladdin's `ixbrl.py` (1,626 lines) as four files under 400 lines, with provenance. Drop SEC tags and page text | Keep one file; an XBRL library | Tested | 3, 5, 9 |
-| 5 | The IFRS tag list is typed into `engine/tables/ifrs_lines_v1.py`, frozen. Aladdin's own list is not in `reuse-parts/`, so each tag is checked against the IFRS taxonomy. A company's own tag is used only for lease and decommissioning payments and debts, by Aladdin's tested name patterns | All own tags by name; none | A name is no definition, but a missed payment flatters worth (S503) | 2, 3 |
+| 5 | The IFRS tag list is typed into `engine/tables/ifrs_lines_v1.py`, frozen. Aladdin's own list is not in `reuse-parts/`, so each tag is checked against the IFRS taxonomy. A company's own tag gives a figure only for lease and decommissioning payments and one line of borrowings with leases; any other that may matter makes its line unknown | All own tags by name; none | A name is no definition; a missed payment flatters worth | 2, 3 |
 | 6 | Accepted: whole-group contexts (no segment or other dimension), a full year of 350 to 380 days or its closing date, one ISO currency, plain numbers. Two different values for one line and year give unknown; equal at the coarser printed precision is one value | First or largest value | AC6 | 2 |
-| 7 | Borrowings: one tagged total, else non-current plus current parts. Zero only when no borrowing tag exists and tagged liabilities add up to every printed subtotal, within the rounding their `decimals` state. A combined borrowings and lease line is used as printed | Missing means zero | AC7: a basalt wall must be proven | 1, 2 |
+| 7 | Borrowings: the borrowing lines on a balance sheet whose liabilities add up to every printed subtotal, within the rounding their `decimals` state, and whose every line can be placed; none a borrowing means zero. A combined borrowings and lease line counts as printed | Missing means zero | AC7: a basalt wall must be proven | 1, 2 |
 | 8 | Interest cover is stored to 10 decimals, rounded down (`ROUND_FLOOR`); `no_interest_paid` is 1 only for a tagged zero expense | Half-even | Rounding can never lift a wall onto the 3x edge | 1 |
 | 9 | Bank or insurer: a fact kind `bank_or_insurer` (1 or 0, NULL when unclear) from balance-sheet tags. `build._wall_inputs` passes a company with a read report and unknown type as `stock`, and the class as a sector word; stored values win; a fund stays a fund. `wall_v1` is unchanged | Fill `companies.sector` | A broker's field and a derived class stay apart | 2, 3 |
 | 10 | Age limit: 18 calendar months after year end (same day, else the month's last), in `engine/tables/filings_v1.py` with the four-report limit and size caps. Judged at read time in `build` | In the job | The wall ages even if the job stops | 1, 3 |
@@ -43,7 +43,7 @@ Migration: the next free number (`0006_filings.py` today), up/down/up in CI. Pub
 | `filing_lines` | new, append-only: id, `filing_id`, `year_end`, `line`, `value` `Numeric(28,10)`, `currency` (NULL for shares), `decimals`, `how` (tag, sum, stand-in, none printed); unique (`filing_id`, `year_end`, `line`) |
 | `financial_facts` | no column change; new kind `bank_or_insurer`; `source` is `newsweb:<message id>`, which finds the link. Rows for a year are replaced when a newer report covers it |
 
-Lines stored: operating profit, D&A and impairment, living-stock gains, interest expense, interest paid, profit to ordinary holders, discontinued profit, total equity (the bank wall's), equity to ordinary holders, total assets, cash, borrowings, capital spending, lease payments, decommissioning payments, shares, basic earnings per share, certificate figures. S503 reads them.
+Lines stored: operating profit, D&A and impairment, living-stock gains, interest expense, interest paid, profit to ordinary holders, discontinued profit, total equity (the bank wall's), equity to ordinary holders, total assets, cash, borrowings, capital spending, lease payments, decommissioning payments, shares (or certificates) and basic earnings per share. S503 reads them.
 
 "Statement tables" watchers (`tests/statement_watch.py`) gain both tables. Retention: "UNKNOWN - owner: Faiz".
 
@@ -58,7 +58,7 @@ Pure, in `backend/app/facts/filings/`:
 - `extraction/ix_file.py`, `ix_contexts.py`, `ix_numbers.py`, `ix_document.py`, `extraction/ifrs_statement.py`: the split port.
 - `newest_report.py`: decision 3, the newest four, already-read reports skipped.
 
-Pure and frozen, in `engine/world_rules/`: `borrowings_v1.py` (decision 7), `wall_lines_v1.py`.
+Pure and frozen, in `engine/world_rules/`: `tagged_lines_v1.py`, `borrowings_v1.py` (decision 7), `statement_lines_v1.py`, `wall_lines_v1.py`.
 
 With I/O: `facts/filings/store.py`, `jobs/reports_weekly.py`. Changed: `providers/newsweb_filing_provider.py` (stream, cap, issuer check), `world/gather.py`, `world/build.py`, `world/sample_town.py` (`StatementIn.bank_or_insurer`, optional, default None; the frozen sample file is untouched).
 
