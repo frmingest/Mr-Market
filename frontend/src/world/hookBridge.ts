@@ -45,6 +45,8 @@ export const shared = {
   knocked: null as string | null,
   /** A form is open (S104-AC10): the Walker lets go of every key and takes none. */
   formOpen: false,
+  /** Poles and flags on the towers (S104-AC6): counts; null until the whys are read. */
+  whyMarks: null as { poles: number; flags: number } | null,
 };
 
 /** A fresh visit to the yard: the figure at the spawn, no frame known yet. */
@@ -62,6 +64,7 @@ export function resetShared(): void {
   shared.card = "none";
   shared.knocked = null;
   shared.formOpen = false;
+  shared.whyMarks = null;
 }
 
 /** Resolves once the hook is in place (at once in production), so the world starts after a test's failure flag is read. */
@@ -88,6 +91,7 @@ export function installTestHook(): Promise<void> {
         cart: () => shared.cart,
         card: () => shared.card,
         knocked: () => shared.knocked,
+        whyMarks: () => shared.whyMarks,
       }),
     );
   });

@@ -27,6 +27,8 @@ KINDS: dict[str, Kind] = {
     "price_points": "mine",
     "financial_facts": "mine",
     "worth_ranges": "mine",
+    "filings": "mine",
+    "filing_lines": "mine",
     "whys": "mine",
     "fx_rates": "game",
     "job_runs": "game",

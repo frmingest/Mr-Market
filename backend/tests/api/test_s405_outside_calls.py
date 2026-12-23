@@ -12,6 +12,7 @@ from decimal import Decimal
 import pytest
 
 from app.jobs import prices_daily
+from app.providers import yfinance_search
 from app.providers.yfinance_provider import YFinanceMarketDataProvider
 from app.records.imports.positions import HeldRow, store_holdings
 from tests.api.test_s404_holdings_route import FILE_A, START, _town
@@ -34,6 +35,10 @@ def test_s405_ac9_upload_and_world_routes_call_nobody(
         return source.latest_closes(symbols, now)
 
     monkeypatch.setattr(YFinanceMarketDataProvider, "latest_closes", latest_closes)
+    searched: list[str] = []
+    monkeypatch.setattr(
+        yfinance_search, "search_listings", lambda isin: searched.append(isin) or []
+    )
     town = _town()
     with town.client:
         # The broker file has no ticker, so it gives no price symbol: hold one company that already has one,
@@ -55,7 +60,7 @@ def test_s405_ac9_upload_and_world_routes_call_nobody(
         world = town.client.get("/api/world")
         assert world.status_code == 200
         assert len(world.json()["towers"]) == 3
-        assert source.calls == []
+        assert source.calls == [] and searched == []
 
         assert prices_daily.run(town.factory, FIRST, REAL) == 0  # the real source
         assert source.calls == [["PIP.OL"]]
