@@ -67,7 +67,7 @@ def ids(payload: Any, category_id: int = 1001) -> list[str]:
 
 
 # ---- which reports there are ---------------------------------------------------------------
-def test_s407_t5_only_this_issuers_yearly_reports_with_a_file():
+def test_s407_ac12_only_this_issuers_yearly_reports_with_a_file():
     payload = listed(
         row(10),
         row(11, issuerSign="DEMO"),
@@ -130,13 +130,13 @@ def test_s407_ac9_the_list_asks_twice_and_gives_each_report_once():
         listed(row(10, publishedTime="soon")),
     ],
 )
-def test_s407_t5_a_list_of_an_unknown_shape_is_a_failure(payload: Any):
+def test_s407_ac12_a_list_of_an_unknown_shape_is_a_failure(payload: Any):
     with pytest.raises(NewswebFilingUnavailableError):
         ids(payload)
 
 
 # ---- which file ----------------------------------------------------------------------------
-def test_s407_t5_the_package_comes_before_a_bare_page():
+def test_s407_ac12_the_package_comes_before_a_bare_page():
     files = parse_attachments(
         message("Report.pdf", "pip.xhtml", "PIP-2025.ZIP"), issuer_sign="PIP"
     )
@@ -187,7 +187,7 @@ def test_s407_ac12_another_issuers_announcement_is_refused():
         },
     ],
 )
-def test_s407_t5_an_announcement_of_an_unknown_shape_is_a_failure(payload: Any):
+def test_s407_ac12_an_announcement_of_an_unknown_shape_is_a_failure(payload: Any):
     with pytest.raises(NewswebFilingUnavailableError):
         parse_attachments(payload, issuer_sign="PIP")
 
@@ -215,7 +215,7 @@ def with_file(answer: Callable[[], httpx.Response], name: str = "a.zip") -> Hand
 
 
 @pytest.mark.parametrize(("name", "packed"), [("a.zip", True), ("a.xhtml", False)])
-def test_s407_t5_the_tagged_file_is_downloaded(name: str, packed: bool):
+def test_s407_ac12_the_tagged_file_is_downloaded(name: str, packed: bool):
     handler = with_file(lambda: httpx.Response(200, content=b"bytes"), name)
     got = provider(handler).fetch_report_file("10", issuer_sign="PIP")
     assert got == ReportFile(b"bytes", packed)
@@ -232,7 +232,7 @@ def test_s407_ac12_a_download_past_the_limit_is_stopped_on_the_way():
     assert endless.taken < 400_000
 
 
-def test_s407_t5_a_file_of_exactly_the_limit_is_taken():
+def test_s407_ac12_a_file_of_exactly_the_limit_is_taken():
     handler = with_file(lambda: httpx.Response(200, content=b"x" * 100))
     source = provider(handler, max_file_bytes=100)
     assert len(source.fetch_report_file("10", issuer_sign="PIP").content) == 100
@@ -260,7 +260,7 @@ def test_s407_ac12_an_odd_answer_is_a_failure(answer: httpx.Response):
         NewswebFilingProvider(client=client).fetch_report_file("10", issuer_sign="PIP")
 
 
-def test_s407_t5_no_answer_is_a_failure_whose_message_names_nothing():
+def test_s407_ac12_no_answer_is_a_failure_whose_message_names_nothing():
     def handler(request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError(f"cannot reach {request.url}")
 
@@ -287,7 +287,7 @@ def test_s407_ac12_an_answer_that_is_not_a_list_is_a_failure(
         )
 
 
-def test_s407_t5_the_sign_may_be_in_any_case():
+def test_s407_ac12_the_sign_may_be_in_any_case():
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.path.endswith("/list"):
             assert request.url.params["issuer"] == "PIP"
@@ -299,7 +299,7 @@ def test_s407_t5_the_sign_may_be_in_any_case():
     assert source.fetch_report_file("10", issuer_sign="pip ").content == b"x"
 
 
-def test_s407_t5_a_download_that_trickles_is_given_up():
+def test_s407_ac12_a_download_that_trickles_is_given_up():
     now = iter(range(0, 10_000, 100))
     handler = with_file(lambda: httpx.Response(200, stream=Endless()))
     source = provider(handler, clock=lambda: float(next(now)))
