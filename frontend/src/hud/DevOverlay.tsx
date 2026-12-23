@@ -6,18 +6,19 @@ import type { FrameStatsReading } from "../engine/perf/frameStats";
 import { debugRequested, isDevOverlayKey, overlayLines, REFRESH_MS } from "./devOverlayLogic";
 import "./hud.css";
 
-export function DevOverlay({ read, plain }: { read: () => FrameStatsReading; plain: boolean }) {
+export function DevOverlay({ read, plain, keysOff = false }: { read: () => FrameStatsReading; plain: boolean; /** A form is open: P does nothing (S104-AC10). */ keysOff?: boolean }) {
   const [on, setOn] = useState(() => debugRequested(window.location.search));
   const [reading, setReading] = useState<FrameStatsReading>({ known: false });
 
   useEffect(() => {
+    if (keysOff) return;
     const down = (e: KeyboardEvent) => {
       const tag = e.target instanceof Element ? e.target.tagName : undefined;
       if (isDevOverlayKey(e, tag)) setOn((v) => !v);
     };
     window.addEventListener("keydown", down);
     return () => window.removeEventListener("keydown", down);
-  }, []);
+  }, [keysOff]);
 
   useEffect(() => {
     if (!on) return;

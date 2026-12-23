@@ -43,6 +43,8 @@ export const shared = {
   card: "none" as string,
   /** The open tower card's tower id (S107 plan decision 9): null when no card is open. */
   knocked: null as string | null,
+  /** A form is open (S104-AC10): the Walker lets go of every key and takes none. */
+  formOpen: false,
 };
 
 /** A fresh visit to the yard: the figure at the spawn, no frame known yet. */
@@ -59,6 +61,7 @@ export function resetShared(): void {
   shared.cart = "none";
   shared.card = "none";
   shared.knocked = null;
+  shared.formOpen = false;
 }
 
 /** Resolves once the hook is in place (at once in production), so the world starts after a test's failure flag is read. */
