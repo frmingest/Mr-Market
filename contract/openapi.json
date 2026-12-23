@@ -759,6 +759,92 @@
         "title": "WhatChangedV1",
         "type": "object"
       },
+      "WhyRefusedV1": {
+        "additionalProperties": false,
+        "description": "A refusal is a code only, never the text.",
+        "properties": {
+          "error": {
+            "enum": [
+              "not_held",
+              "too_big",
+              "not_valid",
+              "why_empty",
+              "why_long",
+              "wrong_if_empty",
+              "wrong_if_long"
+            ],
+            "title": "Error",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "WhyRefusedV1",
+        "type": "object"
+      },
+      "WhyV1": {
+        "additionalProperties": false,
+        "properties": {
+          "company": {
+            "title": "Company",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "wall_then": {
+            "$ref": "#/components/schemas/Fact"
+          },
+          "why": {
+            "title": "Why",
+            "type": "string"
+          },
+          "world_rules": {
+            "title": "World Rules",
+            "type": "string"
+          },
+          "written_on": {
+            "format": "date",
+            "title": "Written On",
+            "type": "string"
+          },
+          "wrong_if": {
+            "title": "Wrong If",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "company",
+          "why",
+          "wrong_if",
+          "written_on",
+          "wall_then",
+          "world_rules"
+        ],
+        "title": "WhyV1",
+        "type": "object"
+      },
+      "WhysV1": {
+        "additionalProperties": false,
+        "description": "The current why of each company held now, in the towers' order.",
+        "properties": {
+          "whys": {
+            "items": {
+              "$ref": "#/components/schemas/WhyV1"
+            },
+            "title": "Whys",
+            "type": "array"
+          }
+        },
+        "required": [
+          "whys"
+        ],
+        "title": "WhysV1",
+        "type": "object"
+      },
       "WorldStateV1": {
         "additionalProperties": false,
         "properties": {
@@ -935,6 +1021,105 @@
           }
         },
         "summary": "Get What Changed"
+      }
+    },
+    "/api/whys": {
+      "get": {
+        "operationId": "get_whys_api_whys_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhysV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No whys in sample mode"
+          }
+        },
+        "summary": "Get Whys"
+      },
+      "post": {
+        "operationId": "post_why_api_whys_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "description": "What the browser sends. No wall and no day: the server takes both itself (S104-AC4).",
+                "properties": {
+                  "company": {
+                    "title": "Company",
+                    "type": "string"
+                  },
+                  "why": {
+                    "title": "Why",
+                    "type": "string"
+                  },
+                  "wrong_if": {
+                    "title": "Wrong If",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "company",
+                  "why",
+                  "wrong_if"
+                ],
+                "title": "NewWhyV1",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhyV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhyRefusedV1"
+                }
+              }
+            },
+            "description": "The company is not held now"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhyRefusedV1"
+                }
+              }
+            },
+            "description": "Over 8 KB"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhyRefusedV1"
+                }
+              }
+            },
+            "description": "A line is empty or too long"
+          }
+        },
+        "summary": "Post Why"
       }
     },
     "/api/world": {
