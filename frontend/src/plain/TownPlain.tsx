@@ -1,20 +1,38 @@
 // The town in the Plain view (S302-AC8): one line per tower, the failed or note line, and S301's empty line when no
-// tower is listed. It only draws what world/townPlainLogic returns, handed in by the world page (plain/ imports no
-// world/ file). "Practice" is the one PracticeBadge on the page.
+// tower is listed. In the real town each tower's why follows, with the button that opens the one form (S104-AC9). It
+// only draws what world/townPlainLogic returns, handed in by the world page (plain/ imports no world/ file).
+// "Practice" is the one PracticeBadge on the page.
+import type { CardWhy } from "../hud/whyFormLogic";
+import { WhyLines } from "../hud/WhyLines";
+
 export interface TownPlainProps {
-  readonly rows: readonly string[];
+  readonly rows: readonly { readonly id: string; readonly name: string; readonly text: string; readonly why: CardWhy | null }[];
   readonly line: string | null;
+  readonly whysLine: string | null;
   readonly showEmpty: boolean;
 }
 
-export function TownPlain({ town, emptyLine }: { town: TownPlainProps | null; emptyLine: string | null }) {
-  const v = town ?? { rows: [], line: null, showEmpty: true };
+export function TownPlain({ town, emptyLine, onWhy }: { town: TownPlainProps | null; emptyLine: string | null; onWhy?: (id: string, name: string) => void }) {
+  const v = town ?? { rows: [], line: null, whysLine: null, showEmpty: true };
   return (
     <>
+      {v.whysLine !== null ? <p data-testid="town-plain-whys">{v.whysLine}</p> : null}
       {v.rows.length > 0 ? (
         <ul data-testid="town-plain">
-          {v.rows.map((r, i) => (
-            <li key={i}>{r}</li>
+          {v.rows.map((r) => (
+            <li key={r.id}>
+              {r.text}
+              {r.why !== null ? (
+                <div className="plain-why">
+                  <WhyLines why={r.why} />
+                  {r.why.button !== null ? (
+                    <button type="button" aria-label={`${r.why.button}: ${r.name}`} onClick={() => onWhy?.(r.id, r.name)}>
+                      {r.why.button}
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+            </li>
           ))}
         </ul>
       ) : null}
