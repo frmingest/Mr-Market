@@ -9,21 +9,21 @@
 
 ## In plain words
 
-One answer holds every tower's wall, size and mood; unknowns are fog. S402's sample town uses it too.
+One answer holds every tower's wall, size and mood; unknowns are fog.
 
 ## User stories
 
 - **S401-US1.** As the owner, I want the world in one answer, never half shown.
 - **S401-US2.** As a 3D developer, I want one fixed answer shape, to draw without guessing.
-- **S401-US3.** As the owner, I want unknown facts as fog with a reason, so nothing invented looks real.
+- **S401-US3.** As the owner, I want unknown facts as fog with a reason.
 - **S401-US4.** As a reviewer, I want proof the world calls nothing outside.
-- **S401-US5.** As the owner, I want one written rule per wall and size, to see why.
+- **S401-US5.** As the owner, I want one written rule per wall and size.
 
 ## Wall and size rules
 
 Aladdin's tested rules, with provenance (rules 3, 9). Each wall's reason gives the deciding number and edge ("net debt is 1.8x EBITDA (brick: up to 2.5x)") or what is missing. A figure that would round onto an edge it is not on shows three decimals, or more until it differs (net debt to EBITDA, cover, equity to assets).
 
-- **Walls.** Funds (no balance sheet): not applicable. The stored sector picks the ladder, else the report (S407); neither, or no recent report: unsurveyed. Others (latest filed statement): net debt below zero basalt; zero basalt, "cash covers all debt"; net debt to EBITDA up to 1x granite, 2.5x brick, 4x timber, above (or EBITDA zero or below) rotted. Interest cover under 3x (negative too) drops a tier, never below rotted; basalt never drops. No drop with "no interest paid" or "cover not stored". Banks and insurers: equity to assets 10% or more granite, 7% brick, 5% timber, below rotted; negative equity rotted. Unsurveyed: a needed input missing, bank assets zero or below, or paired figures in two currencies.
+- **Walls.** Funds (no balance sheet): not applicable. The stored type and sector pick the ladder, else the yearly report (S407: a report shows a company); neither: unsurveyed, "sector not stored". No recent report: unsurveyed. Others (latest filed statement): net debt below zero basalt; zero basalt, "cash covers all debt"; net debt to EBITDA up to 1x granite, 2.5x brick, 4x timber, above (or EBITDA zero or below) rotted. Interest cover under 3x (negative too) drops a tier, never below rotted; basalt never drops. No drop with "no interest paid" or "cover not stored". Banks and insurers: equity to assets 10% or more granite, 7% brick, 5% timber, below rotted; negative equity rotted. Unsurveyed: a needed input missing, bank assets zero or below, or paired figures in two currencies.
 - **Size (v2).** One tower per company, positions summed. In order: (1) priced: price and quantity above zero, price within S501's age limit; (2) with two or more price currencies, a price not in NOK is converted by its pair's newest rate dated today or earlier, at most 5 days old, else unpriced ("no exchange rate for USD"; counts in step 3); (3) under half the companies priced ("too few prices") or a zero priced total: every size unknown; (4) else share (D-021) is its value (NOK when converted) over the priced total, exact: 0.15 or more great, 0.07 medium, 0.03 small, below tiny. A company with any unpriced position is unpriced: unknown with a reason, never tiny; the note counts them, naming stale.
 
 ## Acceptance criteria
@@ -143,7 +143,6 @@ Aladdin's tested rules, with provenance (rules 3, 9). Each wall's reason gives t
 
 ## Out of scope
 
-- Loading statements (S407).
 - Damped size (moves only 0.01 past an edge): later, before real-price size.
 - The Brain and moat (fog, R11), standing (D-012), the vault (D-001).
 - Today's watch: the later journal spec.
@@ -163,5 +162,5 @@ Aladdin's tested rules, with provenance (rules 3, 9). Each wall's reason gives t
 |---|---|---|---|---|
 | 1 | 2026-12-03 | First version; plan-gate revisions | AC1 to AC12 (rest to S402); AC1, 4 to 7, 9, 11, 12 revised | the spec PR |
 | 2 | 2026-12-10 | S501 references point at live criteria (AC4: S102) | none | the S501 spec PR |
-| 3 | 2026-12-18 | FX in size step 2; statement-currency step dropped | AC12 retired, AC13 added | the S405-T4 PR |
-| 4 | 2026-12-23 | Walls: S407 fills type, sector; judges report age | none | the S407-T7 PR |
+| 3 | 2026-12-18 | FX in size step 2; statement-currency step dropped: unneeded | AC12 retired, AC13 added | the S405-T4 PR |
+| 4 | 2026-12-23 | Walls: a yearly report stands in for an unknown type or sector; age judged | none | the S407-T7 PR |
