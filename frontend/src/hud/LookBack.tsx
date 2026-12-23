@@ -18,9 +18,7 @@ function Wall({ when, wall }: { when: string; wall: WallSaid }) {
       <strong>
         {when}: {wall.head}
       </strong>{" "}
-      {wall.reason}
-      <br />
-      {wall.statement}
+      <span className="tower-card-reason">{wall.reason}</span> {wall.statement}
     </p>
   );
 }
@@ -29,12 +27,12 @@ export function LookBack({ view, save, onPick, onNewWhy, onClose }: { view: Look
   const box = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   useModal(box, heading, onClose);
-  const said = useRef<HTMLDivElement>(null);
   const last = useRef<Choice | null>(null);
-  const { lines, again } = sayings(save);
-  const shown = lines.length > 0;
+  const { line, again, cheer } = sayings(save);
+  const shown = line !== null;
   useEffect(() => {
-    if (shown) said.current?.scrollIntoView({ block: "nearest" }); // below the fold on a small phone
+    // On a small phone the line and the buttons after it are below the fold.
+    if (shown && box.current) box.current.scrollTop = box.current.scrollHeight;
   }, [shown]);
   const busy = save.state === "sending";
   const pick = (c: Choice) => {
@@ -62,12 +60,13 @@ export function LookBack({ view, save, onPick, onNewWhy, onClose }: { view: Look
           ))}
         </div>
       ) : null}
-      <div ref={said} className="book-note">
-        <div role="status" data-testid="look-back-said">
-          {lines.map((l) => (
-            <p key={l}>{l}</p>
-          ))}
-        </div>
+      <div className="book-note">
+        <p role="status" data-testid="look-back-said">
+          {line}
+        </p>
+        <p role="status" data-testid="look-back-cheer">
+          {cheer}
+        </p>
         {again ? (
           <button type="button" className="knock-button" onClick={() => {
               const c = last.current;

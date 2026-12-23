@@ -34,16 +34,20 @@ export function afterSend(was: LookBackSave, choice: Choice, sent: LookBackSent)
   return { ...was, state: sent.kind };
 }
 
-/** The lines under the answers, and whether the failed one can be sent again. */
-export function sayings(save: LookBackSave): { readonly lines: readonly string[]; readonly again: boolean } {
+/**
+ * The line about the latest pick, whether a failed one can be sent again, and the page's one cheer. The cheer is apart:
+ * once it shows it stays as it is through every later pick, so it is said once (S108-AC8, AC11).
+ */
+export function sayings(save: LookBackSave): { readonly line: string | null; readonly again: boolean; readonly cheer: string | null } {
+  const cheer = save.opened ? bookWords.cheer : null;
   switch (save.state) {
     case "kept":
-      return { lines: save.opened ? [W.kept, bookWords.cheer] : [W.kept], again: false };
+      return { line: W.kept, again: false, cheer };
     case "failed":
-      return { lines: [bookWords.notSaved], again: true };
+      return { line: bookWords.notSaved, again: true, cheer };
     case "refused":
-      return { lines: [W.closed], again: false };
+      return { line: W.closed, again: false, cheer };
     default:
-      return { lines: [], again: false };
+      return { line: null, again: false, cheer };
   }
 }

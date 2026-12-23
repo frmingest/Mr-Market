@@ -37,6 +37,9 @@ export function useBook() {
     seen();
   }, [seen]);
 
+  /** The look back opened its page after its panel closed: the Book says so when he next opens it. */
+  const newPage = useCallback(() => setSave((was) => (was.kind === "none" ? { kind: "opened" } : was)), []);
+
   const openMoods = useCallback(() => {
     if (sending.current || !asksForMoods(latest.current)) return;
     sending.current = true;
@@ -50,5 +53,5 @@ export function useBook() {
       setSave(saveAfter(r, latest.current));
     });
   }, [draw]);
-  return { isOpen, book, save, open, close, openMoods, seen };
+  return { isOpen, book, save, open, close, openMoods, seen, newPage };
 }

@@ -80,8 +80,8 @@ export default function WorldPage() {
   const { load, refetch } = useWorld();
   const town = useMemo(() => townView(load), [load]);
   const { whys, formFor, save, open: openWhy, close: closeWhy, draftOf, keepDraft, pin, lookedBack } = useWhys(load); // S104
-  const { isOpen: bookOpen, book, save: pageSave, open: openBook, close: closeBook, openMoods, seen: pageSeen } = useBook(); // S108
-  const { at: lookAt, save: lookSave, open: openLook, close: closeLook, pick } = useLookBack(whys, lookedBack);
+  const { isOpen: bookOpen, book, save: pageSave, open: openBook, close: closeBook, openMoods, seen: pageSeen, newPage } = useBook(); // S108
+  const { at: lookAt, save: lookSave, open: openLook, close: closeLook, pick } = useLookBack(whys, lookedBack, newPage);
   const [covered, setCovered] = useState(false); // S905: a panel from the Menu covers the page
   const modal = formFor !== null || bookOpen || lookAt !== null || covered; // over the yard and the Plain view alike: no other key acts
   const plainTown = useMemo(() => townPlain(load, whys), [load, whys]);

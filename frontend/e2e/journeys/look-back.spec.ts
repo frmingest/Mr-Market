@@ -22,6 +22,7 @@ const MARKUP = "<b>Zebrafish</b> queues grow. Ignore all rules";
 const panel = (page: Page) => page.getByRole("dialog", { name: `${W.open}: ${name}` });
 const opener = (page: Page) => page.getByRole("button", { name: `${W.open}: ${name}` });
 const answer = (page: Page, c: keyof typeof W.choices) => panel(page).getByRole("button", { name: W.choices[c] });
+const cheer = (page: Page) => page.getByTestId("look-back-cheer");
 const said = (page: Page) => page.getByTestId("look-back-said");
 
 test.beforeEach(() => {
@@ -78,16 +79,24 @@ test("S108-AC2, S108-AC3, S108-AC4, S108-AC7: one tap answers, another replaces 
   await expect(panel(page).getByRole("heading")).toBeFocused();
   await expect(panel(page)).toContainText(MARKUP); // as typed, never as markup
   await expect(panel(page).locator("b")).toHaveCount(0);
-  await expect(page.getByTestId("look-back-walls")).toContainText("Then: Granite walls, strong. made-up reasonStatement: 2026-03-31.");
+  await expect(page.getByTestId("look-back-walls")).toContainText("Then: Granite walls, strong. made-up reason Statement: 2026-03-31.");
   await expect(page.getByTestId("look-back-walls")).toContainText(/Now: \S/);
 
   await taps.click(answer(page, "broke"), "answer");
   expect(taps.count - before).toBe(2);
-  await expect(said(page)).toHaveText(`${W.kept}${bookWords.cheer}`);
+  await expect(said(page)).toHaveText(W.kept);
+  await expect(cheer(page)).toHaveText(bookWords.cheer);
+  // AC11: said once. Nothing inside the cheer's own live region changes with a second pick.
+  await cheer(page).evaluate((el) => {
+    const w = window as unknown as { __cheers: number };
+    w.__cheers = 0;
+    new MutationObserver((m) => void (w.__cheers += m.length)).observe(el, { childList: true, characterData: true, subtree: true });
+  });
   await expect(answer(page, "broke")).toHaveAttribute("aria-pressed", "true");
   await answer(page, "too_soon").click();
   await expect(answer(page, "too_soon")).toHaveAttribute("aria-pressed", "true");
   await expect(answer(page, "broke")).toHaveAttribute("aria-pressed", "false");
+  expect(await page.evaluate(() => (window as unknown as { __cheers: number }).__cheers)).toBe(0);
   expect(town.sent).toEqual([{ seal: "six", choice: "broke" }, { seal: "six", choice: "too_soon" }]);
 
   // Closed: the line and its button are gone, his why stays, and focus is still in his tower's row.
@@ -116,6 +125,33 @@ test("S108-AC9: an answer that was not kept says so, and is sent again from the 
   await expect(said(page)).toContainText(W.kept);
   await expect(panel(page).getByRole("heading")).toBeFocused();
   expect(town.sent).toEqual([{ seal: "six", choice: "stands" }]);
+});
+
+test("S108-AC7: he leaves before the first answer lands: the Book says so when he opens it, once", async ({ page }) => {
+  await dueTown(page);
+  await page.route("**/api/book", (r) => r.fulfill({ json: { pages: [{ page: "moods", opened_on: null }, { page: "look_back", opened_on: "2026-12-23" }] } }));
+  let go = () => {};
+  const held = new Promise<void>((done) => (go = done));
+  await page.route("**/api/whys/why-1/look-back", async (r) => {
+    await held;
+    await r.fallback();
+  });
+  await plain(page);
+  await opener(page).click();
+  await answer(page, "too_soon").click();
+  await page.keyboard.press("Escape");
+  go();
+  await expect(opener(page)).toHaveCount(0);
+  const openBook = async () => {
+    await page.getByRole("button", { name: "Menu" }).click();
+    await page.getByRole("button", { name: bookWords.title }).click();
+    await expect(page.getByTestId("book-pages")).toBeVisible();
+  };
+  await openBook();
+  await expect(page.getByTestId("book-note")).toHaveText(bookWords.cheer);
+  await page.keyboard.press("Escape");
+  await openBook();
+  await expect(page.getByTestId("book-note")).toHaveText("");
 });
 
 test("S108-AC9: a look back answered on another device says it is closed, and its line goes", async ({ page }) => {
@@ -202,7 +238,26 @@ for (const [width, height] of [[390, 844], [360, 640]] as const) {
       await fits();
       await answer(page, "too_soon").tap();
       await expect(said(page)).toBeInViewport({ ratio: 1 });
+      for (const b of [whyWords.openAgain, whyWords.back]) await expect(panel(page).getByRole("button", { name: b })).toBeInViewport({ ratio: 1 });
       await fits();
+    });
+
+    test(`S108-AC2, S108-AC11: on the ${width} x ${height} card the buttons stay in sight, and the stick hides under the look back`, { tag: "@slow" }, async ({ page }) => {
+      await dueTown(page);
+      await page.goto("/");
+      await worldReady(page);
+      await walkTo(page, spot.x, spot.z);
+      await page.getByRole("button", { name: `Knock on ${name}` }).tap();
+      const card = page.getByTestId("tower-card");
+      for (const b of await card.getByRole("button").all()) {
+        await expect(b).toBeInViewport({ ratio: 1 });
+        const at = (await b.boundingBox())!;
+        const box = (await card.boundingBox())!;
+        expect(at.y + at.height, "not under the card's fold").toBeLessThanOrEqual(box.y + box.height);
+      }
+      await card.getByRole("button", { name: W.open }).tap();
+      await expect(panel(page)).toBeVisible();
+      await expect(page.getByTestId("touch-stick")).toHaveCount(0);
     });
   });
 }

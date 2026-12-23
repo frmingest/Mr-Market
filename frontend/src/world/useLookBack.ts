@@ -6,7 +6,7 @@ import { NOT_ANSWERED, afterSend, type LookBackSave } from "../hud/lookBackView"
 import type { LookBackFor } from "./lookBackLogic";
 import { dueWhy, type WhysLoad } from "./whysLogic";
 
-export function useLookBack(whys: WhysLoad, answered: (whyId: string) => void) {
+export function useLookBack(whys: WhysLoad, answered: (whyId: string) => void, missed: () => void) {
   const [at, setAt] = useState<LookBackFor | null>(null);
   const [save, setSave] = useState<LookBackSave>(NOT_ANSWERED);
   const latest = useRef(whys);
@@ -35,12 +35,15 @@ export function useLookBack(whys: WhysLoad, answered: (whyId: string) => void) {
       setSave((was) => ({ ...was, state: "sending" }));
       void sendLookBack(at.why.id, at.seal, choice).then((sent) => {
         if (sent.kind !== "failed") answered(at.why.id);
-        if (mine !== turn.current) return;
+        if (mine !== turn.current) {
+          if (sent.kind === "kept" && sent.opened) missed(); // he left before it landed: the Book says it instead
+          return;
+        }
         sending.current = false;
         setSave((was) => afterSend(was, choice, sent));
       });
     },
-    [at, answered],
+    [at, answered, missed],
   );
   return { at, save, open, close, pick };
 }

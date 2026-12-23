@@ -76,33 +76,35 @@ export function TowerCard({
           <WhyLines why={why} />
         </div>
       ) : null}
-      {why?.lookBack !== undefined ? (
-        <button type="button" className="knock-button" onClick={(e) => {
-            opener.current = e.currentTarget;
-            onLookBack?.();
-          }}>
-          {why.lookBack.button}
+      <div className="tower-card-buttons">
+        {why?.lookBack !== undefined ? (
+          <button type="button" className="knock-button" onClick={(e) => {
+              opener.current = e.currentTarget;
+              onLookBack?.();
+            }}>
+            {why.lookBack.button}
+          </button>
+        ) : null}
+        {why !== null && why.button !== null ? (
+          <button type="button" className="knock-button" onClick={(e) => {
+              opener.current = e.currentTarget;
+              onWhy?.();
+            }}>
+            {why.button}
+          </button>
+        ) : null}
+        {extra.map((x) => (
+          <button key={x.label} type="button" className="knock-button" onClick={(e) => {
+              opener.current = e.currentTarget;
+              x.onClick();
+            }}>
+            {x.label}
+          </button>
+        ))}
+        <button type="button" className="knock-button" onClick={onClose}>
+          {knockWords.walkOn}
         </button>
-      ) : null}
-      {why !== null && why.button !== null ? (
-        <button type="button" className="knock-button" onClick={(e) => {
-            opener.current = e.currentTarget;
-            onWhy?.();
-          }}>
-          {why.button}
-        </button>
-      ) : null}
-      {extra.map((x) => (
-        <button key={x.label} type="button" className="knock-button" onClick={(e) => {
-            opener.current = e.currentTarget;
-            x.onClick();
-          }}>
-          {x.label}
-        </button>
-      ))}
-      <button type="button" className="knock-button" onClick={onClose}>
-        {knockWords.walkOn}
-      </button>
+      </div>
     </div>
   );
 }

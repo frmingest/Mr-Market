@@ -60,10 +60,16 @@ describe("the look back", () => {
     expect(afterSend(first, "broke", { kind: "kept", opened: false })).toEqual(kept("broke", true));
     expect(draw(first)).toMatch(/aria-pressed="true"[^>]*>My why still stands/);
   });
-  it("S108-AC7: the cheer shows with the answer that opened the page, and only then", () => {
-    expect(sayings(kept("too_soon", true)).lines).toEqual([W.kept, bookWords.cheer]);
-    expect(sayings(kept("too_soon")).lines).toEqual([W.kept]);
-    expect(sayings(NOT_ANSWERED)).toEqual({ lines: [], again: false });
+  it("S108-AC7, S108-AC8, S108-AC11: the cheer comes with the answer that opened the page, apart from the line on each pick, and stays as it is", () => {
+    const first = kept("too_soon", true);
+    expect(sayings(first)).toEqual({ line: W.kept, again: false, cheer: bookWords.cheer });
+    const later: LookBackSave[] = [{ ...first, state: "sending" }, afterSend(first, "broke", { kind: "failed" }), afterSend(first, "broke", { kind: "kept", opened: false })];
+    // Said once: its own region reads the same through every later pick, so nothing makes a screen reader say it again.
+    const region = (s: LookBackSave) => /<p role="status" data-testid="look-back-cheer">[^<]*<\/p>/.exec(draw(s))?.[0];
+    for (const s of later) expect(region(s), s.state).toBe(region(first));
+    expect(region(first)).toContain(bookWords.cheer);
+    expect(sayings(kept("too_soon")).cheer).toBeNull();
+    expect(sayings(NOT_ANSWERED)).toEqual({ line: null, again: false, cheer: null });
   });
   it("S108-AC9: a failed answer can be tried again; a refused one says it is closed and offers none", () => {
     expect(text(draw({ choice: null, state: "failed", opened: false }))).toContain("Not saved. Try again");
@@ -77,6 +83,7 @@ describe("the look back", () => {
     const count = (save: LookBackSave) => text(draw(save, { value: null, as_of: "2026-06-30" }, bare)).replace(/Walls: unknown\. not known/g, "").replace(/\d{4}-\d\d-\d\d\.?/g, "").split(/\s+/).filter((w) => /[a-z]/i.test(w)).length;
     expect(count(NOT_ANSWERED)).toBeLessThanOrEqual(35);
     expect(count(kept("stands"))).toBeLessThanOrEqual(35);
+    expect(count(kept("stands", true)) - count(kept("stands")), "the one time a page opens, its cheer and no more").toBe(bookWords.cheer.split(" ").length);
   });
   it("S108-AC11: words: no count, praise, blame or price, and 12 words a line at most", () => {
     const all = [W.cracked, W.open, W.then, W.now, W.statement, W.noStatement, ...Object.values(W.choices), W.kept, W.closed];
