@@ -19,7 +19,7 @@ Owner of the data and of this file: Faiz. Not legal advice.
 | cash per account | `accounts` | financial | yes (if a cash room exists) | yes | until deleted |
 | account name (a label chosen by the owner) | `accounts` | personal | UNKNOWN - owner: Faiz | optional | until deleted |
 | account number | none | identifier | no | **never stored** | n/a |
-| the owner's why: two lines in his own words, the day and time, and that day's wall (word, reason, source, date, rule version); no price, mood, size, worth or quantity (S104) | `whys` | private opinion | yes (the look back, S108); the need D-043 asks for, see D-068 | yes; owner-only, never logged or sent out, plain text at rest | until deleted; export and delete (S905) must cover it |
+| the owner's why: two lines in his own words, the day and time, and that day's wall (word, reason, source, date, rule version); no price, mood, size, worth or quantity (S104) | `whys` | private opinion | yes (the look back, S108); the need D-043 asks for, see D-068 | yes; owner-only, never logged or sent out, plain text at rest | until deleted; a copy and a full delete will cover it (S905, kind `mine`) |
 | other notes, analysis or journal text | none | private opinion | no for v1 | no | n/a |
 | uploaded documents and extracted text | none | financial documents | no | **not in v1** | n/a |
 | LLM prompts and responses | none | evidence copies | no | **not in v1** | n/a |
@@ -48,7 +48,7 @@ S401-T4 (migration `0002`) adds the seven world tables above. No real rows are w
 
 | Flow | To | What | When | Needed |
 |---|---|---|---|---|
-| Price request | Yahoo Finance data via `yfinance` (unlicensed, owner-only, replace before sharing: D-045; see `third-party-register.md`) | ticker symbols and FX pairs only (no quantity, name or holding); the vendor sees the server IP | once per weekday run, from the price job only (S405) | yes |
+| Price request | Yahoo Finance data via `yfinance` (unlicensed, owner-only, replace before sharing: D-045; see `third-party-register.md`) | ticker symbols and FX pairs; for the ISIN search (S406), ISINs of held companies on Oslo and US markets that have no price symbol yet. Never quantity, cost, account or name; search news unread. The vendor sees the server IP | once per weekday run, from the price job only (S405; the ISIN search from S406-T4) | yes |
 | Page load | host of the frontend (Railway or self-hosted) | visitor IP, browser details | each visit | yes |
 | Fonts | none (self-hosted) | nothing | n/a | n/a |
 | Everything else | none | nothing | n/a | n/a |
@@ -66,8 +66,17 @@ Rule: a new flow out needs a row here, a row in `third-party-register.md`, and a
 
 ## 5. Owner rights, built in
 
-- Export everything: one endpoint (Spec 905).
-- Delete everything: one endpoint, `confirm=true`, never called against production by an agent unless Faiz asks in the conversation.
+Planned in S905; each act arrives with its own task. All three follow one list, `backend/app/records/my_data/kinds.py`, which gives every table a kind. A new table is named there in the PR that adds it, or the tests fail.
+
+| Kind | Tables | Save a copy | Delete everything | Bring a copy back |
+|---|---|---|---|---|
+| `mine` | companies, accounts, snapshots, positions, prices, statement lines, worth ranges, yearly reports read and their lines, whys | in it | deleted | only when all are empty |
+| `game` | exchange rates, job runs, nightly frames | in it | deleted | replaced by the copy's |
+| `sign_in` | owner sessions, failed logins | left out, and the copy says so | stay, so the owner is not locked out | untouched |
+
+- Delete needs `confirm=true`, and is never called against production by an agent unless Faiz asks in the conversation.
+- The copy goes to the owner's own browser only. It is plain text, so where he keeps it is up to him.
+- The host's own backups may keep deleted rows. How long: UNKNOWN - owner: Faiz (check Railway dashboard).
 - Demo mode: made-up data only; refuses writes.
 
 ## 6. Open items
