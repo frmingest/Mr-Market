@@ -44,6 +44,7 @@ import { useWhatChanged } from "./useWhatChanged";
 import { knockCard, knockTarget, towerById } from "./knockLogic";
 import { useWhys } from "./useWhys";
 import { useWorld } from "./useWorld";
+import { markCounts, whyMarks } from "./whyMarks";
 import { whyCard } from "./whysLogic";
 import { WorldLabel } from "./WorldLabel";
 import { YardScene } from "./YardScene";
@@ -152,6 +153,10 @@ export default function WorldPage() {
   // S104: the owner's why on the card, and the one form that pins it, over the card in the yard.
   const { whys, formFor, save, open: openWhy, close: closeWhy, draftOf, keepDraft, pin } = useWhys(load);
   const cardWhy = useMemo(() => (card ? whyCard(whys, card.id) : null), [whys, card]);
+  const marks = useMemo(() => whyMarks(town.layout.placed, whys), [town, whys]);
+  useEffect(() => {
+    shared.whyMarks = markCounts(marks);
+  }, [marks]);
   const writeWhy = useCallback(() => void (card && openWhy(card.id, card.title)), [card, openWhy]);
   useEffect(() => {
     shared.knocked = card?.id ?? null;
@@ -216,7 +221,7 @@ export default function WorldPage() {
             }}
             camera={{ fov: FOV, near: 0.1, far: 200, position: [0, 15, 12] }}
           >
-            <YardScene tier={tier} shadowMapSize={settings.shadowMapSize} towers={town.layout} cart={cart.look} />
+            <YardScene tier={tier} shadowMapSize={settings.shadowMapSize} towers={town.layout} cart={cart.look} whyMarks={marks} />
             <NearWatch placed={town.layout.placed} onChange={nearChanged} />
             <CameraRig />
             <ViewControls />
