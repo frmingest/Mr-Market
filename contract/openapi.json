@@ -90,6 +90,62 @@
         "title": "Fact",
         "type": "object"
       },
+      "FollowedV1": {
+        "additionalProperties": false,
+        "properties": {
+          "held": {
+            "title": "Held",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "market": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Oslo",
+                  "US"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Market"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "price": {
+            "$ref": "#/components/schemas/MoneyFact"
+          },
+          "symbol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symbol"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "symbol",
+          "market",
+          "price",
+          "held"
+        ],
+        "title": "FollowedV1",
+        "type": "object"
+      },
       "FrameEntry": {
         "additionalProperties": false,
         "properties": {
@@ -307,6 +363,43 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "MarketRefusedV1": {
+        "additionalProperties": false,
+        "description": "A refusal is a code only.",
+        "properties": {
+          "error": {
+            "enum": [
+              "confirm_needed",
+              "not_found"
+            ],
+            "title": "Error",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "MarketRefusedV1",
+        "type": "object"
+      },
+      "MarketV1": {
+        "additionalProperties": false,
+        "description": "Every followed company, in name order.",
+        "properties": {
+          "followed": {
+            "items": {
+              "$ref": "#/components/schemas/FollowedV1"
+            },
+            "title": "Followed",
+            "type": "array"
+          }
+        },
+        "required": [
+          "followed"
+        ],
+        "title": "MarketV1",
         "type": "object"
       },
       "MoneyFact": {
@@ -971,6 +1064,95 @@
           }
         },
         "summary": "Get Frame"
+      }
+    },
+    "/api/market": {
+      "get": {
+        "operationId": "get_market_api_market_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No marketplace in sample mode"
+          }
+        },
+        "summary": "Get Market"
+      }
+    },
+    "/api/market/followed/{follow_id}": {
+      "delete": {
+        "operationId": "delete_followed_api_market_followed__follow_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "follow_id",
+            "required": true,
+            "schema": {
+              "title": "Follow Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "confirm",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Confirm"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketRefusedV1"
+                }
+              }
+            },
+            "description": "No confirm=true"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketRefusedV1"
+                }
+              }
+            },
+            "description": "No such follow"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Followed"
       }
     },
     "/api/what-changed": {

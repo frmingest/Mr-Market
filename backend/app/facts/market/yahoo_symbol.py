@@ -4,7 +4,7 @@ Oslo gives the ticker plus ".OL", a US listing gives the ticker, any other or mi
 None, which is stored as NULL and means unknown (S405 then marks the price unknown, never 0).
 S405 builds its FX symbols here too, so there is one rule and one home.
 
-The exchange words are the ones a broker file may carry. `format_v1.py` (S404-T4) maps its own column
+The exchange words are the ones a broker file may carry, and "US", the word a followed company is stored with (S109). `format_v1.py` (S404-T4) maps its own column
 to one of these; an exchange not listed here stays unknown rather than guessed.
 """
 
@@ -18,7 +18,7 @@ OSLO_EXCHANGES: frozenset[str] = frozenset(
     {"XOSL", "OSL", "OSE", "OSLO", "OSLO BORS", "OSLO BØRS"}
 )
 US_EXCHANGES: frozenset[str] = frozenset(
-    {"XNAS", "XNYS", "XASE", "NASDAQ", "NYSE", "AMEX", "NYSE AMERICAN", "ARCA"}
+    {"XNAS", "XNYS", "XASE", "NASDAQ", "NYSE", "AMEX", "NYSE AMERICAN", "ARCA", "US"}
 )
 
 OSLO_SUFFIX = ".OL"

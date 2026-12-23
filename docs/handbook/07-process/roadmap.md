@@ -29,6 +29,9 @@ is left of Sprints 2 and 3 (mostly Faiz's look-and-judge tasks) runs alongside S
 Four places, nothing else: **the practice yard**, **the courtyard with Mr Market's cart at the gate**, **one land per
 holding**, and **the Book of Wisdom**. A place not on this list needs a new decision.
 
+**Added on 2026-12-23 (D-072).** The practice yard also holds two buildings, the marketplace (S109) and the library (S110).
+Each opens a panel. They are not places of their own.
+
 ## The Architect's tiers (`handbook/04-architecture/README.md`)
 
 | Tier | What it is | Sprints | Status |
