@@ -1,6 +1,6 @@
 """The owner's two lines, "Why I own it" and "I'm wrong if" (S104 plan decision 5). Pure.
 
-Line breaks and tabs become a space; other controls, invisible marks and lone surrogates (Unicode Cc, Cf, Cs)
+Line breaks and tabs become a space; other controls, format marks and lone surrogates (Unicode Cc, Cf, Cs)
 go; spaces fold and the ends are trimmed. Then each line holds 1 to 280 code points or the pair is refused:
 his words are never cut. A refusal is a code, never the text (S104-AC7). Markup is kept as plain text.
 """

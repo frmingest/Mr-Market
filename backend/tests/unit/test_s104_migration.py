@@ -32,7 +32,7 @@ def _inspect() -> Inspector:
     return inspect(create_engine(os.environ["DATABASE_URL"]))
 
 
-def test_s104_ac4_migration_0006_up_down_up(cfg: Config) -> None:
+def test_s104_t1_migration_0006_up_down_up(cfg: Config) -> None:
     command.upgrade(cfg, "0006")
     columns = {c["name"]: c["nullable"] for c in _inspect().get_columns("whys")}
     # Exactly these: no price, mood, size, worth or quantity is ever kept with a why.
