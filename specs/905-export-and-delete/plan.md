@@ -9,19 +9,19 @@
 
 The server gets one address with three acts: read a copy, delete everything, bring a copy back. All three follow one list that names every table; a new table missing from it fails the tests. The Menu gets one new item, "Your data".
 
-Biggest risk: a delete is final. It needs a typed word, is all or nothing, and the screen offers a copy first. Undo of the code: revert the pull requests.
+Biggest risk: a delete is final. It needs a typed word, is all or nothing, and the screen offers a copy first.
 
 ## Decisions
 
 | # | Decision | Options weighed | Why this one | Rule |
 |---|---|---|---|---|
-| 1 | `records/my_data/kinds.py` maps each table name to `mine`, `game`, `sign_in` or `not_created` (`storm_drills`: a model with no migration). A test compares it with `Base.metadata`, both ways | A list per act | AC3 | 8 |
+| 1 | `records/my_data/kinds.py` maps each table name to `mine`, `game`, `sign_in` or `not_created` (`storm_drills`: a model with no migration). Tests compare it with `Base.metadata` and with the migrated tables, both ways | A list per act | AC3 | 8 |
 | 2 | The acts walk `Base.metadata.sorted_tables` (parents first; reversed for delete), `mine` and `game` only | One function per table | A new column needs no edit | 8 |
 | 3 | Copy shape `mr-market-copy-v1`: `{format, made_at, left_out, tables: {name: [row]}}`, a row being `{column: value}`, one row per line, sorted by primary key. Numbers as plain-notation text, ids as text, days ISO, times ISO UTC, unknown null | CSV per table; a database dump | One readable file; text keeps every digit | 1, 2 |
 | 4 | Pure `copy_values.py` turns one value to text and back by column type. A column type it does not know raises, and a test runs it over every column | `str()` | AC2, AC9: nothing is guessed | 2, 8 |
 | 5 | Pure `copy_reader.py`: bytes to rows or one refusal code. Accepts `mine` and `game` tables only. Checks format, fields, required values, types, text length, digits (`Numeric` must hold it exactly), `NaN`, repeated JSON names, repeated keys (primary and unique), links between rows; a missing table is empty, a missing nullable field null. Snapshots must pass `FrameV1`, prices `clean_price`, rates `clean_rate` | Let the database refuse | The database rounds silently, and its messages hold values | 2, 5 |
 | 6 | Copy is read in one transaction (`REPEATABLE READ` on Postgres) and built in memory before the first byte is sent | Stream it | A failure is then an error, not a short file. 30 made-up towers make about 6.4 MB of snapshots a year (measured) | 2 |
-| 7 | Delete is one transaction. Delete, bring back and S404's upload first take one Postgres advisory lock (`store.py`; nothing on SQLite). A job's linked row at that moment rolls the delete back: try again | Lock all tables | Two of them at once could leave two accounts | 8 |
+| 7 | Delete is one transaction. Delete, bring back and S404's upload first take one Postgres advisory lock (`store.py`; nothing on SQLite). A job's linked row at that moment rolls the delete back: try again | Lock all tables | Two at once could leave two accounts | 8 |
 | 8 | Bring back: refuse if any `mine` table has a row; delete `game` rows; insert parents first; one transaction | Merge | AC7. `confirm=true` because `game` rows go; picking the file is the screen's yes | 8 |
 | 9 | Body is `application/octet-stream`, read in memory, 64 MB cap (some years for 30 towers, by decision 6) | Multipart | As S404 decision 1: a cross-site form cannot send it. Past the cap a copy still saves | 9 |
 | 10 | Pure `limit_rule.py` over times kept in server memory. A slot is taken at the check and given back only on a refusal by code, never on `failed` | A table | One owner, one server | 9 |
@@ -54,14 +54,14 @@ No table or field changes; no migration. T1 rewrites `docs/compliance/data-map.m
 | `backend/app/records/my_data/kinds.py`, `copy_values.py`, `limit_rule.py` | pure | 160 |
 | `backend/app/records/my_data/copy_writer.py`, `copy_reader.py` | pure | 300 |
 | `backend/app/records/my_data/store.py` | read, delete, insert | 140 |
-| `backend/app/api/my_data.py` | routes | 200 |
+| `backend/app/api/my_data.py`; `api/holdings.py` takes the lock (T3) | routes | 200 |
 | `backend/tests/fixtures/copy_v1.json` | made-up copy (AC9) | data |
 | `frontend/src/api/myData.ts`, `hud/yourDataLogic.ts`, `data/words/yourData.ts` | calls, pure lines, words | 220 |
 | `frontend/src/hud/YourDataPanel.tsx`; edits to the Menu, `WorldPage.tsx` | panel | 220 |
 
 ## Frontend and 3D
 
-DOM only: no draw, no asset. Three steps: choices, delete, result, with words counted for each.
+DOM only: no draw, no asset. Three steps: choices, delete, result.
 
 ## Dependencies
 
@@ -71,7 +71,7 @@ DOM only: no draw, no asset. Three steps: choices, delete, result, with words co
 
 ## Test plan
 
-Rows are made up. A helper fills every table in the metadata, so new tables need no edit.
+Rows are made up. A helper fills every `mine` and `game` table, so new ones need no edit.
 
 | AC | Level | Test name |
 |---|---|---|
@@ -107,5 +107,5 @@ Revert the task PRs newest first. Saved copies stay readable.
 ## Risks and open questions
 
 - A job running through a delete can still store a snapshot (company ids and moods), rates or its run after it. A second delete removes them.
-- Railway backups may hold deleted rows; schedule unknown.
+- Railway backups may hold deleted rows.
 - Renaming, dropping or requiring a column breaks old copies: AC9's kept copy fails, and that spec adds a rule.
