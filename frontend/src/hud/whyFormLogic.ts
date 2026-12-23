@@ -21,12 +21,11 @@ export interface CardWhy {
   readonly button: string | null;
 }
 
-/** What one press of "Pin it" came to. "busy": the same company's why is still on its way, so nothing was sent. */
-export type PinResult =
-  | { kind: "stored" }
-  | { kind: "refused"; code: string }
-  | { kind: "failed"; signedOut: boolean }
-  | { kind: "busy" };
+/** Where one company's save stands: on its way, or what came back when nothing was stored. */
+export type WhySave =
+  | { readonly kind: "sending" }
+  | { readonly kind: "refused"; readonly code: string }
+  | { readonly kind: "failed"; readonly signedOut: boolean };
 
 export interface Problems {
   readonly why: string | null;
@@ -58,9 +57,9 @@ export function checkDraft(d: WhyDraft): Problems {
   return why === null && wrongIf === null ? NO_PROBLEMS : { why, wrongIf, save: null };
 }
 
-/** The line for an answer that stored nothing. A code the form does not know reads as "Not saved." */
-export function problemsOf(r: PinResult): Problems {
-  if (r.kind === "stored" || r.kind === "busy") return NO_PROBLEMS;
+/** The lines for a save that stored nothing; none before a save or while it is on its way. A code the form does not know reads as "Not saved." */
+export function problemsOf(r: WhySave | null): Problems {
+  if (r === null || r.kind === "sending") return NO_PROBLEMS;
   if (r.kind === "failed") {
     return { ...NO_PROBLEMS, save: r.signedOut ? `${whyWords.notSaved} ${whyWords.signedOut}` : whyWords.notSaved };
   }

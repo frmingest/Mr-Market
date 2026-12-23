@@ -1,14 +1,16 @@
 // The short form that pins a why (S104-AC2, AC8, AC10; plan decisions 12 and 13). One form for the yard and the Plain
 // view. It checks the two lines, sends them once and says what happened; every word typed is handed up as a draft, so
-// closing or a failed save loses nothing. Esc closes only this form; the page turns its own keys off while it is open.
+// closing or a failed save loses nothing. It is a modal: Tab and a press reach nothing behind it. Esc closes only this
+// form; the page turns its own keys off while it is open.
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { whyWords as W } from "../data/words/why";
-import { NO_PROBLEMS, checkDraft, problemsOf, type PinResult, type Problems, type WhyDraft } from "./whyFormLogic";
+import { NO_PROBLEMS, checkDraft, problemsOf, type WhyDraft, type WhySave } from "./whyFormLogic";
 import "./hud.css";
 
 export function WhyForm({
   name,
   draft,
+  save,
   onDraft,
   onPin,
   onClose,
@@ -17,20 +19,25 @@ export function WhyForm({
   name: string;
   /** What was typed here before, if the form was closed without pinning. */
   draft: WhyDraft;
+  /** Where this company's save stands, kept by the page: the form may be closed and opened while it is on its way. */
+  save: WhySave | null;
   onDraft: (d: WhyDraft) => void;
   /** Sends the lines. The page closes the form once they are stored. */
-  onPin: (d: WhyDraft) => Promise<PinResult>;
+  onPin: (d: WhyDraft) => void;
   onClose: () => void;
 }) {
   const [typed, setTyped] = useState(draft);
-  const [problems, setProblems] = useState<Problems>(NO_PROBLEMS);
-  const [busy, setBusy] = useState(false);
+  const [found, setFound] = useState(NO_PROBLEMS);
+  const busy = save?.kind === "sending";
+  const problems = found !== NO_PROBLEMS ? found : problemsOf(save);
+  const box = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const whyBox = useRef<HTMLTextAreaElement>(null);
   const wrongBox = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     const opener = document.activeElement;
+    if (box.current?.open === false) box.current.showModal();
     heading.current?.focus();
     return () => {
       // A covered tower card's button is still hidden here; the card focuses it once it shows.
@@ -43,6 +50,7 @@ export function WhyForm({
     const down = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       e.stopPropagation();
+      e.preventDefault();
       if (!e.isComposing) onClose();
     };
     window.addEventListener("keydown", down, true);
@@ -53,34 +61,34 @@ export function WhyForm({
     setTyped(d);
     onDraft(d);
   };
-  const show = (p: Problems) => {
-    setProblems(p);
-    if (p.why !== null) whyBox.current?.focus();
-    else if (p.wrongIf !== null) wrongBox.current?.focus();
-  };
-  const submit = async (e: FormEvent) => {
+  // Focus goes to the box that needs a change, whether this form or the server found it.
+  useEffect(() => {
+    if (problems.why !== null) whyBox.current?.focus();
+    else if (problems.wrongIf !== null) wrongBox.current?.focus();
+  }, [found, save]);
+  const submit = (e: FormEvent) => {
     e.preventDefault();
     if (busy) return;
-    const found = checkDraft(typed);
-    show(found);
-    if (found !== NO_PROBLEMS) return;
-    setBusy(true);
-    const r = await onPin(typed);
-    setBusy(false);
-    show(problemsOf(r));
+    const now = checkDraft(typed);
+    setFound(now);
+    if (now === NO_PROBLEMS) onPin(typed);
   };
 
   return (
-    <div className="four-days why-form" role="dialog" tabIndex={-1} aria-labelledby="why-form-title" data-testid="why-form">
+    <dialog ref={box} className="four-days why-form" role="dialog" tabIndex={-1} aria-labelledby="why-form-title" data-testid="why-form" onCancel={(e) => {
+        e.preventDefault(); // the phone's back gesture: the page closes the form, as Esc does
+        onClose();
+      }}>
       <h2 id="why-form-title" ref={heading} tabIndex={-1}>
         {W.open}: {name}
       </h2>
-      <form noValidate autoComplete="off" onSubmit={(e) => void submit(e)}>
+      <form noValidate autoComplete="off" onSubmit={submit}>
         <label htmlFor="why-form-why">{W.why}</label>
         <textarea
           id="why-form-why"
           ref={whyBox}
           rows={2}
+          readOnly={busy}
           value={typed.why}
           spellCheck={false}
           autoComplete="off"
@@ -96,6 +104,7 @@ export function WhyForm({
           id="why-form-wrong"
           ref={wrongBox}
           rows={2}
+          readOnly={busy}
           value={typed.wrongIf}
           spellCheck={false}
           autoComplete="off"
@@ -108,7 +117,7 @@ export function WhyForm({
         </p>
         <div className="why-form-ready" role="group" aria-label={W.wrongIf}>
           {Object.values(W.ready).map((line) => (
-            <button key={line} type="button" className="knock-button" onClick={() => type({ ...typed, wrongIf: line })}>
+            <button key={line} type="button" className="knock-button" aria-disabled={busy} onClick={() => busy || type({ ...typed, wrongIf: line })}>
               {line}
             </button>
           ))}
@@ -124,6 +133,6 @@ export function WhyForm({
           {W.back}
         </button>
       </form>
-    </div>
+    </dialog>
   );
 }

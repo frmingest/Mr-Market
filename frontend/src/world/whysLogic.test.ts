@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fetchWhys, sendWhy, type Why } from "../api/whys";
 import { whyWords as W } from "../data/words/why";
-import { FAILED, OFF, UNREAD, afterFailure, readyWith, whyCard, withStored } from "./whysLogic";
+import { FAILED, OFF, UNREAD, afterFailure, readyWith, storedAfterAll, whyCard, withStored } from "./whysLogic";
 
 const why = (company: string, over: Partial<Why> = {}): Why => ({
   id: `why-${company}`,
@@ -42,6 +42,22 @@ describe("whys", () => {
   });
 });
 
+describe("a save with no answer", () => {
+  const sent = { why: " Queues\n", wrongIf: "No queues" };
+  const ok = (...whys: Why[]) => ({ kind: "ok" as const, whys });
+  it("S104-AC8: it was stored after all when a new why holds the very words sent", () => {
+    expect(storedAfterAll(readyWith([]), ok(why("a")), "a", sent)).toEqual(why("a"));
+    expect(storedAfterAll(readyWith([why("a", { id: "old" })]), ok(why("a")), "a", sent)).toEqual(why("a"));
+  });
+  it("S104-AC8: anything less is not saved", () => {
+    expect(storedAfterAll(readyWith([why("a")]), ok(why("a")), "a", sent)).toBeNull(); // the same old why
+    expect(storedAfterAll(readyWith([]), ok(why("a", { why: "Other" })), "a", sent)).toBeNull();
+    expect(storedAfterAll(readyWith([]), ok(why("b")), "a", sent)).toBeNull();
+    expect(storedAfterAll(readyWith([]), { kind: "failed" }, "a", sent)).toBeNull();
+    expect(storedAfterAll(UNREAD, ok(why("a")), "a", sent)).toBeNull();
+  });
+});
+
 describe("the calls", () => {
   it("S104-AC6: only a whole answer is read; anything else is a failure", async () => {
     expect(await fetchWhys(answer(200, { whys: [why("a")] }))).toEqual({ kind: "ok", whys: [why("a")] });
@@ -58,6 +74,7 @@ describe("the calls", () => {
     });
     expect(r).toEqual({ kind: "stored", why: why("a") });
     expect(seen[0]![0]).toBe("/api/whys");
+    expect(seen[0]![1].signal, "a stalled save ends (S104-AC8)").toBeInstanceOf(AbortSignal);
     expect(JSON.parse(String(seen[0]![1].body))).toEqual({ company: "a", why: "Queues & more", wrong_if: "No queues" });
   });
   it("S104-AC8: every other answer is not saved", async () => {

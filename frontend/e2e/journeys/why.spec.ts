@@ -169,6 +169,55 @@ test("S104-AC6: whys that cannot be read say so, with no pin button", { tag: "@s
   await expect(card(page).getByRole("button")).toHaveText(["Walk on"]);
 });
 
+test("S104-AC8, S104-AC10: a slow save survives closing and opening again; Tab and a press reach nothing behind the form", { tag: "@slow" }, async ({ page }) => {
+  const town = await realTown(page);
+  // Every save waits here until the test lets it fail or go on.
+  const waiting: ((ok: boolean) => void)[] = [];
+  await page.exposeFunction("__gate", () => new Promise<boolean>((done) => waiting.push(done)));
+  await page.addInitScript(() => {
+    const real = window.fetch;
+    window.fetch = async (input, init) => {
+      if (init?.method === "POST" && String(input).includes("/api/whys") && !(await (window as unknown as { __gate: () => Promise<boolean> }).__gate())) throw new TypeError("offline");
+      return real(input, init);
+    };
+  });
+  await knock(page);
+  const open = card(page).getByRole("button", { name: W.open });
+  const pin = form(page).getByRole("button", { name: W.pin });
+  await open.click();
+
+  // AC10: Tab stays in the form (or the browser's own bar), and nothing behind it can be pressed.
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => document.activeElement === document.body || document.activeElement?.closest("dialog") !== null)).toBe(true);
+  }
+  await expect(page.getByTestId("plain-view-button").click({ timeout: 1_000 })).rejects.toThrow();
+
+  // Closed while the save is on its way, then it fails: the form says so when it opens, with the text.
+  await whyBox(page).fill("Zebrafish queues");
+  await wrongBox(page).fill("Quokka queues");
+  await pin.click();
+  await expect(whyBox(page)).not.toBeEditable();
+  await page.keyboard.press("Escape");
+  await expect(form(page)).toHaveCount(0);
+  waiting[0]!(false);
+  await open.click();
+  await expect(page.getByTestId("why-form-status")).toHaveText(W.notSaved);
+  await expect(whyBox(page)).toHaveValue("Zebrafish queues");
+
+  // Again, opened while it is on its way: nothing can be typed or sent twice; once stored the form closes.
+  await pin.click();
+  await page.keyboard.press("Escape");
+  await open.click();
+  await expect(whyBox(page)).not.toBeEditable();
+  await pin.dispatchEvent("click"); // marked as resting, so a plain click would wait for it
+  expect(waiting).toHaveLength(2);
+  waiting[1]!(true);
+  await expect(form(page)).toHaveCount(0);
+  await expect(page.getByTestId("tower-card-why")).toContainText("Zebrafish queues");
+  expect(town.sent).toHaveLength(1);
+});
+
 for (const [width, height] of [[390, 844], [360, 640]] as const) {
   test.describe(`on a ${width} x ${height} touch screen`, () => {
     test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });

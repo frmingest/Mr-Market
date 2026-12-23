@@ -150,7 +150,7 @@ export default function WorldPage() {
     [card?.id, town.practice, openFourDays],
   );
   // S104: the owner's why on the card, and the one form that pins it, over the card in the yard.
-  const { whys, formFor, open: openWhy, close: closeWhy, draftOf, keepDraft, pin } = useWhys(load);
+  const { whys, formFor, save, open: openWhy, close: closeWhy, draftOf, keepDraft, pin } = useWhys(load);
   const cardWhy = useMemo(() => (card ? whyCard(whys, card.id) : null), [whys, card]);
   const writeWhy = useCallback(() => void (card && openWhy(card.id, card.title)), [card, openWhy]);
   useEffect(() => {
@@ -243,7 +243,7 @@ export default function WorldPage() {
       {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} keysOff={formFor !== null} /> : null}
       {view === "world" ? <UploadHoldings show={showUpload({ kind: load.kind, mode: load.kind === "ready" ? load.world.mode : undefined })} onStored={refetch} /> : null}
       {formFor !== null ? (
-        <WhyForm key={formFor.id} name={formFor.name} draft={draftOf(formFor.id)} onDraft={(d) => keepDraft(formFor.id, d)} onPin={(d) => pin(formFor.id, d)} onClose={closeWhy} />
+        <WhyForm key={formFor.id} name={formFor.name} draft={draftOf(formFor.id)} onDraft={(d) => keepDraft(formFor.id, d)} save={save} onPin={(d) => void pin(formFor.id, d)} onClose={closeWhy} />
       ) : null}
       <PracticeBadge show={town.practice} />
       <DevOverlay read={readStats} plain={view === "plain" || open === "plain"} keysOff={formFor !== null} />

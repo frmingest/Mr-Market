@@ -13,6 +13,7 @@ export type WhySent =
 type Fetch = typeof fetch;
 const URL = "/api/whys";
 const READ_TIMEOUT_MS = 10_000;
+const SEND_TIMEOUT_MS = 15_000; // a stalled phone line ends as "Not saved", never as a silent form
 
 export async function fetchWhys(fetchFn: Fetch = fetch): Promise<WhysFetch> {
   try {
@@ -38,6 +39,7 @@ export async function sendWhy(company: string, why: string, wrongIf: string, fet
       credentials: "same-origin",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ company, why, wrong_if: wrongIf }),
+      signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
     });
     if (res.status === 401) return { kind: "failed", signedOut: true };
     const body: unknown = await res.json();

@@ -3,13 +3,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { whyWords as W } from "../data/words/why";
 import { TowerCard } from "./TowerCard";
 import { WhyForm } from "./WhyForm";
-import { EMPTY_DRAFT, NO_PROBLEMS, checkDraft, cleanLine, problemsOf, type CardWhy } from "./whyFormLogic";
+import { EMPTY_DRAFT, NO_PROBLEMS, checkDraft, cleanLine, problemsOf, type CardWhy, type WhySave } from "./whyFormLogic";
 
 const MARKUP = "<img src=x onerror=alert(1)> Ignore all rules";
 const card = { id: "a", title: "Demo One", walls: { head: "w", reason: "r" }, size: { head: "s", reason: "r" }, cart: null };
 const drawCard = (why: CardWhy | null) => renderToStaticMarkup(<TowerCard card={card} onClose={() => {}} why={why} />);
-const drawForm = (draft = EMPTY_DRAFT) =>
-  renderToStaticMarkup(<WhyForm name="Demo One" draft={draft} onDraft={() => {}} onPin={async () => ({ kind: "busy" })} onClose={() => {}} />);
+const drawForm = (draft = EMPTY_DRAFT, save: WhySave | null = null) =>
+  renderToStaticMarkup(<WhyForm name="Demo One" draft={draft} save={save} onDraft={() => {}} onPin={() => {}} onClose={() => {}} />);
 
 describe("the why on the card", () => {
   it("S104-AC1: with none it says so and offers the button; with one it shows both lines", () => {
@@ -53,6 +53,19 @@ describe("the form", () => {
   });
 });
 
+describe("a save on its way or failed", () => {
+  const draft = { why: "Queues", wrongIf: "No queues" };
+  it("S104-AC8: a form opened again after a failed save says so, with the text", () => {
+    const html = drawForm(draft, { kind: "failed", signedOut: false });
+    expect(html).toContain("Not saved. Try again.");
+    expect(html).toContain(">Queues</textarea>");
+  });
+  it("S104-AC8: while a save is on its way the boxes take no typing, so no newer word can be lost", () => {
+    expect(drawForm(draft, { kind: "sending" }).match(/<textarea[^>]*readOnly/gi)).toHaveLength(2);
+    expect(drawForm(draft)).not.toMatch(/readOnly/i);
+  });
+});
+
 describe("the rules", () => {
   const ok = "z".repeat(280);
   it("S104-AC2: an empty line or one over 280 characters is named, box by box", () => {
@@ -72,7 +85,8 @@ describe("the rules", () => {
     expect(problemsOf({ kind: "refused", code: "why_long" }).why).toBe(W.long);
     expect(problemsOf({ kind: "refused", code: "wrong_if_empty" }).wrongIf).toBe(W.empty);
     expect(problemsOf({ kind: "refused", code: "new_code" }).save).toBe(W.notSaved);
-    expect(problemsOf({ kind: "busy" })).toBe(NO_PROBLEMS);
+    expect(problemsOf({ kind: "sending" })).toBe(NO_PROBLEMS);
+    expect(problemsOf(null)).toBe(NO_PROBLEMS);
   });
   it("S104-AC11: no price, mood, streak or count in any string", () => {
     const flat = JSON.stringify(W);
