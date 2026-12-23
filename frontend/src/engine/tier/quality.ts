@@ -68,11 +68,13 @@ export interface FrameCause {
   modelsLoading: boolean;
   /** A phone at rest draws at half rate by design (S312-AC5). */
   resting: boolean;
+  /** The browser dropped the 3D picture, so nothing is drawn (S312-AC6). */
+  pictureLost: boolean;
 }
 
 /** Whether a frame's time says something about the step. */
 export function judged(c: Readonly<FrameCause>): boolean {
-  return c.drawnOnce && !c.modelsLoading && !c.resting;
+  return c.drawnOnce && !c.modelsLoading && !c.resting && !c.pictureLost;
 }
 
 /** For frames that are not judged: both windows start again, and so does the next frame. */
