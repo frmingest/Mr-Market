@@ -36,6 +36,7 @@ export function Walker({ boxes, blobShadow }: { boxes: readonly Box[]; blobShado
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
+      if (shared.formOpen) return; // no key walks, jumps or turns the view behind a form (S104-AC10)
       if (ignoreKeyDown({ altKey: e.altKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey, target: e.target as HTMLElement | null })) return;
       if (e.code === "Space" && ownsSpace(e.target as Element | null)) return; // a focused button or card keeps it (S311-AC4)
       if (keyDown(keys, keyIdOf(e.code, e.key))) e.preventDefault();
@@ -68,6 +69,11 @@ export function Walker({ boxes, blobShadow }: { boxes: readonly Box[]; blobShado
 
   useFrame((_, delta) => {
     const m = shared.mover;
+    if (shared.formOpen) {
+      // A key held when the form opened counts as let go.
+      releaseAll(keys);
+      releaseViewKeys(shared.viewKeys);
+    }
     keysToVector(keys, wish);
     const st = shared.stick;
     if (st.x !== 0 || st.z !== 0) {

@@ -5,8 +5,9 @@ import { shellWords } from "../data/words/shell";
 import { isPlainViewKey } from "./plainViewLogic";
 import "./hud.css";
 
-export function PlainViewButton({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+export function PlainViewButton({ open, onToggle, keysOff = false }: { open: boolean; onToggle: () => void; /** A form is open: V does nothing (S104-AC10). */ keysOff?: boolean }) {
   useEffect(() => {
+    if (keysOff) return;
     const down = (e: KeyboardEvent) => {
       const tag = e.target instanceof Element ? e.target.tagName : undefined;
       if (!isPlainViewKey(e, tag)) return;
@@ -15,7 +16,7 @@ export function PlainViewButton({ open, onToggle }: { open: boolean; onToggle: (
     };
     window.addEventListener("keydown", down);
     return () => window.removeEventListener("keydown", down);
-  }, [onToggle]);
+  }, [onToggle, keysOff]);
 
   return (
     <button type="button" className="plain-view-button" aria-pressed={open} data-testid="plain-view-button" onClick={onToggle}>

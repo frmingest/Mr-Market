@@ -90,3 +90,17 @@ body:has(.guide-on) .four-days { top: calc(6.75rem + env(safe-area-inset-top, 0p
 .upload-menu button { min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; }
 .upload-menu-list { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.5rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
 .upload-menu-list p { margin: 0; }
+/* S104: the why on the tower card, and the form that pins one. The form sits where the four days do (it shares their
+   box, scroll and guide offset). Boxes are 1rem or more, so a phone does not zoom in; buttons 44 px or more; no motion. */
+.tower-card-why { margin: 0 0 0.5rem; padding-top: 0.5rem; border-top: 1px solid CanvasText; }
+.why-form h2 { margin: 0 0 0.5rem; font-size: 1.1rem; overflow-wrap: anywhere; }
+.why-form label { display: block; font-weight: 700; }
+.why-form textarea { display: block; width: 100%; box-sizing: border-box; margin: 0.25rem 0; padding: 0.5rem; font: inherit; font-size: max(1rem, 16px); border: 2px solid CanvasText; border-radius: 0.25rem; background: Canvas; color: CanvasText; resize: vertical; }
+.why-form textarea[aria-invalid="true"] { border-width: 4px; }
+.why-form textarea:focus-visible, .why-form h2:focus-visible, .why-form .knock-button:focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
+.why-form-ready { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 0.5rem; }
+.why-form-ready .knock-button { text-align: left; }
+.why-form .why-form-problem { font-weight: 700; }
+.why-form .why-form-problem:empty { margin: 0; } /* stays in the tree, so its line is said */
+/* On a phone the why makes the card taller and the form taller still, so both take the slate's place, as S105's card does. */
+@media (max-width: 40rem), (pointer: coarse) { body:has(.why-form) .cart-slate, body:has(.tower-card-why) .cart-slate { display: none; } }

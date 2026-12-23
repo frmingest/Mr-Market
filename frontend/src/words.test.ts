@@ -9,12 +9,13 @@ import { cartWords } from "./data/words/cart";
 import { whatChangedWords } from "./data/words/whatChanged";
 import { knockWords } from "./data/words/knock";
 import { uploadWords } from "./data/words/upload";
+import { whyWords } from "./data/words/why";
 
 const snapshotPath = fileURLToPath(new URL("./data/words/words.snapshot.txt", import.meta.url));
 
 function lines(): string[] {
   const out: string[] = [];
-  for (const [file, words] of [["places/practice-yard/words.ts", yardWords], ["data/words/shell.ts", shellWords], ["data/words/login.ts", loginWords], ["data/words/mood.ts", moodWords], ["data/words/cart.ts", cartWords], ["data/words/whatChanged.ts", whatChangedWords], ["data/words/knock.ts", knockWords], ["data/words/upload.ts", uploadWords]] as const) {
+  for (const [file, words] of [["places/practice-yard/words.ts", yardWords], ["data/words/shell.ts", shellWords], ["data/words/login.ts", loginWords], ["data/words/mood.ts", moodWords], ["data/words/cart.ts", cartWords], ["data/words/whatChanged.ts", whatChangedWords], ["data/words/knock.ts", knockWords], ["data/words/upload.ts", uploadWords], ["data/words/why.ts", whyWords]] as const) {
     const walk = (prefix: string, v: unknown) => {
       if (typeof v === "string") out.push(`${file} ${prefix}: ${v}`);
       else for (const [k, x] of Object.entries(v as object)) walk(prefix ? `${prefix}.${k}` : k, x);
