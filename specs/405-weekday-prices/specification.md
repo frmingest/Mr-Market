@@ -26,7 +26,7 @@ Owner currency: NOK (log 1). Price day: the Oslo run date. Trading date: the sou
 
 - **Given** the newest snapshot (S404) holds PIP (NOK) and DEMO-3 (USD); a fake source
 - **When** the job runs on a weekday
-- **Then** each company, by its S404-AC11 symbol, gets one price with currency, trading date, source and fetch time; one USD to NOK rate likewise; no other company is priced; a rerun adds nothing, keyed on (company, trading date) and (date, pair)
+- **Then** each company, by its S404-AC11 symbol, gets one price with currency, trading date, source and fetch time; one USD to NOK rate likewise; no other company is priced but a followed one (S109); a rerun adds nothing, keyed on (company, trading date) and (date, pair)
 - Checked by: integration (fake source)
 
 ### S405-AC2 (US1): the job's day and time
@@ -76,7 +76,7 @@ Owner currency: NOK (log 1). Price day: the Oslo run date. Trading date: the sou
 - **Given** two stored PIP prices on consecutive days
 - **When** the world answer is read
 - **Then** one price and date per tower; no earlier price, change, percent, arrow or up/down word
-- Checked by: API (shape test), unit (words)
+- Checked by: API, unit
 
 ### S405-AC9 (US1): retired in rev 3, replaced by S405-AC17
 
@@ -135,9 +135,9 @@ Owner currency: NOK (log 1). Price day: the Oslo run date. Trading date: the sou
 |---|---|
 | Empty (no price yet) | S404-AC16 |
 | Unknown, error, offline | AC4 to AC7, AC15, AC16 |
-| Weekend, holiday | AC2, AC3; a gap over 5 days: stale, Asleep (AC4) |
+| Weekend, holiday | AC2, AC3; a gap over 5 days: Asleep (AC4) |
 | First and return visit | S404-AC16; AC11 |
-| Phone, motion, screen reader | not applicable: no new screen |
+| Phone, motion, screen reader | no new screen |
 
 ## Constraints
 
@@ -148,7 +148,7 @@ Owner currency: NOK (log 1). Price day: the Oslo run date. Trading date: the sou
 
 | Check | Answer |
 |---|---|
-| **Nudge check** | No. Prices arrive quietly: no alert, badge, change or arrow (AC8). Owner's-mind PASS |
+| **Nudge check** | No. No alert, badge, change or arrow (AC8). Owner's-mind PASS |
 | **Data check** | Stores prices and FX rates. Sends tickers to Yahoo data (D-045). No new vendor (AC10) |
 | **Truth check** | Yes. Prices stored as fetched, never computed or copied; unknown is Asleep or Masked |
 | **Name check** | No new names or art |
@@ -161,9 +161,9 @@ Owner currency: NOK (log 1). Price day: the Oslo run date. Trading date: the sou
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-18 | Owner currency? | Recommended: NOK | open: Faiz (spec PR) | AC1, AC13 |
-| 2 | 2026-12-18 | Run time, with US markets open at 18:30? | Recommended: keep; a US price is the prior session's close | open: Faiz (spec PR) | AC2, AC12 |
-| 3 | 2026-12-18 | Sizes across two currencies? | Recommended: convert with stored FX; no rate, size unknown | open: Faiz (spec PR) | AC13 |
+| 1 | 2026-12-18 | Owner currency? | NOK | open: Faiz (spec PR) | AC1, AC13 |
+| 2 | 2026-12-18 | Run time, with US markets open at 18:30? | keep; a US price is the prior session's close | open: Faiz (spec PR) | AC2, AC12 |
+| 3 | 2026-12-18 | Sizes across two currencies? | convert with stored FX; no rate, size unknown | open: Faiz (spec PR) | AC13 |
 | 4 | 2026-12-18 | Unknown ticker, rerun keys, retry? | One empty symbol: unknown; whole call fails: outage. Keys as AC1. Once at 19:30 | sources | AC1, AC4, AC5, AC14 |
 | 5 | 2026-12-18 | Rate age and checks; register timing; long holiday? | S501's 5 days, own size only, finite, NOK per USD at least 1; S405-T2; Asleep | plan gate | AC10, AC13, AC15, states |
 | 6 | 2026-12-20 | One price currency (COIN town, USD-only)? | Shares are ratios: one currency, no rate; two or more, convert to NOK, no rate unpriced | main session, for Faiz | AC13 |
@@ -172,6 +172,7 @@ Owner currency: NOK (log 1). Price day: the Oslo run date. Trading date: the sou
 
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
-| 1 | 2026-12-18 | First version, Clarify and plan-gate answers | Added AC1 to AC15 | the spec PR |
-| 2 | 2026-12-22 | Size v2 drops the statement-currency step (no statements before S407) | AC13 retired; added AC16 | the S405-T4 PR |
+| 1 | 2026-12-18 | First version | Added AC1 to AC15 | the spec PR |
+| 2 | 2026-12-22 | Size v2 drops the statement-currency step | AC13 retired; added AC16 | the S405-T4 PR |
 | 3 | 2026-12-23 | S109's Find and Follow also call out | AC9 retired; added AC17 | the S109-T2 PR |
+| 4 | 2026-12-23 | Followed companies priced (S109) | AC1 reworded | S109-T3's |
