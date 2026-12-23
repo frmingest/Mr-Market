@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Spec | `specs/109-marketplace/specification.md`, rev 1 |
+| Spec | `specs/109-marketplace/specification.md`, rev 2 |
 | Spec issue | #449 |
 
 ## In plain words

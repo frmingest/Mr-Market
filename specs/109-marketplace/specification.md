@@ -5,7 +5,7 @@
 | Spec issue | #449 |
 | Area | game |
 | Roadmap sprint | None yet |
-| Written by | main session, from Faiz's message of 2026-12-23 |
+| Written by | main session |
 
 ## In plain words
 
@@ -135,8 +135,8 @@ marketplace, not held. Real town: the world answer's mode is `real`.
 ### S109-AC14 [manual] (US1, US2): Faiz looks
 
 - **Given** the deployed app
-- **When** Faiz follows two companies
-- **Then** both have stalls and a price he can check
+- **When** Faiz finds and follows two companies
+- **Then** both have stalls and a price he can check; nothing urges him to act
 - Who looks: Faiz at look-and-judge
 
 ## States that are easy to forget
@@ -173,7 +173,7 @@ marketplace, not held. Real town: the world answer's mode is `real`.
 
 | Field | Answer |
 |---|---|
-| Visual verb + scene | Look in at the marketplace |
+| Visual verb + scene | Look in |
 | Real fact shown visually | One stall per followed company |
 | Identity score target (0 to 3) | 2 |
 | Main task and taps from a cold load | Open: 1 tap when there. Follow: type, then 2 taps |
@@ -182,7 +182,7 @@ marketplace, not held. Real town: the world answer's mode is `real`.
 
 ## Out of scope
 
-- Reports for followed companies; charts; other markets.
+- Reports and walls for followed companies; charts; other markets.
 
 ## Clarifications log
 
@@ -197,4 +197,4 @@ marketplace, not held. Real town: the world answer's mode is `real`.
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-23 | First version | AC1 to AC14 added | the spec PR |
-| 2 | 2026-12-23 | Follow is limited too | AC15 added | S109-T2's |
+| 2 | 2026-12-23 | Follow limited too | AC15 added | S109-T2's |
