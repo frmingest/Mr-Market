@@ -27,7 +27,7 @@ const reach = (p: DressingPiece) => Math.hypot(size(p).x, size(p).z) / 2;
 const rectGap = (p: DressingPiece, r: { minX: number; maxX: number; minZ: number; maxZ: number }) =>
   Math.hypot(Math.max(r.minX - p.x, 0, p.x - r.maxX), Math.max(r.minZ - p.z, 0, p.z - r.maxZ));
 
-// The fullest town: 32 towers, every one a fog haze, the widest footprint.
+// The fullest town: 32 towers, every one with an unknown, the widest footprint.
 const fullTown: TowerFacts[] = Array.from({ length: CAPACITY }, (_, i) => ({
   id: `T${i}`,
   size: { value: null, reason: "no price" },

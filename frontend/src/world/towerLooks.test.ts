@@ -26,68 +26,43 @@ describe("tower looks", () => {
     }
   });
 
-  it("S302-AC3: every known wall word has its own look, no two alike", () => {
-    const looks = Object.values(WALL_LOOKS);
-    expect(Object.keys(WALL_LOOKS).sort()).toEqual(
-      ["basalt", "brick", "granite", "not_applicable", "rotted", "timber"].sort(),
-    );
-    expect(new Set(looks).size).toBe(looks.length);
-    expect(looks).not.toContain("fog");
+  it("S313-AC4: every wall word and an unread wall have their own look and colour", () => {
+    const looks = [...Object.values(WALL_LOOKS), "wallUnsurveyed" as const];
+    expect(Object.keys(WALL_LOOKS).sort()).toEqual(["basalt", "brick", "granite", "not_applicable", "rotted", "timber"]);
+    expect(new Set(looks).size).toBe(7);
+    expect(new Set(looks.map((t) => colours[t])).size).toBe(7);
   });
 
-  it("S302-AC3: the seven look colours are distinct tokens", () => {
-    const hexes = [...Object.values(WALL_LOOKS), "fog" as const].map((t) => colours[t]);
-    expect(new Set(hexes).size).toBe(7);
-  });
-
-  it("S302-AC3: rotted is far darker than brick, so colour-blind players still tell them apart", () => {
+  it("S313-AC4: rotted is far darker than brick, so colour-blind players still tell them apart", () => {
     expect(contrast(colours.wallBrick, colours.wallRotted)).toBeGreaterThanOrEqual(2);
   });
 
-  it("S302-AC4: fog stands out from the ground and from every wall look", () => {
-    expect(contrast(colours.fog, colours.ground)).toBeGreaterThanOrEqual(1.5);
-    for (const t of Object.values(WALL_LOOKS)) expect(contrast(colours.fog, colours[t])).toBeGreaterThanOrEqual(1.5);
+  it("S313-AC1: an unread wall is bare chalk at its size's height", () => {
+    for (const wall of ["unsurveyed", "marble", "unknown", null]) {
+      expect(towerLook(tower("great", wall, { wall: "no yearly report read yet" }))).toEqual({
+        fog: true, sizeKnown: true, wallKnown: false, look: "wallUnsurveyed", height: 6, reason: "no yearly report read yet",
+      });
+    }
   });
 
-  it("S302-AC4: an unknown size is fog at 3 m, never tiny or the shortest step", () => {
-    const look = towerLook(tower(null, "granite", { size: "no price" }));
-    expect(look.fog).toBe(true);
-    expect(look.look).toBe("fog");
-    expect(look.height).toBe(FOG_HEIGHT);
+  it("S313-AC2: an unknown size keeps its wall and stands 3 m, a height no size word uses", () => {
     expect(FOG_HEIGHT).toBe(3);
-    expect(FOG_HEIGHT).toBeGreaterThan(SIZE_HEIGHTS.tiny);
-    expect(FOG_HEIGHT).toBeGreaterThan(Math.min(...Object.values(SIZE_HEIGHTS)));
-    expect(look.reason).toBe("no price");
+    expect(Object.values(SIZE_HEIGHTS)).not.toContain(FOG_HEIGHT);
+    for (const size of ["unknown", "huge", null]) {
+      expect(towerLook(tower(size, "granite", { size: "price is older than 5 days" }))).toEqual({
+        fog: true, sizeKnown: false, wallKnown: true, look: "wallGranite", height: 3, reason: "price is older than 5 days",
+      });
+    }
   });
 
-  it("S302-AC4: the word unknown is fog too", () => {
-    expect(towerLook(tower("unknown", "brick", { size: "too few prices" })).fog).toBe(true);
+  it("S313-AC3: both unknown is bare chalk at 3 m, with both reasons", () => {
+    expect(towerLook(tower(null, "unsurveyed", { size: "no price", wall: "no statement" }))).toEqual({
+      fog: true, sizeKnown: false, wallKnown: false, look: "wallUnsurveyed", height: 3, reason: "no price; no statement",
+    });
   });
 
-  it("S302-AC4: an unsurveyed wall is fog, even with a known size", () => {
-    const look = towerLook(tower("great", "unsurveyed", { wall: "sector not stored" }));
-    expect(look).toMatchObject({ fog: true, look: "fog", height: FOG_HEIGHT, reason: "sector not stored" });
-  });
-
-  it("S302-AC4: a stale-reason tower is fog with the stale reason", () => {
-    const look = towerLook(tower(null, "brick", { size: "price is 9 days old (stale)" }));
-    expect(look.fog).toBe(true);
-    expect(look.reason).toBe("price is 9 days old (stale)");
-  });
-
-  it("S302-AC4: a word the browser does not know is fog, never a guess", () => {
-    expect(towerLook(tower("huge", "brick", { size: "?" })).fog).toBe(true);
-    expect(towerLook(tower("great", "marble", { wall: "?" })).fog).toBe(true);
-    expect(towerLook(tower("great", null, { wall: "no statement" })).fog).toBe(true);
-  });
-
-  it("S302-AC4: both unknown names both reasons", () => {
-    const look = towerLook(tower(null, "unsurveyed", { size: "no price", wall: "no statement" }));
-    expect(look.reason).toBe("no price; no statement");
-  });
-
-  it("a known tower carries no fog reason", () => {
-    expect(towerLook(tower("small", "timber"))).toEqual({ fog: false, look: "wallTimber", height: 2.5, reason: null });
+  it("a known tower carries no fog and no reason", () => {
+    expect(towerLook(tower("small", "timber"))).toEqual({ fog: false, sizeKnown: true, wallKnown: true, look: "wallTimber", height: 2.5, reason: null });
   });
 });
 

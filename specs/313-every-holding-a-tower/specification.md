@@ -25,7 +25,7 @@ by itself when the fact arrives.
 | Keep | S307's stone tower: plinth, shaft, crown band, battlements, door |
 | Unread wall | The answer's wall is "unsurveyed", missing, or a word the browser does not know |
 | Unknown size | The answer's size is missing or a word the browser does not know; a stale price reaches the browser this way (S302) |
-| Scaffold | Four poles and two rings of rails round the shaft |
+| Scaffold | Four poles, two rings of rails, a slanting brace on each side and loose planks on top, round the shaft |
 | Cloud | See-through mist round the upper shaft, below the crown |
 | Foot mist | Thin see-through mist at the tower's foot |
 
@@ -115,7 +115,7 @@ by itself when the fact arrives.
 ## Dependencies
 
 - **S302** and **S307**: heights, wall looks, keeps, layout. All on `main`.
-- When the code lands, S302 rev 3 retires S302-AC3 and S302-AC4, S307 rev 2 retires S307-AC3 and S307-AC4, and S308 rev 2
+- When the code lands, S302 rev 3 retires S302-AC3 and S302-AC4, S307 rev 2 retires S307-AC3 and S307-AC4, and S308 rev 3
   retires S308-AC2 and S308-AC4; AC1 to AC7 here replace them.
 
 ## Checks every spec answers
@@ -155,3 +155,4 @@ by itself when the fact arrives.
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-23 | First version | AC1 to AC8 added | the spec PR |
+| 2 | 2026-12-23 | The build's look: braces and planks on the scaffold, denser foot mist, so short unread towers do not read as boxes | Words only: Scaffold; no criterion changed | S313-T1's |

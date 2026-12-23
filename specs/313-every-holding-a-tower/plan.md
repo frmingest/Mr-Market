@@ -20,7 +20,7 @@ revert one pull request.
 | 1 | `towerLook` returns `sizeKnown` and `wallKnown` beside `fog`; the look token `fog` becomes `wallUnsurveyed` | Two fog looks | Each fact is drawn from its own flag; `fog` still means "something is unknown", so the guide and the reason line do not change | 2, 8 |
 | 2 | A new crown kind, `scaffold`: a band with no battlements | Reuse `flat` | `flat` says "no walls to judge" (a fund), which is a fact. The band is the same shape, so both draw in one batch, each in its own colour | 2 |
 | 3 | The scaffold is one unit-high piece, scaled to the tower's height; poles end a little above it | One size per height | One draw for all | 8 |
-| 4 | Foot mist and cloud are two merged groups of low spheres, in the fog colour, see-through, casting no shadow. The cloud, 80% opaque, rings the upper shaft and ends below the band, so battlements (S307) and a why's flag (S104) stay clear; the foot mist is 40% | Sprites | No file; looks right from every side | 7 |
+| 4 | Foot mist and cloud are two merged groups of low spheres, in the fog colour, see-through, casting no shadow. The cloud, 80% opaque, rings the upper shaft and ends below the band, so battlements (S307) and a why's flag (S104) stay clear; the foot mist is 70%, over the plinth | Sprites | No file; looks right from every side | 7 |
 | 5 | The 3 m for an unknown size stays S302's | Hide the whole tower | 3 m sits between small (2.5) and medium (4), and the cloud says the height is not to be read | 2 |
 | 6 | Two colour tokens: `wallUnsurveyed` `#ddd3bd`, `scaffold` `#7a5230` | The fog white | White boxes are what Faiz asked to lose | 8 |
 | 7 | `hazeAlpha` and the haze box are deleted | Keep unused | Nothing else draws it | 8 |
