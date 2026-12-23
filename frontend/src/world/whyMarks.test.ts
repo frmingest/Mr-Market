@@ -65,15 +65,23 @@ describe("why marks", () => {
       expect(front - m.front).toBeLessThan(0.05); // it never sticks out past the tower's own box
     }
   });
-  it("S108-AC2: it reads as cracked by its shape: two pieces, a gap no point lies in, about 1,500 triangles for 32", () => {
-    const at = sealGeometry().getAttribute("position");
-    const xs = Array.from({ length: at.count }, (_, i) => [at.getX(i), at.getY(i)] as const);
-    // The zigzag runs through (0.05, r/3) and (-0.05, -r/3): at the top and foot the pieces are a clear gap apart.
-    const right = xs.filter(([x, y]) => Math.abs(y - SEAL.radius + SEAL.slip) < 1e-6 && x > 0);
-    const left = xs.filter(([x, y]) => Math.abs(y - SEAL.radius - SEAL.slip) < 1e-6 && x < 0);
+  it("S108-AC2: it reads as cracked by its shape: two wax pieces with paper in the gap, under 2,000 triangles for 32", () => {
+    const g = sealGeometry();
+    const at = g.getAttribute("position");
+    // The wax is what stands proud of the paper.
+    const wax = Array.from({ length: at.count }, (_, i) => [at.getX(i), at.getY(i), at.getZ(i)] as const).filter(([, , z]) => Math.abs(z - SEAL.depth) < 1e-6);
+    const top = (y: number) => wax.filter(([, v]) => Math.abs(v - y) < 1e-6).map(([x]) => x);
+    const right = top(SEAL.radius - SEAL.slip).filter((x) => x > 0);
+    const left = top(SEAL.radius + SEAL.slip).filter((x) => x < 0);
     expect(right.length * left.length).toBeGreaterThan(0);
-    expect(Math.min(...right.map(([x]) => x)) - Math.max(...left.map(([x]) => x))).toBeCloseTo(SEAL.gap, 6);
-    expect((at.count / 3) * 32).toBeLessThanOrEqual(1700);
+    expect(Math.min(...right) - Math.max(...left)).toBeCloseTo(SEAL.gap, 6);
+    expect(SEAL.paper.width / 2).toBeGreaterThan(SEAL.radius); // the paper is behind the whole gap and shows on both sides
+    expect((at.count / 3) * 32).toBeLessThan(2000);
+    expect(new Set(Array.from({ length: at.count }, (_, i) => g.getAttribute("color").getX(i).toFixed(4))).size).toBe(2);
+  });
+  it("3D rules 14 and 20: the wax is blue, never the flag's yellow, a coin's, red or green", () => {
+    const [r, gr, b] = [1, 3, 5].map((i) => parseInt(colours.sealWax.slice(i, i + 2), 16)) as [number, number, number];
+    expect(b).toBeGreaterThan(1.5 * Math.max(r, gr));
   });
   it("3D rule 14: the flag is yellow, never red or green", () => {
     const [r, g, b] = [1, 3, 5].map((i) => parseInt(colours.whyFlag.slice(i, i + 2), 16)) as [number, number, number];

@@ -17,10 +17,11 @@ export const POLE = {
 export const CLOTH = { width: 0.6, height: 0.36, depth: 0.03 } as const;
 
 /**
- * The seal: a round disc in two pieces, one slipped down past the other, with a jagged gap between. It stands over the
- * door and under the top of the smallest keep, and proud of the crown band, so nothing on any tower hides it.
+ * The seal: wax on a paper tag. The wax is a round disc in two pieces, one slipped down past the other, and the paper
+ * shows through the jagged gap, whatever the wall behind. The tag hangs over the door and under the top of the smallest
+ * keep, and proud of the crown band, so nothing on any tower hides it.
  */
-export const SEAL = { height: 1.2, radius: 0.26, depth: 0.14, gap: 0.07, slip: 0.03, arc: 6 } as const;
+export const SEAL = { height: 1.2, radius: 0.26, depth: 0.14, gap: 0.07, slip: 0.03, arc: 6, wax: 0.05, paper: { width: 0.72, height: 0.56 } } as const;
 
 export interface WhyMark {
   readonly id: string;

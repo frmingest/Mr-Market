@@ -1,7 +1,7 @@
 // The poles and flags on the towers (S104-AC6, plan decision 9) and the cracked seals (S108-AC2, plan decision 13): at
 // most three draws, one per part, whatever the number of towers. Static, no shadow. The marks come from whyMarks.ts; a new answer sets every matrix again (3D rule 22).
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { BoxGeometry, ExtrudeGeometry, Float32BufferAttribute, Matrix4, Shape, BufferGeometry, type InstancedMesh } from "three";
+import { BoxGeometry, Color, ExtrudeGeometry, Float32BufferAttribute, Matrix4, Shape, BufferGeometry, type InstancedMesh } from "three";
 import { colours, type ColourToken } from "../engine/look/gameTokens";
 import { CLOTH, POLE, SEAL, type WhyMark } from "./whyMarks";
 
@@ -17,9 +17,12 @@ export function clothGeometry(): BufferGeometry {
   return new BoxGeometry(CLOTH.width, CLOTH.height, CLOTH.depth).translate(POLE.side / 2 + CLOTH.width / 2, POLE.rise - CLOTH.height / 2, 0);
 }
 
-/** The seal's two pieces, centred on x and y, their backs at z = 0. The backs are inside the wall and not drawn. */
+/**
+ * The tag and the wax's two pieces, centred on x and y, their backs at z = 0. Both colours are in the vertices, so all
+ * seals are one draw. The backs are inside the wall and not drawn.
+ */
 export function sealGeometry(): BufferGeometry {
-  const piece = (side: 1 | -1) => {
+  const half = (side: 1 | -1) => {
     const s = new Shape();
     const x = (side * SEAL.gap) / 2;
     const y = -side * SEAL.slip;
@@ -36,19 +39,26 @@ export function sealGeometry(): BufferGeometry {
     s.closePath();
     return s;
   };
-  const whole = new ExtrudeGeometry([piece(1), piece(-1)], { depth: SEAL.depth, bevelEnabled: false });
-  const seen = (name: "position" | "normal") => {
-    const from = whole.getAttribute(name);
-    const z = whole.getAttribute("position");
-    const out: number[] = [];
-    for (let i = 0; i < z.count; i += 3) {
-      if (z.getZ(i) + z.getZ(i + 1) + z.getZ(i + 2) === 0) continue; // a back
-      for (let k = i; k < i + 3; k++) out.push(from.getX(k), from.getY(k), from.getZ(k));
+  const wax = new ExtrudeGeometry([half(1), half(-1)], { depth: SEAL.depth, bevelEnabled: false });
+  const paperDepth = SEAL.depth - SEAL.wax;
+  const paper = new BoxGeometry(SEAL.paper.width, SEAL.paper.height, paperDepth).translate(0, 0, paperDepth / 2).toNonIndexed();
+  const out = { position: [] as number[], normal: [] as number[], color: [] as number[] };
+  for (const [part, token] of [[wax, "sealWax"], [paper, "sealPaper"]] as const) {
+    const at = part.getAttribute("position");
+    const n = part.getAttribute("normal");
+    const c = new Color(colours[token]);
+    for (let i = 0; i < at.count; i += 3) {
+      if ([i, i + 1, i + 2].every((k) => Math.abs(at.getZ(k)) < 1e-6)) continue; // a back
+      for (let k = i; k < i + 3; k++) {
+        out.position.push(at.getX(k), at.getY(k), at.getZ(k));
+        out.normal.push(n.getX(k), n.getY(k), n.getZ(k));
+        out.color.push(c.r, c.g, c.b);
+      }
     }
-    return new Float32BufferAttribute(out, 3);
-  };
-  const g = new BufferGeometry().setAttribute("position", seen("position")).setAttribute("normal", seen("normal"));
-  whole.dispose();
+    part.dispose();
+  }
+  const g = new BufferGeometry();
+  for (const name of ["position", "normal", "color"] as const) g.setAttribute(name, new Float32BufferAttribute(out[name], 3));
   return g;
 }
 
@@ -58,7 +68,7 @@ export function sealAt(k: WhyMark): Spot {
 }
 
 type Spot = Pick<WhyMark, "x" | "y" | "z">;
-function Part({ geometry, marks, colour }: { geometry: BufferGeometry; marks: readonly Spot[]; colour: ColourToken }) {
+function Part({ geometry, marks, colour }: { geometry: BufferGeometry; marks: readonly Spot[]; colour: ColourToken | "vertices" }) {
   const mesh = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
     const m = mesh.current;
@@ -70,7 +80,7 @@ function Part({ geometry, marks, colour }: { geometry: BufferGeometry; marks: re
   }, [marks]);
   return (
     <instancedMesh ref={mesh} args={[geometry, undefined, marks.length]} userData={STAYS_OUT}>
-      <meshStandardMaterial color={colours[colour]} roughness={0.9} />
+      {colour === "vertices" ? <meshStandardMaterial vertexColors roughness={0.9} /> : <meshStandardMaterial color={colours[colour]} roughness={0.9} />}
     </instancedMesh>
   );
 }
@@ -92,7 +102,7 @@ export function WhyMarks({ marks }: { marks: readonly WhyMark[] }) {
       {/* A new count remounts the batch, so its buffer is sized for it. */}
       {marks.length > 0 && <Part key={`pole-${marks.length}`} geometry={geo.pole} marks={marks} colour="whyPole" />}
       {flags.length > 0 && <Part key={`cloth-${flags.length}`} geometry={geo.cloth} marks={flags} colour="whyFlag" />}
-      {seals.length > 0 && <Part key={`seal-${seals.length}`} geometry={geo.seal} marks={seals} colour="whyFlag" />}
+      {seals.length > 0 && <Part key={`seal-${seals.length}`} geometry={geo.seal} marks={seals} colour="vertices" />}
     </>
   );
 }
