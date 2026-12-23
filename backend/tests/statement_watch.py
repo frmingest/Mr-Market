@@ -13,14 +13,15 @@ from typing import Self
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 
+from app.models.filings import FILING_TABLES
 from app.models.prices import PRICE_TABLES as _MODEL_PRICE_TABLES
 from app.models.whys import WHY_TABLES
 from app.models.world_facts import WORLD_TABLES
 from app.models.world_frames import FRAME_TABLES
 
 _WRITE = re.compile(r"^\s*(INSERT|UPDATE|DELETE)\b", re.IGNORECASE)
-# S403: the frame table is watched too; S104: the whys
-_WATCHED = WORLD_TABLES + FRAME_TABLES + WHY_TABLES
+# S403: the frame table is watched too; S104: the whys; S407: what the yearly reports said
+_WATCHED = WORLD_TABLES + FRAME_TABLES + WHY_TABLES + FILING_TABLES
 _WORDS = re.compile(r"\b(" + "|".join(_WATCHED) + r")\b", re.IGNORECASE)
 
 

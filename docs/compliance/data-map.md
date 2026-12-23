@@ -33,7 +33,9 @@ Owner of the data and of this file: Faiz. Not legal advice.
 | price point: value, currency, trading date, source, fetch time | `price_points` (`Numeric`) | public market data | yes | yes | UNKNOWN - owner: Faiz |
 | exchange rate: date, pair (e.g. USD to NOK), rate, source, fetch time | `fx_rates` (`Numeric`) | public market data | yes | yes | UNKNOWN - owner: Faiz |
 | job run: job, day, slot, start and end time, outcome, counts (numbers only; no ticker, name or price) | `job_runs` (`JSON`) | low | yes | yes | UNKNOWN - owner: Faiz |
-| statement line (net debt, EBITDA, interest cover, equity, total assets): value, currency, date, source; NULL means unknown | `financial_facts` (`Numeric`) | public filings | yes | yes | until deleted |
+| statement line (net debt, EBITDA, interest cover, no interest paid, equity, total assets, bank or insurer): value, currency, date, source; NULL means unknown | `financial_facts` (`Numeric`) | public filings | yes | yes | until deleted |
+| yearly report read: company, announcement number and link, publication time, hash of the file, year end, currency, outcome, version of the reading rules, fetch time; no title, text or file | `filings` | public filings, personal (what Faiz owns, by company id) | yes | yes | UNKNOWN - owner: Faiz |
+| what a report said, by year: line name, value, currency, printed precision, how it was found; only ever added to | `filing_lines` (`Numeric`) | public filings, personal (what Faiz owns, through its report) | yes (walls now, worth ranges in S503) | yes | UNKNOWN - owner: Faiz |
 | worth range: low, middle, high, currency, date, source, rule version | `worth_ranges` (`Numeric`) | derived | yes | yes | until deleted |
 | nightly frame: day, shape and rule versions, built-at time, and per tower its id, mood, wall, statement date, returns record, thesis flag and analysis date (each known with source and date, or fog with a reason); no price, amount, name or ticker | `world_frames` (`JSON` payload) | derived, personal (what Faiz owns, by company id) | yes (S105 compares two nights) | yes | all kept until a thinning spec (S403 plan decision 8) |
 | game state (rooms opened, settings) | `game_state` | low | yes | yes | until deleted |
@@ -68,7 +70,7 @@ Planned in S905; each act arrives with its own task. All three follow one list, 
 
 | Kind | Tables | Save a copy | Delete everything | Bring a copy back |
 |---|---|---|---|---|
-| `mine` | companies, accounts, snapshots, positions, prices, statement lines, worth ranges, whys | in it | deleted | only when all are empty |
+| `mine` | companies, accounts, snapshots, positions, prices, statement lines, worth ranges, yearly reports read and their lines, whys | in it | deleted | only when all are empty |
 | `game` | exchange rates, job runs, nightly frames | in it | deleted | replaced by the copy's |
 | `sign_in` | owner sessions, failed logins | left out, and the copy says so | stay, so the owner is not locked out | untouched |
 
