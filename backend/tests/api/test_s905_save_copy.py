@@ -9,11 +9,13 @@ import json
 import logging
 from collections.abc import Iterator
 from datetime import timedelta
+from decimal import Decimal
 from typing import Any
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import text, update
 
+from app.models.world_facts import Company, Position, PricePoint
 from app.records.my_data import store
 from app.records.my_data.kinds import KINDS, tables_of
 from tests.my_data_helpers import (
@@ -94,6 +96,20 @@ def test_s905_ac2_unknown_is_null_not_zero(town: Town) -> None:
             assert (row[name] is None) == (value is None), (table.name, name)
     cash = {r["cash"] for r in tables["accounts"]}
     assert cash == {"713.5000000000", None}
+
+
+def test_s905_ac2_numbers_and_words_as_stored(town: Town) -> None:
+    fill(town.factory)
+    name = 'Pip "ø" & <b>Søn</b>'
+    with town.factory() as db:
+        db.execute(update(Position).values(quantity=Decimal("12.5")))
+        db.execute(update(PricePoint).values(value=Decimal("101.0123456789")))
+        db.execute(update(Company).values(name=name))
+        db.commit()
+    tables = town.client.get(URL).json()["tables"]
+    assert {r["quantity"] for r in tables["positions"]} == {"12.5000000000"}
+    assert {r["value"] for r in tables["price_points"]} == {"101.0123456789"}
+    assert {r["name"] for r in tables["companies"]} == {name}
 
 
 def test_s905_ac10_copy_closed_signed_out() -> None:
