@@ -9,7 +9,8 @@ from app.models import Base
 
 config = context.config
 if config.config_file_name is not None:
-    fileConfig(config.config_file_name)
+    # Keep loggers that already exist: the default silences every app logger in this process.
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
 
 # Pull the real DB URL from application settings rather than duplicating it
 # in alembic.ini (§28: never make historical behavior depend on drifted config).

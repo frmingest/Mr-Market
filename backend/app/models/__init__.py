@@ -5,6 +5,7 @@ from app.models import (  # noqa: F401
     owner_auth,
     prices,
     storm_drill,
+    whys,
     world_facts,
     world_frames,
 )

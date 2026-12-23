@@ -19,7 +19,8 @@ Owner of the data and of this file: Faiz. Not legal advice.
 | cash per account | `accounts` | financial | yes (if a cash room exists) | yes | until deleted |
 | account name (a label chosen by the owner) | `accounts` | personal | UNKNOWN - owner: Faiz | optional | until deleted |
 | account number | none | identifier | no | **never stored** | n/a |
-| notes, thesis, journal text | none in v1 | private opinion | no for v1 | no | n/a |
+| the owner's why: two lines in his own words, the day and time, and that day's wall (word, reason, source, date, rule version); no price, mood, size, worth or quantity (S104) | `whys` | private opinion | yes (the look back, S108); the need D-043 asks for, see D-068 | yes; owner-only, never logged or sent out, plain text at rest | until deleted; export and delete (S905) must cover it |
+| other notes, analysis or journal text | none | private opinion | no for v1 | no | n/a |
 | uploaded documents and extracted text | none | financial documents | no | **not in v1** | n/a |
 | LLM prompts and responses | none | evidence copies | no | **not in v1** | n/a |
 | owner login: passphrase hash | none: a setting (`OWNER_PASSPHRASE_HASH`, in Railway, not in the database) | credential | yes | yes | until Faiz changes it (`specs/901-owner-login/recovery.md`) |
