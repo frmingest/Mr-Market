@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from app.records.my_data import copy_reader
 from app.records.my_data.copy_reader import CopyRefused, read_copy
 from app.records.my_data.copy_writer import write_copy
 from app.records.my_data.kinds import tables_of
@@ -80,6 +81,8 @@ BROKEN: dict[str, Edit] = {
     "rate_below_zero": put("fx_rates", "rate", "-1"),
     "frame_of_another_shape": put("world_frames", "frame_version", "frame_v2"),
     "frame_with_a_price": put("world_frames", "payload", [{"price": 1}]),
+    "counts_are_a_word": put("job_runs", "counts", "x"),
+    "nothing_held": put("positions", "quantity", "0"),
     "row_is_a_list": lambda c: c["tables"].update(accounts=[[]]),
     "table_is_a_row": lambda c: c["tables"].update(accounts={}),
     "tables_is_a_list": lambda c: c.update(tables=[]),
@@ -125,6 +128,16 @@ def test_s905_ac8_an_empty_file_is_refused(data: bytes) -> None:
     with pytest.raises(CopyRefused) as caught:
         read_copy(data)
     assert caught.value.code == "empty"
+
+
+def test_s905_ac8_a_pile_of_tiny_parts_is_refused_unread(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(copy_reader, "MAX_PARTS", 10)
+    monkeypatch.setattr(copy_reader.json, "loads", None)  # never reached
+    with pytest.raises(CopyRefused) as caught:
+        read_copy(b'{"x": [' + b"[]," * 10 + b"[]]}")
+    assert caught.value.code == "broken_copy"
 
 
 def test_s905_ac9_first_version_copy_restores() -> None:

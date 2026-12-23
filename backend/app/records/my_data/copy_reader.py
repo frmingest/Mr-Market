@@ -25,6 +25,9 @@ from app.schemas.frame_v1 import FrameV1
 Code = Literal["empty", "not_a_copy", "broken_copy"]
 Row = dict[str, Any]
 
+# Python needs far more memory than the file for a pile of tiny parts. A 64 MB copy of real rows has about 3 million.
+MAX_PARTS = 6_000_000
+
 _HEAD = {"format", "made_at", "left_out", "tables"}
 
 
@@ -60,6 +63,8 @@ def _no_constant(_: str) -> NoReturn:
 def _load(data: bytes) -> dict[str, Any]:
     if not data.strip():
         raise CopyRefused("empty")
+    if sum(data.count(mark) for mark in (b"[", b"{", b",")) > MAX_PARTS:
+        _broken()
     try:
         loaded = json.loads(
             data.decode("utf-8"),
@@ -133,6 +138,8 @@ def _frame_ok(row: Row) -> bool:
 # What the app's own writers refuse, a copy may not bring in by the back door.
 _ROW_RULES: dict[str, Callable[[Row], bool]] = {
     "world_frames": _frame_ok,
+    "job_runs": lambda r: isinstance(r["counts"], dict),
+    "positions": lambda r: r["quantity"] > 0,
     "price_points": lambda r: clean_price(r["value"]) == r["value"],
     "fx_rates": lambda r: clean_rate(r["rate"], r["base"], r["quote"]) == r["rate"],
 }
