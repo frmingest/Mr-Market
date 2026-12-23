@@ -4,7 +4,7 @@
 |---|---|
 | Spec issue | #450 |
 | Area | game |
-| Roadmap sprint | None; added 2026-12-23 |
+| Roadmap sprint | None yet |
 | Written by | main session, from Faiz's message of 2026-12-23 |
 
 ## In plain words
