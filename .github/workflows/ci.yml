@@ -133,13 +133,17 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: backend/requirements.txt
-      - run: pip install -r requirements.txt
+          cache-dependency-path: backend/requirements-dev.txt
+      - run: pip install -r requirements-dev.txt
       - run: alembic upgrade head
       - name: Newest migration reverses cleanly
         run: alembic downgrade -1 && alembic upgrade head
       - name: Exactly one head
         run: test "$(alembic heads | wc -l)" -eq 1
+      - name: Save, delete and bring back on real Postgres (S905)
+        env:
+          MY_DATA_TEST_DATABASE_URL: ${{ env.DATABASE_URL }}
+        run: pytest -q -p no:cacheprovider tests/postgres
 
   frontend:
     name: Frontend (tsc, eslint, vitest, build)
