@@ -148,6 +148,13 @@ def test_s905_ac2_a_time_is_written_in_utc_with_or_without_a_zone() -> None:
     assert to_json(kind, NOW.replace(tzinfo=None)) == "2026-12-23T09:30:00+00:00"
 
 
+def _nested(depth: int) -> list[Any]:
+    out: list[Any] = []
+    for _ in range(depth):
+        out = [out]
+    return out
+
+
 REFUSED = {
     "eleven_decimals": (MONEY, "1.01234567891"),
     "nineteen_whole_digits": (MONEY, "1234567890123456789"),
@@ -168,6 +175,11 @@ REFUSED = {
     "text_with_nul": (String(9), "a\x00b"),
     "half_a_pair": (String(9), "\ud800"),
     "text_is_a_number": (String(9), 5),
+    "time_in_another_zone": (DateTime(timezone=True), "2026-12-23T15:00:00+05:30"),
+    "json_nan": (JSON(), {"a": float("nan")}),
+    "json_half_a_pair": (JSON(), {"a": "\ud800"}),
+    "json_too_deep": (JSON(), _nested(100_000)),
+    "json_endless_digits": (JSON(), {"a": 10**5000}),
     "whole_is_true": (Integer(), True),
     "whole_too_big": (Integer(), 2**31),
 }
@@ -178,7 +190,7 @@ def test_s905_ac2_a_value_that_would_change_is_refused(case: str) -> None:
     kind, value = REFUSED[case]
     with pytest.raises(ValueRefused) as caught:
         from_json(kind, value)
-    assert str(value) not in str(caught.value)
+    assert len(str(caught.value)) <= len("number_too_long")  # a fixed word, no value
     assert caught.value.__cause__ is None
 
 

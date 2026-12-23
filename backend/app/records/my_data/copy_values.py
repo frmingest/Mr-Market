@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 import re
 import uuid
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -63,8 +63,8 @@ def _number(kind: Numeric[Any], text: str) -> Decimal:
 
 def _time(text: str) -> datetime:
     value = datetime.fromisoformat(text)
-    if value.tzinfo is None or value.isoformat() != text:
-        raise ValueRefused("time")
+    if value.utcoffset() != timedelta(0) or value.isoformat() != text:
+        raise ValueRefused("time")  # the writer writes UTC only
     return value.astimezone(UTC)
 
 
@@ -77,13 +77,21 @@ def _text(kind: String, text: str) -> str:
     return text
 
 
+def _json(value: Any) -> Any:
+    """Refuses what the writer could not write again: NaN, half a surrogate pair, a nesting too deep."""
+    try:
+        json.dumps(value, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    except (ValueError, TypeError, RecursionError):
+        raise ValueRefused("json") from None
+    return value
+
+
 def from_json(kind: TypeEngine[Any], value: Any) -> Any:
     """The stored form of a copy's value, exactly, or `ValueRefused`. Null stays None; the caller judges it."""
     if value is None:
         return None
     if isinstance(kind, JSON):
-        json.dumps(value, allow_nan=False)
-        return value
+        return _json(value)
     if isinstance(kind, Integer):
         if type(value) is not int or abs(value) > _INT_MAX:
             raise ValueRefused("whole_number")
