@@ -18,6 +18,7 @@ from fastapi import FastAPI
 
 from app.api import frames as frames_api
 from app.api import market as market_api
+from app.api import market_out as market_out_api
 from app.api import what_changed as what_changed_api
 from app.api import whys as whys_api
 from app.api import world as world_api
@@ -32,6 +33,7 @@ def build_contract() -> str:
     application.include_router(what_changed_api.router)
     application.include_router(whys_api.router)
     application.include_router(market_api.router)
+    application.include_router(market_out_api.build_router())
     return (
         json.dumps(application.openapi(), indent=2, sort_keys=True, ensure_ascii=False)
         + "\n"

@@ -55,6 +55,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/market/followed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Follow */
+        post: operations["follow_api_market_followed_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/market/followed/{follow_id}": {
         parameters: {
             query?: never;
@@ -67,6 +84,23 @@ export interface paths {
         post?: never;
         /** Delete Followed */
         delete: operations["delete_followed_api_market_followed__follow_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/market/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Search */
+        post: operations["search_api_market_search_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -238,6 +272,29 @@ export interface components {
             detail?: components["schemas"]["ValidationError"][];
         };
         /**
+         * ListingV1
+         * @description One company found. No price is shown before a follow (S109-AC2).
+         */
+        ListingV1: {
+            /**
+             * Market
+             * @enum {string}
+             */
+            market: "Oslo" | "US";
+            /** Name */
+            name: string;
+            /** Symbol */
+            symbol: string;
+        };
+        /**
+         * ListingsV1
+         * @description At most eight, in the source's order.
+         */
+        ListingsV1: {
+            /** Listings */
+            listings: components["schemas"]["ListingV1"][];
+        };
+        /**
          * MarketRefusedV1
          * @description A refusal is a code only.
          */
@@ -246,7 +303,7 @@ export interface components {
              * Error
              * @enum {string}
              */
-            error: "confirm_needed" | "not_found";
+            error: "confirm_needed" | "not_found" | "not_valid" | "too_big" | "length" | "wait" | "held" | "followed" | "full" | "search_again" | "no_price" | "no_answer";
         };
         /**
          * MarketV1
@@ -545,6 +602,69 @@ export interface operations {
             };
         };
     };
+    follow_api_market_followed_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Symbol */
+                    symbol: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FollowedV1"];
+                };
+            };
+            /** @description Held, followed already, twelve followed, or not in the last search */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketRefusedV1"];
+                };
+            };
+            /** @description Over 1 KB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketRefusedV1"];
+                };
+            };
+            /** @description Not valid, or the source gave no usable price */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketRefusedV1"];
+                };
+            };
+            /** @description The source did not answer */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketRefusedV1"];
+                };
+            };
+        };
+    };
     delete_followed_api_market_followed__follow_id__delete: {
         parameters: {
             query?: {
@@ -590,6 +710,69 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_api_market_search_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Text */
+                    text: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListingsV1"];
+                };
+            };
+            /** @description Over 1 KB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketRefusedV1"];
+                };
+            };
+            /** @description Not valid, or under 2 or over 40 characters */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketRefusedV1"];
+                };
+            };
+            /** @description Over 20 searches in ten minutes */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketRefusedV1"];
+                };
+            };
+            /** @description The source did not answer */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketRefusedV1"];
                 };
             };
         };

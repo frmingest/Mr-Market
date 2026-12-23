@@ -16,25 +16,30 @@ COPIES_AN_HOUR = 10
 CHANGES_AN_HOUR = 5  # deletes and bring backs together
 
 
-def in_window(times: Iterable[datetime], now: datetime) -> list[datetime]:
-    """The tries of the last hour. One exactly an hour old no longer counts."""
-    return [t for t in times if now - t < WINDOW]
+def in_window(
+    times: Iterable[datetime], now: datetime, window: timedelta = WINDOW
+) -> list[datetime]:
+    """The tries of the last hour (or `window`). One exactly that old no longer counts."""
+    return [t for t in times if now - t < window]
 
 
-def full(times: Iterable[datetime], now: datetime, most: int) -> bool:
-    return len(in_window(times, now)) >= most
+def full(
+    times: Iterable[datetime], now: datetime, most: int, window: timedelta = WINDOW
+) -> bool:
+    return len(in_window(times, now, window)) >= most
 
 
 class Slots:
-    def __init__(self, most: int) -> None:
+    def __init__(self, most: int, window: timedelta = WINDOW) -> None:
         self._most = most
+        self._window = window
         self._times: list[datetime] = []
         self._lock = Lock()
 
     def take(self, now: datetime) -> bool:
         with self._lock:
-            self._times = in_window(self._times, now)
-            if full(self._times, now, self._most):
+            self._times = in_window(self._times, now, self._window)
+            if full(self._times, now, self._most, self._window):
                 return False
             self._times.append(now)
             return True

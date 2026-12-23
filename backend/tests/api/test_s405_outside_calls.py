@@ -1,4 +1,4 @@
-"""S405-T3: only the job calls outside. Criterion: S405-AC9, at the API (job half: test_s405_prices_job.py).
+"""S405-T3: a read and an upload call nobody. Criterion: S405-AC17, at the API (job half: test_s405_prices_job.py).
 
 Sockets are refused. yfinance need not go through Python sockets, so the provider's call is replaced too:
 every call to it is recorded. Made-up names and numbers only (D-009).
@@ -26,7 +26,7 @@ from tests.integration.price_job_helpers import (
 __all__ = ["no_outside_call"]  # autouse fixture: sockets refused
 
 
-def test_s405_ac9_upload_and_world_routes_call_nobody(
+def test_s405_ac17_upload_and_world_routes_call_nobody(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     source = good()

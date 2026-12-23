@@ -27,7 +27,7 @@ Owner of the data and of this file: Faiz. Not legal advice.
 | owner login: passphrase hash | none: a setting (`OWNER_PASSPHRASE_HASH`, in Railway, not in the database) | credential | yes | yes | until Faiz changes it (`specs/901-owner-login/recovery.md`) |
 | owner session: keyed hash of the cookie token, passphrase tag, created and last-used times | `owner_sessions` | credential | yes | yes | until sign-out, 30 days after sign-in, 7 days unused, or the passphrase hash or `SESSION_SECRET` changes (the row stays, but no longer works) |
 | failed login: keyed hash of the caller address, time, passphrase tag | `login_failures` | personal (an address, hashed) | yes (the guessing limit) | yes | 24 hours, then removed at the next failed login |
-| company: name, ticker, ISIN, exchange, price symbol, sector, instrument type, currency (ISIN, price symbol, instrument type NULL when unknown; S404-T1) | `companies` | financial, personal (what Faiz owns) | yes | yes | until deleted |
+| company: name, ticker, ISIN, exchange, price symbol, sector, instrument type, currency (ISIN, price symbol, instrument type NULL when unknown; S404-T1) | `companies` | financial, personal (what Faiz owns, or follows in the marketplace: S109) | yes | yes | until deleted |
 | account label, cash and its currency (both NULL when unknown) | `accounts` | financial, personal | yes | yes, no account number | until deleted |
 | position snapshot: account, time taken, hash of the import file | `position_snapshots` | financial | yes | yes, the hash only, never the file | until deleted |
 | quantity held, per snapshot | `positions` (`Numeric`) | financial | yes | yes | until deleted |
@@ -49,7 +49,7 @@ S401-T4 (migration `0002`) adds the seven world tables above. No real rows are w
 
 | Flow | To | What | When | Needed |
 |---|---|---|---|---|
-| Price request | Yahoo Finance data via `yfinance` (unlicensed, owner-only, replace before sharing: D-045; see `third-party-register.md`) | ticker symbols and FX pairs; for the ISIN search (S406), ISINs of held companies on Oslo and US markets that have no price symbol yet. Never quantity, cost, account or name; search news unread. The vendor sees the server IP | once per weekday run, from the price job only (S405; the ISIN search from S406-T4) | yes |
+| Price request | Yahoo Finance data via `yfinance` (unlicensed, owner-only, replace before sharing: D-045; see `third-party-register.md`) | ticker symbols and FX pairs; for the ISIN search (S406), ISINs of held companies on Oslo and US markets that have no price symbol yet; for the marketplace (S109), the words he types in the search and the symbol of a company he follows. Never quantity, cost, account or name; search news unread. The vendor sees the server IP | once per weekday run, from the price job (S405; the ISIN search from S406-T4), and once per press of Find or Follow (S109; at most 20 searches in ten minutes). Never on a page load, a keystroke or an upload | yes |
 | Page load | host of the frontend (Railway or self-hosted) | visitor IP, browser details | each visit | yes |
 | Fonts | none (self-hosted) | nothing | n/a | n/a |
 | Everything else | none | nothing | n/a | n/a |

@@ -1,6 +1,6 @@
 """`/api/market`: the companies the owner follows (S109-T1, plan "API contracts").
 
-Reads and the stop are here; no call goes out. A price older than S501's limit, or dated after today in Oslo, is
+Reads and the stop are here; no call goes out (`market_out.py` has the two presses that do). A price older than S501's limit, or dated after today in Oslo, is
 fog with its reason, as in the world answer. One log line per write: the outcome, never a name or a symbol
 (S109-AC12). A failure is caught here and logged by its type only.
 """
@@ -37,7 +37,7 @@ _STOP: dict[int | str, dict[str, Any]] = {
 }
 
 
-def _item(row: FollowedRow, today: date) -> FollowedV1:
+def shown(row: FollowedRow, today: date) -> FollowedV1:
     p = row.price
     return FollowedV1(
         id=str(row.follow.id),
@@ -51,19 +51,19 @@ def _item(row: FollowedRow, today: date) -> FollowedV1:
     )
 
 
-def _refuse(status: int, error: MarketError) -> JSONResponse:
-    log.info("market stop: %s", error)
+def refuse(act: str, status: int, error: MarketError) -> JSONResponse:
+    log.info("market %s: %s", act, error)
     return JSONResponse(
         MarketRefusedV1(error=error).model_dump(), status_code=status, headers=NO_STORE
     )
 
 
-def _failed(doing: str, exc: Exception) -> JSONResponse:
+def failed(doing: str, exc: Exception) -> JSONResponse:
     log.error("market %s: failed %s", doing, type(exc).__name__)
     return JSONResponse({"error": "failed"}, status_code=500, headers=NO_STORE)
 
 
-def _sample_mode(request: Request) -> bool:
+def sample_mode(request: Request) -> bool:
     cfg = getattr(request.app.state, "cfg", None)
     return bool(cfg is not None and cfg.sample_mode)
 
@@ -77,12 +77,12 @@ def _uuid(text: str) -> uuid.UUID | None:
 
 @router.get("/api/market", response_model=MarketV1, responses=_READ)
 def get_market(request: Request, _: str = Depends(require_owner)) -> JSONResponse:
-    if _sample_mode(request):  # before any session opens, so no table is read
+    if sample_mode(request):  # before any session opens, so no table is read
         return JSONResponse({"detail": SAMPLE}, status_code=404, headers=NO_STORE)
     try:
         today = oslo_time(request.app.state.clock()).date()
         with request.app.state.db_factory() as session:
-            items = [_item(r, today) for r in read_followed(session)]
+            items = [shown(r, today) for r in read_followed(session)]
         dates = [i.price.as_of for i in items if i.price.as_of is not None]
         body = MarketV1(
             rules_version=MOOD_RULES_VERSION,
@@ -91,13 +91,13 @@ def get_market(request: Request, _: str = Depends(require_owner)) -> JSONRespons
         )
         return JSONResponse(body.model_dump(mode="json"), headers=NO_STORE)
     except Exception as exc:  # noqa: BLE001  type only
-        return _failed("read", exc)
+        return failed("read", exc)
 
 
 def _stop(session: Session, follow_id: str) -> Response:
     key = _uuid(follow_id)
     if key is None or not stop_following(session, key):
-        return _refuse(404, "not_found")
+        return refuse("stop", 404, "not_found")
     session.commit()
     log.info("market stop: stopped")
     return Response(status_code=204, headers=NO_STORE)
@@ -116,12 +116,12 @@ def delete_followed(
     _: str = Depends(require_owner),
 ) -> Response:
     # S402's write guard already answers 403 in front of this; the route refuses on its own too.
-    if _sample_mode(request):
+    if sample_mode(request):
         return JSONResponse(REFUSED, status_code=403, headers=NO_STORE)
     if confirm != "true":
-        return _refuse(400, "confirm_needed")
+        return refuse("stop", 400, "confirm_needed")
     try:
         with request.app.state.db_factory() as session:  # no commit: rolls back
             return _stop(session, follow_id)
     except Exception as exc:  # noqa: BLE001  type only
-        return _failed("stop", exc)
+        return failed("stop", exc)
