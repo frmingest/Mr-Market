@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { FAKE_API } from "../../playwright.auth";
 import { budgetVerdict, readBudgets, type Tier } from "../../src/engine/perf/budgets";
+import { sampleAnswer } from "../support/walk";
 import { drawStats, expect, modelsState, refusePointerLock, test, towerCount, viewOf, worldReady } from "../support/fixtures";
 
 /**
@@ -138,6 +139,20 @@ async function countEverySide(page: Page, info: import("@playwright/test").TestI
   }
 }
 
+/** S104-AC6: the same 30 towers served as the real town, each with a why, so both of its batches are drawn. */
+async function flagEveryTower(page: Page) {
+  const town = sampleAnswer();
+  await page.route("**/api/world", (r) => r.fulfill({ json: { ...town, mode: "real" } }));
+  await page.route("**/api/whys", (r) =>
+    r.fulfill({
+      json: {
+        whys: town.towers.map((t, i) => ({ id: `w${i}`, company: t.id, why: "made up", wrong_if: "made up", written_on: "2026-12-23", wall_then: { value: "unsurveyed", reason: "made up" }, world_rules: "made up" })),
+      },
+    }),
+  );
+}
+const marks = (page: Page) => page.evaluate(() => (window as unknown as { __mm: { whyMarks: () => unknown } }).__mm.whyMarks());
+
 async function countTown(page: Page, info: import("@playwright/test").TestInfo, tier: Tier) {
   await page.goto("/");
   await worldReady(page);
@@ -159,6 +174,33 @@ test("S303-AC8, S307-AC4, S308-AC4: practice-yard with models and the sample tow
   await countTown(page, info, "desktop");
 });
 
+test("S104-AC6: a pole and a flag on every tower stay under the caps, desktop", async ({ page }, info) => {
+  await flagEveryTower(page);
+  await countTown(page, info, "desktop");
+  expect(await marks(page)).toEqual({ poles: 30, flags: 30 });
+});
+
+test("S104-AC6: the poles and the flags are two draws; the practice town, and whys that fail, draw none", async ({ page }) => {
+  const drawn = async () => {
+    await page.goto("/");
+    await worldReady(page);
+    await expect.poll(() => towerCount(page)).toBe(30);
+    await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");
+    return (await settledStats(page)).draws;
+  };
+  const practice = await drawn();
+  expect(await marks(page)).toBeNull();
+
+  await flagEveryTower(page);
+  expect(await drawn(), "one draw for the poles, one for the flags").toBe(practice + 2);
+
+  await page.route("**/api/whys", (r) => r.fulfill({ json: {} }));
+  const read = page.waitForResponse("**/api/whys");
+  expect(await drawn(), "whys that fail").toBe(practice);
+  await read;
+  expect(await marks(page)).toBeNull();
+});
+
 test.describe("desktop at 720 x 450", () => {
   // Same 16:10 shape as the 1440 x 900 default, so the camera sees the same yard and the same draws; a quarter of the
   // pixels, because software WebGL on the CI runner pays per pixel and four sides at that size ran past the limit.
@@ -175,6 +217,11 @@ test.describe("phone at 390 px", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   test("S303-AC8, S307-AC4, S308-AC4: practice-yard with models and the sample town's keeps at the start view, phone", async ({ page }, info) => {
     await countTown(page, info, "phone");
+  });
+  test("S104-AC6: a pole and a flag on every tower stay under the caps, phone", async ({ page }, info) => {
+    await flagEveryTower(page);
+    await countTown(page, info, "phone");
+    expect(await marks(page)).toEqual({ poles: 30, flags: 30 });
   });
   test("S304-AC11, S309-AC4: four sides, lowest camera, furthest distance, with the sky, grass and cargo: within the caps, phone", async ({ page }, info) => {
     test.setTimeout(90_000); // four sides at software-WebGL speed: 42 s seen on CI against the 60 s default

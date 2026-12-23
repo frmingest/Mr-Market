@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Spec | `specs/403-nightly-frames/specification.md`, rev 1 |
+| Spec | `specs/403-nightly-frames/specification.md`, rev 2 |
 | Spec issue | #201 |
 
 ## In plain words
@@ -72,7 +72,7 @@ Reuse: the daily frame job entry in `reuse-parts/backend/app/jobs/runs.py` lines
 | S403-AC1 | integration | "S403-AC1: the job stores one frame whose moods and walls match the world answer, Masked and Asleep as fog" | `seed_town`, a fixed `now` |
 | S403-AC2 | unit | "S403-AC2: an entry has exactly the tower id and six facts; a wall's deciding number is dropped" | sample town world |
 | S403-AC3 | unit | "S403-AC3: unmeasured facts, a fog or dateless wall's date, and Masked or Asleep moods stay fog" | sample town |
-| S403-AC4 | integration, unit | "S403-AC4: a second run stores nothing and leaves the row unchanged"; "S403-AC4: no update or delete names world_frames" (source scan) | SQLite |
+| S403-AC15 | integration, unit | "S403-AC15: a second run stores nothing and leaves the row unchanged"; "S403-AC15: only the owner's full delete removes a frame" (source scan) | SQLite |
 | S403-AC5 | API, integration | "S403-AC5: a missing night answers no snapshot and is never back-filled" | rows for D-2 and D |
 | S403-AC6 | integration | "S403-AC6: a failing build stores no frame and exits non-zero" | build patched to raise |
 | S403-AC7 | integration, API | "S403-AC7: sample mode stores and reads no frame" | `SAMPLE_MODE` on, statement watcher |
