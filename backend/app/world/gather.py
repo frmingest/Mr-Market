@@ -53,7 +53,7 @@ def _plain(value: Decimal) -> Any:
     return format(value.normalize(_PLAIN_CONTEXT), "f")
 
 
-def _held(session: Session) -> dict[object, Decimal]:
+def held_quantities(session: Session) -> dict[object, Decimal]:
     """Company id to quantity, from the newest snapshot of each account."""
     snaps = session.scalars(
         select(PositionSnapshot).order_by(
@@ -155,7 +155,7 @@ def _rates(session: Session, today: date) -> tuple[FxRate, ...]:
 
 def gather_inputs(session: Session, today: date) -> WorldInputs:
     """Stored rows in, the same `WorldInputs` the sample reader gives. Selects only."""
-    held = _held(session)
+    held = held_quantities(session)
     companies: list[CompanyIn] = []
     ids = list(held)
     prices = _newest_by_company(session, PricePoint, ids)
