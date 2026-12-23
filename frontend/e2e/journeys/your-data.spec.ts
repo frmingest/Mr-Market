@@ -238,7 +238,7 @@ test("S905-AC16: a lost delete reads not known and keeps the marks", async ({ pa
   await openDelete(page);
   await panel(page).getByLabel("Type DELETE").fill("DELETE");
   await panel(page).getByRole("button", { name: "Delete for good" }).click();
-  await expect(line(page)).toHaveText("Not known if deleted. Reload.");
+  await expect(line(page)).toHaveText("Not known if deleted. Close to reload.");
   expect((await marks(page))[0]).toContain("mm.made-up");
 });
 

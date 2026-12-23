@@ -63,7 +63,7 @@ Rule: a new flow out needs a row here, a row in `third-party-register.md`, and a
 | Store | What | Region | Backup |
 |---|---|---|---|
 | Postgres on the host | all tables above | UNKNOWN - owner: Faiz (check Railway dashboard) | UNKNOWN - owner: Faiz |
-| Browser local storage | UI settings only, no holdings. `mm.guide` (S201): the newcomer guide's finished step names and a skipped flag; never sent, kept until the browser clears it. `mm.lastLook` (S105): the last day the yard loaded and the "What changed?" card's answer slot (0 to 2); its day is sent only as the `since` date of one read, kept until the browser clears it | owner's device | n/a |
+| Browser local storage | UI settings only, no holdings. `mm.guide` (S201): the newcomer guide's finished step names and a skipped flag; never sent, kept until the browser clears it or "Delete everything" (S905) does. `mm.lastLook` (S105): the last day the yard loaded and the "What changed?" card's answer slot (0 to 2); its day is sent only as the `since` date of one read, kept until the browser clears it or "Delete everything" does | owner's device | n/a |
 | Logs | no request bodies, no holdings, no tokens | host | UNKNOWN - owner: Faiz |
 | Git | made-up name list and sample town file, no real data | the repository | n/a |
 
@@ -78,6 +78,7 @@ Planned in S905; each act arrives with its own task. All three follow one list, 
 | `sign_in` | owner sessions, failed logins | left out, and the copy says so | stay, so the owner is not locked out | untouched |
 
 - Delete needs `confirm=true`, and is never called against production by an agent unless Faiz asks in the conversation.
+- A confirmed delete also clears the `mm.` marks in the browser it was done from. Other browsers keep theirs.
 - The copy goes to the owner's own browser only. It is plain text, so where he keeps it is up to him.
 - The host's own backups may keep deleted rows. How long: UNKNOWN - owner: Faiz (check Railway dashboard).
 - Demo mode: made-up data only; refuses writes.

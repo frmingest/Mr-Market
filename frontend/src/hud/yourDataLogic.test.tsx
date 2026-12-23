@@ -142,9 +142,9 @@ describe("deleting everything", () => {
   });
   it("S905-AC16: a delete claims only what the server said", async () => {
     const said: [number, unknown, string][] = [
-      [409, { error: "confirm_needed" }, "That did not work. Nothing was deleted."],
+      [409, { error: "confirm_needed" }, "That failed. Nothing was deleted. Try again."],
       [429, { error: "too_many" }, "Too many tries. Wait an hour."],
-      [500, { error: "failed" }, "That did not work. Nothing was deleted."],
+      [500, { error: "failed" }, "That failed. Nothing was deleted. Try again."],
       [403, { detail: "This is the sample town: nothing is saved." }, W.refused.practice],
       [404, { error: "sample_mode" }, W.refused.practice],
     ];
@@ -156,7 +156,7 @@ describe("deleting everything", () => {
     expect(parseDelete(401, null).kind).toBe("signedOut");
     const odd = [parseDelete(200, null), parseDelete(200, { outcome: "restored" }), parseDelete(500, null), parseDelete(502, {}), await deleteEverything(down)];
     for (const a of odd) {
-      expect(answerLine(a)).toBe("Not known if deleted. Reload.");
+      expect(answerLine(a)).toBe("Not known if deleted. Close to reload.");
       expect(reloadsOnClose(a)).toBe(true);
     }
   });

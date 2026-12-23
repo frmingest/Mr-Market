@@ -226,8 +226,8 @@ data/words/yourData.ts deleteNow: Delete for good
 data/words/yourData.ts back: Back
 data/words/yourData.ts deleting: Deleting.
 data/words/yourData.ts deleted: Everything is deleted.
-data/words/yourData.ts deleteFailed: That did not work. Nothing was deleted.
-data/words/yourData.ts deleteLost: Not known if deleted. Reload.
+data/words/yourData.ts deleteFailed: That failed. Nothing was deleted. Try again.
+data/words/yourData.ts deleteLost: Not known if deleted. Close to reload.
 data/words/yourData.ts saving: Saving your copy.
 data/words/yourData.ts bringing: Reading your copy.
 data/words/yourData.ts saved: Copy saved. Keep it private.
