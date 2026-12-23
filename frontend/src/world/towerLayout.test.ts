@@ -37,7 +37,7 @@ describe("tower layout", () => {
   });
 
   it("every tower stands inside the walls, clear of the yard's boxes and of each other", () => {
-    const l = towerLayout(town(32, 3)); // fog hazes are the widest footprint
+    const l = towerLayout(town(32, 3)); // unknowns have the widest footprint
     const yard = yardBoxes(yardPlan);
     const inner = yardPlan.size / 2;
     for (const b of l.boxes) {
@@ -61,7 +61,7 @@ describe("tower layout", () => {
     for (const b of l.boxes) expect(yardPlan.spawn.z).toBeGreaterThan(b.maxZ);
   });
 
-  it("S302-AC4: fog towers use the fog footprint and their collider matches it", () => {
+  it("S313-AC6: fog towers use the fog footprint and their collider matches it", () => {
     const l = towerLayout(town(2, 2));
     expect(l.placed[0]!.fog).toBe(true);
     expect(l.placed[0]!.side).toBe(FOG_FOOTPRINT);
@@ -73,19 +73,19 @@ describe("nearest tower", () => {
   const placed = towerLayout(town(3, 1)).placed;
   const first = placed[0]!;
 
-  it("S302-AC4: the reason shows within 2 m of the edge, measured from the edge, not the centre", () => {
+  it("S313-AC6: the reason shows within 2 m of the edge, measured from the edge, not the centre", () => {
     const edge = first.x + first.side / 2;
     expect(nearestTower({ x: edge + 1.99, z: first.z }, [first])?.id).toBe(first.id);
     expect(nearestTower({ x: edge + 2.01, z: first.z }, [first])).toBeNull();
   });
 
-  it("S302-AC4: the closer of two towers wins", () => {
+  it("S313-AC6: the closer of two towers wins", () => {
     const [a, b] = placed;
     const mid = (a!.x + b!.x) / 2;
     expect(nearestTower({ x: mid + 0.1, z: a!.z }, placed)?.id).toBe(b!.id);
   });
 
-  it("S302-AC4: next to a fog tower the line names it and gives its reason; next to a known tower or far away, none", () => {
+  it("S313-AC6: next to a fog tower the line names it and gives its reason; next to a known tower or far away, none", () => {
     const mixed = towerLayout(town(2, 2)).placed; // T0 fog, T1 known
     const [fogT, knownT] = mixed;
     expect(fogReasonNear({ x: fogT!.x, z: fogT!.z + 1.5 }, mixed)).toBe("T0: no price");
@@ -104,6 +104,16 @@ describe("nearest tower", () => {
     expect(nearKind({ x: 0, z: 10 }, mixed)).toBe("none");
     expect(nearKind(null, mixed)).toBe("none");
     expect(nearKind({ x: knownT!.x + knownT!.side / 2 + 2.01, z: knownT!.z }, [knownT!])).toBe("none");
+  });
+
+  it("S313-AC6: the guide counts a tower with either unknown, or both, as fog", () => {
+    const at = (size: string | null, wall: string | null) =>
+      towerLayout([{ id: "pip", size: { value: size, reason: size ? null : "no price" }, wall: { value: wall, reason: wall ? null : "no report" } }]).placed;
+    for (const placed of [at(null, "brick"), at("small", null), at(null, null)]) {
+      expect(nearKind({ x: placed[0]!.x, z: placed[0]!.z + 1.5 }, placed)).toBe("fog");
+    }
+    const known = at("small", "brick");
+    expect(nearKind({ x: known[0]!.x, z: known[0]!.z + 1.5 }, known)).toBe("clear");
   });
 
   it("an unknown position finds no tower", () => {

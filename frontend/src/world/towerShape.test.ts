@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type PlacedTower, towerLayout } from "./towerLayout";
-import { FOG_HEIGHT, SIZE_HEIGHTS, type SizeWord, type TowerFacts, WALL_LOOKS, type WallWord } from "./towerLooks";
-import { BAND, batchCount, crownKind, DOOR, keepBatches, keepParts, MERLON, merlons, PLINTH, SHAFT_SIDE } from "./towerShape";
+import { SIZE_HEIGHTS, type SizeWord, type TowerFacts, WALL_LOOKS, type WallWord } from "./towerLooks";
+import { BAND, batchCount, CLOUD, crownKind, DOOR, FOOT_MIST, keepBatches, keepParts, MERLON, merlons, PLINTH, PUFF_FLAT, SCAFFOLD, SHAFT_SIDE } from "./towerShape";
 
 const SIZES = Object.keys(SIZE_HEIGHTS) as SizeWord[];
 const WALLS = Object.keys(WALL_LOOKS) as WallWord[];
@@ -99,32 +99,90 @@ describe("S307 keeps", () => {
     }
   });
 
-  it("S307-AC3: a fog tower has no keep parts and stays the 1.8 m, 3 m haze", () => {
-    const layout = towerLayout([facts("a", null, "granite"), facts("b", "great", null), facts("c", "made_up", "granite"), facts("d", null, null)]);
-    for (const t of layout.placed) {
-      expect(t.fog).toBe(true);
-      expect(keepParts(t)).toBeNull();
-      expect(crownKind(t.look)).toBeNull();
-      expect(t.side).toBe(1.8);
-      expect(t.height).toBe(FOG_HEIGHT);
+  it("S313-AC1: an unread wall is a keep with a band, no battlements, a scaffold and foot mist, and no cloud", () => {
+    const { placed } = towerLayout([facts("a", "great", null), facts("b", "tiny", "made_up")]);
+    for (const t of placed) {
+      const k = keepParts(t);
+      expect(k.crown).toBe("scaffold");
+      expect(merlons(k.crown)).toHaveLength(0);
+      expect(k.band.bottom + BAND.height).toBeCloseTo(t.height, 6);
+      expect(PLINTH.height + DOOR.height).toBeLessThanOrEqual(k.band.bottom - 0.05 + 1e-9);
     }
-    expect(keepBatches(layout.placed).haze).toHaveLength(4);
-    expect(keepBatches(layout.placed).shafts).toHaveLength(0);
+    const b = keepBatches(placed);
+    expect(b.shafts).toHaveLength(2);
+    expect(b.unread).toHaveLength(2);
+    expect(b.unsized).toHaveLength(0);
   });
 
-  it("S307-AC4: any town of 0 to 32 towers groups into at most seven batches", () => {
-    const pool = [...SIZES.flatMap((s) => WALLS.map((w) => facts(`${s}-${w}`, s, w))), facts("fog1", null, null), facts("fog2", "tiny", null)];
-    for (let n = 0; n <= 32; n += 1) {
-      const town = Array.from({ length: n }, (_, i) => ({ ...pool[(i * 7) % pool.length], id: `t${i}` }));
-      const b = keepBatches(towerLayout(town).placed);
-      expect(batchCount(b)).toBeLessThanOrEqual(7);
-      expect(b.shafts.length + b.haze.length).toBe(n);
+  it("S313-AC2: an unknown size keeps its battlements, and its cloud ends below the crown band", () => {
+    const { placed } = towerLayout([facts("a", null, "granite"), facts("b", null, "timber")]);
+    const b = keepBatches(placed);
+    expect(b.unsized).toHaveLength(2);
+    expect(b.unread).toHaveLength(0);
+    expect(b.crowns.whole.map((t) => t.id)).toEqual(["a"]);
+    expect(b.crowns.gapped.map((t) => t.id)).toEqual(["b"]);
+    for (const t of placed) {
+      const top = Math.max(...CLOUD.map((p) => t.height + p.y + p.r * PUFF_FLAT));
+      expect(top).toBeLessThanOrEqual(keepParts(t).band.bottom);
+      expect(Math.min(...CLOUD.map((p) => t.height + p.y - p.r * PUFF_FLAT))).toBeGreaterThan(PLINTH.height + DOOR.height);
     }
-    expect(batchCount(keepBatches(everyKeep().concat(towerLayout([facts("f", null, null)]).placed)))).toBe(7);
+  });
+
+  it("S313-AC3: both unknown has the scaffold, the foot mist and the cloud", () => {
+    const b = keepBatches(towerLayout([facts("a", null, null)]).placed);
+    expect([b.unread.length, b.unsized.length, b.crowns.flat.length]).toEqual([1, 1, 1]);
+  });
+
+  it("S313-AC4: no two pairs of facts look the same, and each mark stands exactly for its unknown", () => {
+    const pairs = [...SIZES, null].flatMap((s) => [...WALLS, null].map((w) => facts(`${s}-${w}`, s, w)));
+    const placed = [towerLayout(pairs.slice(0, 32)).placed, towerLayout(pairs.slice(32)).placed].flat();
+    expect(placed).toHaveLength(35);
+    const b = keepBatches(placed);
+    const looks = placed.map((t) => {
+      const scaffold = b.unread.includes(t);
+      const cloud = b.unsized.includes(t);
+      expect(scaffold).toBe(t.id.endsWith("-null"));
+      expect(cloud).toBe(t.id.startsWith("null-"));
+      const battlements = merlons(keepParts(t).crown).length;
+      if (scaffold) expect(battlements).toBe(0);
+      return [t.height, t.look, battlements, scaffold, cloud].join("|");
+    });
+    expect(new Set(looks).size).toBe(35);
+  });
+
+  it("S313-AC5: a fact that arrives moves only its own part, in the same place", () => {
+    const at = (s: string | null, w: string | null) => {
+      const { placed } = towerLayout([facts("pip", s, w)]);
+      const b = keepBatches(placed);
+      return { spot: [placed[0].x, placed[0].z], height: placed[0].height, scaffold: b.unread.length, cloud: b.unsized.length, crown: crownKind(placed[0].look) };
+    };
+    const spot = at(null, null).spot;
+    expect(at(null, null)).toEqual({ spot, height: 3, scaffold: 1, cloud: 1, crown: "scaffold" });
+    expect(at("medium", null)).toEqual({ spot, height: 4, scaffold: 1, cloud: 0, crown: "scaffold" });
+    expect(at("medium", "brick")).toEqual({ spot, height: 4, scaffold: 0, cloud: 0, crown: "whole" });
+  });
+
+  it("S313-AC6: the scaffold and the foot mist fit the 1.8 m footprint", () => {
+    const [t] = towerLayout([facts("a", "small", null)]).placed;
+    expect(t.side).toBe(1.8);
+    expect(SCAFFOLD.half + SCAFFOLD.pole / 2).toBeLessThanOrEqual(t.side / 2 + 1e-9);
+    for (const p of FOOT_MIST) expect(Math.max(Math.abs(p.x), Math.abs(p.z)) + p.r).toBeLessThanOrEqual(t.side / 2 + 1e-9);
+  });
+
+  it("S313-AC7: any town of 0 to 32 towers takes at most nine batches", () => {
+    const pool = [...SIZES, null].flatMap((s) => [...WALLS, null].map((w) => facts(`${s}-${w}`, s, w)));
+    let most = 0;
+    for (let n = 0; n <= 32; n += 1) {
+      const town = Array.from({ length: n }, (_, i) => ({ ...pool[(i * 11) % pool.length], id: `t${i}` }));
+      const b = keepBatches(towerLayout(town).placed);
+      expect(b.shafts).toHaveLength(n);
+      most = Math.max(most, batchCount(b));
+    }
+    expect(most).toBe(9);
     expect(batchCount(keepBatches([]))).toBe(0);
   });
 
-  it("S307-AC4: a tower whose wall word changes moves to the new crown batch", () => {
+  it("S313-AC5: a tower whose wall word changes moves to the new crown batch", () => {
     const before = keepBatches(towerLayout([facts("pip", "medium", "granite")]).placed);
     const after = keepBatches(towerLayout([facts("pip", "medium", "rotted")]).placed);
     expect(before.crowns.whole.map((t) => t.id)).toEqual(["pip"]);
