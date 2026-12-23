@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import type { Connect, Plugin } from "vite";
 import { defineConfig } from "vitest/config";
+import { precompress } from "./src/build/precompress";
 import { commitVersion, versionJson, versionJsonFromFile } from "./src/version/commitVersion";
 
 // Writes dist/version.json at build, and answers GET /version in dev and preview (S001-AC9).
@@ -35,7 +36,7 @@ function versionPlugin(): Plugin {
 
 // publicDir is off until S301: public/models/ holds licence texts that name outside hosts, and the page needs no model.
 export default defineConfig({
-  plugins: [react(), versionPlugin()],
+  plugins: [react(), versionPlugin(), precompress()],
   publicDir: false,
   // Two pages (S901): the server picks one. login.html is bare until S901-T6 fills it.
   build: { rollupOptions: { input: { main: resolve(__dirname, "index.html"), login: resolve(__dirname, "login.html") } } },
