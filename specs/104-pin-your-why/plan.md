@@ -11,7 +11,7 @@ The server gets one small table for your whys. The browser asks for them once af
 
 Two choices. A pinned why is never edited; a new one goes on top. The wall is saved with each why, so a later look back works even if the nightly snapshots are not running yet.
 
-Biggest risk: your private words sit in the Railway database as plain text, like your holdings. Undo: revert the pull requests. Removing the table would delete your words, so that step is yours.
+Biggest risk: your private words sit in the Railway database as plain text, like your holdings. Undo: revert the pull requests. Removing the table would delete your words, so that is yours.
 
 ## Decisions
 
@@ -48,7 +48,7 @@ Down drops the table and the words in it; the PR says so. T1 changes `docs/compl
 | Method and path | Request | Response | Errors | Auth |
 |---|---|---|---|---|
 | `GET /api/whys` | none | 200 `{whys: [{id, company, why, wrong_if, written_on, wall_then: Fact, world_rules}]}`: the current why of each company held now | 404 in sample mode, no table read | owner |
-| `POST /api/whys` | `{company, why, wrong_if}` | 201, one item as above | 404 `not_held`; 413; 422 `why_empty`, `why_long`, `wrong_if_empty`, `wrong_if_long` | owner |
+| `POST /api/whys` | `{company, why, wrong_if}` | 201, one item as above | 404 `not_held`; 413 `too_big`; 422 `not_valid`, `why_empty`, `why_long`, `wrong_if_empty`, `wrong_if_long` | owner |
 
 S402's guard refuses the write in sample mode with 403. Both routes join `export_openapi.py`, so the client types regenerate.
 

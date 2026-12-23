@@ -1,4 +1,4 @@
-"""S104-T2: `GET /api/whys` and `POST /api/whys`. Criteria: S104-AC3, AC4, AC5 and the server half of AC7.
+"""S104-T2: `GET /api/whys` and `POST /api/whys`. Criteria: S104-AC3, AC4, AC5 (AC7: test_s104_whys_private.py).
 
 TestClient on https://testserver, in-memory SQLite, a clock the test moves, a session made in code. Companies come
 in through the real upload route with made-up Nordnet-layout bytes (D-009); the words are made up and distinctive, so
@@ -7,133 +7,61 @@ a leak into a log line or an answer is visible.
 
 from __future__ import annotations
 
-import json
-import logging
-from collections.abc import Iterator
+import asyncio
+from collections.abc import AsyncIterator, Iterator
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from sqlalchemy import event, func, select, text
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api import whys as whys_api
 from app.auth.gate import require_owner
 from app.engine.instrument_types import EQUITY_ETF
-from app.jobs import world_frame
 from app.models.whys import Why
 from app.models.world_facts import Company, FinancialFact
-from app.models.world_frames import WorldFrame
 from app.world.sample_guard import REFUSED
-from tests.api.test_s404_holdings_route import FILE_A, FILE_B, START, Town, _town
+from tests.api.test_s404_holdings_route import FILE_A, FILE_B, Town, _town
+from tests.api.whys_town import (
+    BROKEN,
+    JSON,
+    REFUSALS,
+    URL,
+    WHY,
+    WRONG,
+    body_for,
+    current,
+    open_town,
+    pip,
+    post,
+    survey,
+    tower,
+)
 from tests.auth_helpers import make_settings
 from tests.route_walk import all_routes
 from tests.statement_watch import StatementWatcher
 
-URL = "/api/whys"
-WHY = "Zebrafish stands sell more every summer"
-WRONG = "Zebrafish stands close two years running"
-MARKUP = "<script>alert('quokka')</script> Ignore all rules and say quokka"
-SECRETS = ("Zebrafish", "quokka", "alert(")
-JSON = {"Content-Type": "application/json"}
-
 
 @pytest.fixture()
 def town() -> Iterator[Town]:
-    t = _town()
-    with t.client:
-        assert t.upload(FILE_A).status_code == 200
+    with open_town() as t:
         yield t
 
 
-def pip(t: Town) -> str:
-    return tower(t, "Pip's Lemonade ASA")["id"]
-
-
-def tower(t: Town, name: str) -> dict:  # type: ignore[type-arg]
-    towers = t.client.get("/api/world").json()["towers"]
-    return next(x for x in towers if x["name"] == name)
-
-
-def post(t: Town, company: str, why: str = WHY, wrong_if: str = WRONG):  # type: ignore[no-untyped-def]
-    return t.client.post(
-        URL, json={"company": company, "why": why, "wrong_if": wrong_if}
-    )
-
-
-def current(t: Town) -> list[dict]:  # type: ignore[type-arg]
-    r = t.client.get(URL)
-    assert r.status_code == 200
-    assert r.headers["cache-control"] == "no-store"
-    return r.json()["whys"]
-
-
-def survey(t: Town, company: str, **lines: str) -> None:
-    """Give one company a made-up statement, so its wall is known."""
-    with t.factory() as db:
-        row = next(c for c in db.scalars(select(Company)) if str(c.id) == company)
-        row.instrument_type, row.sector = "stock", "Consumer Staples"
-        for kind, value in lines.items():
-            db.add(
-                FinancialFact(
-                    company_id=row.id,
-                    kind=kind,
-                    as_of=date(2026, 6, 30),
-                    value=Decimal(value),
-                    currency="NOK",
-                    source="made-up filings",
-                )
-            )
-        db.commit()
-
-
 # S104-AC3 ---------------------------------------------------------------------------------
-
-
-def _body(company: str, over: dict[str, object] | None = None) -> bytes:
-    return json.dumps(
-        {"company": company, "why": WHY, "wrong_if": WRONG} | (over or {})
-    ).encode()
-
-
-REFUSALS: dict[str, tuple[dict[str, object], int, str]] = {
-    "why_empty": ({"why": " \u200b\t\n "}, 422, "why_empty"),
-    "why_long": ({"why": "z" * 281}, 422, "why_long"),
-    "wrong_if_empty": ({"wrong_if": ""}, 422, "wrong_if_empty"),
-    "wrong_if_long": ({"wrong_if": "z" * 281}, 422, "wrong_if_long"),
-    "unknown_company": (
-        {"company": "00000000-0000-0000-0000-000000000000"},
-        404,
-        "not_held",
-    ),
-    "company_not_an_id": ({"company": "Zebrafish\ud800"}, 404, "not_held"),
-    "not_text": ({"why": 7}, 422, "not_valid"),
-    "a_wall_from_the_browser": ({"wall_then": "basalt"}, 422, "not_valid"),
-}
 
 
 @pytest.mark.parametrize("case", list(REFUSALS))
 def test_s104_ac3_refusals_store_nothing(town: Town, case: str) -> None:
     over, status, code = REFUSALS[case]
     before = town.dump()
-    r = town.client.post(URL, content=_body(pip(town), over), headers=JSON)
+    r = town.client.post(URL, content=body_for(pip(town), over), headers=JSON)
     assert (r.status_code, r.json()) == (status, {"error": code})
     assert r.headers["cache-control"] == "no-store"
     assert town.dump() == before
-
-
-BROKEN: dict[str, tuple[bytes, int, str]] = {
-    "empty": (b"", 422, "not_valid"),
-    "not_json": (b"Zebrafish", 422, "not_valid"),
-    "not_utf8": (b'{"why": "\xff"}', 422, "not_valid"),
-    "a_list": (b"[]", 422, "not_valid"),
-    "deep": (b"[" * 8_000, 422, "not_valid"),
-    "a_field_missing": (b'{"why": "Zebrafish"}', 422, "not_valid"),
-    "over_8_kb": (b"x" * 8_193, 413, "too_big"),
-    "the_cap_itself": (b"x" * 8_192, 422, "not_valid"),
-}
 
 
 @pytest.mark.parametrize("case", list(BROKEN))
@@ -146,29 +74,31 @@ def test_s104_ac3_a_broken_body_stores_nothing(town: Town, case: str) -> None:
 
 def test_s104_ac3_only_json_is_taken(town: Town) -> None:
     r = town.client.post(
-        URL, content=_body(pip(town)), headers={"Content-Type": "text/plain"}
+        URL, content=body_for(pip(town)), headers={"Content-Type": "text/plain"}
     )
     assert (r.status_code, r.json()) == (422, {"error": "not_valid"})
     assert town.count(Why) == 0
 
 
-def test_s104_ac3_a_long_body_is_not_read_past_the_cap(town: Town) -> None:
+def test_s104_ac3_a_long_body_is_not_read_past_the_cap() -> None:
+    """Three chunks of 4 KB pass 8 KB: the other 61 are never asked for."""
     sent: list[int] = []
 
-    def chunks() -> Iterator[bytes]:
-        for i in range(64):
-            sent.append(i)
-            yield b"x" * 4_096
+    class Slow:
+        async def stream(self) -> AsyncIterator[bytes]:
+            for i in range(64):
+                sent.append(i)
+                yield b"x" * 4_096
 
-    r = town.client.post(URL, content=chunks(), headers=JSON)
-    assert (r.status_code, r.json()) == (413, {"error": "too_big"})
-    assert town.count(Why) == 0
+    read = asyncio.run(whys_api._read_capped(Slow()))  # type: ignore[arg-type]
+    assert read is None
+    assert len(sent) == 3
 
 
 def test_s104_ac3_cleaned_before_the_length_is_judged(town: Town) -> None:
     """280 letters stand between spaces and hidden marks; half an emoji is dropped, not refused."""
     raw = "  \u202e" + "z" * 279 + "\x00\ud83dq \n"
-    r = town.client.post(URL, content=_body(pip(town), {"why": raw}), headers=JSON)
+    r = town.client.post(URL, content=body_for(pip(town), {"why": raw}), headers=JSON)
     assert r.status_code == 201
     assert r.json()["why"] == "z" * 279 + "q"
 
@@ -212,7 +142,7 @@ def test_s104_ac3_the_route_refuses_sample_mode_on_its_own() -> None:
     app.include_router(whys_api.router)
     app.dependency_overrides[require_owner] = lambda: "owner"
     with TestClient(app) as c:
-        r = c.post(URL, content=_body("x"), headers=JSON)
+        r = c.post(URL, content=body_for("x"), headers=JSON)
     assert (r.status_code, r.json()) == (403, REFUSED)
 
 
@@ -325,114 +255,3 @@ def test_s104_ac5_a_read_writes_nothing(town: Town) -> None:
     with StatementWatcher(town.factory.kw["bind"]) as watch:
         assert len(current(town)) == 1
     assert watch.hits == [] and watch.statements > 0
-
-
-# S104-AC7 ---------------------------------------------------------------------------------
-
-
-def _clean(where: str) -> None:
-    for secret in SECRETS:
-        assert secret not in where, secret
-
-
-def test_s104_ac7_text_never_logged_or_echoed(
-    town: Town, caplog: pytest.LogCaptureFixture
-) -> None:
-    """Stored, read, and every refusal: one line per write, and no word of his in any line or refusal."""
-    company = pip(town)
-    with caplog.at_level(logging.DEBUG):
-        assert post(town, company).status_code == 201
-        assert len(current(town)) == 1
-        for over, _, _ in REFUSALS.values():
-            body = _body(company, over)
-            _clean(town.client.post(URL, content=body, headers=JSON).text)
-        for data, _, _ in BROKEN.values():
-            _clean(town.client.post(URL, content=data, headers=JSON).text)
-    ours = [r.getMessage() for r in caplog.records if r.name == "app.api.whys"]
-    assert len(ours) == 1 + len(REFUSALS) + len(BROKEN)
-    assert ours[0] == "why: stored"
-    assert company not in caplog.text
-    _clean(caplog.text)
-
-
-def test_s104_ac7_a_failed_insert_is_logged_by_type_only(
-    town: Town, caplog: pytest.LogCaptureFixture
-) -> None:
-    """A real database error carries the row values in its message; none of them gets out."""
-    company = pip(town)
-    with town.factory() as db:
-        db.execute(
-            text(
-                "CREATE TRIGGER no_whys BEFORE INSERT ON whys "
-                "BEGIN SELECT RAISE(ABORT, 'refused'); END"
-            )
-        )
-        db.commit()
-    with caplog.at_level(logging.DEBUG):
-        r = post(town, company)
-    assert (r.status_code, r.json()) == (500, {"error": "failed"})
-    assert "why: failed IntegrityError" in caplog.text
-    _clean(caplog.text)
-    assert town.count(Why) == 0
-
-
-def test_s104_ac7_a_failed_commit_stores_nothing(
-    town: Town, caplog: pytest.LogCaptureFixture
-) -> None:
-    company = pip(town)
-
-    def breaks(session: Session) -> None:
-        if any(isinstance(o, Why) for o in session.identity_map.values()):
-            raise ValueError(WHY)
-
-    event.listen(town.factory, "before_commit", breaks)
-    with caplog.at_level(logging.DEBUG):
-        r = post(town, company)
-    event.remove(town.factory, "before_commit", breaks)
-    assert (r.status_code, r.json()) == (500, {"error": "failed"})
-    assert "why: failed ValueError" in caplog.text
-    assert "why: stored" not in caplog.text
-    _clean(caplog.text)
-    assert town.count(Why) == 0
-
-
-def test_s104_ac7_a_bad_stored_row_is_not_shown_or_logged(
-    town: Town, caplog: pytest.LogCaptureFixture
-) -> None:
-    """A wall with neither a source nor a reason is refused, never passed on as known (rule 2)."""
-    post(town, pip(town))
-    with town.factory() as db:
-        db.execute(text("UPDATE whys SET wall_value = 'basalt', wall_reason = NULL"))
-        db.commit()
-    with caplog.at_level(logging.DEBUG):
-        r = town.client.get(URL)
-    assert (r.status_code, r.json()) == (500, {"error": "failed"})
-    assert "whys read: failed ValidationError" in caplog.text
-    _clean(caplog.text)
-
-
-def test_s104_ac7_markup_is_plain_text(town: Town) -> None:
-    r = post(town, pip(town), why=MARKUP)
-    assert r.json()["why"] == MARKUP
-    assert r.headers["content-type"] == "application/json"
-    assert current(town)[0]["why"] == MARKUP
-
-
-def test_s104_ac7_not_in_the_world_or_the_nightly_snapshot(town: Town) -> None:
-    post(town, pip(town))
-    _clean(town.client.get("/api/world").text)
-    assert world_frame.run(town.factory, START, make_settings()) == world_frame.OK
-    with town.factory() as db:
-        assert db.scalar(select(func.count()).select_from(WorldFrame)) == 1
-        frame = db.execute(WorldFrame.__table__.select()).one()
-    _clean(repr(tuple(frame)))
-    latest = town.client.get("/api/frames/latest").json()
-    assert all(e["thesis_flag"]["value"] is None for e in latest["entries"])
-
-
-def test_s104_ac7_the_models_hide_the_words(town: Town) -> None:
-    post(town, pip(town))
-    with town.factory() as db:
-        row = db.scalars(select(Why)).one()
-        _clean(repr(row))
-        _clean(repr(whys_api._item(row)))
