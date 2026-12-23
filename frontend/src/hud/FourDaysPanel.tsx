@@ -64,6 +64,7 @@ export function FourDaysPanel({
   }, []);
 
   const answer = (key: Answer) => {
+    if (picks.current.length !== day) return; // one pick a day, whatever is pressed twice
     setPick(key);
     picks.current.push(key);
     if (day === DAYS.length - 1) onFinish?.(picks.current);

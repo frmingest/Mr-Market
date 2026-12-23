@@ -1,6 +1,6 @@
 // What the Book shows (S108-AC5, AC9; plan decision 11). Pure. "Not read" is never "closed": only a read Book lists
 // its pages. Nothing here counts pages.
-import type { BookDays, PageKey, PageSent } from "../api/book";
+import type { BookDays, BookFetch, PageKey, PageSent } from "../api/book";
 import { bookWords as W } from "../data/words/book";
 import { yardWords } from "../places/practice-yard/words";
 
@@ -42,8 +42,9 @@ export type PageSave =
   | { readonly kind: "kept"; readonly day: string };
 export const NO_SAVE: PageSave = Object.freeze({ kind: "none" });
 
-export function saveAfter(sent: PageSent): PageSave {
-  if (sent.kind === "failed") return { kind: "failed" };
+/** `load` is the Book as it stands now: a save that failed says nothing once the page is seen open. */
+export function saveAfter(sent: PageSent, load: BookLoad): PageSave {
+  if (sent.kind === "failed") return asksForMoods(load) ? { kind: "failed" } : NO_SAVE;
   return sent.first ? { kind: "opened" } : { kind: "kept", day: sent.day };
 }
 
@@ -52,9 +53,16 @@ export function withMoods(load: BookLoad, day: string): BookLoad {
   return load.kind === "ready" ? { kind: "ready", days: { ...load.days, moods: load.days.moods ?? day } } : load;
 }
 
-/** A clean run asks for the page only while the Book says it is closed: an open one stays as it is (S108-AC8). */
+/** The Book after a read. A day the server gave for a save outlives an older read that still says closed. */
+export function bookAfter(read: BookFetch, savedDay: string | null): BookLoad {
+  if (read.kind === "failed") return FAILED_BOOK;
+  const book: BookLoad = { kind: "ready", days: read.days };
+  return savedDay === null ? book : withMoods(book, savedDay);
+}
+
+/** An open page stays as it is, so it is not asked for again (S108-AC8). A Book not read may be asked: a retry must send. */
 export function asksForMoods(load: BookLoad): boolean {
-  return load.kind === "ready" && load.days.moods === null;
+  return load.kind !== "ready" || load.days.moods === null;
 }
 
 /** The one line about a save, and whether it can be tried again. */

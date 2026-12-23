@@ -2,26 +2,34 @@
 // phone shows on the laptop. Nothing is kept in the browser: a page that could not be saved waits in this page's memory.
 import { useCallback, useRef, useState } from "react";
 import { fetchBook, sendMoods } from "../api/book";
-import { FAILED_BOOK, NO_SAVE, UNREAD_BOOK, asksForMoods, saveAfter, withMoods, type BookLoad, type PageSave } from "../hud/bookLogic";
+import { NO_SAVE, UNREAD_BOOK, asksForMoods, bookAfter, saveAfter, withMoods, type BookLoad, type PageSave } from "../hud/bookLogic";
 
 export function useBook() {
   const [isOpen, setIsOpen] = useState(false);
   const [book, setBook] = useState<BookLoad>(UNREAD_BOOK);
   const [save, setSave] = useState<PageSave>(NO_SAVE);
+  const latest = useRef(book); // a save may be on its way while the Book is closed and read again
+  const savedDay = useRef<string | null>(null);
   const asked = useRef(0); // only the newest ask is drawn
   const sending = useRef(false);
 
+  const draw = useCallback((b: BookLoad) => {
+    latest.current = b;
+    setBook(b);
+  }, []);
+
   const open = useCallback(() => {
     const mine = ++asked.current;
-    setBook(UNREAD_BOOK);
+    draw(UNREAD_BOOK);
     setIsOpen(true);
     void fetchBook().then((r) => {
       if (mine !== asked.current) return;
-      setBook(r.kind === "ok" ? { kind: "ready", days: r.days } : FAILED_BOOK);
+      const b = bookAfter(r, savedDay.current);
+      draw(b);
       // A save whose answer was lost was stored after all.
-      if (r.kind === "ok" && r.days.moods !== null) setSave((was) => (was.kind === "failed" ? NO_SAVE : was));
+      if (!asksForMoods(b)) setSave((was) => (was.kind === "failed" ? NO_SAVE : was));
     });
-  }, []);
+  }, [draw]);
   /** Whatever was said about a stored page has been seen; a save that failed stays, to be tried again. */
   const seen = useCallback(() => setSave((was) => (was.kind === "opened" || was.kind === "kept" ? NO_SAVE : was)), []);
   const close = useCallback(() => {
@@ -30,14 +38,17 @@ export function useBook() {
   }, [seen]);
 
   const openMoods = useCallback(() => {
-    if (sending.current || !asksForMoods(book)) return;
+    if (sending.current || !asksForMoods(latest.current)) return;
     sending.current = true;
     setSave({ kind: "sending" });
     void sendMoods().then((r) => {
       sending.current = false;
-      setSave(saveAfter(r));
-      if (r.kind === "open") setBook((was) => withMoods(was, r.day));
+      if (r.kind === "open") {
+        savedDay.current = r.day;
+        draw(withMoods(latest.current, r.day));
+      }
+      setSave(saveAfter(r, latest.current));
     });
-  }, [book]);
+  }, [draw]);
   return { isOpen, book, save, open, close, openMoods, seen };
 }

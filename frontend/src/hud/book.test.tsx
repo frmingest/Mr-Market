@@ -5,7 +5,7 @@ import { bookWords as W } from "../data/words/book";
 import { yardWords } from "../places/practice-yard/words";
 import { BookPanel } from "./BookPanel";
 import { UploadHoldings } from "./UploadHoldings";
-import { FAILED_BOOK, UNREAD_BOOK, asksForMoods, bookView, pageView, saveAfter, saveLine, withMoods, type BookLoad, type PageSave } from "./bookLogic";
+import { FAILED_BOOK, UNREAD_BOOK, asksForMoods, bookAfter, bookView, pageView, saveAfter, saveLine, withMoods, type BookLoad, type PageSave } from "./bookLogic";
 
 const ready = (moods: string | null, look_back: string | null): BookLoad => ({ kind: "ready", days: { moods, look_back } });
 const draw = (book: BookLoad, page: "moods" | "look_back" | null = null) => renderToStaticMarkup(<BookPanel book={book} onClose={() => {}} initialPage={page} />);
@@ -58,17 +58,25 @@ describe("the Book's pages", () => {
 
 describe("the moods page opens", () => {
   it("S108-AC6, S108-AC8: the first opening cheers once; one already open says its day; a failure offers another try", () => {
-    expect(saveLine(saveAfter({ kind: "open", day: "2026-12-23", first: true }))).toEqual({ line: "A new page in your Book.", again: false });
-    expect(saveLine(saveAfter({ kind: "open", day: "2026-12-23", first: false }))).toEqual({ line: "Opened on 2026-12-23.", again: false });
-    expect(saveLine(saveAfter({ kind: "failed" }))).toEqual({ line: "Not saved.", again: true });
+    expect(saveLine(saveAfter({ kind: "open", day: "2026-12-23", first: true }, ready("2026-12-23", null)))).toEqual({ line: "A new page in your Book.", again: false });
+    expect(saveLine(saveAfter({ kind: "open", day: "2026-12-23", first: false }, ready("2026-12-23", null)))).toEqual({ line: "Opened on 2026-12-23.", again: false });
+    expect(saveLine(saveAfter({ kind: "failed" }, ready(null, null)))).toEqual({ line: "Not saved.", again: true });
+    expect(saveAfter({ kind: "failed" }, FAILED_BOOK)).toEqual({ kind: "failed" });
+    expect(saveAfter({ kind: "failed" }, ready("2026-12-23", null)), "seen open meanwhile").toEqual({ kind: "none" });
     expect(text(drawSave({ kind: "failed" }))).toContain("Not saved. Try again");
     for (const kind of ["none", "sending"] as const) expect(saveLine({ kind })).toEqual({ line: null, again: false });
   });
-  it("S108-AC8, S108-AC9: only a read Book opens a page, and an open page keeps its day and is not asked for", () => {
+  it("S108-AC8, S108-AC9: only a read Book shows a page open; an open page keeps its day and is not asked for; a retry may ask while the Book is not read", () => {
     expect(withMoods(ready(null, null), "2026-12-23")).toEqual(ready("2026-12-23", null));
     expect(withMoods(ready("2026-12-23", null), "2027-01-01")).toEqual(ready("2026-12-23", null));
     for (const b of [UNREAD_BOOK, FAILED_BOOK]) expect(withMoods(b, "2026-12-23")).toBe(b);
-    expect([ready(null, null), ready("2026-12-23", null), UNREAD_BOOK, FAILED_BOOK].map(asksForMoods)).toEqual([true, false, false, false]);
+    expect([ready(null, null), ready("2026-12-23", null), UNREAD_BOOK, FAILED_BOOK].map(asksForMoods)).toEqual([true, false, true, true]);
+  });
+  it("S108-AC9: an older read never closes a page the server has just opened", () => {
+    const read = { kind: "ok", days: { moods: null, look_back: null } } as const;
+    expect(bookAfter(read, null)).toEqual(ready(null, null));
+    expect(bookAfter(read, "2026-12-23")).toEqual(ready("2026-12-23", null));
+    expect(bookAfter({ kind: "failed" }, "2026-12-23")).toBe(FAILED_BOOK);
   });
   it("S108-AC6: the way in stands on the moods page, closed or open, and not without a read Book", () => {
     const button = ">Watch his four days</button>";

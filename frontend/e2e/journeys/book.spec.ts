@@ -179,11 +179,12 @@ async function play(page: Page, picks: readonly string[]): Promise<void> {
 }
 
 /** The real town whose server opens the moods page. Writes are kept in `sent`; while `down` is set, a save gets no answer. */
-async function bookTown(page: Page): Promise<{ sent: (string | null)[]; urls: string[]; down: (on: boolean) => Promise<void> }> {
+async function bookTown(page: Page): Promise<{ sent: (string | null)[]; urls: string[]; down: (on: boolean) => Promise<void>; odd: (on: boolean) => void }> {
   const sent: (string | null)[] = [];
   const urls: string[] = [];
   let moods: string | null = null;
-  await realTown(page, () => answer({ moods, look_back: null }));
+  let odd = false;
+  await realTown(page, () => (odd ? { odd } : answer({ moods, look_back: null })));
   page.on("request", (r) => urls.push(`${r.method()} ${r.url()} ${r.postData() ?? ""}`));
   await page.route("**/api/book/moods", (r) => {
     sent.push(r.request().postData());
@@ -197,7 +198,7 @@ async function bookTown(page: Page): Promise<{ sent: (string | null)[]; urls: st
     window.fetch = (input, init) =>
       init?.method === "PUT" && (window as unknown as { __down?: boolean }).__down ? Promise.reject(new TypeError("offline")) : real(input, init);
   });
-  return { sent, urls, down: (on) => page.evaluate((v) => void ((window as unknown as { __down: boolean }).__down = v), on) };
+  return { sent, urls, odd: (on) => void (odd = on), down: (on) => page.evaluate((v) => void ((window as unknown as { __down: boolean }).__down = v), on) };
 }
 
 async function openBook(page: Page): Promise<void> {
@@ -275,14 +276,49 @@ test("S108-AC9: a page that was not saved says so, stays closed, and can be trie
   await expect(page.getByTestId("book-pages")).toContainText(W.moods.how);
   await page.keyboard.press("Escape");
   await expect(book(page)).toHaveCount(0);
-  await openBook(page);
+  // The Book itself cannot be read now: trying again still sends.
+  town.odd(true);
+  await menu(page).click();
+  await item(page).click();
+  await expect(page.getByTestId("book-line")).toHaveText(W.unreadable);
   await expect(note(page)).toHaveText(W.notSaved);
   await town.down(false);
   await book(page).getByRole("button", { name: W.again }).click();
   await expect(note(page)).toHaveText(W.cheer);
   await expect(note(page)).toBeFocused();
+  await page.keyboard.press("Escape");
+  town.odd(false);
+  await openBook(page);
+  await expect(note(page)).toHaveText("");
   await expect(book(page).getByRole("button", { name: W.moods.title })).toBeVisible();
   expect(town.sent).toEqual([null]);
+});
+
+test("S108-AC8, S108-AC9: a save slower than the player: closed, opened again and read, the page is open and the cheer shows once", async ({ page }) => {
+  await bookTown(page);
+  let go = () => {};
+  const held = new Promise<void>((done) => (go = done));
+  await page.route("**/api/book/moods", async (r) => {
+    await held;
+    await r.fulfill({ json: { opened_on: "2026-12-23", opened: true } });
+  });
+  await page.goto("/");
+  await worldReady(page);
+  await page.getByTestId("plain-view-button").click();
+  await openBook(page);
+  await watch(page).click();
+  await play(page, RIGHT);
+  await page.keyboard.press("Escape");
+  await expect(watch(page)).toBeFocused();
+  go(); // it lands while the closed page's button has focus
+  const moods = book(page).getByRole("button", { name: W.moods.title });
+  await expect(moods).toBeFocused();
+  await expect(note(page)).toHaveText(W.cheer);
+  // The server's next read here still says closed, as an older answer would: the page stays open.
+  await page.keyboard.press("Escape");
+  await openBook(page);
+  await expect(moods).toBeVisible();
+  await expect(note(page)).toHaveText("");
 });
 
 test("S108-AC11: beside a tower, K does not knock behind the open Book", { tag: "@slow" }, async ({ page }) => {

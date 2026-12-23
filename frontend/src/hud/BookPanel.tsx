@@ -26,7 +26,7 @@ export function BookPanel({
   save?: PageSave;
   /** Four right first picks in one play, or "Try again" after a save that failed. */
   onClean?: () => void;
-  /** The four days are left: a cheer already shown is not shown again. */
+  /** The owner moves on inside the Book: a cheer already shown is not shown again. */
   onSeen?: () => void;
   onClose: () => void;
   initialPage?: PageKey | null;
@@ -55,6 +55,10 @@ export function BookPanel({
     if (played.current && !playing) box.current?.querySelector<HTMLElement>('[data-watch], [data-page="moods"]')?.focus();
     played.current = playing;
   }, [playing]);
+  // A save that lands late takes the focused button away with the closed page's line.
+  useEffect(() => {
+    if (document.activeElement === document.body) box.current?.querySelector<HTMLElement>('[data-page="moods"]')?.focus();
+  }, [book]);
   const turnBack = useCallback(() => setAt(null), []);
   const finish = useCallback((picks: readonly Answer[]) => void (cleanRun(picks) && onClean()), [onClean]);
 
@@ -62,6 +66,9 @@ export function BookPanel({
   const view = bookView(book);
   const { line, again } = saveLine(save);
   const said = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (line !== null) said.current?.parentElement?.scrollIntoView({ block: "nearest" }); // below the fold on a small phone
+  }, [line]);
   const retry = () => {
     said.current?.focus(); // the button leaves once it is pressed
     onClean();
@@ -79,7 +86,10 @@ export function BookPanel({
     </div>
   );
   const watch = (
-    <button type="button" className="knock-button" data-watch onClick={() => setPlaying(true)}>
+    <button type="button" className="knock-button" data-watch onClick={() => {
+        setPlaying(true);
+        onSeen();
+      }}>
       {yardWords.fourDays.open}
     </button>
   );
@@ -111,7 +121,10 @@ export function BookPanel({
               {view.entries.map((e) => (
                 <li key={e.page}>
                   {e.how === null ? (
-                    <button type="button" className="knock-button" data-page={e.page} onClick={() => setAt(e.page)}>
+                    <button type="button" className="knock-button" data-page={e.page} onClick={() => {
+                      setAt(e.page);
+                      onSeen();
+                    }}>
                       {e.title}
                     </button>
                   ) : (
