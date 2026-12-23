@@ -115,7 +115,7 @@ Thursday matters: without it, only falls look like moods. 7 is clear of the high
 ## Constraints
 
 - Rule 1: no number is computed; the practice file writes each value. AC5's test is the only comparison.
-- Rule 6: no reward, count, timer, streak or stored progress. The Book page "Mr Market's moods" waits for the Book.
+- Rule 6: no reward, count, timer, streak or stored progress. The Book page "Mr Market's moods" is S108's.
 - Rule 9: made-up company and numbers only, marked Practice (S302-AC5 already shows it).
 - No new mesh, draw call or library. At most one panel open (player-experience rule 15).
 
@@ -161,3 +161,4 @@ S107 (Pip's tower card), S105 (answer and mood words), S501 (zones), S402 (sampl
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-15 | First version | AC1 to AC8 added | the spec PR |
+| 2 | 2026-12-22 | The Book of Wisdom (S108) also opens the four days, in the real town. AC1 and AC6 cover the practice town's own ways in, unchanged; what the Book sends is S108-AC6 | none | the S108 spec PR |
