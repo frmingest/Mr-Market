@@ -26,6 +26,12 @@ CASES: dict[str, tuple[str, str, tuple[str, ...], str | None]] = {
     "six_answered_then_twelve": ("2026-12-23", "2027-12-23", ("six",), "twelve"),
     "both_answered": ("2026-12-23", "2029-12-23", ("six", "twelve"), None),
     "twelve_only_answered": ("2026-12-23", "2027-12-23", ("twelve",), None),
+    "twelve_answered_then_the_clock_went_back": (
+        "2026-12-23",
+        "2027-06-23",
+        ("twelve",),
+        None,
+    ),
     # 31 August: February has no 31st, so the last day of February.
     "aug_31_day_before": ("2026-08-31", "2027-02-27", NONE, None),
     "aug_31_day_of": ("2026-08-31", "2027-02-28", NONE, "six"),

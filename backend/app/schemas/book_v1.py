@@ -1,4 +1,4 @@
-"""The Book's answers, shape v1 (S108-T1, plan "API contracts")."""
+"""The Book's answers, shape v1 (S108-T1, plan "API contracts"). Written new; nothing is copied from Aladdin."""
 
 from __future__ import annotations
 

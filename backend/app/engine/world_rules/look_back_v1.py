@@ -26,9 +26,11 @@ def due(written_on: date, today: date, answered: Collection[str]) -> Seal | None
     """The look back due today for a why written on `written_on`, given the seals already answered for that why.
 
     Both seals count from the why's own day. Once the twelve-month day comes the six-month one is over, answered
-    or not. After the twelve-month one is answered nothing is due again.
+    or not. After the twelve-month one is answered nothing is due again, even if the clock goes back.
     """
     for seal, months in SEAL_MONTHS:
+        if seal in answered:
+            return None
         if today >= add_months(written_on, months):
-            return None if seal in answered else seal
+            return seal
     return None

@@ -70,6 +70,7 @@ def put_moods(request: Request, _: str = Depends(require_owner)) -> JSONResponse
             except IntegrityError:  # another device got there first: look again
                 session.rollback()
                 day, opened = open_page(session, "moods", today)
+                session.commit()
         log.info("book: %s", "opened" if opened else "already open")
         body = PageOpenedV1(opened_on=day, opened=opened)
         return _answer(200, body.model_dump(mode="json"))

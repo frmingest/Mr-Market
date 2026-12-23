@@ -32,7 +32,7 @@ def _inspect() -> Inspector:
     return inspect(create_engine(os.environ["DATABASE_URL"]))
 
 
-def test_s108_t1_migration_0007_up_down_up(cfg: Config) -> None:
+def test_s108_ac8_migration_0007_up_down_up(cfg: Config) -> None:
     command.upgrade(cfg, "0007")
     columns = {c["name"]: c["nullable"] for c in _inspect().get_columns("book_pages")}
     assert columns == {"page": False, "opened_on": False}  # no count and no answer
