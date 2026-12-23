@@ -7,7 +7,7 @@
 
 ## In plain words
 
-Five small builds, each on its own. The build writes a squeezed copy beside each game file, and the server sends that
+Five small changes. The build writes a squeezed copy beside each game file, and the server sends that
 copy. The sharpness rule gets a memory. A small timer lets a resting phone skip every second picture. A watcher redraws
 a lost picture. A speed check in the developer view gives you numbers for your phone.
 
@@ -76,7 +76,7 @@ No table, field or endpoint changes. `GET /assets/...` gains two headers (decisi
 
 ## Reviewers this plan needs
 
-`constitution-auditor`; `player-checker` (T3 to T5); `economy-checker` is not needed: no value or price.
+`constitution-auditor`; `player-checker` (T3 to T6); `economy-checker` is not needed: no value or price.
 
 ## Rollback
 

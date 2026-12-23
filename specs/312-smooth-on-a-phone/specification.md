@@ -16,8 +16,8 @@ redraws itself if the phone drops the picture. A 30-second speed check tells you
 
 - **S312-US1.** As the owner on mobile data, I want a small first load, so that a look starts fast.
 - **S312-US2.** As the owner on my phone, I want steady sharpness and a cool phone, so that walking is calm.
-- **S312-US3.** As the owner coming back from another app, I want the yard to be there, never a dead picture.
-- **S312-US4.** As the owner, I want my own phone's numbers, so that the frame-rate budget is judged on facts.
+- **S312-US3.** As the owner coming back from another app, I want the yard there.
+- **S312-US4.** As the owner, I want my phone's own numbers, so that we judge on facts.
 
 ## Words used here
 
@@ -61,7 +61,7 @@ redraws itself if the phone drops the picture. A 30-second speed check tells you
 
 - **Given** any stream of frame times
 - **When** the game judges them
-- **Then** it goes down one level when slow, up one when quick; frames before the first full picture are not judged
+- **Then** it goes down one level when slow, up one when quick; frames before the models are drawn or have failed are not judged
 - **And** a level that was slow twice in a visit is not tried again: a phone slow only when sharp changes at most three times
 - **And** when the lowest level is still slow, and its average is over 90 % of the sharpest level's, softness does not
   help (a power saver at 30 frames a second, a busy processor): it returns to sharp for the rest of the visit
