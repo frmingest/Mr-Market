@@ -48,7 +48,7 @@ S401-T4 (migration `0002`) adds the seven world tables above. No real rows are w
 
 | Flow | To | What | When | Needed |
 |---|---|---|---|---|
-| Price request | Yahoo Finance data via `yfinance` (unlicensed, owner-only, replace before sharing: D-045; see `third-party-register.md`) | ticker symbols and FX pairs; for the ISIN search (S406), ISINs of held companies on Oslo and US markets that have no price symbol yet. Never quantity, cost, account or name; search news unread. The vendor sees the server IP | once per weekday run, from the price job only (S405; the ISIN search from S406-T4) | yes |
+| Price request | Yahoo Finance data via `yfinance` (unlicensed, owner-only, replace before sharing: D-045; see `third-party-register.md`) | ticker symbols and FX pairs; for the ISIN search (S406), ISINs of held companies on Oslo and US markets that have no price symbol yet. Never quantity, cost, account or name; search news unread. The vendor sees the server IP | once per weekday at 18:30 Oslo, with one retry at 19:30 after an outage, from the price job only (S405; the ISIN search from S406-T4). Scheduled by the Railway cron service `mr-market-prices` (`railway.prices.json`), which is given `DATABASE_URL` only; written, not set up in Railway | yes |
 | Page load | host of the frontend (Railway or self-hosted) | visitor IP, browser details | each visit | yes |
 | Fonts | none (self-hosted) | nothing | n/a | n/a |
 | Everything else | none | nothing | n/a | n/a |

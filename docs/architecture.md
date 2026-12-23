@@ -208,11 +208,14 @@ serves as before. Railway's cron runs in UTC.
 | Service | Config file | Starts (UTC) | Command | State |
 |---|---|---|---|---|
 | `mr-market-jobs` | `railway.jobs.json` | `0,30 21 * * *` | `job world-frame` (S403) | Written; not set up in Railway. Steps: `docs/railway-nightly-job.md` |
-| `mr-market-prices` | `railway.prices.json` (not written yet) | `30 16,17,18 * * *` | `job prices-daily` (S405-T5) | Job written; no schedule yet |
+| `mr-market-prices` | `railway.prices.json` | `30 16,17,18 * * *` | `job prices-daily` (S405) | Written; not set up in Railway. Steps: `docs/railway-prices-job.md` |
 
 `world-frame` stores one row in `world_frames` per UTC date (21:00 to 21:59 UTC is Oslo's same date). A second start
 that day stores nothing. It needs `DATABASE_URL` only, calls nothing outside, and writes no `job_runs` row.
-`prices-daily` keeps its one retry in `job_runs` (S405 plan decision 3).
+`prices-daily` runs on the start that falls at 18:30 Oslo and retries at 19:30 only after an outage. The third
+start, and every weekend start, exits 0 with one log line. The job works out Oslo time itself, so summer time needs
+no change. It keeps its one retry in `job_runs` (S405 plan decision 3). It needs `DATABASE_URL` only and sends
+ticker symbols and FX pairs to Yahoo.
 
 The `run-due` runner (every 15 minutes, with `job_runs` and an advisory lock) is not built. The other jobs are
 targets:
@@ -232,7 +235,7 @@ targets:
 | Service | Image | Start |
 |---|---|---|
 | app (game and api) | root `Dockerfile` (Node builds the game, Python runs it); `railway.json`, health `/ready` | `docker/backend-entrypoint.sh`: `alembic upgrade head`, then uvicorn |
-| jobs (written, not set up in Railway yet) | root `Dockerfile` (same image); `railway.jobs.json`, cron, no health check | `docker/backend-entrypoint.sh job <name>`: `python -m app.jobs <name>` (never migrates) |
+| jobs (written, not set up in Railway yet) | root `Dockerfile` (same image); `railway.jobs.json` and `railway.prices.json`, one service each, cron, no health check | `docker/backend-entrypoint.sh job <name>`: `python -m app.jobs <name>` (never migrates) |
 | Postgres 16 | Railway | Same region as api and jobs |
 
 A merge to `main` deploys. Railway service settings live in the repo as config files (format not checked).
