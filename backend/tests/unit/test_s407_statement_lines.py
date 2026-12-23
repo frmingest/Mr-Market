@@ -86,7 +86,7 @@ def test_s407_ac3_no_balance_sheet_no_class():
     assert st(TOP[0]).bank_or_insurer is None
 
 
-def test_s407_t2_wear_and_impairment():
+def test_s407_ac6_wear_and_impairment():
     line = "depreciation_and_impairment"
     both = "DepreciationAmortisationAndImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss"
     loss = "ImpairmentLossReversalOfImpairmentLossRecognisedInProfitOrLoss"
@@ -117,7 +117,7 @@ def test_s407_t2_wear_and_impairment():
     assert one(line) == (None, None)
 
 
-def test_s407_t2_interest():
+def test_s407_ac6_interest():
     assert one(
         "interest_expense",
         flow("InterestExpense", "10"),
@@ -136,7 +136,7 @@ def test_s407_t2_interest():
     assert one("interest_paid", paid[0]) == (6, "tag")
 
 
-def test_s407_t2_profit_and_equity_of_ordinary_holders():
+def test_s407_ac6_profit_and_equity_of_ordinary_holders():
     ordinary = "ProfitLossAttributableToOrdinaryEquityHoldersOfParentEntity"
     owners, others = (
         "ProfitLossAttributableToOwnersOfParent",
@@ -176,7 +176,7 @@ def test_s407_t2_profit_and_equity_of_ordinary_holders():
     assert one("total_equity", mine, bs("Equity", "600")) == (600, "tag")
 
 
-def test_s407_t2_shares_and_earnings_per_share():
+def test_s407_ac6_shares_and_earnings_per_share():
     body = [
         *TOP,
         bs(
@@ -193,7 +193,7 @@ def test_s407_t2_shares_and_earnings_per_share():
     assert (issued.value, issued.how) == (10_000_000, "stand-in")
 
 
-def test_s407_t2_plain_lines_and_their_rounding():
+def test_s407_ac6_plain_lines_and_their_rounding():
     statement = st(
         *SHEET,
         bs("CashAndCashEquivalents", "50"),
@@ -208,7 +208,7 @@ def test_s407_t2_plain_lines_and_their_rounding():
     assert statement.currency == "NOK"
 
 
-def test_s407_t2_another_years_line_is_never_borrowed():
+def test_s407_ac6_another_years_line_is_never_borrowed():
     body = [
         *TOP,
         flow("ProfitLoss", "48", ctx="y24"),
@@ -237,7 +237,7 @@ def test_s407_ac3_unclear_hints():
     assert st(*SHEET, *twice).bank_or_insurer is None
 
 
-def test_s407_t2_a_printed_zero_hybrid_changes_nothing():
+def test_s407_ac6_a_printed_zero_hybrid_changes_nothing():
     body = [
         flow("ProfitLossAttributableToOwnersOfParent", "47"),
         bs("OtherEquityInterest", "0"),
@@ -297,7 +297,7 @@ def spent(*section: str) -> tuple[Decimal | None, str | None]:
     return one("capital_spending", FLOWS[0], *section, FLOWS[1], FLOWS[2])
 
 
-def test_s407_t2_capital_spending():
+def test_s407_ac6_capital_spending():
     assert spent(flow(COMBINED, "40"), flow(PLANT, "30"), flow(SOFT, "10")) == (
         40,
         "tag",
@@ -333,7 +333,7 @@ def test_s407_t2_capital_spending():
         "InvestmentsInSharedInfrastructure", "Investeringer",
     ],
 )  # fmt: skip
-def test_s407_t2_an_own_line_that_may_be_spending_makes_it_unknown(name):
+def test_s407_ac6_an_own_line_that_may_be_spending_makes_it_unknown(name):
     assert spent(flow(PLANT, "30"), flow(f"pip:{name}", "300")) == (None, None)
     late = [
         FLOWS[0],
@@ -353,7 +353,7 @@ def test_s407_t2_an_own_line_that_may_be_spending_makes_it_unknown(name):
         "InterestReceived",
     ],
 )
-def test_s407_t2_other_own_investing_lines_leave_spending_alone(name):
+def test_s407_ac6_other_own_investing_lines_leave_spending_alone(name):
     assert spent(flow(PLANT, "30"), flow(f"pip:{name}", "300")) == (30, "tag")
 
 
@@ -361,7 +361,7 @@ def test_s407_ac3_other_words_for_customers():
     assert st(*SHEET, bs("pip:DepositsFromClients", "700")).bank_or_insurer is None
 
 
-def test_s407_t2_an_own_spending_line_with_two_values_is_not_absent():
+def test_s407_ac6_an_own_spending_line_with_two_values_is_not_absent():
     name = "pip:InvestmentsInRigsClassifiedAsInvestingActivities"
     assert spent(flow(PLANT, "30"), flow(name, "300"), flow(name, "310")) == (
         None,
@@ -369,12 +369,12 @@ def test_s407_t2_an_own_spending_line_with_two_values_is_not_absent():
     )
 
 
-def test_s407_t2_decommissioning_is_no_spending():
+def test_s407_ac6_decommissioning_is_no_spending():
     name = "pip:PaymentsForAbandonmentOfFieldsClassifiedAsInvestingActivities"
     assert spent(flow(PLANT, "30"), flow(name, "4")) == (30, "tag")
 
 
-def test_s407_t2_an_own_interest_payment_beside_the_ifrs_one():
+def test_s407_ac6_an_own_interest_payment_beside_the_ifrs_one():
     paid = flow("InterestPaidClassifiedAsOperatingActivities", "6")
     assert one("interest_paid", paid, flow("pip:InterestPaidOnLeases", "4")) == (
         None,
@@ -386,14 +386,14 @@ def test_s407_t2_an_own_interest_payment_beside_the_ifrs_one():
     )
 
 
-def test_s407_t2_spending_first_printed_on_another_page_is_unknown():
+def test_s407_ac6_spending_first_printed_on_another_page_is_unknown():
     highlights = [FLOWS[0], FLOWS[1]]
     own = flow("pip:InvestmentsInNewbuildings", "70")
     body = [*highlights, flow(PLANT, "30"), own, FLOWS[2]]
     assert one("capital_spending", *body) == (None, None)
 
 
-def test_s407_t2_interest_paid_cannot_pass_for_an_unclear_expense():
+def test_s407_ac6_interest_paid_cannot_pass_for_an_unclear_expense():
     paid = flow("InterestPaidClassifiedAsOperatingActivities", "6")
     twice = [flow("InterestExpense", "40"), flow("InterestExpense", "10")]
     assert one("interest_paid", paid, *twice) == (None, None)
