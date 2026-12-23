@@ -8,7 +8,7 @@ One task is one branch and one PR against `main`. Each starts with its failing t
 A box is ticked in the task's own PR. No task edits `ci.yml`. Only T2 edits `.claude/`: one sentence
 in 3D rule 7.
 
-- [ ] S312-T1 Files travel small (S312-AC1, S312-AC2) · after: none · 3 h · engine-builder
+- [x] S312-T1 Files travel small (S312-AC1, S312-AC2) · after: none · 3 h · engine-builder
   - `precompress.ts` and its test, `vite.config.ts`; `web/encoding.py`, `web/pages.py` and their tests; the phone load e2e (decisions 1, 2).
 - [ ] S312-T2 Sharpness settles (S312-AC3, S312-AC4) · after: none · 3 h · world-builder
   - `quality.ts`, `PerfProbe.tsx`, `hookBridge.ts`, `WorldPage.tsx`; S301 rev 3 (`specs/301-scene-shell/specification.md`) retires S301-AC3, and

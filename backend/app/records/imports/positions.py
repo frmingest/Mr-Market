@@ -2,6 +2,7 @@
 
 One account "Broker". A row matches a company by ISIN when both have one, else by upper-case ticker;
 otherwise a company is inserted. Unknown stays NULL: instrument type, price symbol, cash and its currency.
+Without a ticker a stored price symbol is kept while the market is the same, and cleared when it changes.
 A new upload is a new snapshot; the previous snapshots keep `taken_at` and `file_hash` only.
 The caller (the route, S404-T5) owns the transaction: this function flushes, never commits, so a failure
 rolls the old snapshot back whole.
@@ -17,7 +18,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.engine.instrument_types import INSTRUMENT_TYPES
-from app.facts.market.yahoo_symbol import price_symbol
+from app.facts.market.yahoo_symbol import market, price_symbol
 from app.models.world_facts import Account, Company, Position, PositionSnapshot
 from app.records.imports.company_name import clean_name
 
@@ -94,9 +95,11 @@ def _company(session: Session, row: HeldRow) -> Company:
         company.currency = row.currency
         company.isin = isin or company.isin
         if exchange:
-            company.exchange = exchange
             if given:
                 company.price_symbol = symbol
+            elif market(exchange) != market(company.exchange):
+                company.price_symbol = None  # a found symbol was for the old market
+            company.exchange = exchange
         if kind:
             company.instrument_type = kind
     session.flush()
