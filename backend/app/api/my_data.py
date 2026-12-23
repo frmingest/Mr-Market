@@ -20,6 +20,7 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
+from starlette.requests import ClientDisconnect
 from starlette.responses import JSONResponse, Response
 
 from app.auth.gate import NO_STORE, require_owner
@@ -140,7 +141,10 @@ def build_router(
         refused = await run_in_threadpool(not_empty)
         if refused is not None:
             return refused
-        data = await read_capped(request, MAX_BYTES)
+        try:
+            data = await read_capped(request, MAX_BYTES)
+        except ClientDisconnect:  # nobody is left to read this answer; it frees the try
+            return _refuse("bring back", 400, "cut_off")
         if data is None:
             return _refuse("bring back", 413, "too_big")
         return await run_in_threadpool(bring_back, data)

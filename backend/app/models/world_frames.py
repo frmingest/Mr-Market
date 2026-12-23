@@ -3,7 +3,8 @@
 The row holds the frame day (unique: once a night is a database fact), the shape and rule
 versions, when it was built, and the entries as one JSON payload (`sa.JSON`: SQLite in tests,
 Postgres live). No price, amount, name or ticker (S403-AC2). Rows are inserted, never updated; only
-the owner's full delete and bring back (S905) remove any (S403-AC15); no pruning until a thinning spec (plan decision 8).
+the owner's full delete and bring back (S905) remove any (S403-AC15); no pruning until a thinning
+spec (plan decision 8).
 """
 
 from __future__ import annotations

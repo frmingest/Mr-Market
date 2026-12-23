@@ -43,7 +43,7 @@ No table or field changes; no migration. T1 rewrites `docs/compliance/data-map.m
 |---|---|---|---|---|
 | `GET /api/my-data` | none | 200, the copy; `Content-Disposition: attachment` with the name | 404 in sample mode, no table read; 429 `too_many`; 500 `failed` | owner |
 | `DELETE /api/my-data` | query `confirm=true` | 200 `{outcome: "deleted"}` | 409 `confirm_needed`; 429; 500 `failed` | owner |
-| `POST /api/my-data` | raw bytes, `application/octet-stream`; query `confirm=true` | 200 `{outcome: "restored", made_at}` | 409 `not_empty`, `confirm_needed`; 413 `too_big`; 415 `not_a_file`; 422 `empty`, `not_a_copy`, `broken_copy`; 429; 500 `failed` | owner |
+| `POST /api/my-data` | raw bytes, `application/octet-stream`; query `confirm=true` | 200 `{outcome: "restored", made_at}` | 400 `cut_off`; 409 `not_empty`, `confirm_needed`; 413 `too_big`; 415 `not_a_file`; 422 `empty`, `not_a_copy`, `broken_copy`; 429; 500 `failed` | owner |
 
 `Cache-Control: no-store`. S402's guard answers sample-mode writes with 403. The route walk covers all three; like S404's upload they stay out of `contract/openapi.json`. Limit, then `not_empty`, are judged before the body is read.
 
