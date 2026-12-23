@@ -36,7 +36,7 @@ describe("testHook", () => {
     const h = buildHook(src());
     expect(Object.isFrozen(h)).toBe(true);
     expect(Object.keys(h).sort()).toEqual(["activeLoops", "card", "cart", "height", "knocked", "models", "place", "position", "ready", "stats", "towerCount", "view", "whyMarks"]);
-    for (const k of ["ready", "place", "stats", "position", "activeLoops", "towerCount", "models", "cart", "card", "view", "knocked", "height"]) {
+    for (const k of ["ready", "place", "stats", "position", "activeLoops", "towerCount", "models", "cart", "card", "view", "knocked", "height", "whyMarks"]) {
       expect(() => {
         (h as unknown as Record<string, unknown>)[k] = 1;
       }).toThrow();
@@ -65,6 +65,11 @@ describe("testHook", () => {
   it("S301-AC8: a bad position from the source is refused, not passed on as numbers", () => {
     const h = buildHook(src({ position: () => ({ x: NaN, z: 0 }) }));
     expect(h.position()).toBeNull();
+  });
+  it("S104-AC6: whyMarks gives two counts; a missing source or a bad count is unknown (null), never a passing 0", () => {
+    expect(buildHook(src({ whyMarks: () => ({ poles: 30, flags: 2 }) })).whyMarks()).toEqual({ poles: 30, flags: 2 });
+    expect(buildHook(src()).whyMarks()).toBeNull();
+    expect(buildHook(src({ whyMarks: () => ({ poles: NaN, flags: 0 }) })).whyMarks()).toBeNull();
   });
   it("S311-AC2: height is the source's metres; a bad or missing one is unknown (null), never a passing 0", () => {
     expect(buildHook(src()).height()).toBe(0.5);

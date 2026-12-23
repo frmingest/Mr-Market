@@ -180,18 +180,24 @@ test("S104-AC6: a pole and a flag on every tower stay under the caps, desktop", 
   expect(await marks(page)).toEqual({ poles: 30, flags: 30 });
 });
 
-test("S104-AC6: the practice town has no poles, and whys that fail draw none", async ({ page }) => {
-  await page.goto("/");
-  await worldReady(page);
-  await expect.poll(() => towerCount(page)).toBe(30);
+test("S104-AC6: the poles and the flags are two draws; the practice town, and whys that fail, draw none", async ({ page }) => {
+  const drawn = async () => {
+    await page.goto("/");
+    await worldReady(page);
+    await expect.poll(() => towerCount(page)).toBe(30);
+    await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");
+    return (await settledStats(page)).draws;
+  };
+  const practice = await drawn();
   expect(await marks(page)).toBeNull();
+
   await flagEveryTower(page);
+  expect(await drawn(), "one draw for the poles, one for the flags").toBe(practice + 2);
+
   await page.route("**/api/whys", (r) => r.fulfill({ json: {} }));
   const read = page.waitForResponse("**/api/whys");
-  await page.goto("/");
-  await worldReady(page);
+  expect(await drawn(), "whys that fail").toBe(practice);
   await read;
-  await expect.poll(() => towerCount(page)).toBe(30);
   expect(await marks(page)).toBeNull();
 });
 
