@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 from collections.abc import Iterator
 from pathlib import Path
@@ -65,3 +66,10 @@ def test_s405_ac1_migration_0005_up_down_up(cfg: Config) -> None:
     assert "fetched_at" not in {c["name"] for c in i.get_columns("price_points")}
     command.upgrade(cfg, "head")
     assert "fx_rates" in insp().get_table_names()
+
+
+def test_s405_ac4_migration_leaves_app_loggers_on(cfg: Config) -> None:
+    """Alembic's logging config must not silence the job's outcome line."""
+    log = logging.getLogger("app.jobs.prices_daily")
+    command.upgrade(cfg, "head")
+    assert log.disabled is False
