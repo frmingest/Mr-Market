@@ -173,4 +173,4 @@ Each night the game saves one snapshot of every tower: his mood, the wall, and t
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-11 | First version | Added AC1 to AC14 | the spec PR |
-| 2 | 2026-12-23 | The owner may delete everything or bring a copy back (S905) | AC4 retired; added AC15 | the S905-T3 PR |
+| 2 | 2026-12-23 | The owner may delete everything or bring a copy back (S905); wording trimmed | AC4 retired; added AC15 | the S905-T3 PR |
