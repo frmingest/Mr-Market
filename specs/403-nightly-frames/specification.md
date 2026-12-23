@@ -21,7 +21,7 @@ Each night the game saves one snapshot of every tower: his mood, the wall, and t
 ## Words used here
 
 - A **frame** is one night's snapshot: the day, the rule versions, and one entry per tower.
-- A tower's **entry** holds six facts: mood, wall, statement date (the as-of of the statement the wall read), returns record (S505's tier), thesis flag (S104) and analysis date (a later analysis spec). Each is known (value, source, as-of, no reason) or fog (a reason), as in S401-AC7.
+- A tower's **entry** holds six facts: mood, wall, statement date, returns record (S505's tier), thesis flag (S104) and analysis date (a later analysis spec). Each is known (value, source, as-of, no reason) or fog (a reason), as in S401-AC7.
 - The **frame day** is the UTC date when the job runs. It runs between 21:00 and 21:59 UTC, when that is also Oslo's date.
 
 ## Acceptance criteria
@@ -44,15 +44,17 @@ Each night the game saves one snapshot of every tower: his mood, the wall, and t
 
 - **Given** a frame built today
 - **When** its returns record, thesis flag and analysis date are read
-- **Then** each is fog with the reason "Not measured yet", until the spec that measures it (S505, S104, a later analysis spec) changes that. The statement date's value is the wall's as-of; a wall that is unsurveyed, not applicable or has no as-of gives a fog statement date
+- **Then** each is fog with the reason "Not measured yet", until its spec changes that. The statement date's value is the wall's as-of; a wall that is unsurveyed, not applicable or has no as-of gives a fog statement date
 - Test level: unit
 
-### S403-AC4 (US1, US2): once a night, never changed
+### S403-AC4 (US1): retired in rev 2, replaced by AC15
+
+### S403-AC15 (US1, US2): once a night, never changed
 
 - **Given** a frame stored for day D
 - **When** the job runs again on D
-- **Then** it stores nothing and the stored frame is unchanged, byte for byte. No code updates or deletes a frame
-- Test level: integration; static check (no update or delete on the frame table)
+- **Then** it stores nothing and the stored frame is unchanged, byte for byte. No code updates a frame, and only S905's delete and bring back remove any
+- Test level: integration; static check (no update or delete elsewhere)
 
 ### S403-AC5 (US2): a missed night stays a gap
 
@@ -138,7 +140,7 @@ Each night the game saves one snapshot of every tower: his mood, the wall, and t
 
 - Rules 1, 2, 8: the frame is a pure projection of S401's world answer; no second rule path.
 - Rule 3: the `frame_v1` shape is frozen before its first frame is stored; a change is `frame_v2`.
-- Until S505 and S104 measure their facts, S105 can see changes only in mood, wall and statement date; S105's plan decides how fog in both frames reads.
+- Until S505 and S104 measure their facts, S105 can see changes only in mood, wall and statement date.
 - Rule 9: frames of real holdings live only in the database; tests use the sample town.
 - Rule 7: the job runs from the same image as a scheduled service; no new library or vendor.
 
@@ -161,13 +163,14 @@ Each night the game saves one snapshot of every tower: his mood, the wall, and t
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-11 | When is "night"? | 21:00 UTC, retried 21:30; day is the UTC date | recommended, Claude; Faiz to confirm in spec PR | AC11 |
-| 2 | 2026-12-11 | Store the price too? | No: business facts and mood only | recommended, Claude; Faiz to confirm in spec PR | AC2 |
-| 3 | 2026-12-11 | How long are frames kept? | All of them for now; thinning is a later spec | recommended, Claude; Faiz to confirm in spec PR | out of scope |
-| 4 | 2026-12-11 | Store unmeasured facts now as fog? | Yes: the shape stays fixed | recommended, Claude; Faiz to confirm in spec PR | AC3 |
+| 1 | 2026-12-11 | When is "night"? | 21:00 UTC, retried 21:30; day is the UTC date | Faiz (PR #206) | AC11 |
+| 2 | 2026-12-11 | Store the price too? | No: business facts and mood only | Faiz (PR #206) | AC2 |
+| 3 | 2026-12-11 | How long are frames kept? | All of them for now; thinning is a later spec | Faiz (PR #206) | out of scope |
+| 4 | 2026-12-11 | Store unmeasured facts now as fog? | Yes: the shape stays fixed | Faiz (PR #206) | AC3 |
 
 ## Revisions
 
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-11 | First version | Added AC1 to AC14 | the spec PR |
+| 2 | 2026-12-23 | The owner may delete everything or bring a copy back (S905); wording trimmed | AC4 retired; added AC15 | the S905-T3 PR |

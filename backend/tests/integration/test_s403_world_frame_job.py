@@ -239,7 +239,7 @@ def test_s403_ac12_an_unknown_job_name_exits_2(
     assert main([]) == 2
 
 
-def test_s403_ac4_the_job_and_a_second_store_agree_on_once_a_night(
+def test_s403_ac15_the_job_and_a_second_store_agree_on_once_a_night(
     factory: sessionmaker[Session], town: SampleTown
 ) -> None:
     world_frame.run(factory, NIGHT, REAL)
