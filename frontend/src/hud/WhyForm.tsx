@@ -56,10 +56,7 @@ export function WhyForm({
   };
 
   return (
-    <dialog ref={box} className="four-days why-form" role="dialog" tabIndex={-1} aria-labelledby="why-form-title" data-testid="why-form" onCancel={(e) => {
-        e.preventDefault(); // the phone's back gesture: the page closes the form, as Esc does
-        onClose();
-      }}>
+    <dialog ref={box} className="four-days why-form" role="dialog" tabIndex={-1} aria-labelledby="why-form-title" data-testid="why-form">
       <h2 id="why-form-title" ref={heading} tabIndex={-1}>
         {W.open}: {name}
       </h2>

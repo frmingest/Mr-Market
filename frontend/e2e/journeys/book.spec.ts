@@ -3,7 +3,8 @@ import { FAKE_API } from "../../playwright.auth";
 import { bookWords as W } from "../../src/data/words/book";
 import { yardWords } from "../../src/places/practice-yard/words";
 import { expect, figureAt, test, worldReady } from "../support/fixtures";
-import { sampleAnswer } from "../support/walk";
+import { yardPlan } from "../../src/places/practice-yard/plan";
+import { sampleAnswer, sampleLayout, walkTo } from "../support/walk";
 
 /**
  * S108-AC5, AC9 and AC11, the Book's half (S108-T3). The demo stack serves the sample town, so the real town and its
@@ -142,6 +143,22 @@ test("S108-AC11: a named dialog: focus on its heading, Tab stays in, no key acts
   await expect(menu(page)).toHaveAttribute("aria-expanded", "false");
 });
 
+test("S108-AC11: beside a tower, K does not knock behind the open Book", { tag: "@slow" }, async ({ page }) => {
+  await realTown(page, () => answer(OPEN));
+  await page.goto("/");
+  await worldReady(page);
+  await walkTo(page, yardPlan.spawn.x, Math.max(...sampleLayout().map((t) => t.z)) + 1.9);
+  await expect(page.getByRole("button", { name: /^Knock on/ })).toBeVisible();
+  await menu(page).click();
+  await item(page).click();
+  await page.keyboard.press("k");
+  await page.keyboard.press("Escape");
+  await expect(book(page)).toHaveCount(0);
+  await expect(page.getByTestId("tower-card")).toHaveCount(0);
+  await page.keyboard.press("k"); // the same key knocks once the Book is closed
+  await expect(page.getByTestId("tower-card")).toBeVisible();
+});
+
 for (const [width, height] of [[390, 844], [360, 640]] as const) {
   test.describe(`on a ${width} x ${height} touch screen`, () => {
     test.use({ viewport: { width, height }, hasTouch: true, isMobile: true });
@@ -170,6 +187,16 @@ for (const [width, height] of [[390, 844], [360, 640]] as const) {
       await book(page).getByRole("button", { name: W.moods.title }).tap();
       await expect(page.getByTestId("book-page")).toBeVisible();
       await fits();
+    });
+
+    test(`S108-AC5: the Menu covers no heading in the Plain view, ${width} x ${height}`, async ({ page }) => {
+      await realTown(page, () => answer(CLOSED));
+      await page.goto("/");
+      await worldReady(page);
+      await page.getByTestId("plain-view-button").tap();
+      const m = (await menu(page).boundingBox())!;
+      const h = (await page.getByRole("heading", { name: yardWords.name }).boundingBox())!;
+      expect(h.y).toBeGreaterThanOrEqual(m.y + m.height);
     });
   });
 }

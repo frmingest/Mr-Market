@@ -7,6 +7,6 @@ export const bookWords = {
   opened: "Opened on {day}.",
   back: "Back",
   /** Each page: its title, and how it opens while it is closed. The moods lesson is S102's own three lines. */
-  moods: { title: "Mr Market's moods", how: "Get all four days right in one play." },
-  lookBack: { title: "Look back", how: "Answer your first look back.", lesson: "Judge your reasons by the business, not the price." },
+  moods: { title: "Mr Market's moods", how: "Opens when you get all four days right in one play." },
+  lookBack: { title: "Look back", how: "Opens with your first look back.", lesson: "Judge your reasons by the business, not the price." },
 } as const;

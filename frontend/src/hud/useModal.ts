@@ -21,7 +21,17 @@ export function useModal(box: RefObject<HTMLDialogElement>, heading: RefObject<H
       e.preventDefault();
       if (!e.isComposing) onClose();
     };
+    // The phone's back gesture: whoever opened it closes it, as Esc does.
+    const cancel = (e: Event) => {
+      e.preventDefault();
+      onClose();
+    };
+    const dialog = box.current;
     window.addEventListener("keydown", down, true);
-    return () => window.removeEventListener("keydown", down, true);
-  }, [onClose]);
+    dialog?.addEventListener("cancel", cancel);
+    return () => {
+      window.removeEventListener("keydown", down, true);
+      dialog?.removeEventListener("cancel", cancel);
+    };
+  }, [box, onClose]);
 }

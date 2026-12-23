@@ -218,7 +218,7 @@ data/words/book.ts unreadable: The Book could not be read.
 data/words/book.ts opened: Opened on {day}.
 data/words/book.ts back: Back
 data/words/book.ts moods.title: Mr Market's moods
-data/words/book.ts moods.how: Get all four days right in one play.
+data/words/book.ts moods.how: Opens when you get all four days right in one play.
 data/words/book.ts lookBack.title: Look back
-data/words/book.ts lookBack.how: Answer your first look back.
+data/words/book.ts lookBack.how: Opens with your first look back.
 data/words/book.ts lookBack.lesson: Judge your reasons by the business, not the price.

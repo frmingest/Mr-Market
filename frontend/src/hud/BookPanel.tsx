@@ -25,10 +25,7 @@ export function BookPanel({ book, onClose, initialPage = null }: { book: BookLoa
   const page = at === null ? null : pageView(book, at);
   const view = bookView(book);
   return (
-    <dialog ref={box} className="four-days why-form book-panel" role="dialog" tabIndex={-1} aria-labelledby="book-title" data-testid="book" onCancel={(e) => {
-        e.preventDefault(); // the phone's back gesture closes it, as Esc does
-        onClose();
-      }}>
+    <dialog ref={box} className="four-days why-form book-panel" role="dialog" tabIndex={-1} aria-labelledby="book-title" data-testid="book">
       <h2 id="book-title" ref={heading} tabIndex={-1}>
         {page === null ? W.title : page.title}
       </h2>

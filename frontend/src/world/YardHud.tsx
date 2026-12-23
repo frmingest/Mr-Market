@@ -33,7 +33,7 @@ interface YardHudProps {
   onCloseFourDays: () => void;
   /** The why form is open over the card. */
   formOpen: boolean;
-  /** The why form or the Book is open over the yard: the phone's stick steps aside. */
+  /** The why form or the Book is open over the yard: K rests and the phone's stick steps aside. */
   modal: boolean;
 }
 
@@ -43,7 +43,7 @@ export function YardHud({ placed, where, slate, whatChanged, onCardState, nearNa
       <TowerReason placed={placed} where={where} />
       <CartSlate slate={slate} />
       <WhatChangedCard words={whatChanged.words} onPick={whatChanged.pick} onClose={whatChanged.close} onState={onCardState} />
-      <KnockPlate name={nearName} phone={phone} cardOpen={card !== null} onKnock={onKnock} />
+      <KnockPlate name={nearName} phone={phone} cardOpen={card !== null} onKnock={onKnock} keysOff={modal} />
       <TowerCard card={card} onClose={onCloseCard} extra={cardExtra} why={cardWhy} onWhy={onWhy} covered={fourDays || formOpen} />
       {fourDays ? <FourDaysPanel onClose={onCloseFourDays} /> : null}
       {phone && card === null && !fourDays && !modal ? <TouchStick wish={shared.stick} /> : null}
