@@ -1,6 +1,6 @@
 """S405-T3: the `prices-daily` job on throw-away SQLite with a fake source. No network, made-up names only.
 
-Criteria: S405-AC1, AC2, AC9, AC12 (job half). Outage, retry and counting: test_s405_prices_job_failures.py.
+Criteria: S405-AC18, AC2, AC9, AC12 (job half). Outage, retry and counting: test_s405_prices_job_failures.py.
 """
 
 from __future__ import annotations
@@ -46,10 +46,10 @@ BACKEND = Path(__file__).resolve().parents[2]
 __all__ = ["factory", "no_outside_call"]  # fixtures used by name
 
 
-# S405-AC1, AC12 ---------------------------------------------------------------------------
+# S405-AC18, AC12 ---------------------------------------------------------------------------
 
 
-def test_s405_ac1_job_stores_prices_and_rate_and_a_rerun_adds_nothing(
+def test_s405_ac18_job_stores_prices_and_rate_and_a_rerun_adds_nothing(
     factory: sessionmaker[Session],
 ) -> None:
     hold(factory, PIP, DEMO3)
@@ -79,7 +79,7 @@ def test_s405_ac1_job_stores_prices_and_rate_and_a_rerun_adds_nothing(
     assert runs(factory)[-1][2]["already_stored"] == 2
 
 
-def test_s405_ac1_only_held_companies_are_priced(
+def test_s405_ac18_only_held_companies_are_priced(
     factory: sessionmaker[Session],
 ) -> None:
     hold(factory, DEMO2)
@@ -90,7 +90,7 @@ def test_s405_ac1_only_held_companies_are_priced(
     assert count(factory, FxRate) == 0
 
 
-def test_s405_ac1_nothing_held_calls_nothing(factory: sessionmaker[Session]) -> None:
+def test_s405_ac18_nothing_held_calls_nothing(factory: sessionmaker[Session]) -> None:
     source = good()
     assert run(factory, source) == 0
     assert source.calls == []
@@ -208,7 +208,7 @@ def test_s405_ac17_upload_and_read_succeed_with_calls_refused(
 # The command line -------------------------------------------------------------------------
 
 
-def test_s405_ac1_the_command_line_starts_prices_daily(
+def test_s405_ac18_the_command_line_starts_prices_daily(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     seen: list[tuple[object, ...]] = []
