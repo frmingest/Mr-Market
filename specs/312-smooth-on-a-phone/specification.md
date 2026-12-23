@@ -14,9 +14,9 @@ redraws itself if the phone drops the picture. A 30-second speed check tells you
 
 ## User stories
 
-- **S312-US1.** As the owner on mobile data, I want a small first load, so that a look at my towers starts fast.
-- **S312-US2.** As the owner on my phone, I want steady sharpness and a cool phone, so that walking feels calm.
-- **S312-US3.** As the owner coming back from another app, I want the yard to be there, so that I am never stuck on a dead picture.
+- **S312-US1.** As the owner on mobile data, I want a small first load, so that a look starts fast.
+- **S312-US2.** As the owner on my phone, I want steady sharpness and a cool phone, so that walking is calm.
+- **S312-US3.** As the owner coming back from another app, I want the yard to be there, never a dead picture.
 - **S312-US4.** As the owner, I want my own phone's numbers, so that the frame-rate budget is judged on facts.
 
 ## Words used here
@@ -25,9 +25,9 @@ redraws itself if the phone drops the picture. A 30-second speed check tells you
 |---|---|
 | Level | One quality step of a tier (sharp first, then softer). The phone has two levels, desktop three |
 | Slow | A 3-second average over 33 ms a frame. **Quick**: a 10-second average under 25 ms |
-| Visit | From opening the page to closing or reloading it. The Plain view does not end a visit |
+| Visit | From opening the page to closing or reloading it |
 | Resting | On the phone tier: no walking, jumping or view change for 2 seconds |
-| Lost picture | The browser takes the 3D drawing surface away, often while another app is in front |
+| Lost picture | The browser drops the 3D drawing, often while another app is in front |
 
 ## Acceptance criteria
 
@@ -46,7 +46,7 @@ redraws itself if the phone drops the picture. A 30-second speed check tells you
 
 - **Given** the signed-in demo stack and an empty cache, phone tier
 - **When** the yard has drawn all its models
-- **Then** everything fetched adds up to 1.25 MB or less (2.83 MB measured headless before this spec)
+- **Then** the bytes received for all requests, page and answers included, total 1,250,000 or less (2,829,507 headless before)
 - Test level: e2e (phone)
 
 ### S312-AC3 (US2): two tiers, unchanged
@@ -61,9 +61,9 @@ redraws itself if the phone drops the picture. A 30-second speed check tells you
 
 - **Given** any stream of frame times
 - **When** the game judges them
-- **Then** it goes down one level when slow, and up one level when quick
+- **Then** it goes down one level when slow, up one when quick; frames before the first full picture are not judged
 - **And** a level that was slow twice in a visit is not tried again: a phone slow only when sharp changes at most three times
-- **And** when the lowest level is still slow and not at least 10 % faster than the sharpest was, softness does not
+- **And** when the lowest level is still slow, and its average is over 90 % of the sharpest level's, softness does not
   help (a power saver at 30 frames a second, a busy processor): it returns to sharp for the rest of the visit
 - **And** opening the Plain view and coming back keeps the level and what was learned
 - Test level: unit
@@ -75,7 +75,7 @@ redraws itself if the phone drops the picture. A 30-second speed check tells you
 - **Then** the yard draws at most about 30 times a second; the first touch, key or view change brings the full rate
   back by the next drawn frame
 - **And** a 120 Hz phone screen draws about 60 times a second, never 120
-- **And** resting frames are never judged as slow or quick
+- **And** resting frames, and frames while the picture is lost, are never judged
 - **And** desktop drawing is unchanged
 - Test level: unit, e2e (phone)
 
@@ -87,14 +87,16 @@ redraws itself if the phone drops the picture. A 30-second speed check tells you
 - **And** if the browser gives it back within 3 seconds of visible time, the yard goes on and the line goes away
 - **And** if not, the yard is drawn afresh with the hero, the view and any open card as they were
 - **And** time while the page is hidden does not count
-- **And** after two fresh drawings in one visit, a further loss that is not given back opens the Plain view
+- **And** after two fresh drawings in one visit, a further loss that is not given back opens the Plain view for the
+  rest of the visit
 - Test level: unit, e2e
 
 ### S312-AC7 (US4): the speed check
 
 - **Given** the developer view is open (P, or `?debug` on a phone)
 - **When** the player presses "Speed check"
-- **Then** for 30 seconds the hero walks a fixed route and the view turns a full circle, from the start spot
+- **Then** the hero and view go to the start, and for 30 seconds the hero walks one fixed path on the ground while the
+  view turns a full circle
 - **And** then a plain list shows: average frames a second, the slowest-5 % frame time, the longest frame, level
   changes, sharpness at the end, most draws and triangles, seconds to the first full picture, data fetched, screen size
 - **And** "Copy" puts the same list on the clipboard as one line of text; if the browser refuses, the line shows for
@@ -108,15 +110,15 @@ redraws itself if the phone drops the picture. A 30-second speed check tells you
 
 - **Given** reduced motion
 - **When** the speed check runs
-- **Then** the hero walks but the view does not turn, and the list says "view still"
+- **Then** the hero walks the same path, the view does not turn, and the list says "view still"
 - Test level: unit
 
 ### S312-AC9 [manual] (US1, US2, US3, US4): Faiz's phone
 
 - **Given** the deployed game on Faiz's phone
 - **When** Faiz runs the speed check twice, stands still a minute, and leaves for another app and comes back
-- **Then** the average is 30 frames a second or more (target 45), the sharpness does not flicker, the yard is there on
-  return, and both lists go in the project's performance table
+- **Then** both averages are 30 frames a second or more (45 is a target, not a fail), the second list shows at most one
+  level change, the yard is there on return, and both lists go in the performance table
 - Who looks: Faiz at look-and-judge
 
 ## States that are easy to forget
@@ -124,17 +126,16 @@ redraws itself if the phone drops the picture. A 30-second speed check tells you
 | State | Covered by |
 |---|---|
 | Empty, unknown data | AC7 ("?") |
-| Error or offline | AC6; a failed file load is unchanged |
-| First visit and return visit | AC2 (empty cache); a return visit reads the cache, unchanged |
+| Error or offline | AC6 |
+| First and return visit | AC2; a return visit reads the cache |
 | Phone, portrait | AC2, AC5, AC7 |
 | Reduced motion | AC8 |
-| Screen reader | AC6's line; AC7's button and list are ordinary text |
+| Screen reader | AC6's line; AC7's button and list are text |
 
 ## Constraints
 
-- 3D rules 3 (headless never judges frame rate), 4 (performance table), 6 (no work in the frame loop beyond counting),
-  7 (33 ms for 3 s) and 8 (tier settings) hold as written.
-- No new draw, triangle or library. The default screen gains no words.
+- 3D rules 3, 4, 6 and 8 hold as written. AC4 adds one exception to rule 7: softness that does not help is dropped.
+- No new draw, triangle or library; no new words on the default screen.
 - AC3 and AC4 replace S301-AC3, which retires in the task that builds them.
 - New words: "The picture stopped. Drawing it again."; "Speed check"; "Stopped"; "Copy"; "view still".
 
@@ -142,7 +143,7 @@ redraws itself if the phone drops the picture. A 30-second speed check tells you
 
 | Check | Answer |
 |---|---|
-| **Nudge check.** | No. No fact, reward or reason to come back. Owner's-mind test: pass; it only makes looking comfortable |
+| **Nudge check.** | No. No fact, reward or reason to come back. Owner's-mind test: pass |
 | **Data check.** | None stored or sent. No new field, vendor or library |
 | **Truth check.** | Developer numbers only, counted by tested code; unknown shows "?" |
 | **Name check.** | No name, no art |
@@ -151,15 +152,14 @@ redraws itself if the phone drops the picture. A 30-second speed check tells you
 
 - A lighter yard (fewer triangles, smaller textures): only after Faiz's numbers say it is needed.
 - Landscape layout, an installable app, offline play.
-- Sending measurements anywhere.
 
 ## Clarifications log
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-23 | Make the yard lighter now, or measure first? | Measure first: 36 draws of 100 and 66,000 triangles of 100,000 (headless) are inside the phone budget | open: Faiz confirms at spec PR | Out of scope |
-| 2 | 2026-12-23 | May a resting phone draw at half rate? | Yes: only the hero's breathing moves then | open: Faiz confirms at spec PR | AC5 |
-| 3 | 2026-12-23 | Where does the speed check live? | In the developer view, so the game screen gains nothing | open: Faiz confirms at spec PR | AC7 |
+| 1 | 2026-12-23 | Make the yard lighter now, or measure first? | Measure first: draws and triangles are inside the phone budget (headless) | open: Faiz confirms at spec PR | Out of scope |
+| 2 | 2026-12-23 | May a resting phone draw at half rate? | Yes: only the hero's breathing moves | open: Faiz confirms at spec PR | AC5 |
+| 3 | 2026-12-23 | Where does the speed check live? | In the developer view | open: Faiz confirms at spec PR | AC7 |
 
 ## Revisions
 
