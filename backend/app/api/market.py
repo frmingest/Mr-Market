@@ -17,21 +17,18 @@ from sqlalchemy.orm import Session
 from starlette.responses import JSONResponse, Response
 
 from app.auth.gate import NO_STORE, require_owner
-from app.engine.tables.mood_v1 import PRICE_AGE_LIMIT_DAYS
+from app.engine.tables.mood_v1 import MOOD_RULES_VERSION
 from app.facts.market.oslo_clock import oslo_time
 from app.facts.market.yahoo_symbol import market
-from app.models.world_facts import PricePoint
 from app.records.followed import FollowedRow, read_followed, stop_following
 from app.schemas.market_v1 import FollowedV1, MarketError, MarketRefusedV1, MarketV1
-from app.schemas.world_v1 import MoneyFact
-from app.world.build import FUTURE_PRICE
+from app.world.market_price import StoredClose, price_fact
 from app.world.sample_guard import REFUSED
 
 log = logging.getLogger(__name__)
 router = APIRouter()
 
 SAMPLE = "No marketplace in sample mode"
-SOURCE = "stored facts: price"
 
 _READ: dict[int | str, dict[str, Any]] = {404: {"description": SAMPLE}}
 _STOP: dict[int | str, dict[str, Any]] = {
@@ -40,33 +37,16 @@ _STOP: dict[int | str, dict[str, Any]] = {
 }
 
 
-def price_fact(point: PricePoint | None, today: date) -> MoneyFact:
-    """The newest stored close, or fog and why. Never 0, never an old price shown as today's."""
-    if point is None:
-        return MoneyFact(amount=None, reason="no price stored")
-    if point.as_of > today:
-        return MoneyFact(amount=None, reason=FUTURE_PRICE)
-    if (today - point.as_of).days > PRICE_AGE_LIMIT_DAYS:
-        return MoneyFact(
-            amount=None, reason=f"price is older than {PRICE_AGE_LIMIT_DAYS} days"
-        )
-    whole, _, cents = format(point.value, "f").partition(".")
-    cents = cents.rstrip("0")
-    return MoneyFact(
-        amount=f"{whole}.{cents}" if cents else whole,
-        currency=point.currency,
-        source=SOURCE,
-        as_of=point.as_of,
-    )
-
-
 def _item(row: FollowedRow, today: date) -> FollowedV1:
+    p = row.price
     return FollowedV1(
         id=str(row.follow.id),
         name=row.company.name,
         symbol=row.company.price_symbol,
         market=market(row.company.exchange),
-        price=price_fact(row.price, today),
+        price=price_fact(
+            None if p is None else StoredClose(p.value, p.currency, p.as_of), today
+        ),
         held=row.held,
     )
 
@@ -102,7 +82,13 @@ def get_market(request: Request, _: str = Depends(require_owner)) -> JSONRespons
     try:
         today = oslo_time(request.app.state.clock()).date()
         with request.app.state.db_factory() as session:
-            body = MarketV1(followed=[_item(r, today) for r in read_followed(session)])
+            items = [_item(r, today) for r in read_followed(session)]
+        dates = [i.price.as_of for i in items if i.price.as_of is not None]
+        body = MarketV1(
+            rules_version=MOOD_RULES_VERSION,
+            as_of=max(dates, default=None),
+            followed=items,
+        )
         return JSONResponse(body.model_dump(mode="json"), headers=NO_STORE)
     except Exception as exc:  # noqa: BLE001  type only
         return _failed("read", exc)

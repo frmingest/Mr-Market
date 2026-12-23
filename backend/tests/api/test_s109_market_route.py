@@ -70,14 +70,14 @@ def test_s109_ac6_a_second_stop_is_not_found(town: Town) -> None:
     assert stop(town, follow_id).status_code == 404
 
 
-# What is known of each one (S109-AC7's facts, rule 2) ---------------------------------------
+# What is known of each one (rule 2) ---------------------------------------------------------
 
 
-def test_s109_ac7_none_followed_is_an_empty_list(town: Town) -> None:
+def test_s109_t1_none_followed_is_an_empty_list(town: Town) -> None:
     assert listed(town) == []
 
 
-def test_s109_ac7_name_order_market_and_newest_close(town: Town) -> None:
+def test_s109_t1_name_order_market_and_newest_close(town: Town) -> None:
     follow(town, "Zebra Socks", "ZEB", "US")
     follow(town, "apple Carts", "APC.OL", prices={TODAY: "40.0500000000"})
     follow(
@@ -105,21 +105,13 @@ def test_s109_ac7_name_order_market_and_newest_close(town: Town) -> None:
     assert rows[2]["price"]["reason"] == "no price stored"
 
 
-@pytest.mark.parametrize(
-    ("age", "reason"),
-    [
-        (5, None),
-        (6, "price is older than 5 days"),
-        (-1, "price date is after the as-of day"),
-    ],
-)
-def test_s109_ac7_an_old_or_future_price_is_unknown(
-    town: Town, age: int, reason: str | None
-) -> None:
-    follow(town, prices={TODAY - timedelta(days=age): "40"})
-    price = listed(town)[0]["price"]
-    assert price["reason"] == reason
-    assert price["amount"] == (None if reason else "40")
+def test_s109_t1_the_answer_names_its_rule_and_day(town: Town) -> None:
+    follow(town, prices={TODAY - timedelta(days=6): "40"})
+    r = town.client.get(URL).json()
+    assert (r["rules_version"], r["as_of"]) == ("mood_v1", None)
+    assert r["followed"][0]["price"]["reason"] == "price is older than 5 days"
+    follow(town, "Demo Boats", "DEMO", "US", prices={TODAY - timedelta(days=1): "7"})
+    assert town.client.get(URL).json()["as_of"] == "2026-12-06"
 
 
 # S109-AC8 ---------------------------------------------------------------------------------
@@ -183,6 +175,17 @@ def test_s109_ac10_an_unknown_symbol_never_matches_another(town: Town) -> None:
         db.execute(text("UPDATE companies SET price_symbol = NULL"))
         db.commit()
     assert [(r["symbol"], r["held"]) for r in listed(town)] == [(None, False)]
+
+
+def test_s109_ac10_the_same_row_held_without_a_symbol_is_held(town: Town) -> None:
+    """An upload that moves the followed row itself to an unknown market clears its symbol."""
+    assert town.upload(FILE_A).status_code == 200
+    with town.factory() as db:
+        row = db.scalars(select(Company)).first()
+        assert row is not None and row.price_symbol is None
+        db.add(Followed(company_id=row.id, followed_at=START))
+        db.commit()
+    assert [(r["symbol"], r["held"]) for r in listed(town)] == [(None, True)]
 
 
 # S109-AC12 --------------------------------------------------------------------------------

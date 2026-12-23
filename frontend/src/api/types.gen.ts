@@ -253,8 +253,12 @@ export interface components {
          * @description Every followed company, in name order.
          */
         MarketV1: {
+            /** As Of */
+            as_of: string | null;
             /** Followed */
             followed: components["schemas"]["FollowedV1"][];
+            /** Rules Version */
+            rules_version: string;
         };
         /**
          * MoneyFact

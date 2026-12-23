@@ -50,13 +50,13 @@ T2 also adds S405 rev 3: S405-AC9 retired, replaced by "only the job, or a press
 
 | Method and path | Request | Response | Errors | Auth |
 |---|---|---|---|---|
-| `GET /api/market` | none | 200 `{followed: [{id, name, symbol, market, price: {amount, currency, source, as_of, reason}, held}]}`, name order | 404 in the sample town | owner |
+| `GET /api/market` | none | 200 `{rules_version, as_of, followed: [{id, name, symbol, market, price: {amount, currency, source, as_of, reason}, held}]}`, name order | 404 in the sample town | owner |
 | `POST /api/market/search` | `{text}`, 1 KB cap | 200 `{listings: [{name, symbol, market}]}` | 422 `length`; 429 `wait`; 502 `no_answer` | owner |
 | `POST /api/market/followed` | `{symbol}` | 201, one item as above | 409 `held`, `followed`, `full`, `search_again`; 422 `no_price`; 502 `no_answer` | owner |
 | `DELETE /api/market/followed/{id}?confirm=true` | none | 204 | 400 without `confirm`; 404 | owner |
 
 Search is a POST so the typed text stays out of access logs. An old price has `amount` null and a reason, by S501's age limit.
-S402's guard refuses the writes in the sample town. Money is a decimal string.
+S402's guard refuses sample-town writes. Money is a decimal string.
 
 ## Frontend and 3D
 

@@ -388,15 +388,33 @@
         "additionalProperties": false,
         "description": "Every followed company, in name order.",
         "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
           "followed": {
             "items": {
               "$ref": "#/components/schemas/FollowedV1"
             },
             "title": "Followed",
             "type": "array"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
           }
         },
         "required": [
+          "rules_version",
+          "as_of",
           "followed"
         ],
         "title": "MarketV1",
