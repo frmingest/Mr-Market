@@ -5,9 +5,12 @@ from __future__ import annotations
 
 from typing import Any
 
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from app.records.my_data.kinds import tables_of
+from app.records.my_data.kinds import Kind, tables_of
+
+_LOCK = 905  # any fixed number; only this file asks Postgres for it
 
 Rows = dict[str, list[dict[str, Any]]]
 
@@ -28,3 +31,19 @@ def read_everything(session: Session) -> Rows:
         table.name: [dict(row) for row in session.execute(table.select()).mappings()]
         for table in tables_of("mine", "game")
     }
+
+
+def take_lock(session: Session) -> None:
+    """One delete, bring back or upload at a time (plan decision 7). Held until the transaction ends."""
+    if _is_postgres(session):
+        session.execute(select(func.pg_advisory_xact_lock(_LOCK)))
+
+
+def delete_kinds(session: Session, *kinds: Kind) -> int:
+    """Every row of these kinds, children before the tables they point to. Returns how many."""
+    if "sign_in" in kinds:
+        raise ValueError("sign-in records are never deleted here")
+    return sum(
+        session.execute(table.delete()).rowcount
+        for table in reversed(tables_of(*kinds))
+    )

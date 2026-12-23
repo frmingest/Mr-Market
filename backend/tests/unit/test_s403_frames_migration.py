@@ -1,4 +1,4 @@
-"""S403-AC4 (T2): the world_frames migration goes up, down, up on throw-away SQLite (CI runs Postgres 16)."""
+"""S403-AC15 (T2): the world_frames migration goes up, down, up on throw-away SQLite (CI runs Postgres 16)."""
 
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ def tables(url: str) -> set[str]:
     return set(inspect(create_engine(url)).get_table_names())
 
 
-def test_s403_ac4_frames_migration_up_down_up(cfg: Config) -> None:
+def test_s403_ac15_frames_migration_up_down_up(cfg: Config) -> None:
     url = os.environ["DATABASE_URL"]
     command.upgrade(cfg, "head")
     assert set(FRAME_TABLES) <= tables(url)
@@ -43,7 +43,7 @@ def test_s403_ac4_frames_migration_up_down_up(cfg: Config) -> None:
     assert set(FRAME_TABLES) <= tables(url)
 
 
-def test_s403_ac4_frames_migration_matches_the_model_and_its_unique_day(
+def test_s403_ac15_frames_migration_matches_the_model_and_its_unique_day(
     cfg: Config,
 ) -> None:
     from app.models import Base

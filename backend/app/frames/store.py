@@ -1,9 +1,9 @@
 """The insert-only frame store (S403-T2, plan decisions 1 and 6).
 
 `store_frame` inserts one row and commits. A second frame for the same day hits the unique key;
-the insert is rolled back, nothing is changed, and it answers False ("already stored", S403-AC4).
+the insert is rolled back, nothing is changed, and it answers False ("already stored", S403-AC15).
 Two starts that race are settled by that key, not by a check first. Nothing here updates or
-deletes a frame. The reads answer the stored `frame_v1` shape, or None.
+deletes a frame; only the owner's full delete and bring back do (S905). The reads answer the stored `frame_v1` shape, or None.
 """
 
 from __future__ import annotations
