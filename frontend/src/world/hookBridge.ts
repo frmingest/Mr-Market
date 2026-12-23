@@ -6,6 +6,7 @@ import { newView, newViewKeys, releaseViewKeys, resetView } from "../engine/came
 import { newLoopCounter } from "../engine/motion/motion";
 import { drawnPose, newMover, placeMover, type Pose } from "../engine/move/mover";
 import { newFrameStats, readFrameStats } from "../engine/perf/frameStats";
+import type { FullPicture } from "../engine/perf/speedCheck";
 import type { QualityState } from "../engine/tier/quality";
 import { yardPlan } from "../places/practice-yard/plan";
 
@@ -37,6 +38,8 @@ export const shared = {
   resting: false,
   /** The browser dropped the 3D picture (S312-AC6): written by useLostPicture, read by the probe. */
   pictureLost: false,
+  /** Milliseconds from opening the page to the first frame with every model in (S312-AC7). */
+  fullPictureMs: null as FullPicture,
   /** True only when a test asked for a failed start (set by the gated hook module; always false in production). */
   failStart: false,
   loops: newLoopCounter(reducedMotion),
@@ -68,6 +71,7 @@ export function resetShared(): void {
   shared.quality = null;
   shared.resting = false;
   shared.pictureLost = false;
+  shared.fullPictureMs = null;
   shared.towerCount = null;
   shared.models.reset();
   shared.cart = "none";
