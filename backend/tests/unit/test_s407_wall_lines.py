@@ -64,7 +64,7 @@ def test_s407_ac5_every_wall_line_is_given_and_a_missing_one_is_unknown() -> Non
     assert lines["net_debt"] == WallLine(Decimal(180), "NOK")
 
 
-def test_s407_t3_the_figures_of_the_spec_give_its_brick_wall() -> None:
+def test_s407_ac5_the_figures_of_the_spec_give_its_brick_wall() -> None:
     lines = wall_lines(pip(), False)
 
     def figure(kind: str) -> Figure:
@@ -87,7 +87,7 @@ def test_s407_t3_the_figures_of_the_spec_give_its_brick_wall() -> None:
 
 
 @pytest.mark.parametrize("part", ["borrowings", "cash"])
-def test_s407_t3_net_debt_needs_both_parts_in_one_currency(part: str) -> None:
+def test_s407_ac5_net_debt_needs_both_parts_in_one_currency(part: str) -> None:
     assert wall("net_debt") == 180
     assert wall("net_debt", cash="250") == -20
     assert wall("net_debt", **{part: None}) is None
@@ -97,7 +97,7 @@ def test_s407_t3_net_debt_needs_both_parts_in_one_currency(part: str) -> None:
 @pytest.mark.parametrize(
     "part", ["operating_profit", "depreciation_and_impairment", "living_stock_gains"]
 )
-def test_s407_t3_ebitda_needs_all_three_parts_in_one_currency(part: str) -> None:
+def test_s407_ac5_ebitda_needs_all_three_parts_in_one_currency(part: str) -> None:
     assert wall("ebitda") == 100
     assert wall("ebitda", living_stock_gains="15") == 85
     assert wall("ebitda", living_stock_gains="-15") == 115
@@ -123,7 +123,7 @@ def test_s407_t3_ebitda_needs_all_three_parts_in_one_currency(part: str) -> None
         pytest.param({"operating_profit": "100000000000000000", "interest_expense": "0.01"}, None, id="too big to store"),
     ],
 )  # fmt: skip
-def test_s407_t3_interest_cover(
+def test_s407_ac5_interest_cover(
     changed: dict[str, str | None], cover: str | None
 ) -> None:
     line = wall_lines(pip(**changed), False)["interest_cover"]
@@ -143,7 +143,7 @@ def test_s407_t3_interest_cover(
         (None, None, None),
     ],
 )
-def test_s407_t3_no_interest_paid_only_for_a_tagged_zero_expense(
+def test_s407_ac5_no_interest_paid_only_for_a_tagged_zero_expense(
     expense: str | None, paid: str | None, flag: int | None
 ) -> None:
     assert (
@@ -151,7 +151,7 @@ def test_s407_t3_no_interest_paid_only_for_a_tagged_zero_expense(
     )
 
 
-def test_s407_t3_equity_assets_and_class() -> None:
+def test_s407_ac5_equity_assets_and_class() -> None:
     lines = wall_lines(pip(total_equity="-5"), True)
     assert lines["equity"] == WallLine(Decimal(-5), "NOK")
     assert lines["total_assets"] == WallLine(Decimal(1000), "NOK")
@@ -163,7 +163,7 @@ def test_s407_t3_equity_assets_and_class() -> None:
 
 
 @pytest.mark.parametrize("bad", ["NaN", "Infinity", "1E+18"])
-def test_s407_t3_a_figure_that_cannot_be_stored_is_unknown(bad: str) -> None:
+def test_s407_ac5_a_figure_that_cannot_be_stored_is_unknown(bad: str) -> None:
     lines = wall_lines(pip(**dict.fromkeys(pip(), bad)), False)
     kinds = ("net_debt", "ebitda", "interest_cover", "equity", "total_assets")
     assert all(lines[kind] == UNKNOWN for kind in kinds)
@@ -172,7 +172,7 @@ def test_s407_t3_a_figure_that_cannot_be_stored_is_unknown(bad: str) -> None:
     assert wall("ebitda", operating_profit=big, depreciation_and_impairment=big) is None
 
 
-def test_s407_t3_the_ambient_decimal_setting_changes_nothing() -> None:
+def test_s407_ac5_the_ambient_decimal_setting_changes_nothing() -> None:
     figures = pip(borrowings="230123456789.0123456789", interest_expense="7")
     before = wall_lines(figures, False)
     with localcontext(Context(prec=3, rounding=ROUND_UP)):
@@ -180,7 +180,7 @@ def test_s407_t3_the_ambient_decimal_setting_changes_nothing() -> None:
     assert before["net_debt"].value == Decimal("230123456739.0123456789")
 
 
-def test_s407_t3_lines_read_from_a_report_are_accepted() -> None:
+def test_s407_ac5_lines_read_from_a_report_are_accepted() -> None:
     statement = st(
         flow("ProfitLossFromOperatingActivities", "70"),
         flow("InterestExpense", "10"),
@@ -211,7 +211,7 @@ def test_s407_ac13_eighteen_months_and_a_day(year_end: date, last: date) -> None
     assert too_old(year_end, date.fromordinal(last.toordinal() + 1))
 
 
-def test_s407_t3_amounts_without_a_currency_give_nothing() -> None:
+def test_s407_ac5_amounts_without_a_currency_give_nothing() -> None:
     bare = {name: Stored(line.value, None) for name, line in pip().items()}
     lines = wall_lines(bare, False)
     assert lines["interest_cover"] == lines["ebitda"] == lines["net_debt"] == UNKNOWN
@@ -233,7 +233,7 @@ def test_s407_t3_amounts_without_a_currency_give_nothing() -> None:
         ("0", "7", "10", 0),
     ],
 )
-def test_s407_t3_interest_on_borrowings_may_be_only_a_part(
+def test_s407_ac5_interest_on_borrowings_may_be_only_a_part(
     stand_in: str, paid: str | None, cover: str | None, flag: int | None
 ) -> None:
     part = Stored(Decimal(stand_in), how="stand-in")
