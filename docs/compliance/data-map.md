@@ -71,7 +71,7 @@ Planned in S905; each act arrives with its own task. All three follow one list, 
 
 | Kind | Tables | Save a copy | Delete everything | Bring a copy back |
 |---|---|---|---|---|
-| `mine` | companies, accounts, snapshots, positions, prices, statement lines, worth ranges, yearly reports read and their lines, whys | in it | deleted | only when all are empty |
+| `mine` | companies, accounts, snapshots, positions, prices, statement lines, worth ranges, yearly reports read and their lines, whys, Book pages | in it | deleted | only when all are empty |
 | `game` | exchange rates, job runs, nightly frames | in it | deleted | replaced by the copy's |
 | `sign_in` | owner sessions, failed logins | left out, and the copy says so | stay, so the owner is not locked out | untouched |
 

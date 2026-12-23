@@ -1,4 +1,4 @@
-"""S108-T1: migration 0007 up, down, up on throw-away SQLite (CI runs the same on Postgres 16)."""
+"""S108-T1: migration 0008 up, down, up on throw-away SQLite (CI runs the same on Postgres 16)."""
 
 from __future__ import annotations
 
@@ -32,14 +32,14 @@ def _inspect() -> Inspector:
     return inspect(create_engine(os.environ["DATABASE_URL"]))
 
 
-def test_s108_ac8_migration_0007_up_down_up(cfg: Config) -> None:
-    command.upgrade(cfg, "0007")
+def test_s108_ac8_migration_0008_up_down_up(cfg: Config) -> None:
+    command.upgrade(cfg, "0008")
     columns = {c["name"]: c["nullable"] for c in _inspect().get_columns("book_pages")}
     assert columns == {"page": False, "opened_on": False}  # no count and no answer
     assert columns == {c.name: c.nullable for c in BookPage.__table__.columns}
     # One row per page is what makes a page open once ever (S108-AC8).
     assert _inspect().get_pk_constraint("book_pages")["constrained_columns"] == ["page"]
-    command.downgrade(cfg, "0006")
+    command.downgrade(cfg, "0007")
     assert "book_pages" not in _inspect().get_table_names()
     assert "whys" in _inspect().get_table_names()
     command.upgrade(cfg, "head")
