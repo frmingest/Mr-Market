@@ -18,7 +18,7 @@ Biggest risk: a phone may stutter as the scene changes. Undo: revert; nothing is
 | # | Decision | Options weighed | Why this one | Rule (C constitution, PX player-experience, 3D 3d-world) |
 |---|---|---|---|---|
 | 1 | One `Canvas`; `WorldPage` draws `YardScene` or a lazy `world/land/LandScene.tsx` in it, each with its own `Walker`; `CameraRig` is keyed by place. `SkyDome` and `YardGround` dispose their shapes | A second `Canvas` per land | Keeps the start guard and S312's work | 3D 24 |
-| 2 | Pure `world/land/placeMove.ts`, from Aladdin's reducer in `reuse-parts/frontend/src/engine/places/areaMachine.ts`, cut to two places: `idle`, `fadingOut` (350 ms), `loading`, `fadingIn` (450 ms); `enter(id)`, `leave`, `ready`, `fail`, `skip`, `gone`. `instant` under reduced or unknown motion. `ready` is the second frame drawn inside `LandScene`'s Suspense. The Plain view moves with `instant` | `useState` | Presses never stack | 3D 25, 31, 32 |
+| 2 | Pure `world/land/placeMove.ts`, from Aladdin's reducer in `reuse-parts/frontend/src/engine/places/areaMachine.ts`, cut to two places: `idle`, `fadingOut` (350 ms), `loading`, `fadingIn` (450 ms); `enter(id)`, `leave`, `ready`, `fail`, `skip`, `gone`. `instant` under reduced or unknown motion. `ready` is the new scene's second frame, inside Suspense. The Plain view moves with `instant` | `useState` | Presses never stack | 3D 25, 31, 32 |
 | 3 | `world/land/useLand.ts` holds the move, its timers, and the yard's hero spot, heading and view; it puts them back on `leave`, `fail` and `gone`. A failed answer, or one without the id, is `gone` | Spawn before the tower's door | "Where he stood" is always a free spot | C8 |
 | 4 | `places/holding-land/plan.ts`, metres: 32 square, wall 1.2 high; spawn (0, 10); keep (0, -10); stone (-3.6, 0), 1.2 by 0.8; cart (3.6, 1); gate on the south edge (0, 16), two posts 1.4 high, no arch, so the hero stays in a phone's view. A test holds spots over 4 m apart and over 2 m from the spawn, so one plate at most and none at arrival | 40 m, as the yard | Short walks | 3D 30 |
 | 5 | The land's start view: tilt 0.2 rad, S310's distance rule. `resetView` takes a start tilt, default unchanged. A pure `inView` test proves AC3 at the three screens: a desktop frame reaches 11.5 m at the keep; the tallest is 9 m, 10.4 m with S104's pole | The yard's 0.45 rad | At 0.45 a great keep's top is cut off | 3D 46 |
@@ -33,7 +33,7 @@ Biggest risk: a phone may stutter as the scene changes. Undo: revert; nothing is
 | 14 | Test hook: `place` becomes a getter; `memory()` gives geometry and texture counts. S301-AC8's key test and `registry.test.ts` change with it | None | Ids, counts | 3D 43, 48 |
 | 15 | `world/land/LandGuard.tsx`, an error boundary round the lazy scene, calls `fail`. The line is a `role="status"`, gone at the next move | The start guard | That ends in the Plain view | 3D 26 |
 | 16 | `LiveName`'s "said once" memory resets when the place changes | Leave it | Each is an arrival | PX 27 |
-| 17 | T4 moves the yard's HUD to `world/YardHud.tsx`; hooks stay in `WorldPage`. On a land yard watchers (`NearWatch`, `TowerReason`, guide, card of the day) get no towers, so the guide never steps or stores | A longer file | Four specs add lines there | 3D 40 |
+| 17 | T4 moves the yard's HUD to `world/YardHud.tsx`; hooks stay in `WorldPage`. On a land `NearWatch`, `TowerReason`, the guide and the day's card are not mounted; `useWhatChanged` keeps its inputs | A longer file | Four specs add lines there | 3D 40 |
 
 ## Data
 
