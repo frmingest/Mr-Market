@@ -19,6 +19,7 @@ from app.facts.filings import store
 from app.facts.filings.extraction import ix_package
 from app.jobs import reports_weekly
 from app.models.filings import Filing, FilingLine
+from app.models.prices import JobRun
 from app.models.world_facts import FinancialFact
 from app.providers import newsweb_filing_provider
 from tests.integration.newsweb_town import (
@@ -89,6 +90,39 @@ def test_s407_ac10_all_fail(factory: sessionmaker[Session]) -> None:
     assert row.counts["errors.NewswebFilingUnavailableError"] == 2
 
 
+def test_s407_ac10_one_report_fails_the_others_are_stored(
+    factory: sessionmaker[Session],
+) -> None:
+    """The company still counts as failed: its newest figures are not known."""
+    hold(factory, PIP, DEMO1)
+    newsweb = Newsweb(
+        [
+            Listed(500, "PIP", SPRING, GOOD),
+            Listed(400, "PIP", date(2025, 4, 10), OLDER),
+        ],
+        broken={500},
+    )
+    assert run(factory, newsweb) == 0
+    counts = job_rows(factory)[0].counts
+    assert (counts["failed"], counts["no_report"]) == (1, 1)
+    assert counts["reports_stored"] == 1
+    newsweb.broken = set()
+    assert run(factory, newsweb, SUNDAY) == 0
+    assert newsweb.downloads() == [400, 500], "only the missing one is asked for again"
+
+
+def test_s407_ac10_reports_that_vanish_are_a_failure(
+    factory: sessionmaker[Session],
+) -> None:
+    hold(factory, PIP)
+    newsweb = Newsweb([Listed(500, "PIP", SPRING, GOOD)])
+    assert run(factory, newsweb) == 0
+    newsweb.reports.clear()
+    assert run(factory, newsweb, SUNDAY) == 1
+    assert job_rows(factory)[1].counts["errors.ReportsGoneError"] == 1
+    assert wall(factory, "Pip's Lemonade").value == "brick", "the older wall stays"
+
+
 def test_s407_ac10_a_report_that_cannot_be_stored_leaves_nothing_of_itself(
     factory: sessionmaker[Session], monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -132,6 +166,16 @@ ENTITY = (
     '<!DOCTYPE html [<!ENTITY out SYSTEM "https://example.invalid/evil">'
     '<!ENTITY file SYSTEM "file:///etc/passwd">]>'
 )
+
+
+def stored_text(factory: sessionmaker[Session]) -> str:
+    """Every value the job may have written, as text."""
+    tables = (Filing, FilingLine, FinancialFact, JobRun)
+    with factory() as s:
+        rows = [row for t in tables for row in s.execute(select(t.__table__))]
+    return " ".join(str(value) for row in rows for value in row)
+
+
 HOSTILE: dict[str, Callable[[], Listed]] = {
     "not a zip": lambda: Listed(500, "PIP", SPRING, b"not a zip at all"),
     "a download past the limit": lambda: Listed(500, "PIP", SPRING, b"x" * 9_000_000),
@@ -196,6 +240,7 @@ def test_s407_ac12_text_in_a_report_is_neither_fetched_nor_obeyed(
     assert run(factory, newsweb) == 0
     assert {r.url.host for r in newsweb.asked} == {"api3.oslo.oslobors.no"}
     assert wall(factory, "Pip's Lemonade").value == "brick"
+    assert "Ignore" not in stored_text(factory)
 
 
 def test_s407_ac12_outside_entities_store_nothing_from_outside(
@@ -208,12 +253,9 @@ def test_s407_ac12_outside_entities_store_nothing_from_outside(
     newsweb = Newsweb([Listed(500, "PIP", SPRING, packed(file))])
     assert run(factory, newsweb) == 0
     assert {r.url.host for r in newsweb.asked} == {"api3.oslo.oslobors.no"}
-    with factory() as s:
-        texts = [str(v) for row in s.execute(select(Filing.__table__)) for v in row]
-        texts += [
-            str(v) for row in s.execute(select(FilingLine.__table__)) for v in row
-        ]
-    assert "root:" not in " ".join(texts)
+    counts = job_rows(factory)[0].counts
+    assert (counts["refused"], counts["reports_stored"]) == (1, 0)
+    assert "root:" not in stored_text(factory)
 
 
 # S407-AC14 --------------------------------------------------------------------------------
@@ -294,6 +336,10 @@ def test_s407_ac15_only_the_job_calls_newsweb() -> None:
     users = {
         path.relative_to(app).as_posix()
         for path in app.rglob("*.py")
-        if "newsweb_filing_provider import" in path.read_text(encoding="utf-8")
+        if re.search(
+            r"^\s*(?:from|import) .*newsweb_filing_provider",
+            path.read_text(encoding="utf-8"),
+            re.MULTILINE,
+        )
     }
     assert users == {"jobs/reports_weekly.py"}

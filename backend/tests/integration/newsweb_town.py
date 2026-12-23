@@ -99,6 +99,7 @@ class Listed:
 class Newsweb:
     reports: list[Listed] = field(default_factory=list)
     down_for: set[str] = field(default_factory=set)  # issuer signs it fails for
+    broken: set[int] = field(default_factory=set)  # announcements it fails for
     asked: list[httpx.Request] = field(default_factory=list)
 
     def signs(self) -> set[str]:
@@ -120,6 +121,8 @@ class Newsweb:
                 raise httpx.ConnectError(f"no answer from {request.url}")
             return httpx.Response(200, json=self._list(params))
         one = next(r for r in self.reports if r.message_id == int(params["messageId"]))
+        if one.message_id in self.broken:
+            return httpx.Response(503)
         if request.url.path.endswith("/message"):
             told = {
                 "issuerSign": one.says_sign or one.sign,

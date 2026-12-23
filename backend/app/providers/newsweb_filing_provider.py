@@ -301,4 +301,7 @@ class NewswebFilingProvider:
         )
         if content is None:
             raise ReportRefusedError("the file is too big")
+        if not content or (packed and content.lstrip()[:1] == b"<"):
+            # A notice about the site, say. Refusing the report for it would last.
+            raise NewswebFilingUnavailableError("Newsweb did not send the file")
         return ReportFile(content, packed)

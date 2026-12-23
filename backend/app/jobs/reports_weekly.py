@@ -2,7 +2,7 @@
 
 Order: sample mode ends it first; then one start a UTC day; then the held companies with an Oslo price
 symbol, funds left out. For each: list its yearly reports, take the newest four not read or refused
-before, download, read in memory, store one report a commit. One `job_runs` row. Exit 1 only when every
+before, download, read in memory, store one report a commit. One `job_runs` row at the end. Exit 1 only when every
 company asked about failed, or the database did. This is the only code that calls Newsweb.
 
 A failure stores nothing about the report, so the next run tries again (Sunday after Saturday). A refused
@@ -36,6 +36,7 @@ from app.facts.filings.extraction.ix_package import unpack_report
 from app.facts.filings.newest_report import newest_first, reports_to_read
 from app.facts.filings.store import (
     READ,
+    REFUSED,
     Announcement,
     known_reports,
     store_refusal,
@@ -60,6 +61,10 @@ EXIT_FAILED = 1
 LOOK_BACK = timedelta(days=6 * 366)
 
 log = logging.getLogger("app.jobs.reports_weekly")
+
+
+class ReportsGoneError(Exception):
+    """Newsweb lists no report where it listed some before."""
 
 
 class ModeSettings(Protocol):
@@ -138,8 +143,9 @@ def _read_one(
     issuer_sign: str,
     listed: YearlyReport,
     tally: Tally,
-) -> None:
-    """Download, read and store one report. A refusal is stored too; any other error is the caller's."""
+) -> str:
+    """Download, read and store one report: read or refused. A refusal is stored too; any other error is
+    the caller's."""
     report = Announcement(listed.message_id, listed.url, listed.published_at)
     statements: Sequence[Statement] | None
     digest = ""
@@ -166,11 +172,12 @@ def _read_one(
         session.commit()
     if stored:
         tally.stored += 1
-    else:
-        tally.refused += 1
+        return READ
+    tally.refused += 1
+    return REFUSED
 
 
-def _known(factory: Callable[[], Session], company_id: uuid.UUID) -> Mapping[str, str]:
+def _known(factory: Callable[[], Session], company_id: uuid.UUID) -> dict[str, str]:
     with factory() as session:
         return known_reports(session, company_id)
 
@@ -188,23 +195,26 @@ def _read_company(
         listed = source.list_yearly_reports(
             issuer_sign, since=today - LOOK_BACK, today=today
         )
-        wanted = reports_to_read(listed, _known(factory, company_id))
+        done = _known(factory, company_id)
+        if done and not listed:  # they were there before: an odd answer, not a fact
+            raise ReportsGoneError
     except Exception as error:  # noqa: BLE001  (one company's failure stops nothing else)
         tally.errors[type(error).__name__] += 1
         return Outcome.FAILED
-    for report in wanted:
+    for report in reports_to_read(listed, done):
         try:
-            _read_one(factory, source, company_id, issuer_sign, report, tally)
+            done[report.message_id] = _read_one(
+                factory, source, company_id, issuer_sign, report, tally
+            )
         except Exception as error:  # noqa: BLE001  (nor does one report's)
             tally.errors[type(error).__name__] += 1
             failed = True
     if failed:
         return Outcome.FAILED
-    known = _known(factory, company_id)
     if not listed:
-        return Outcome.READ if READ in known.values() else Outcome.NO_REPORT
-    newest = newest_first(listed)[0]
-    return Outcome.READ if known.get(newest.message_id) == READ else Outcome.REFUSED
+        return Outcome.NO_REPORT
+    newest = newest_first(listed)[0].message_id
+    return Outcome.READ if done.get(newest) == READ else Outcome.REFUSED
 
 
 def read_reports(

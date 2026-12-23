@@ -312,10 +312,19 @@ def test_s407_ac12_a_download_that_trickles_is_given_up():
 def test_s407_ac12_requests_are_two_seconds_apart():
     pauses: list[float] = []
     client = httpx.Client(
-        transport=httpx.MockTransport(with_file(lambda: httpx.Response(200)))
+        transport=httpx.MockTransport(
+            with_file(lambda: httpx.Response(200, content=b"x"))
+        )
     )
     source = NewswebFilingProvider(client=client, sleep=pauses.append)
     source.fetch_report_file("10", issuer_sign="PIP")
     assert pauses == [2.0], "one pause between two requests, none before the first"
     source.fetch_report_file("10", issuer_sign="PIP")
     assert pauses == [2.0] * 3
+
+
+@pytest.mark.parametrize("sent", [b"", b"\n<html>Back soon</html>"])
+def test_s407_ac10_a_notice_in_place_of_the_file_is_a_failure(sent: bytes):
+    handler = with_file(lambda: httpx.Response(200, content=sent))
+    with pytest.raises(NewswebFilingUnavailableError, match="did not send the file"):
+        provider(handler).fetch_report_file("10", issuer_sign="PIP")
