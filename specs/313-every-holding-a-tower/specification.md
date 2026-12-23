@@ -115,7 +115,7 @@ by itself when the fact arrives.
 ## Dependencies
 
 - **S302** and **S307**: heights, wall looks, keeps, layout. All on `main`.
-- When the code lands, S302 rev 3 retires S302-AC3 and S302-AC4, S307 rev 2 retires S307-AC3 and S307-AC4, and S308 rev 2
+- When the code lands, S302 rev 3 retires S302-AC3 and S302-AC4, S307 rev 2 retires S307-AC3 and S307-AC4, and S308 rev 3
   retires S308-AC2 and S308-AC4; AC1 to AC7 here replace them.
 
 ## Checks every spec answers
