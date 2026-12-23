@@ -1,4 +1,4 @@
-"""S403-AC4: once a night, never changed. The insert-only frame store on throw-away SQLite."""
+"""S403-AC15: once a night, never changed. The insert-only frame store on throw-away SQLite."""
 
 from __future__ import annotations
 
@@ -51,7 +51,7 @@ def row_bytes(session: Session) -> list[tuple[object, ...]]:
     return [tuple(r) for r in rows]
 
 
-def test_s403_ac4_a_second_store_for_the_same_day_stores_nothing(
+def test_s403_ac15_a_second_store_for_the_same_day_stores_nothing(
     session: Session,
 ) -> None:
     assert store_frame(session, frame_for(DAY), NIGHT) is True
@@ -62,14 +62,14 @@ def test_s403_ac4_a_second_store_for_the_same_day_stores_nothing(
     assert len(before) == 1
 
 
-def test_s403_ac4_the_stored_frame_reads_back_unchanged(session: Session) -> None:
+def test_s403_ac15_the_stored_frame_reads_back_unchanged(session: Session) -> None:
     frame = frame_for(DAY)
     store_frame(session, frame, NIGHT)
     assert read_frame(session, DAY) == frame
     assert read_latest(session) == frame
 
 
-def test_s403_ac4_a_missing_night_reads_none_and_latest_is_the_newest(
+def test_s403_ac15_a_missing_night_reads_none_and_latest_is_the_newest(
     session: Session,
 ) -> None:
     store_frame(session, frame_for(date(2026, 11, 29)), NIGHT)
@@ -79,18 +79,18 @@ def test_s403_ac4_a_missing_night_reads_none_and_latest_is_the_newest(
     assert latest is not None and latest.day == DAY
 
 
-def test_s403_ac4_no_frames_reads_none(session: Session) -> None:
+def test_s403_ac15_no_frames_reads_none(session: Session) -> None:
     assert read_latest(session) is None
     assert read_frame(session, DAY) is None
 
 
-def test_s403_ac4_a_time_without_a_zone_is_refused(session: Session) -> None:
+def test_s403_ac15_a_time_without_a_zone_is_refused(session: Session) -> None:
     with pytest.raises(ValueError, match="time zone"):
         store_frame(session, frame_for(DAY), datetime(2026, 12, 1, 21, 0))  # noqa: DTZ001
     assert row_bytes(session) == []
 
 
-def test_s403_ac4_another_integrity_failure_is_not_already_stored(
+def test_s403_ac15_another_integrity_failure_is_not_already_stored(
     session: Session, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from sqlalchemy.exc import IntegrityError
@@ -109,7 +109,7 @@ _SQL_WRITE = re.compile(
 _ORM_WRITE = re.compile(r"\b(update|delete)\s*\(\s*WorldFrame\b")
 
 
-def test_s403_ac4_no_update_or_delete_names_world_frames() -> None:
+def test_s403_ac15_no_update_or_delete_names_world_frames() -> None:
     hits: list[str] = []
     for path in APP.rglob("*.py"):
         text = path.read_text(encoding="utf-8")
@@ -118,3 +118,16 @@ def test_s403_ac4_no_update_or_delete_names_world_frames() -> None:
         if "WorldFrame" in text and re.search(r"\.delete\(|\.merge\(", text):
             hits.append(f"{path.name}: delete or merge near WorldFrame")
     assert hits == []
+
+
+_BY_TABLE = re.compile(r"\.delete\(\)|\bdelete\(\s*(table|t)\b|\bTRUNCATE\b")
+
+
+def test_s403_ac15_only_the_owners_full_delete_removes_a_frame() -> None:
+    """A delete by table names no model, so the scan above cannot see it: it may live in one file, with one caller."""
+    mine = APP / "records" / "my_data" / "store.py"
+    texts = {p: p.read_text(encoding="utf-8") for p in APP.rglob("*.py")}
+    assert [p for p, text in texts.items() if _BY_TABLE.search(text)] == [mine]
+    names = re.compile(r"\b(delete_kinds|put_back)\b")
+    callers = [p for p, text in texts.items() if p != mine and names.search(text)]
+    assert callers == [APP / "api" / "my_data.py"]
