@@ -325,6 +325,20 @@ def test_no_interest_paid_only_true_for_exactly_one(session: Session, stored) ->
     assert s is not None and s.no_interest_paid is False
 
 
+@pytest.mark.parametrize(
+    ("stored", "read"), [("1", True), ("0", False), ("2", None), (None, None)]
+)
+def test_s407_ac3_only_a_stored_one_or_zero_is_a_class(
+    session: Session, stored: str | None, read: bool | None
+) -> None:
+    c = add_company(session)
+    hold(session, c, "1")
+    session.add(_fact(c, "bank_or_insurer", stored, None))
+    session.flush()
+    s = gather_inputs(session, TODAY).companies[0].statement
+    assert s is not None and s.bank_or_insurer is read
+
+
 # SQLite keeps Numeric as a float, so the test uses a float-exact value; Postgres is exact.
 def test_plain_ignores_ambient_decimal_precision(session: Session) -> None:
     c = add_company(session)

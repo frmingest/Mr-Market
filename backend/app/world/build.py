@@ -22,6 +22,7 @@ from app.engine.world_rules.size_v2 import (
     SizingResult,
     size_companies,
 )
+from app.engine.world_rules.wall_lines_v1 import too_old
 from app.engine.world_rules.wall_v1 import Figure, WallInputs, WallResult, wall_for
 from app.facts.market.fx_pick import pick_rate
 from app.schemas.world_v1 import (
@@ -38,6 +39,9 @@ from app.world.places_v1 import build_places
 from app.world.sample_town import CompanyIn, MoneyIn, StatementIn
 
 FUTURE_PRICE = "price date is after the as-of day"
+NO_REPORT = "no yearly report read yet"
+# Words for `wall_v1`'s sector when only the report tells the class (S407 plan, decision 9). Never shown.
+BANK_OR_INSURER, OTHER_COMPANY = "Financials", "Other company"
 EMPTY_NOTE = "No holdings are stored yet, so there are no towers."
 WORLD_RULES = world_rules_v2.__name__.rsplit(".", maxsplit=1)[-1]
 
@@ -50,13 +54,23 @@ def _figure(money: MoneyIn | None) -> Figure:
     return Figure() if money is None else Figure(money.value, money.currency)
 
 
-def _wall_inputs(company: CompanyIn) -> WallInputs:
-    s: StatementIn | None = company.statement
-    if s is None:
-        return WallInputs(company.instrument_type, company.sector)
+def _is_fund(company: CompanyIn) -> bool:
+    kind = company.instrument_type
+    return kind in INSTRUMENT_TYPES and kind != STOCK
+
+
+def _sector(company: CompanyIn, statement: StatementIn) -> str | None:
+    """The stored sector, else what the report's balance sheet shows. None: neither tells."""
+    if company.sector or statement.bank_or_insurer is None:
+        return company.sector
+    return BANK_OR_INSURER if statement.bank_or_insurer else OTHER_COMPANY
+
+
+def _wall_inputs(company: CompanyIn, s: StatementIn) -> WallInputs:
+    """A stored type and sector win. A yearly report shows that an unknown type is a company."""
     return WallInputs(
-        instrument_type=company.instrument_type,
-        sector=company.sector,
+        instrument_type=company.instrument_type or STOCK,
+        sector=_sector(company, s),
         net_debt=_figure(s.net_debt),
         ebitda=_figure(s.ebitda),
         interest_cover=s.interest_cover,
@@ -64,6 +78,19 @@ def _wall_inputs(company: CompanyIn) -> WallInputs:
         equity=_figure(s.equity),
         total_assets=_figure(s.total_assets),
     )
+
+
+def _wall(company: CompanyIn, judged_on: date) -> WallResult:
+    """`wall_v1`'s answer, once there is a report young enough to judge. A fund never needs one."""
+    statement = company.statement
+    if _is_fund(company):
+        return wall_for(WallInputs(company.instrument_type, company.sector))
+    if statement is None:
+        return WallResult("unsurveyed", NO_REPORT)
+    if too_old(statement.as_of, judged_on):
+        reason = f"last yearly report is for {statement.as_of}, too old"
+        return WallResult("unsurveyed", reason)
+    return wall_for(_wall_inputs(company, statement))
 
 
 def _price_after(company: CompanyIn, judged_on: date) -> bool:
@@ -80,10 +107,9 @@ def _size_input(company: CompanyIn, judged_on: date) -> CompanyInput:
     if _price_after(company, judged_on):
         pos = pos.model_copy(update={"price": None, "price_date": None})
     age = None if pos.price_date is None else (judged_on - pos.price_date).days
-    kind = company.instrument_type
     return CompanyInput(
         company_id=company.id,
-        is_fund=kind in INSTRUMENT_TYPES and kind != STOCK,
+        is_fund=_is_fund(company),
         positions=(PositionInput(pos.quantity, pos.price, pos.currency, age),),
     )
 
@@ -198,7 +224,7 @@ def _tower(
         id=company.id,
         name=company.name,
         size=_size_fact(company, sizes.sizes[company.id], source, future),
-        wall=_wall_fact(company, wall_for(_wall_inputs(company)), source),
+        wall=_wall_fact(company, _wall(company, judged_on), source),
         mood=_mood_fact(company, source, judged_on),
         worth_range=_range_fact(company, source),
         price=_price_fact(company, source, future, stale_reason),
