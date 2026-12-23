@@ -4,7 +4,7 @@
 |---|---|
 | Spec issue | #449 |
 | Area | game |
-| Roadmap sprint | Sprint 5 |
+| Roadmap sprint | None; added 2026-12-23 |
 | Written by | main session, from Faiz's message of 2026-12-23 |
 
 ## In plain words
@@ -147,7 +147,7 @@ marketplace, not held. Real town: the world answer's mode is `real`. Examples ar
 ## Constraints
 
 - Rules 2, 5, 6, 7, 8, 9; ET-9: no list is ordered by price, and no price change is shown.
-- A building, not a new place (decision #451): 3D rule 4 does not apply.
+- A building, not a new place (question #451): 3D rule 4 does not apply.
 
 ## Dependencies
 

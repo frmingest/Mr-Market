@@ -23,7 +23,7 @@ revert one pull request.
 | 4 | Foot mist and cloud are two merged groups of low spheres, in the fog colour, see-through, casting no shadow. The cloud, 80% opaque, rings the upper shaft and ends below the band, so battlements (S307) and a why's flag (S104) stay clear; the foot mist is 40% | Sprites | No file; looks right from every side | 7 |
 | 5 | The 3 m for an unknown size stays S302's | Hide the whole tower | 3 m sits between small (2.5) and medium (4), and the cloud says the height is not to be read | 2 |
 | 6 | Two colour tokens: `wallUnsurveyed` `#ddd3bd`, `scaffold` `#7a5230` | The fog white | White boxes are what Faiz asked to lose | 8 |
-| 7 | `hazeAlpha` and the haze box are deleted | Keep unused | 3D rule 12 | 8 |
+| 7 | `hazeAlpha` and the haze box are deleted | Keep unused | Nothing else draws it | 8 |
 
 ## Data
 
@@ -63,7 +63,7 @@ and 45; about 85,000 triangles or fewer. T1 measures 30 towers of mixed facts, t
 | S313-AC7 | unit, headless 3D | "S313-AC7: at most nine batches for 0 to 32 towers"; "S313-AC7: under the caps with mixed facts" | a routed answer |
 | S313-AC8 | manual | `evidence.md` | his own town, no names written |
 
-Tests named after S302-AC3, S302-AC4, S307-AC3, S307-AC4, S308-AC2 and S308-AC4 (also in `e2e/scene/towers.spec.ts` and `startView.test.ts`) move to the new IDs in the same PR that retires them.
+Tests named after S302-AC3, S302-AC4, S307-AC3, S307-AC4, S308-AC2 and S308-AC4 (also in `e2e/scene/towers.spec.ts`, `startView.test.ts` and `towerHaze.test.ts`) move to the new IDs in the same PR that retires them.
 
 ## Reviewers this plan needs
 

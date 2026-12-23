@@ -4,7 +4,7 @@
 |---|---|
 | Spec issue | #450 |
 | Area | game |
-| Roadmap sprint | Sprint 5 |
+| Roadmap sprint | None; added 2026-12-23 |
 | Written by | main session, from Faiz's message of 2026-12-23 |
 
 ## In plain words
@@ -136,7 +136,7 @@ Examples are made up: Pip's Lemonade, DEMO-1.
 ## Constraints
 
 - Rules 1, 2, 5, 6, 8; ET-3 (source and date), ET-4, ET-9, ET-10, ET-11 (one formatter).
-- A building in the yard, not a new place (decision #451), so 3D rule 4 does not apply.
+- A building in the yard, not a new place (question #451), so 3D rule 4 does not apply.
 
 ## Dependencies
 
