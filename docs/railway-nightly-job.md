@@ -16,6 +16,7 @@ The second start does nothing if the first one worked. Summer time needs no chan
 
 1. railway.com → open the Mr Market project.
 2. **+ Create** (or **New**) → **GitHub Repo** → `frmingest/Mr-Market`. This makes a second service.
+   If Railway starts a first deploy at once, let it fail: with no variables yet it can reach nothing.
 3. Click the new service → **Settings**. Rename it to `mr-market-jobs`.
 4. **Source → Branch:** `main`. **Root Directory:** leave empty.
 5. **Config-as-code → Railway Config File:** type `/railway.jobs.json`.
