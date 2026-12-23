@@ -43,6 +43,7 @@ ANNUAL_REPORT_CATEGORY_ID = 1001  # ÅRSRAPPORT
 INTERIM_REPORT_CATEGORY_ID = 1002  # HALVÅRSRAPPORT
 
 MAX_JSON_BYTES = 5 * 1024 * 1024
+PAUSE_SECONDS = 2.0  # between two requests: a light touch on an undocumented site
 MAX_SECONDS = 300.0  # for one answer; the client's own limit is for each read
 _CHUNK_BYTES = 64 * 1024
 _REPORT_EXTENSIONS = (".xhtml", ".html", ".htm")
@@ -194,11 +195,22 @@ class NewswebFilingProvider:
         max_file_bytes: int = MAX_FILE_BYTES,
         client: httpx.Client | None = None,
         clock: Callable[[], float] = time.monotonic,
+        pause_seconds: float = PAUSE_SECONDS,
+        sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         self._timeout = timeout_seconds
         self._max_file_bytes = max_file_bytes
         self._client = client
         self._clock = clock
+        self._pause = pause_seconds
+        self._sleep = sleep
+        self._asked = False
+
+    def _wait(self) -> None:
+        """A pause before every request but the first, failed ones included."""
+        if self._asked:
+            self._sleep(self._pause)
+        self._asked = True
 
     def _read(
         self,
@@ -233,6 +245,7 @@ class NewswebFilingProvider:
         return bytes(content)
 
     def _get(self, url: str, params: Mapping[str, str], limit: int) -> bytes | None:
+        self._wait()
         try:
             if self._client is not None:
                 return self._read(self._client, url, params, limit)

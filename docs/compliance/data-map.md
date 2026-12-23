@@ -48,6 +48,7 @@ S401-T4 (migration `0002`) adds the seven world tables above. No real rows are w
 | Flow | To | What | When | Needed |
 |---|---|---|---|---|
 | Price request | Yahoo Finance data via `yfinance` (unlicensed, owner-only, replace before sharing: D-045; see `third-party-register.md`) | ticker symbols and FX pairs; for the ISIN search (S406), ISINs of held companies on Oslo and US markets that have no price symbol yet. Never quantity, cost, account or name; search news unread. The vendor sees the server IP | once per weekday run, from the price job only (S405; the ISIN search from S406-T4) | yes |
+| Yearly report request | Oslo Newsweb (undocumented address, owner-only, terms not confirmed; see `third-party-register.md`) | issuer signs of held Oslo companies, a date range and announcement numbers, nothing else. Never quantity, cost, account or name. The site sees the server IP | Saturday and Sunday, from the weekend job only (S407) | yes |
 | Page load | host of the frontend (Railway or self-hosted) | visitor IP, browser details | each visit | yes |
 | Fonts | none (self-hosted) | nothing | n/a | n/a |
 | Everything else | none | nothing | n/a | n/a |

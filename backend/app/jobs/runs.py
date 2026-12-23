@@ -32,11 +32,17 @@ def outcomes(session: Session, job: str, day: date) -> dict[int, str]:
     return {int(slot): outcome for slot, outcome in rows}
 
 
+def has_run(session: Session, job: str, day: date) -> bool:
+    """A start of this job is already recorded for the day, whatever its outcome."""
+    found = select(JobRun.id).where(JobRun.job == job, JobRun.day == day).limit(1)
+    return session.scalar(found) is not None
+
+
 def record(
     session: Session,
     job: str,
     day: date,
-    slot: int,
+    slot: int | str,
     *,
     started_at: datetime,
     finished_at: datetime,

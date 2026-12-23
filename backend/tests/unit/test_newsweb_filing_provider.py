@@ -58,7 +58,7 @@ def message(*names: str, **more: Any) -> dict:
 
 def provider(handler: Handler, **more: Any) -> NewswebFilingProvider:
     client = httpx.Client(transport=httpx.MockTransport(handler))
-    return NewswebFilingProvider(client=client, **more)
+    return NewswebFilingProvider(pause_seconds=0, client=client, **more)
 
 
 def ids(payload: Any, category_id: int = 1001) -> list[str]:
@@ -257,7 +257,9 @@ def test_s407_ac12_an_odd_answer_is_a_failure(answer: httpx.Response):
         transport=httpx.MockTransport(with_file(lambda: answer)), follow_redirects=True
     )
     with pytest.raises(NewswebFilingUnavailableError):
-        NewswebFilingProvider(client=client).fetch_report_file("10", issuer_sign="PIP")
+        NewswebFilingProvider(pause_seconds=0, client=client).fetch_report_file(
+            "10", issuer_sign="PIP"
+        )
 
 
 def test_s407_ac12_no_answer_is_a_failure_whose_message_names_nothing():
@@ -305,3 +307,15 @@ def test_s407_ac12_a_download_that_trickles_is_given_up():
     source = provider(handler, clock=lambda: float(next(now)))
     with pytest.raises(NewswebFilingUnavailableError, match="slow"):
         source.fetch_report_file("10", issuer_sign="PIP")
+
+
+def test_s407_ac12_requests_are_two_seconds_apart():
+    pauses: list[float] = []
+    client = httpx.Client(
+        transport=httpx.MockTransport(with_file(lambda: httpx.Response(200)))
+    )
+    source = NewswebFilingProvider(client=client, sleep=pauses.append)
+    source.fetch_report_file("10", issuer_sign="PIP")
+    assert pauses == [2.0], "one pause between two requests, none before the first"
+    source.fetch_report_file("10", issuer_sign="PIP")
+    assert pauses == [2.0] * 3
