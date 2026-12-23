@@ -85,6 +85,10 @@ def rows_for(table: Table) -> list[dict[str, Any]]:
     return [full, bare]
 
 
+def all_rows() -> dict[str, list[dict[str, Any]]]:
+    return {t.name: rows_for(t) for t in tables_of("mine", "game")}
+
+
 def fill(factory: Callable[[], Session]) -> int:
     """Fill every table a copy holds. Returns how many rows it stored."""
     count = 0
