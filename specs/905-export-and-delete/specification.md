@@ -42,7 +42,7 @@ Three kinds of record:
 
 ### S905-AC3 (US1, US2): a new kind of record cannot be forgotten
 
-- **Given** any stored table
+- **Given** any table a migration makes
 - **When** the tests run
 - **Then** each has one of the three kinds; one without fails the build
 - Test level: unit
@@ -54,11 +54,11 @@ Three kinds of record:
 - **Then** no row of mine or the game's is left; he is still signed in; the town reads as empty (S401-AC8)
 - Test level: API
 
-### S905-AC5 (US2): all or nothing
+### S905-AC5 (US2, US3): all or nothing
 
-- **Given** an unconfirmed delete; then a confirmed one that fails part way
+- **Given** a delete or bring back, unconfirmed; then confirmed but failing part way
 - **When** each ends
-- **Then** nothing is deleted
+- **Then** nothing has changed
 - Test level: API
 
 ### S905-AC6 (US3): there and back
@@ -94,7 +94,7 @@ Three kinds of record:
 ### S905-AC10 (US1-3): closed to everyone else
 
 - **Given** no session; then sample mode (S402)
-- **When** a copy, a delete or a bring back is asked for
+- **When** any of the three is asked for
 - **Then** signed out: 401; sample mode: refused; no table of his is read or changed
 - Test level: API
 
@@ -114,7 +114,7 @@ Three kinds of record:
 
 ### S905-AC13 (US1): saving from the Menu
 
-- **Given** the real town, empty or not, yard or Plain view
+- **Given** the real town, empty or not, its Menu showing
 - **When** the owner presses Menu, "Your data", "Save a copy"
 - **Then** the file is saved: three taps. The panel says to keep it private
 - **And** the practice town shows no "Your data"
@@ -131,7 +131,7 @@ Three kinds of record:
 ### S905-AC15 (US3): bringing back on the screen
 
 - **Given** an empty town and the panel open
-- **When** he picks a copy
+- **When** he presses "Bring a copy back" and picks one
 - **Then** it says "Your copy is back." and the day it was made; closing shows his towers
 - Test level: e2e
 
@@ -174,7 +174,6 @@ Three kinds of record:
 - Rules 2, 5 (a copy is outside text), 8, 9. No new library.
 - Typing DELETE breaks "selecting acts" (player rule 11): a delete is final.
 - S403's "no code deletes a snapshot" gets this exception by a revision in the delete task.
-- No agent deletes on the live app .
 
 ## Checks every spec answers
 
@@ -187,7 +186,8 @@ Three kinds of record:
 
 ## Out of scope
 
-- Deleting one company, upload or why.
+- Reading, changing or deleting one company, upload or why.
+- Bringing back over 64 MB.
 - Timed or encrypted copies; the host's backups; thinning old rows.
 
 ## Clarifications log
