@@ -45,6 +45,13 @@ def test_s503_ac1_from_statement_lines():
         assert worth_for(pip(*STEADY), [], RUN) == result
 
 
+def test_s503_ac4_an_unclear_middle_year_does_not_restart_the_growth_count():
+    """2023 has no clear balance sheet: left out, and 2021 to 2025 is still a span of four years."""
+    years = pip(*STEADY)
+    years[2] = year(2023, {}, currency=None, bank=None)
+    assert shown(worth_for(years, [], RUN)) == ("15.0", "17.0", "19.2")
+
+
 def test_s503_ac1_owner_earnings_by_hand():
     figures = {
         "profit_to_ordinary": nok("100"),
