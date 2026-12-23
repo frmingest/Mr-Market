@@ -82,7 +82,7 @@ BROKEN: dict[str, Edit] = {
     "frame_of_another_shape": put("world_frames", "frame_version", "frame_v2"),
     "frame_with_a_price": put("world_frames", "payload", [{"price": 1}]),
     "counts_are_a_word": put("job_runs", "counts", "x"),
-    "nothing_held": put("positions", "quantity", "0"),
+    "less_than_nothing": put("positions", "quantity", "-1"),
     "row_is_a_list": lambda c: c["tables"].update(accounts=[[]]),
     "table_is_a_row": lambda c: c["tables"].update(accounts={}),
     "tables_is_a_list": lambda c: c.update(tables=[]),

@@ -139,7 +139,7 @@ def _frame_ok(row: Row) -> bool:
 _ROW_RULES: dict[str, Callable[[Row], bool]] = {
     "world_frames": _frame_ok,
     "job_runs": lambda r: isinstance(r["counts"], dict),
-    "positions": lambda r: r["quantity"] > 0,
+    "positions": lambda r: r["quantity"] >= 0,
     "price_points": lambda r: clean_price(r["value"]) == r["value"],
     "fx_rates": lambda r: clean_rate(r["rate"], r["base"], r["quote"]) == r["rate"],
 }
