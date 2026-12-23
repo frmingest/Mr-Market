@@ -255,6 +255,15 @@ for (const [width, height] of [[390, 844], [360, 640]] as const) {
         const box = (await card.boundingBox())!;
         expect(at.y + at.height, "not under the card's fold").toBeLessThanOrEqual(box.y + box.height);
       }
+      // Scrolled to its end, the row covers none of his words, and nothing shows below it.
+      const gap = await card.evaluate((el) => {
+        el.scrollTop = el.scrollHeight;
+        const row = el.querySelector(".tower-card-buttons")!.getBoundingClientRect();
+        const words = el.querySelector(".tower-card-why")!.getBoundingClientRect();
+        return { over: row.top - words.bottom, under: el.getBoundingClientRect().bottom - 2 - row.bottom };
+      });
+      expect(gap.over).toBeGreaterThanOrEqual(0);
+      expect(Math.abs(gap.under)).toBeLessThan(1);
       await card.getByRole("button", { name: W.open }).tap();
       await expect(panel(page)).toBeVisible();
       await expect(page.getByTestId("touch-stick")).toHaveCount(0);
