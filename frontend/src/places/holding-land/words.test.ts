@@ -63,7 +63,7 @@ describe("land words", () => {
     const shared = [...strings(knockWords), cartWords.weighIt, cartWords.name];
     for (const s of all) expect(shared, s).not.toContain(s);
   });
-  it("S103-AC11: the arrival screen holds 35 words at most", () => {
+  it("S103-AC11: the lines known so far for the arrival screen hold 35 words (T5 counts the drawn screen)", () => {
     // At arrival no spot is in reach, so no plate or card; this counts the name and the shell's lines.
     const { spawn } = landPlan;
     for (const s of landSpots(1.8 * landPlan.keep.scale)) {

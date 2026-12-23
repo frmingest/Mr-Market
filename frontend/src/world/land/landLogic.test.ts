@@ -203,4 +203,19 @@ describe("landLogic: the Plain view", () => {
       if (t.price.currency) expect(text, t.id).not.toContain(t.price.currency);
     }
   });
+
+  it("S103-AC6: a tower's price, worth and mood reach no plate, card or row, whatever they are", () => {
+    const base = sample.towers.find((t) => t.price.amount !== null)!;
+    const marked = structuredClone(base);
+    const mark = (o: object): void => {
+      for (const [k, v] of Object.entries(o)) {
+        if (v !== null && typeof v === "object") mark(v);
+        else (o as Record<string, unknown>)[k] = "MARKER-7";
+      }
+    };
+    for (const [k, v] of Object.entries(marked)) if (!["id", "name", "size", "wall"].includes(k) && v !== null && typeof v === "object") mark(v);
+    expect(marked.price.amount).toBe("MARKER-7");
+    const text = JSON.stringify([...spots.map((s) => spotPlate(s.id, false, marked.name)), stoneCard(marked), landPlain(marked)]);
+    expect(text).not.toContain("MARKER-7");
+  });
 });
