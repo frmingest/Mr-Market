@@ -23,7 +23,7 @@ from tests.ix_statement import (
 )
 
 
-def test_s407_t2_no_payment_line_and_no_such_debt_is_none_paid():
+def test_s407_ac6_no_payment_line_and_no_such_debt_is_none_paid():
     statement = st(*sheet(NO_LEASE), *FLOWS)
     for line in ("lease_payments", "decommissioning_payments"):
         assert value(statement, line) == 0
@@ -78,11 +78,11 @@ def test_s407_t2_no_payment_line_and_no_such_debt_is_none_paid():
         ),
     ],
 )
-def test_s407_t2_a_debt_without_a_payment_line_is_unknown(body, line):
+def test_s407_ac6_a_debt_without_a_payment_line_is_unknown(body, line):
     assert line not in st(*body).lines
 
 
-def test_s407_t2_payments_that_are_printed():
+def test_s407_ac6_payments_that_are_printed():
     tagged = st(
         *SHEET,
         *FLOWS,
@@ -106,7 +106,7 @@ def test_s407_t2_payments_that_are_printed():
     assert value(own, "decommissioning_payments") == 4 * M
 
 
-def test_s407_t2_no_discontinued_line_is_none():
+def test_s407_ac6_no_discontinued_line_is_none():
     statement = st(*INCOME, bs("Assets", "1,000"))
     assert value(statement, "discontinued_profit") == 0
     assert how(statement, "discontinued_profit") == "none printed"
@@ -142,7 +142,7 @@ def test_s407_t2_no_discontinued_line_is_none():
         ),
     ],
 )
-def test_s407_t2_discontinued_profit(body, want):
+def test_s407_ac6_discontinued_profit(body, want):
     assert value(st(*body, bs("Assets", "1,000")), "discontinued_profit") == want
 
 
@@ -153,16 +153,16 @@ def test_s407_t2_discontinued_profit(body, want):
         pytest.param([*TOP, *EQUITY, *NO_LEASE], id="no current liabilities, no total"),
     ],
 )
-def test_s407_t2_none_paid_needs_a_whole_balance_sheet(balance):
+def test_s407_ac6_none_paid_needs_a_whole_balance_sheet(balance):
     assert "lease_payments" not in st(*balance, *FLOWS).lines
 
 
-def test_s407_t2_a_printed_zero_lease_debt_is_no_debt():
+def test_s407_ac6_a_printed_zero_lease_debt_is_no_debt():
     body = [*sheet(NO_LEASE, more=[bs("LeaseLiabilities", "0")]), *FLOWS]
     assert value(st(*body), "lease_payments") == 0
 
 
-def test_s407_t2_unclear_own_payment_lines_are_not_absent():
+def test_s407_ac6_unclear_own_payment_lines_are_not_absent():
     name = "pip:RepaymentsOfLeasePrincipalClassifiedAsFinancingActivities"
     tag = "PaymentsOfLeaseLiabilitiesClassifiedAsFinancingActivities"
     base = [*sheet(NO_LEASE), *FLOWS]
@@ -179,19 +179,19 @@ def test_s407_t2_unclear_own_payment_lines_are_not_absent():
     )
 
 
-def test_s407_t2_continuing_profit_with_two_values_unsettles_none_discontinued():
+def test_s407_ac6_continuing_profit_with_two_values_unsettles_none_discontinued():
     going = [flow("ProfitLossFromContinuingOperations", x) for x in ("50", "42")]
     assert "discontinued_profit" not in st(*INCOME, TOP[1], *going).lines
 
 
-def test_s407_t2_leasing_is_a_lease_too():
+def test_s407_ac6_leasing_is_a_lease_too():
     owed = [bs("pip:LeasingLiabilities", "150"), NONCURRENT[2]]
     paid = flow("pip:RepaymentOfLeasingClassifiedAsFinancingActivities", "12")
     assert "lease_payments" not in st(*sheet(owed), *FLOWS).lines
     assert value(st(*sheet(owed), *FLOWS, paid), "lease_payments") == 12 * M
 
 
-def test_s407_t2_a_second_lease_payment_nobody_can_place():
+def test_s407_ac6_a_second_lease_payment_nobody_can_place():
     tagged = flow("PaymentsOfLeaseLiabilitiesClassifiedAsFinancingActivities", "2")
     other = flow("pip:CashOutflowVesselLeases", "90")
     assert "lease_payments" not in st(*SHEET, *FLOWS, tagged, other).lines
@@ -200,22 +200,22 @@ def test_s407_t2_a_second_lease_payment_nobody_can_place():
 @pytest.mark.parametrize(
     "name", ["ProvisionForWellPlugging", "ProvisionARO", "Fjerningsforpliktelse"]
 )
-def test_s407_t2_odd_names_for_decommissioning_are_unknown(name):
+def test_s407_ac6_odd_names_for_decommissioning_are_unknown(name):
     owed = [bs(f"pip:{name}", "150"), NONCURRENT[2]]
     assert "decommissioning_payments" not in st(*sheet(owed), *FLOWS).lines
 
 
-def test_s407_t2_none_paid_needs_a_sheet_that_adds_up():
+def test_s407_ac6_none_paid_needs_a_sheet_that_adds_up():
     gap = [bs("DeferredTaxLiabilities", "90"), NONCURRENT[2]]
     assert "lease_payments" not in st(*sheet(gap), *FLOWS).lines
 
 
-def test_s407_t2_continuing_profit_in_another_currency():
+def test_s407_ac6_continuing_profit_in_another_currency():
     going = flow("ProfitLossFromContinuingOperations", "42", unit="USD")
     assert "discontinued_profit" not in st(*INCOME, TOP[1], going).lines
 
 
-def test_s407_t2_no_living_stock_is_no_gain():
+def test_s407_ac6_no_living_stock_is_no_gain():
     line = "living_stock_gains"
     assert value(st(*INCOME, TOP[1]), line) == 0
     assert how(st(*INCOME, TOP[1]), line) == "none printed"
@@ -237,7 +237,7 @@ def test_s407_t2_no_living_stock_is_no_gain():
         "PaymentsOfLeasePrincipalAndInterest",
     ],
 )
-def test_s407_t2_a_tagged_lease_payment_beside_an_own_one(name):
+def test_s407_ac6_a_tagged_lease_payment_beside_an_own_one(name):
     tagged = flow("PaymentsOfLeaseLiabilitiesClassifiedAsFinancingActivities", "10")
     assert (
         "lease_payments"
@@ -249,7 +249,7 @@ def test_s407_t2_a_tagged_lease_payment_beside_an_own_one(name):
     assert value(st(*SHEET, *FLOWS, tagged, owed), "lease_payments") == 10 * M
 
 
-def test_s407_t2_a_fish_farmers_own_gain():
+def test_s407_ac6_a_fish_farmers_own_gain():
     gain = flow("GainsLossesOnFairValueAdjustmentBiologicalAssets", "5")
     body = [*INCOME, TOP[1], gain]
     assert value(st(*body), "living_stock_gains") == 5 * M
