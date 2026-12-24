@@ -12,12 +12,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.engine.tables.worth_reasons_v1 import NEWEST_A_LOSS
+from app.models.followed import Followed
 from app.models.prices import FxRate
 from app.models.world_facts import Company, PricePoint, WorthRange
 from app.records.imports.positions import HeldRow
 from tests.integration.price_job_helpers import (
     DEMO2,
     DEMO3,
+    FIRST,
     NOMARKET,
     PIP,
     RETRY,
@@ -115,6 +117,21 @@ def test_s503_ac11_a_company_no_longer_held_is_not_asked_for(
     source = good()
     assert run(factory, source) == 0
     assert source.calls == [["PIP.OL"]]
+
+
+def test_s503_ac11_a_company_sold_but_followed_asks_for_no_rate(
+    factory: sessionmaker[Session],
+) -> None:
+    hold(factory, DEMO2)
+    worth(factory, DEMO2, "USD")
+    hold(factory, PIP)
+    with factory.begin() as s:
+        sold = s.scalars(select(Company.id).where(Company.ticker == DEMO2.ticker)).one()
+        s.add(Followed(company_id=sold, followed_at=FIRST))
+    source = good()
+    source.answers["DEMO-2.OL"] = close("7", "NOK")
+    assert run(factory, source) == 0
+    assert source.calls == [["DEMO-2.OL", "PIP.OL"]]
 
 
 def test_s503_ac11_a_missing_rate_does_not_stop_the_prices(
