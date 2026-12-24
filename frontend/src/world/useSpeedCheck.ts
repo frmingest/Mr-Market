@@ -17,7 +17,7 @@ export type SpeedCheckState = {
 };
 
 /** `plain`: the Plain view stands in for the yard. `away`: the hero is on a company's land, or on his way: the path is the yard's.
- * `form`: a form is open, which also keeps the developer view's key for typing. */
+ * `form`: a form or a panel is open, which also keeps the developer view's key for typing. */
 export function useSpeedCheck({ plain, away, form }: { plain: boolean; away: boolean; form: boolean }): SpeedCheckState {
   const dev = useDevView(form);
   const covered = plain || away || form;

@@ -177,6 +177,7 @@ def test_s405_ac17_read_and_upload_never_call_out() -> None:
     assert users == {
         "jobs/prices_daily.py",
         "jobs/reports_weekly.py",
+        "jobs/worth_step.py",
         "api/market_out.py",
     }
     code = (

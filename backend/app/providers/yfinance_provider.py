@@ -363,19 +363,26 @@ class YFinanceMarketDataProvider(MarketDataProvider):
         )
 
     def get_split_history(self, ticker: str) -> list[SplitEvent]:
-        """Share splits from yfinance's `.splits` series (ex-date index,
-        value = new shares per old share), oldest first. Empty when Yahoo
-        lists none; a vendor failure raises MarketDataUnavailableError."""
+        """Share splits over the whole price history (ex-date index, value =
+        new shares per old share), oldest first. Empty when Yahoo lists none.
+        A failure raises MarketDataUnavailableError, and so does an empty
+        history: yfinance answers with one when the network fails, and a
+        missed split is wrong by its whole factor (S503 plan, decision 10)."""
         yf_ticker = self._ticker(ticker)
         try:
-            series = yf_ticker.splits
-        except Exception as exc:  # pragma: no cover - vendor failure path
+            history = yf_ticker.history(
+                period="max", interval="1d", auto_adjust=False, actions=True
+            )
+            if history is None or history.empty:
+                raise MarketDataUnavailableError("yfinance sent no price history")
+            series = history["Stock Splits"]
+        except MarketDataUnavailableError:
+            raise
+        except Exception as exc:
             raise MarketDataUnavailableError(
                 f"yfinance split history lookup failed for {ticker!r}: {exc}"
             ) from exc
         events: list[SplitEvent] = []
-        if series is None:
-            return events
         for ex_date, value in series.items():
             ratio = _to_decimal(value)
             if ratio is None or ratio <= 0 or ratio == 1:

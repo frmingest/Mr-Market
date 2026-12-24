@@ -130,7 +130,9 @@ def _statement(company: Company, facts: list[FinancialFact]) -> StatementIn | No
 def _worth(rows: list[WorthRange]) -> WorthRangeIn | None:
     if not rows:
         return None
-    w = rows[0]  # newest first
+    w = rows[0]  # newest first: a newer reason ends an older range (S503-AC8)
+    if w.low is None or w.middle is None or w.high is None or w.currency is None:
+        return None
     return WorthRangeIn(
         low=_plain(w.low),
         middle=_plain(w.middle),
