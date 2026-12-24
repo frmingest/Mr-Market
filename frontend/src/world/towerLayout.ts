@@ -10,7 +10,7 @@ export const CAPACITY = PER_ROW * ROWS;
 export const PITCH_X = 2.8;
 export const PITCH_Z = 2.8;
 export const FIRST_ROW_Z = -17;
-/** Square footprint: a tower 1.6 m, a fog haze 1.8 m (plan decision 3). */
+/** Square footprint: a known tower 1.6 m, one with an unknown 1.8 m (its scaffold and mist; S313-AC6). */
 export const FOOTPRINT = 1.6;
 export const FOG_FOOTPRINT = 1.8;
 

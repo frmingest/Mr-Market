@@ -1,14 +1,14 @@
-// The towers, drawn from the pure layout (S302-AC1 to AC4; S307-AC1 to AC5, plan decision 4). A known tower is a keep
-// (towerShape.ts); a fog tower stays the plain see-through haze. Every part is instanced across all towers, so 32
-// towers cost one draw per part kind, not one per tower: shafts, base (plinth and door), one per crown kind in use
-// (flat included), and the haze: at most seven. The haze thins toward its top (S308-AC2); a broken crown is built
-// leaning (S308-AC3), in the same batch. Wall colour rides on each instance (setColorAt). Matrices are set once per layout, never per frame.
+// The towers, drawn from the pure layout (S302-AC1, AC2; S307-AC1, AC2; S313-AC1 to AC7). Every company is a keep
+// (towerShape.ts); an unread wall adds a scaffold and foot mist, an unknown size a cloud. Every part is instanced across
+// all towers, so 32 towers cost one draw per part kind, not one per tower: shafts, base (plinth and door), one per crown
+// kind in use, scaffolds and the two mists: at most nine. A broken crown is built leaning (S308-AC3), in the same batch.
+// Wall colour rides on each instance (setColorAt). Matrices are set once per layout, never per frame.
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import { BoxGeometry, BufferAttribute, type BufferGeometry, Color, Matrix4, type InstancedMesh } from "three";
+import { BoxGeometry, BufferAttribute, type BufferGeometry, Color, Matrix4, type InstancedMesh, SphereGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { colours, type ColourToken } from "../engine/look/gameTokens";
 import type { PlacedTower } from "./towerLayout";
-import { BAND, CROWN_KINDS, type CrownKind, crownLean, DOOR, hazeAlpha, keepBatches, keepParts, MERLON, merlons, PLINTH, SHAFT_SIDE } from "./towerShape";
+import { BAND, CROWN_KINDS, CLOUD, crownBatch, type CrownBatch, type CrownKind, crownLean, DOOR, FOOT_MIST, keepBatches, keepParts, MERLON, merlons, MIST_ALPHA, PLINTH, type Puff, PUFF_FLAT, PUFF_SIDES, SCAFFOLD, SHAFT_SIDE } from "./towerShape";
 
 /** A box of the given size whose bottom centre is at (x, y, z), painted one colour through a vertex colour. */
 function part(w: number, h: number, d: number, x: number, y: number, z: number, colour: ColourToken | null): BufferGeometry {
@@ -46,18 +46,41 @@ export function crownGeometry(kind: CrownKind): BufferGeometry {
   return g;
 }
 
-/**
- * The haze: a unit box standing on y = 0, scaled per fog tower, that thins toward its top (S308-AC2). Its colour is
- * four wide, so three reads the alpha per vertex; white, so the fog colour rides on each instance.
- */
-export function hazeGeometry(): BufferGeometry {
-  const g = new BoxGeometry(1, 1, 1).toNonIndexed();
-  g.translate(0, 0.5, 0);
-  const pos = g.getAttribute("position");
-  const rgba = new Float32Array(pos.count * 4);
-  for (let i = 0; i < pos.count; i += 1) rgba.set([1, 1, 1, hazeAlpha(pos.getY(i))], i * 4);
-  g.setAttribute("color", new BufferAttribute(rgba, 4));
-  return g;
+/** The scaffold round an unread wall, one metre tall and scaled per tower: poles with uneven tops, two rings of rails, a
+ * slanting brace on each side, and loose planks over the unfinished top. */
+export function scaffoldGeometry(): BufferGeometry {
+  const { half, pole, rails, over, planks } = SCAFFOLD;
+  const corners = [[-half, -half], [half, -half], [half, half], [-half, half]] as const;
+  const pieces = corners.map(([x, z], i) => part(pole, 1 + over[i]! / 3, pole, x, 0, z, null));
+  for (const y of rails) {
+    for (const s of [-half, half]) {
+      pieces.push(part(half * 2, 0.022, pole, 0, y, s, null), part(pole, 0.022, half * 2, s, y, 0, null));
+    }
+  }
+  // Each brace runs corner to corner between the rails, on alternate slants.
+  const rise = rails[1] - rails[0];
+  const length = Math.hypot(half * 2, rise);
+  for (const [i, s] of [-half, half].entries()) {
+    const slant = (i === 0 ? 1 : -1) * Math.atan2(rise, half * 2);
+    pieces.push(part(length, 0.03, pole / 2, 0, -0.015, 0, null).rotateZ(slant).translate(0, rails[0] + rise / 2, s));
+    pieces.push(part(pole / 2, 0.03, length, 0, -0.015, 0, null).rotateX(slant).translate(s, rails[0] + rise / 2, 0));
+  }
+  for (const x of planks) pieces.push(part(0.26, 0.02, half * 2, x, 1, 0, null));
+  return mergeGeometries(pieces)!;
+}
+
+/** Puffs of mist in one piece; white, so the fog colour rides on each instance, and four-wide, so three reads the alpha. */
+export function mistGeometry(puffs: readonly Puff[], alpha: number): BufferGeometry {
+  const pieces = puffs.map((p) => {
+    const g = new SphereGeometry(p.r, PUFF_SIDES.round, PUFF_SIDES.up);
+    g.scale(1, PUFF_FLAT, 1).translate(p.x, p.y, p.z);
+    const n = g.getAttribute("position").count;
+    const rgba = new Float32Array(n * 4);
+    for (let i = 0; i < n; i += 1) rgba.set([1, 1, 1, alpha], i * 4);
+    g.setAttribute("color", new BufferAttribute(rgba, 4));
+    return g;
+  });
+  return mergeGeometries(pieces)!;
 }
 
 interface Item {
@@ -84,7 +107,7 @@ function Batch({ geometry, items, shadows, fog = false }: { geometry: BufferGeom
     <instancedMesh ref={mesh} args={[geometry, undefined, items.length]} castShadow={shadows && !fog} receiveShadow={shadows && !fog}>
       <meshStandardMaterial
         vertexColors
-        flatShading
+        flatShading={!fog}
         roughness={0.9}
         transparent={fog}
         depthWrite={!fog}
@@ -98,14 +121,16 @@ export function Towers({ placed, shadows }: { placed: readonly PlacedTower[]; sh
     () => ({
       shaft: shaftGeometry(),
       base: baseGeometry(),
-      haze: hazeGeometry(),
-      crowns: Object.fromEntries(CROWN_KINDS.map((k) => [k, crownGeometry(k)])) as Record<CrownKind, BufferGeometry>,
+      scaffold: scaffoldGeometry(),
+      footMist: mistGeometry(FOOT_MIST, MIST_ALPHA.foot),
+      cloud: mistGeometry(CLOUD, MIST_ALPHA.cloud),
+      crowns: Object.fromEntries(CROWN_KINDS.map((k) => [k, crownGeometry(k)])) as Record<CrownBatch, BufferGeometry>,
     }),
     [],
   );
   useEffect(
     () => () => {
-      for (const g of [geo.shaft, geo.base, geo.haze, ...Object.values(geo.crowns)]) g.dispose();
+      for (const g of [geo.shaft, geo.base, geo.scaffold, geo.footMist, geo.cloud, ...Object.values(geo.crowns)]) g.dispose();
     },
     [geo],
   );
@@ -115,16 +140,18 @@ export function Towers({ placed, shadows }: { placed: readonly PlacedTower[]; sh
     const b = keepBatches(placed);
     const shafts: Item[] = [];
     const bases: Item[] = [];
-    const crowns: Record<CrownKind, Item[]> = { whole: [], gapped: [], broken: [], flat: [] };
+    const crowns: Record<CrownBatch, Item[]> = { whole: [], gapped: [], broken: [], flat: [] };
     for (const t of b.shafts) {
-      const k = keepParts(t)!;
+      const k = keepParts(t);
       const wall = t.look as ColourToken;
       shafts.push({ matrix: new Matrix4().makeScale(SHAFT_SIDE, k.shaft.height, SHAFT_SIDE).setPosition(t.x, k.shaft.bottom, t.z), colour: wall });
       bases.push({ matrix: new Matrix4().makeTranslation(t.x, 0, t.z), colour: null });
-      crowns[k.crown].push({ matrix: new Matrix4().makeTranslation(t.x, k.band.bottom, t.z), colour: wall });
+      crowns[crownBatch(t.look)].push({ matrix: new Matrix4().makeTranslation(t.x, k.band.bottom, t.z), colour: wall });
     }
-    const haze = b.haze.map((t): Item => ({ matrix: new Matrix4().makeScale(t.side, t.height, t.side).setPosition(t.x, 0, t.z), colour: "fog" }));
-    return { shafts, bases, haze, crowns };
+    const scaffolds = b.unread.map((t): Item => ({ matrix: new Matrix4().makeScale(1, t.height, 1).setPosition(t.x, 0, t.z), colour: "scaffold" }));
+    const footMist = b.unread.map((t): Item => ({ matrix: new Matrix4().makeTranslation(t.x, 0, t.z), colour: "fog" }));
+    const cloud = b.unsized.map((t): Item => ({ matrix: new Matrix4().makeTranslation(t.x, t.height, t.z), colour: "fog" }));
+    return { shafts, bases, scaffolds, footMist, cloud, crowns };
   }, [placed]);
   return (
     <>
@@ -136,7 +163,9 @@ export function Towers({ placed, shadows }: { placed: readonly PlacedTower[]; sh
           <Batch key={`crown-${k}-${batches.crowns[k].length}`} geometry={geo.crowns[k]} items={batches.crowns[k]} shadows={shadows} />
         ) : null,
       )}
-      {batches.haze.length > 0 && <Batch key={`haze-${batches.haze.length}`} geometry={geo.haze} items={batches.haze} shadows={shadows} fog />}
+      {batches.scaffolds.length > 0 && <Batch key={`scaffold-${batches.scaffolds.length}`} geometry={geo.scaffold} items={batches.scaffolds} shadows={shadows} />}
+      {batches.footMist.length > 0 && <Batch key={`foot-${batches.footMist.length}`} geometry={geo.footMist} items={batches.footMist} shadows={shadows} fog />}
+      {batches.cloud.length > 0 && <Batch key={`cloud-${batches.cloud.length}`} geometry={geo.cloud} items={batches.cloud} shadows={shadows} fog />}
     </>
   );
 }

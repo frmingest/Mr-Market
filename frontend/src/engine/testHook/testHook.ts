@@ -26,6 +26,8 @@ export interface HookSource {
   knocked?(): string | null;
   /** Poles and flags on the towers (S104-AC6): two counts, never a word of a why. Optional for older sources. */
   whyMarks?(): { poles: number; flags: number } | null;
+  /** The phone draws at half rate (S312 plan decision 5): a yes or no, never a fact. Optional for older sources. */
+  resting?(): boolean;
 }
 export interface Hook {
   readonly ready: boolean;
@@ -50,6 +52,8 @@ export interface Hook {
   knocked(): string | null;
   /** Null before the whys are read or when the source gives no usable counts. */
   whyMarks(): Readonly<{ poles: number; flags: number }> | null;
+  /** True while a phone rests; false on desktop, and when the source gives no usable answer. */
+  resting(): boolean;
 }
 
 const num = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n);
@@ -106,6 +110,9 @@ export function buildHook(src: HookSource): Hook {
     whyMarks() {
       const m = src.whyMarks?.();
       return m && num(m.poles) && num(m.flags) ? Object.freeze({ poles: m.poles, flags: m.flags }) : null;
+    },
+    resting() {
+      return src.resting?.() === true;
     },
   };
   return Object.freeze(hook);

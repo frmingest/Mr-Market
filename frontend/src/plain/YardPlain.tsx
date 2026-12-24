@@ -15,6 +15,7 @@ export function YardPlain({
   town = null,
   cart = null,
   fourDays = false,
+  onWhy,
 }: {
   placeId?: string;
   town?: TownPlainProps | null;
@@ -22,6 +23,8 @@ export function YardPlain({
   cart?: CartPlainProps | null;
   /** The practice town: Mr Market's four days at Pip's Lemonade can be played here (S102-AC1, plan decision 6). */
   fourDays?: boolean;
+  /** Opens the why form for a tower (S104-AC9). */
+  onWhy?: (id: string, name: string) => void;
 }) {
   const v = plainRowsFor(placeId);
   const [playing, setPlaying] = useState(false);
@@ -35,7 +38,7 @@ export function YardPlain({
           ))}
         </ul>
       ) : null}
-      <TownPlain town={town} emptyLine={v.emptyLine} />
+      <TownPlain town={town} emptyLine={v.emptyLine} onWhy={onWhy} />
       {cart !== null ? (
         <section aria-labelledby="cart-plain-title" data-testid="cart-plain">
           <h2 id="cart-plain-title">{cart.title}</h2>

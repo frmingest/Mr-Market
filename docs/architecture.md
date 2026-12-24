@@ -20,7 +20,7 @@ flowchart LR
 
   subgraph RAILWAY["Railway, one region"]
     A["app<br/>FastAPI: serves the built game, /version and /api; migrates on start"]
-    J["jobs (planned, not set up yet)<br/>same image, cron: run-due"]
+    J["jobs (written, not set up in Railway yet)<br/>same image, one job per cron start"]
     P[("Postgres 16")]
   end
 
@@ -200,18 +200,31 @@ Spec S401 holds the criteria.
 
 ## 9. Jobs
 
-Railway cron starts `python -m app.jobs run-due` every 15 minutes (cron limits not checked). Each job checks
-`job_runs` to see if it is due. A Postgres advisory lock stops overlap. Each job is idempotent, records start,
-end and a summary, and fails without stopping the others.
+Each job is a command: `python -m app.jobs <name>`. A Railway cron service starts one job and the process exits
+with the job's code. The service is built from the same image as the app. Its start command goes through
+`docker/backend-entrypoint.sh`: `job <name>` runs the job and never migrates. Without `job`, the script migrates and
+serves as before. Railway's cron runs in UTC.
+
+| Service | Config file | Starts (UTC) | Command | State |
+|---|---|---|---|---|
+| `mr-market-jobs` | `railway.jobs.json` | `0,30 21 * * *` | `job world-frame` (S403) | Written; not set up in Railway. Steps: `docs/railway-nightly-job.md` |
+| `mr-market-prices` | `railway.prices.json` (not written yet) | `30 16,17,18 * * *` | `job prices-daily` (S405-T5) | Job written; no schedule yet |
+
+`world-frame` stores one row in `world_frames` per UTC date (21:00 to 21:59 UTC is Oslo's same date). A second start
+that day stores nothing. It needs `DATABASE_URL` only, calls nothing outside, and writes no `job_runs` row.
+`prices-daily` keeps its one retry in `job_runs` (S405 plan decision 3).
+
+The `run-due` runner (every 15 minutes, with `job_runs` and an advisory lock) is not built. The other jobs are
+targets:
 
 | Job | When | What | Tier |
 |---|---|---|---|
-| `prices_daily` | Weekdays after the Oslo close | Prices, FX, daily history for held and watched companies and benchmarks | M1 |
+| `prices-daily` | Weekdays after the Oslo close | Prices and FX for held companies (history and benchmarks later) | M1 |
 | `filings_daily` | Daily | New ESEF reports from Newsweb for held companies; parse facts | M1 |
 | `rates_daily` | Daily | Risk-free rate for the valuation | M1 |
 | `tripwires_nightly` | Daily, after prices | Fire or clear tripwires; record the check | M1 |
 | `catalogue_weekly` | Weekly | Oslo ticker list for the Market Quarter | M1 late |
-| `world_frame_daily` | Daily | Store one world frame | later |
+| `world-frame` | Daily | Store one world frame | M1 |
 | `brain_queue` | Every run | Process queued Brain runs within the daily budget | M2 |
 
 ## 10. Deploy and settings
@@ -219,7 +232,7 @@ end and a summary, and fails without stopping the others.
 | Service | Image | Start |
 |---|---|---|
 | app (game and api) | root `Dockerfile` (Node builds the game, Python runs it); `railway.json`, health `/ready` | `docker/backend-entrypoint.sh`: `alembic upgrade head`, then uvicorn |
-| jobs (planned, not set up in Railway yet) | root `Dockerfile` (same image) | `python -m app.jobs run-due` (never migrates) |
+| jobs (written, not set up in Railway yet) | root `Dockerfile` (same image); `railway.jobs.json`, cron, no health check | `docker/backend-entrypoint.sh job <name>`: `python -m app.jobs <name>` (never migrates) |
 | Postgres 16 | Railway | Same region as api and jobs |
 
 A merge to `main` deploys. Railway service settings live in the repo as config files (format not checked).

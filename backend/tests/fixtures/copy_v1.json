@@ -1,0 +1,51 @@
+{
+"format": "mr-market-copy-v1",
+"made_at": "2026-12-23T23:30:00+00:00",
+"left_out": ["login_failures", "owner_sessions"],
+"tables": {
+"accounts": [
+{"id": "62c31064-93fa-590d-a36d-ad1b2d0dd88d", "name": "2Pip's Lemonade", "cash": null, "currency": null},
+{"id": "689a8813-460d-54fd-a39a-1e644a9896ae", "name": "1Pip's Lemonade", "cash": "713.5", "currency": "NOK"}
+],
+"companies": [
+{"id": "134336cd-d36b-5a66-bbdf-3e9064533e39", "name": "1Pip's Lemonade", "ticker": "1Pip's Lemonade", "exchange": "1Pip's Lemonade", "sector": "1Pip's Lemonade", "instrument_type": "1Pip's Lemonade", "currency": "NOK", "isin": "1Pip's Lemon", "price_symbol": "1Pip's Lemonade"},
+{"id": "6228a70b-5b9b-59d7-a085-6546c05e0480", "name": "2Pip's Lemonade", "ticker": "2Pip's Lemonade", "exchange": null, "sector": null, "instrument_type": null, "currency": "NOK", "isin": null, "price_symbol": null}
+],
+"financial_facts": [
+{"id": "2c463813-c869-5c91-b2de-8bf51e42e9e1", "company_id": "134336cd-d36b-5a66-bbdf-3e9064533e39", "kind": "1Pip's Lemonade", "as_of": "2026-12-22", "value": "713.5", "currency": "NOK", "source": "1Pip's Lemonade"},
+{"id": "519261bc-2c51-53c2-a1f7-48c87c6bab44", "company_id": "6228a70b-5b9b-59d7-a085-6546c05e0480", "kind": "2Pip's Lemonade", "as_of": "2026-12-21", "value": null, "currency": null, "source": "2Pip's Lemonade"}
+],
+"fx_rates": [
+{"id": "73cc0bb5-e634-56ed-a28b-5ecb946349f3", "as_of": "2026-12-22", "base": "NOK", "quote": "NOK", "rate": "713.5", "source": "1Pip's Lemonade", "fetched_at": "2026-12-22T23:30:00+00:00"},
+{"id": "8cd35456-76ce-55fd-83a6-371f06c65e5c", "as_of": "2026-12-21", "base": "NOK", "quote": "NOK", "rate": "714.5", "source": "2Pip's Lemonade", "fetched_at": "2026-12-21T23:30:00+00:00"}
+],
+"job_runs": [
+{"id": "c84044b3-8b42-583f-a27b-7d50d59bd2c0", "job": "1Pip's Lemonade", "day": "2026-12-22", "slot": "1Pip's Lemonade", "started_at": "2026-12-22T23:30:00+00:00", "finished_at": "2026-12-22T23:30:00+00:00", "outcome": "1Pip's Lemonade", "counts": {"read": 1}},
+{"id": "d95889ac-6a78-57ad-a7c1-e6e1ec2bb016", "job": "2Pip's Lemonade", "day": "2026-12-21", "slot": "2Pip's Lemonade", "started_at": "2026-12-21T23:30:00+00:00", "finished_at": null, "outcome": "2Pip's Lemonade", "counts": {"read": 2}}
+],
+"position_snapshots": [
+{"id": "2e40bf50-fb11-5fb2-bef4-dc80e91cca65", "account_id": "62c31064-93fa-590d-a36d-ad1b2d0dd88d", "taken_at": "2026-12-21T23:30:00+00:00", "file_hash": "2Pip's Lemonade"},
+{"id": "3d9e812d-3ff0-5596-a5ba-217e4e5f65b3", "account_id": "689a8813-460d-54fd-a39a-1e644a9896ae", "taken_at": "2026-12-22T23:30:00+00:00", "file_hash": "1Pip's Lemonade"}
+],
+"positions": [
+{"id": "777fbbbe-b8d1-5a29-b48d-91d27d9a84c4", "snapshot_id": "3d9e812d-3ff0-5596-a5ba-217e4e5f65b3", "company_id": "134336cd-d36b-5a66-bbdf-3e9064533e39", "quantity": "713.5"},
+{"id": "c691adde-f2ff-55b9-b9c8-0a45a22651fe", "snapshot_id": "2e40bf50-fb11-5fb2-bef4-dc80e91cca65", "company_id": "6228a70b-5b9b-59d7-a085-6546c05e0480", "quantity": "714.5"}
+],
+"price_points": [
+{"id": "07093584-a954-518f-9bd3-e82a63e73eb0", "company_id": "134336cd-d36b-5a66-bbdf-3e9064533e39", "as_of": "2026-12-22", "value": "713.5", "currency": "NOK", "source": "1Pip's Lemonade", "fetched_at": "2026-12-22T23:30:00+00:00"},
+{"id": "3b3bbdf0-d2d2-5574-aaf6-8c88d2ba5d46", "company_id": "6228a70b-5b9b-59d7-a085-6546c05e0480", "as_of": "2026-12-21", "value": "714.5", "currency": "NOK", "source": "2Pip's Lemonade", "fetched_at": null}
+],
+"whys": [
+{"id": "407d11e1-9aa7-54b1-9a63-0d4666923926", "company_id": "6228a70b-5b9b-59d7-a085-6546c05e0480", "why": "2Pip's Lemonade", "wrong_if": "2Pip's Lemonade", "written_on": "2026-12-21", "written_at": "2026-12-21T23:30:00+00:00", "wall_value": "2Pip's Lemonade", "wall_reason": null, "wall_source": null, "wall_as_of": null, "world_rules": "2Pip's Lemonade"},
+{"id": "91356e6d-68f5-5e6b-b9aa-1048ce2713e3", "company_id": "134336cd-d36b-5a66-bbdf-3e9064533e39", "why": "1Pip's Lemonade", "wrong_if": "1Pip's Lemonade", "written_on": "2026-12-22", "written_at": "2026-12-22T23:30:00+00:00", "wall_value": "1Pip's Lemonade", "wall_reason": "1Pip's Lemonade", "wall_source": "1Pip's Lemonade", "wall_as_of": "2026-12-22", "world_rules": "1Pip's Lemonade"}
+],
+"world_frames": [
+{"id": "434b6c90-7d06-5a4c-b87f-52cfd20dde87", "day": "2026-12-22", "frame_version": "frame_v1", "world_rules_version": "1Pip's Lemonade", "mood_version": "1Pip's Lemonade", "built_at": "2026-12-22T23:30:00+00:00", "payload": [{"tower": "00000000-0000-0000-0000-000000000001", "mood": {"value": "masked", "reason": "Not measured yet", "source": null, "as_of": null}, "wall": {"value": "unsurveyed", "reason": "Not measured yet", "source": null, "as_of": null}, "statement_date": {"value": null, "reason": "Not measured yet", "source": null, "as_of": null}, "returns_record": {"value": null, "reason": "Not measured yet", "source": null, "as_of": null}, "thesis_flag": {"value": null, "reason": "Not measured yet", "source": null, "as_of": null}, "analysis_date": {"value": null, "reason": "Not measured yet", "source": null, "as_of": null}}]},
+{"id": "fe8123a2-a39a-59f5-9037-d98dd81f0b1c", "day": "2026-12-21", "frame_version": "frame_v1", "world_rules_version": "2Pip's Lemonade", "mood_version": "2Pip's Lemonade", "built_at": "2026-12-21T23:30:00+00:00", "payload": [{"tower": "00000000-0000-0000-0000-000000000001", "mood": {"value": "masked", "reason": "Not measured yet", "source": null, "as_of": null}, "wall": {"value": "unsurveyed", "reason": "Not measured yet", "source": null, "as_of": null}, "statement_date": {"value": null, "reason": "Not measured yet", "source": null, "as_of": null}, "returns_record": {"value": null, "reason": "Not measured yet", "source": null, "as_of": null}, "thesis_flag": {"value": null, "reason": "Not measured yet", "source": null, "as_of": null}, "analysis_date": {"value": null, "reason": "Not measured yet", "source": null, "as_of": null}}]}
+],
+"worth_ranges": [
+{"id": "70bdbc19-f72f-5f3d-aee7-2a26f7be9e06", "company_id": "6228a70b-5b9b-59d7-a085-6546c05e0480", "as_of": "2026-12-21", "low": "714.5", "middle": "714.5", "high": "714.5", "currency": "NOK", "source": "2Pip's Lemonade", "rule_version": "2Pip's Lemonade"},
+{"id": "f0d0c999-1d40-5051-9df0-3c860c89c4c6", "company_id": "134336cd-d36b-5a66-bbdf-3e9064533e39", "as_of": "2026-12-22", "low": "713.5", "middle": "713.5", "high": "713.5", "currency": "NOK", "source": "1Pip's Lemonade", "rule_version": "1Pip's Lemonade"}
+]
+}
+}

@@ -1,4 +1,4 @@
-// Which tower the figure stands next to (S302-AC4, plan decision 8). Pure, no three.
+// Which tower the figure stands next to (S313-AC6, plan decision 8). Pure, no three.
 // Distance is from the figure's spot to the tower's square edge, not its centre.
 import type { PlacedTower } from "./towerLayout";
 
@@ -31,7 +31,7 @@ export function nearestTower(
   return best;
 }
 
-/** The reason line to show: the fog tower's name and reason when the figure stands next to it, else null (S302-AC4). */
+/** The reason line to show: the fog tower's name and reason when the figure stands next to it, else null (S313-AC6). */
 export function fogReasonNear(
   pos: { readonly x: number; readonly z: number } | null,
   placed: readonly PlacedTower[],

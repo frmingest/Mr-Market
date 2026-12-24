@@ -66,11 +66,13 @@ export interface FrameCause {
   drawnOnce: boolean;
   /** Some models are still loading; drawn or failed is done. */
   modelsLoading: boolean;
+  /** A phone at rest draws at half rate by design (S312-AC5). */
+  resting: boolean;
 }
 
 /** Whether a frame's time says something about the step. */
 export function judged(c: Readonly<FrameCause>): boolean {
-  return c.drawnOnce && !c.modelsLoading;
+  return c.drawnOnce && !c.modelsLoading && !c.resting;
 }
 
 /** For frames that are not judged: both windows start again, and so does the next frame. */

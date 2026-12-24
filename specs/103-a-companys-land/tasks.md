@@ -11,7 +11,7 @@ A box is ticked in the task's own PR. No task edits `ci.yml` or `.claude/`.
   - `places/holding-land/plan.ts`, `dressing.ts` (the stall on Pip's only), `world/land/wallStone.ts`; the start tilt and `inView` (decisions 4, 5, 7, 8).
 - [ ] S103-T2 The land's words, spots and lines (unit parts of S103-AC5, S103-AC6, S103-AC10, S103-AC11) · after: T1 · 3 h · world-builder
   - `world/land/landLogic.ts`, `places/holding-land/words.ts`, the words snapshot (decisions 9 to 11).
-- [ ] S103-T3 The move between places (unit parts of S103-AC1, S103-AC2, S103-AC9, S103-AC12) · after: none · 3 h · world-builder
+- [x] S103-T3 The move between places (unit parts of S103-AC1, S103-AC2, S103-AC9, S103-AC12) · after: none · 3 h · world-builder
   - `placeMove.ts`, `landsOpen.ts`, their tests (decisions 2, 3, 13).
 - [x] S103-T4 The yard's HUD in its own file (setup, no behaviour change) · after: none · 2 h · world-builder
   - `YardHud.tsx`; every existing test stays green (decision 17).

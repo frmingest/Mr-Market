@@ -21,7 +21,7 @@ A newcomer lands in the yard with no tap. One guide line at the top says what to
 
 ## Acceptance criteria
 
-A **newcomer** is a browser that has not finished or skipped the guide. **Next to** a tower is within 2 m of its edge (S302-AC4). Taps: the committed tap script, desktop and 390 x 844 touch; holds apart. Retired criteria: Revisions.
+A **newcomer** is a browser that has not finished or skipped the guide. **Next to** a tower is within 2 m of its edge (S313-AC6). Taps: the committed tap script, desktop and 390 x 844 touch; holds apart. Retired criteria: Revisions.
 
 ### S201-AC1 (US1): the bare address opens the yard
 
