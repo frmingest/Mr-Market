@@ -19,7 +19,7 @@ in 3D rule 7.
   - `lostPicture.ts` and its test, `useLostPicture.ts`, the line in the shell words, `WorldPage.tsx`, the pause while lost in `PerfProbe.tsx`; e2e (decision 7).
 - [x] S312-T5 The speed check's rules and route (S312-AC7, S312-AC8) · after: T4 (a rest or a loss changes the run) · 3 h · world-builder
   - `speedCheck.ts` and its test, `SpeedRunner.tsx` (decision 8).
-- [ ] S312-T6 The speed check on the screen (S312-AC7) · after: T5 · 3 h · world-builder
+- [x] S312-T6 The speed check on the screen (S312-AC7) · after: T5 · 3 h · world-builder
   - `SpeedCheck.tsx`, `DevOverlay.tsx`, `WorldPage.tsx`, the CSS and words, `docs/3d/perf-table.md`; e2e (decisions 8 to 10).
 - [ ] S312-T7 Faiz runs it on his phone (S312-AC9) · manual, no code PR, exempt from the 1 to 4 h rule · after: T1 to T6, deploy · 0.25 h
   - Faiz's line in `evidence.md`, and his numbers in the performance table.

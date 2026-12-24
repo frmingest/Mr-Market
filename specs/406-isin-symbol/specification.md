@@ -25,7 +25,7 @@ Terms. Market: the row's market from the file, mapped by S404-AC11's rule to Osl
 
 - **Given** PIP is held with a valid ISIN, market Oslo, no symbol; a fake search answers PIPL.L (London) first, then PIP.OL (Oslo), then PIP (New York)
 - **When** the weekday job runs
-- **Then** PIP's symbol is stored as PIP.OL before closes are fetched, and PIP's close is fetched in the same run (S405-AC1)
+- **Then** PIP's symbol is stored as PIP.OL before closes are fetched, and PIP's close is fetched in the same run (S405-AC18)
 - Checked by: integration (fake search, fake source)
 
 ### S406-AC2 (US2): none or two matches stay unknown

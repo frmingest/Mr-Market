@@ -6,10 +6,10 @@ import type { FrameStatsReading } from "../engine/perf/frameStats";
 import { debugRequested, isDevOverlayKey, overlayLines, REFRESH_MS } from "./devOverlayLogic";
 import "./hud.css";
 
-export function DevOverlay({ read, plain, keysOff = false }: { read: () => FrameStatsReading; plain: boolean; /** A form is open: P does nothing (S104-AC10). */ keysOff?: boolean }) {
+/** Whether the developer view is open. The page holds it, so the speed check beside the overlay can follow it (S312-AC7).
+ * With `keysOff` a form is open and P does nothing (S104-AC10). */
+export function useDevView(keysOff = false): boolean {
   const [on, setOn] = useState(() => debugRequested(window.location.search));
-  const [reading, setReading] = useState<FrameStatsReading>({ known: false });
-
   useEffect(() => {
     if (keysOff) return;
     const down = (e: KeyboardEvent) => {
@@ -19,6 +19,11 @@ export function DevOverlay({ read, plain, keysOff = false }: { read: () => Frame
     window.addEventListener("keydown", down);
     return () => window.removeEventListener("keydown", down);
   }, [keysOff]);
+  return on;
+}
+
+export function DevOverlay({ on, read, plain }: { on: boolean; read: () => FrameStatsReading; plain: boolean }) {
+  const [reading, setReading] = useState<FrameStatsReading>({ known: false });
 
   useEffect(() => {
     if (!on) return;

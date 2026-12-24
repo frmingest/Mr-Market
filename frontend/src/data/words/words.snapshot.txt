@@ -286,4 +286,24 @@ data/words/market.ts refused.followed: Already here
 data/words/market.ts refused.full: Twelve is the most
 data/words/market.ts refused.search_again: Search again
 data/words/market.ts refused.no_price: No price found. Nothing saved.
+data/words/speed.ts start: Speed check
+data/words/speed.ts running: Checking for 30 seconds. A touch stops it.
+data/words/speed.ts stop: Stop
+data/words/speed.ts done: Done
+data/words/speed.ts stopped: Stopped
+data/words/speed.ts copy: Copy
+data/words/speed.ts copied: Copied
+data/words/speed.ts byHand: Copy this line by hand:
+data/words/speed.ts unknown: ?
+data/words/speed.ts viewStill: view still
+data/words/speed.ts rows.average: average fps
+data/words/speed.ts rows.slow5: slowest 5 %, ms
+data/words/speed.ts rows.longest: longest frame, ms
+data/words/speed.ts rows.changes: level changes
+data/words/speed.ts rows.sharpness: sharpness at the end
+data/words/speed.ts rows.draws: most draw calls
+data/words/speed.ts rows.triangles: most triangles
+data/words/speed.ts rows.fullPicture: first full picture, s
+data/words/speed.ts rows.fetched: data fetched, MB
+data/words/speed.ts rows.screen: screen
 data/words/library.ts name: Library

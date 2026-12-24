@@ -3,11 +3,9 @@
 // that is a fact. Under 300 lines (3D standard rule 40).
 import { Canvas } from "@react-three/fiber";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { readFrameStats } from "../engine/perf/frameStats";
 import { newStartPolicy, type StartPolicy } from "../engine/start/startPolicy";
 import { chooseTier, tierSettings } from "../engine/tier/tier";
 import { shellWords } from "../data/words/shell";
-import { DevOverlay } from "../hud/DevOverlay";
 import { GuideLine } from "../hud/GuideLine";
 import { PlainViewButton } from "../hud/PlainViewButton";
 import { PracticeBadge } from "../hud/PracticeBadge";
@@ -27,6 +25,7 @@ import { CanvasName } from "./CanvasName";
 import { nearKind } from "./nearestTower";
 import type { NearKind } from "./nearWatch";
 import { FOV } from "../engine/camera/cameraFit";
+import { DevTools } from "./DevTools";
 import { ViewControls } from "./ViewControls";
 import { canvasName } from "./accessLogic";
 import { installTestHook, resetShared, shared } from "./hookBridge";
@@ -36,7 +35,9 @@ import { PerfProbe } from "./PerfProbe";
 import { townPlain } from "./townPlainLogic";
 import { guideTown, townView } from "./townView";
 import { cartLook, cartTower } from "./cartLogic";
+import { SpeedRunner } from "./SpeedRunner";
 import { useLostPicture } from "./useLostPicture";
+import { useSpeedCheck } from "./useSpeedCheck";
 import { useWhatChanged } from "./useWhatChanged";
 import { knockCard, towerById } from "./knockLogic";
 import { useBook } from "./useBook";
@@ -58,7 +59,6 @@ import { PlaceScene } from "./PlaceScene";
 import { StartGuard, webglSupported } from "./StartGuard";
 import "./world.css";
 
-const readStats = () => readFrameStats(shared.frameStats);
 const figureSpot = () => ({ x: shared.mover.x, z: shared.mover.z });
 
 export default function WorldPage() {
@@ -188,6 +188,7 @@ export default function WorldPage() {
     setView("plain");
   }, []);
   const picture = useLostPicture(view === "world" && open === "yard", giveUp);
+  const check = useSpeedCheck({ plain: view === "plain" || open === "plain", away: onLand || land.busy, form: modal });
 
   // A test can ask for a failed start: it counts as a failed start and draws no frame (S301-AC7, "two starts").
   useEffect(() => {
@@ -236,6 +237,7 @@ export default function WorldPage() {
             />
             {tier === "phone" ? <Pace /> : null}
             <ViewControls />
+            {check.speed === "running" ? <SpeedRunner onEnd={check.end} /> : null}
             <CanvasName name={canvasName(land.name ?? yardWords.name, nameHint, town.practice ? shellWords.practice : undefined)} />
             <PerfProbe tier={tier} onStep={setStep} onReady={() => policy.current?.ready()} />
           </Canvas>
@@ -288,7 +290,7 @@ export default function WorldPage() {
         {gaveUp ? shellWords.pictureGone : picture.lost ? shellWords.pictureLost : null}
       </p>
       <PracticeBadge show={town.practice} />
-      <DevOverlay read={readStats} plain={view === "plain" || open === "plain"} keysOff={modal} />
+      <DevTools check={check} plain={view === "plain" || open === "plain"} />
       <LiveName name={land.name ?? yardWords.name} place={land.id ?? ""} />
     </>
   );

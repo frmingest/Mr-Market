@@ -20,5 +20,5 @@ def test_s405_ac14_no_third_run() -> None:
     assert may_run(2, {1: OUTAGE, 2: OK}) is False
 
 
-def test_s405_ac1_fx_symbol_has_one_home() -> None:
+def test_s405_ac18_fx_symbol_has_one_home() -> None:
     assert fx_symbol("usd", "NOK") == "USDNOK=X"

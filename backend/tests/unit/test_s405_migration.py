@@ -27,7 +27,7 @@ def cfg(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Config]:
     settings_module.get_settings.cache_clear()
 
 
-def test_s405_ac1_migration_0005_up_down_up(cfg: Config) -> None:
+def test_s405_ac18_migration_0005_up_down_up(cfg: Config) -> None:
     insp = lambda: inspect(create_engine(os.environ["DATABASE_URL"]))
     command.upgrade(cfg, "head")
     i = insp()

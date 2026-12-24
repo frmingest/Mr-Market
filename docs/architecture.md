@@ -224,7 +224,7 @@ targets:
 
 | Job | When | What | Tier |
 |---|---|---|---|
-| `prices-daily` | Weekdays after the Oslo close | Prices and FX for held companies (history and benchmarks later) | M1 |
+| `prices-daily` | Weekdays after the Oslo close | Prices for held and followed companies, FX for held ones (history and benchmarks later) | M1 |
 | `filings_daily` | Daily | New ESEF reports from Newsweb for held companies; parse facts | M1 |
 | `rates_daily` | Daily | Risk-free rate for the valuation | M1 |
 | `tripwires_nightly` | Daily, after prices | Fire or clear tripwires; record the check | M1 |
