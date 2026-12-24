@@ -1,6 +1,8 @@
-// The place registry. Only the practice yard exists; the Book is a panel, zeros in the budget file, unregistered.
+// The place registry: the practice yard and a company's land (S103). The Book is a panel, zeros in the budget file,
+// unregistered.
 import budgetsRaw from "../../perf/budgets.json";
 import { readBudgets, type PlaceBudget, type Metric, type TierLimits } from "../engine/perf/budgets";
+import { landWords } from "./holding-land/words";
 import { yardWords } from "./practice-yard/words";
 
 export interface PlainView {
@@ -29,6 +31,13 @@ export const places: readonly Place[] = [
     name: yardWords.name,
     ...fromFile("practice-yard"),
     plainView: { title: yardWords.name, empty: yardWords.empty },
+  },
+  {
+    // One land per company; its screen is named by the company, its Plain view by these (S103 plan decision 12).
+    id: "holding-land",
+    name: landWords.itsLand,
+    ...fromFile("holding-land"),
+    plainView: { title: landWords.itsLand, empty: landWords.failed },
   },
 ];
 

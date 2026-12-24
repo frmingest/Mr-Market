@@ -37,7 +37,7 @@ export interface Plate {
 
 const keyed = (act: string, phone: boolean): string => (phone ? act : landWords.keyed.replace("{act}", () => act));
 
-/** One spot's plate (S103-AC11). The keep's door is the yard's knock, under the company's name. */
+/** One spot's plate (S103-AC15). The keep's door is the yard's knock, under the company's name. */
 export function spotPlate(spot: SpotId, phone: boolean, company: string | undefined): Plate {
   switch (spot) {
     case "door":

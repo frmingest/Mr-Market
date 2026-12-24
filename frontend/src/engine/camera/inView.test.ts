@@ -1,4 +1,4 @@
-// S103-AC3: inView answers as the drawn camera would (S103 plan decision 5): checked against three's own projection.
+// S103-AC14: inView answers as the drawn camera would (S103 plan decision 5): checked against three's own projection.
 import { PerspectiveCamera, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { cameraOffset, FOCUS_HEIGHT, FOV, lookUpHeight } from "./cameraFit";
@@ -20,7 +20,7 @@ function threeSees(p: { x: number; y: number; z: number }, view: View, aspect: n
 }
 
 describe("S103 inView", () => {
-  it("S103-AC3: it agrees with three's projection over a grid of points, views and screens", () => {
+  it("S103-AC14: it agrees with three's projection over a grid of points, views and screens", () => {
     let inside = 0;
     let outside = 0;
     for (const aspect of [1.6, 390 / 844]) {
@@ -42,7 +42,7 @@ describe("S103 inView", () => {
     expect(outside).toBeGreaterThan(100);
   });
 
-  it("S103-AC3: one point outside, an empty list or an unknown number is never in view", () => {
+  it("S103-AC14: one point outside, an empty list or an unknown number is never in view", () => {
     const view = newView(1.6);
     const ahead = { x: 1, y: 1.5, z: -5 };
     expect(inView([ahead], hero, view, 1.6)).toBe(true);

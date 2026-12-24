@@ -38,10 +38,10 @@ body:has(.guide-on) .world-town-line { top: calc(6.5rem + env(safe-area-inset-to
 @media (max-width: 40rem), (pointer: coarse) { body:has(.what-changed) .cart-slate { display: none; } }
 /* S107: the knock plate sits bottom centre above the hint; the tower card top centre under the guide, so it never
    lands on the Weigh panel (bottom centre). On a phone the bottom holds the stick and the slate, so the plate sits where the card opens, under the guide. */
-.knock-plate { position: fixed; left: 50%; bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: 0.5rem; max-width: min(22rem, calc(100vw - 1rem)); box-sizing: border-box; margin: 0; padding: 0.25rem 0.25rem 0.25rem 0.75rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+.knock-plate { position: fixed; width: max-content; left: 50%; bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: 0.5rem; max-width: min(22rem, calc(100vw - 1rem)); box-sizing: border-box; margin: 0; padding: 0.25rem 0.25rem 0.25rem 0.75rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
 .knock-plate[hidden] { display: none; }
 .knock-plate-name { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
-.knock-button { min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; }
+.knock-button { flex-shrink: 0; min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; }
 .knock-button:focus-visible, .tower-card h2:focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
 .tower-card { position: fixed; left: 50%; top: calc(6rem + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 4; width: min(26rem, calc(100vw - 1rem)); max-height: 50vh; overflow-y: auto; box-sizing: border-box; padding: 0.75rem 1rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
 .tower-card h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
@@ -108,6 +108,11 @@ body:has(.guide-on) .four-days { top: calc(6.75rem + env(safe-area-inset-top, 0p
 .why-form .why-form-problem:empty { margin: 0; } /* stays in the tree, so its line is said */
 /* On a phone the why makes the card taller and the form taller still, so both take the slate's place, as S105's card does. */
 @media (max-width: 40rem), (pointer: coarse) { body:has(.why-form) .cart-slate, body:has(.tower-card-why) .cart-slate { display: none; } }
+/* S108: the Book. It sits and closes as the why form does. */
+.book-pages { list-style: none; margin: 0 0 0.5rem; padding: 0; }
+.book-pages li { margin: 0 0 0.75rem; }
+.book-pages .knock-button { font-weight: 700; text-align: left; }
+.book-panel [role="status"]:empty { margin: 0; }
 /* S905: "Your data" covers what is open. No motion; 44 px targets; scrolls if a small screen needs it. */
 .your-data { position: fixed; inset: 0; z-index: 10; overflow-y: auto; box-sizing: border-box; padding: calc(1rem + env(safe-area-inset-top, 0px)) calc(1rem + env(safe-area-inset-right, 0px)) calc(1rem + env(safe-area-inset-bottom, 0px)) calc(1rem + env(safe-area-inset-left, 0px)); background: Canvas; color: CanvasText; }
 .your-data-box { display: flex; flex-direction: column; gap: 0.75rem; max-width: 26rem; margin: 0 auto; }

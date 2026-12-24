@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { whyWords as W } from "../data/words/why";
 import { NO_PROBLEMS, checkDraft, problemsOf, type WhyDraft, type WhySave } from "./whyFormLogic";
+import { useModal } from "./useModal";
 import "./hud.css";
 
 export function WhyForm({
@@ -35,27 +36,7 @@ export function WhyForm({
   const whyBox = useRef<HTMLTextAreaElement>(null);
   const wrongBox = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => {
-    const opener = document.activeElement;
-    if (box.current?.open === false) box.current.showModal();
-    heading.current?.focus();
-    return () => {
-      // A covered tower card's button is still hidden here; the card focuses it once it shows.
-      if (opener instanceof HTMLElement && opener.isConnected && opener.closest("[hidden]") === null) opener.focus();
-    };
-  }, []);
-
-  // Caught on the way down, so an open card or panel under the form never hears this Esc (S104-AC10).
-  useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.stopPropagation();
-      e.preventDefault();
-      if (!e.isComposing) onClose();
-    };
-    window.addEventListener("keydown", down, true);
-    return () => window.removeEventListener("keydown", down, true);
-  }, [onClose]);
+  useModal(box, heading, onClose);
 
   const type = (d: WhyDraft) => {
     setTyped(d);
@@ -75,10 +56,7 @@ export function WhyForm({
   };
 
   return (
-    <dialog ref={box} className="four-days why-form" role="dialog" tabIndex={-1} aria-labelledby="why-form-title" data-testid="why-form" onCancel={(e) => {
-        e.preventDefault(); // the phone's back gesture: the page closes the form, as Esc does
-        onClose();
-      }}>
+    <dialog ref={box} className="four-days why-form" role="dialog" tabIndex={-1} aria-labelledby="why-form-title" data-testid="why-form">
       <h2 id="why-form-title" ref={heading} tabIndex={-1}>
         {W.open}: {name}
       </h2>

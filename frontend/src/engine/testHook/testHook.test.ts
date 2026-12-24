@@ -3,7 +3,7 @@ import { buildHook, installHook, readFailFlag, type HookSource } from "./testHoo
 
 const src = (over: Partial<HookSource> = {}): HookSource => ({
   ready: () => true,
-  place: "practice-yard",
+  place: () => "practice-yard",
   stats: () => ({ draws: 19, triangles: 4200 }),
   position: () => ({ x: 1, z: 2 }),
   height: () => 0.5,
@@ -32,11 +32,11 @@ describe("testHook", () => {
     r = true;
     expect(h.ready).toBe(true);
   });
-  it("S301-AC8: the hook is frozen and refuses writes to all fourteen keys (S302 adds towerCount, S303 models, S101 cart, S304 view, S105 card, S107 knocked, S311 height, S104 whyMarks, S312 resting)", () => {
+  it("S301-AC8: the hook is frozen and refuses writes to all fifteen keys (S302 adds towerCount, S303 models, S101 cart, S304 view, S105 card, S107 knocked, S311 height, S104 whyMarks, S312 resting, S103 memory)", () => {
     const h = buildHook(src());
     expect(Object.isFrozen(h)).toBe(true);
-    expect(Object.keys(h).sort()).toEqual(["activeLoops", "card", "cart", "height", "knocked", "models", "place", "position", "ready", "resting", "stats", "towerCount", "view", "whyMarks"]);
-    for (const k of ["ready", "place", "stats", "position", "activeLoops", "towerCount", "models", "cart", "card", "view", "knocked", "height", "whyMarks", "resting"]) {
+    expect(Object.keys(h).sort()).toEqual(["activeLoops", "card", "cart", "height", "knocked", "memory", "models", "place", "position", "ready", "resting", "stats", "towerCount", "view", "whyMarks"]);
+    for (const k of ["ready", "place", "stats", "position", "activeLoops", "towerCount", "models", "cart", "card", "view", "knocked", "height", "whyMarks", "resting", "memory"]) {
       expect(() => {
         (h as unknown as Record<string, unknown>)[k] = 1;
       }).toThrow();
@@ -81,7 +81,7 @@ describe("testHook", () => {
     expect(buildHook(src({ activeLoops: () => -1 })).activeLoops()).toBeNull();
     expect(buildHook(src({ activeLoops: () => 2 })).activeLoops()).toBe(2);
   });
-  it("S301-AC8: holds no fact: only the thirteen keys, numbers and status ids", () => {
+  it("S301-AC8: holds no fact: only counters and ids, numbers and status ids", () => {
     const h = buildHook(src());
     expect(
       JSON.stringify({ s: h.stats(), p: h.position(), l: h.activeLoops(), pl: h.place, r: h.ready, t: h.towerCount(), m: h.models(), c: h.cart(), d: h.card(), v: h.view(), k: h.knocked(), y: h.height(), z: h.resting() }),
@@ -125,6 +125,19 @@ describe("testHook", () => {
     expect(buildHook(src({ towerCount: () => null })).towerCount()).toBeNull();
     expect(buildHook(src({ towerCount: () => 1.5 })).towerCount()).toBeNull();
     expect(buildHook(src({ towerCount: () => -1 })).towerCount()).toBeNull();
+  });
+  it("S103-AC1: place follows the source, so the hook names the land the hero stands on", () => {
+    let at = "practice-yard";
+    const h = buildHook(src({ place: () => at }));
+    at = "holding-land";
+    expect(h.place).toBe("holding-land");
+  });
+  it("S103-AC14: memory is two counts, or unknown (null) before a frame or with no source, never a passing 0", () => {
+    const h = buildHook(src({ memory: () => ({ geometries: 40, textures: 3 }) }));
+    expect(h.memory()).toEqual({ geometries: 40, textures: 3 });
+    expect(Object.isFrozen(h.memory())).toBe(true);
+    expect(buildHook(src({ memory: () => ({ geometries: -1, textures: -1 }) })).memory()).toBeNull();
+    expect(buildHook(src()).memory()).toBeNull();
   });
   it("S301-AC8: installs as window.__mm, not writable, not configurable, not replaceable", () => {
     const w = {} as Record<string, unknown>;

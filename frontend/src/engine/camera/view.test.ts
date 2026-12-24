@@ -212,14 +212,14 @@ describe("view", () => {
 });
 
 describe("S103 start tilt", () => {
-  it("S103-AC3: a reset may name its own start tilt; the turn and S310's distance stay", () => {
+  it("S103-AC14: a reset may name its own start tilt; the turn and S310's distance stay", () => {
     for (const aspect of [1440 / 900, 390 / 844, 360 / 640]) {
       const v = { yaw: 1, pitch: 1, distance: 3 };
       expect(resetView(v, aspect, 0.2)).toEqual({ yaw: 0, pitch: 0.2, distance: startDistance(aspect) });
     }
   });
 
-  it("S103-AC3: with no tilt, or an unknown one, a reset is the yard's 0.45 rad, and a wild one stays in range", () => {
+  it("S103-AC14: with no tilt, or an unknown one, a reset is the yard's 0.45 rad, and a wild one stays in range", () => {
     expect(resetView(mid(), 1.6).pitch).toBe(0.45);
     expect(resetView(mid(), 1.6, undefined).pitch).toBe(0.45);
     expect(resetView(mid(), 1.6, Number.NaN).pitch).toBe(0.45);
