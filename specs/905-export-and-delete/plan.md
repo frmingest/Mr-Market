@@ -67,7 +67,7 @@ DOM only: no draw, no asset. Three steps: choices, delete, result.
 
 - On `main` already: S401, S402, S403, S404, S901. S104, S108, S407, S503 need not wait: the later one names its tables.
 - New libraries, services, settings: none.
-- Faiz's click: a step in CI's Postgres job (T5): `requirements-dev.txt`, then the Postgres tests on the migrated schema.
+- Faiz's click: a step in CI's Postgres job (T5): the Postgres tests on the migrated schema.
 
 ## Test plan
 

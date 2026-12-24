@@ -133,8 +133,8 @@ jobs:
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           cache: pip
-          cache-dependency-path: backend/requirements-dev.txt
-      - run: pip install -r requirements-dev.txt
+          cache-dependency-path: backend/requirements.txt
+      - run: pip install -r requirements.txt
       - run: alembic upgrade head
       - name: Newest migration reverses cleanly
         run: alembic downgrade -1 && alembic upgrade head
