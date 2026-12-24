@@ -7,8 +7,8 @@ import { colours } from "../../engine/look/gameTokens";
 import { landPlan } from "../../places/holding-land/plan";
 import { stoneParts, type StonePart, type WallStone as Stone } from "./wallStone";
 
-/** As see-through as the mist on Mr Market's unknown pan. */
-const HAZE_OPACITY = 0.55;
+/** See-through, and still plain to see on the pale grass of a small phone. */
+const HAZE_OPACITY = 0.78;
 
 function Part({ p, shadows }: { p: StonePart; shadows: boolean }) {
   return (

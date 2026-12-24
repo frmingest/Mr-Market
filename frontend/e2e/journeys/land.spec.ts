@@ -19,7 +19,7 @@ test.beforeEach(() => {
   test.skip(FAKE_API, "no gated server, so no signed-in root");
 });
 
-type Tower = { id: string; name: string; wall: { value: string | null } };
+type Tower = { id: string; name: string; wall: { value: string | null }; mood: { value: string } };
 /** The answer's place 27: the row nearest the start, just left of the way north. */
 const NEAR = 27;
 
@@ -215,12 +215,16 @@ test("S103-AC1: Esc skips the fade and does nothing else; a tap on the cover ski
   expect(await phases()).not.toContain("fadingIn");
 });
 
-test("S103-AC1, S103-AC2, S103-AC15: by touch at 390 x 844, tap in and tap out; the stick comes back @phone", async ({ page, isMobile }) => {
+test("S103-AC1, S103-AC2, S103-AC6, S103-AC15: by touch at 390 x 844, tap in and tap out; the stick comes back @phone", async ({ page, isMobile }) => {
   test.skip(!isMobile, "the phone project's test");
   const tower = await atCard(page, "bchm");
   const spot = await figureAt(page);
+  // AC6: his pose is this company's on its land, and the day's company's in the yard; the two differ here.
+  const inYard = await hook(page, "cart");
+  expect(tower.mood.value).not.toBe(inYard);
   await card(page).getByRole("button", { name: landWords.goIn }).tap();
   await arrived(page);
+  expect(await hook(page, "cart")).toBe(tower.mood.value);
   expect(await figureAt(page)).toEqual(landPlan.spawn);
   expect((await viewOf(page))?.distance).toBe(11);
   await expect(page.getByTestId("world-label")).toHaveText(tower.name);
@@ -236,6 +240,7 @@ test("S103-AC1, S103-AC2, S103-AC15: by touch at 390 x 844, tap in and tap out; 
   await gatePlate(page).getByRole("button").tap();
   await home(page);
   expect(await figureAt(page)).toEqual(spot);
+  expect(await hook(page, "cart")).toBe(inYard);
   await expect(page.getByTestId("touch-stick")).toBeVisible();
   // The Knock button stands inside its plate, however long the name.
   const [box, knock] = [await plate(page).boundingBox(), await plate(page).getByRole("button").boundingBox()];
@@ -297,10 +302,8 @@ async function light(page: Page, info: TestInfo, tier: Tier): Promise<void> {
   }
 }
 
-test("S103-AC8, S103-AC6: a land fetches no new model file and stays inside the desktop budget; his pose is the company's", async ({ page }, info) => {
+test("S103-AC8: a land fetches no new model file and stays inside the desktop budget", async ({ page }, info) => {
   await light(page, info, "desktop");
-  const pip = sampleAnswer().towers.find((t) => t.id === "pip") as unknown as { mood: { value: string } };
-  expect(await hook(page, "cart")).toBe(pip.mood.value);
 });
 
 test("S103-AC8: at 390 x 844 a land fetches no new model file and stays inside the phone budget @phone", async ({ page, isMobile }, info) => {
@@ -330,4 +333,5 @@ test("S103-AC8: ten visits leave as much in memory as one", { tag: "@slow" }, as
   // The first land visit follows the yard's own first drawing; from the second on every visit is the same.
   expect(visits[9], JSON.stringify(visits)).toEqual(visits[1]);
   expect(visits[9]!.geometries, JSON.stringify(visits)).toBeLessThanOrEqual(visits[0]!.geometries);
+  expect(visits[9]!.textures, JSON.stringify(visits)).toBeLessThanOrEqual(visits[0]!.textures);
 });

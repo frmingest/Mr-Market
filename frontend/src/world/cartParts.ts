@@ -128,6 +128,17 @@ export function crierSpot(p: CartPose): Vec3 {
   return p.onCart ? [-0.3, CART_TOP, 0] : [-1.1, 0, 0.35];
 }
 
+/** How far his cart's handle reaches west of the cart's centre, and he with it where he stands beside it. */
+const HANDLE_END = 1.65;
+
+/** The ground covered west of `edge` (the cart's own box): the handle, and Mr Market where he stands. In the cart's frame. */
+export function besideCart(look: CartLook, edge: number): { readonly minX: number; readonly maxX: number; readonly minZ: number; readonly maxZ: number } | null {
+  if (look === "unreachable" || edge >= HANDLE_END) return null;
+  const pose = look === "empty" ? null : CART_POSES[look];
+  const beside = pose !== null && !pose.hidden && !pose.onCart;
+  return { minX: -HANDLE_END, maxX: -edge, minZ: -0.1, maxZ: beside ? crierSpot(pose)[2] + 0.3 : 0.1 };
+}
+
 const shift = (pt: Part, by: Vec3): Part => part(pt.id, pt.shape, pt.size, [pt.at[0] + by[0], pt.at[1] + by[1], pt.at[2] + by[2]], pt.material, pt.turn);
 
 /** Every part for a look. `unreachable` draws only a mist patch: no cart, no mood (S101-AC15). `empty` is the cart alone. */

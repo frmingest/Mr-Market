@@ -103,7 +103,7 @@ describe("S103 going in and coming back", () => {
     const walk = landWalk(facts);
     const solids = facts.pieces.filter((p) => p.solid);
     expect(solids.length).toBeGreaterThan(5);
-    expect(walk).toHaveLength(5 + 1 + solids.length);
+    expect(walk).toHaveLength(5 + 1 + 1 + solids.length);
     expect(walk).toContainEqual({ x: landPlan.stone.x + 0.85, z: landPlan.stone.z, w: 0.5, d: 0.5 }); // the plank
     for (const p of solids) expect(walk).toContainEqual({ x: p.x, z: p.z, ...p.solid });
     // Walking north from the spawn he stops at the keep's face; walking south, at the open gate's edge.
@@ -120,10 +120,23 @@ describe("S103 going in and coming back", () => {
     expect(w.x).toBeCloseTo(landPlan.stone.x + landPlan.stone.w / 2 + 0.5 + 0.35);
   });
 
+  it("S103-AC14: from the path he stops short of Mr Market where he stands, and of the handle alone where he does not", () => {
+    const stop = (mood: string, z: number) => {
+      const boxes = yardBoxes({ size: landPlan.size, wall: landPlan.wall, colliders: landWalk(landFacts(at("brick", "small", mood), false)) });
+      const m = newMover(0, z);
+      for (let i = 0; i < 600; i++) advanceMover(m, 1, 0, 1 / 60, boxes);
+      return m.x + 0.35;
+    };
+    const { x, z, w } = landPlan.cart;
+    for (const mood of ["gloomy", "glum", "cheery", "masked"]) expect(stop(mood, z + 0.35), mood).toBeLessThan(x - 1.1 - 0.28); // his body's west side
+    for (const mood of ["giddy", "asleep"]) expect(stop(mood, z + 0.7), mood).toBeCloseTo(x - w / 2); // on the cart, or behind his shutters
+    for (const mood of ["cheery", "asleep"]) expect(stop(mood, z), mood).toBeCloseTo(x - 1.65); // the handle
+  });
+
   it("S103-AC4: an unknown wall and a fund have no plank to walk into", () => {
     for (const wall of [null, "unsurveyed", "nonsense", "not_applicable"]) {
       const facts = landFacts(at(wall, "small"), false);
-      expect(landWalk(facts), String(wall)).toHaveLength(5 + facts.pieces.filter((p) => p.solid).length);
+      expect(landWalk(facts), String(wall)).toHaveLength(5 + 1 + facts.pieces.filter((p) => p.solid).length);
     }
   });
 

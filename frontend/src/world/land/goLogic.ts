@@ -8,6 +8,7 @@ import { landDressing } from "../../places/holding-land/dressing";
 import { landColliders, landPlan, landSpots, type LandBox, type LandSpot } from "../../places/holding-land/plan";
 import { landWords } from "../../places/holding-land/words";
 import { HORIZON } from "../../places/practice-yard/dressing";
+import { besideCart } from "../cartParts";
 import { knownMood, type CartLook } from "../cartLogic";
 import { towerLayout, type PlacedTower } from "../towerLayout";
 import type { TowerFacts } from "../towerLooks";
@@ -82,11 +83,14 @@ export function landFacts(t: LandTower, practice: boolean): LandFacts {
   };
 }
 
-/** What the hero walks round inside the wall: the keep, the stone and its plank, the cart, the gate's posts and the
- * dressing's solid pieces. The mover's south wall is whole, so between the posts he stops at the land's edge. */
-export function landWalk({ keep, stone, pieces }: Pick<LandFacts, "keep" | "stone" | "pieces">): readonly LandBox[] {
+/** What the hero walks round inside the wall: the keep, the stone and its plank, the cart and him
+ * beside it, the gate's posts and the dressing's solid pieces. The mover's south wall is whole, so between the posts he stops at the land's edge. */
+export function landWalk({ keep, stone, look, pieces }: Pick<LandFacts, "keep" | "stone" | "look" | "pieces">): readonly LandBox[] {
   const solid = pieces.flatMap((p) => (p.solid ? [{ x: p.x, z: p.z, ...p.solid }] : []));
-  return [...landColliders(keep.side), ...plankBoxes(stone), ...solid];
+  const { cart } = landPlan;
+  const by = besideCart(look, cart.w / 2);
+  const him = by ? [{ x: cart.x + (by.minX + by.maxX) / 2, z: cart.z + (by.minZ + by.maxZ) / 2, w: by.maxX - by.minX, d: by.maxZ - by.minZ }] : [];
+  return [...landColliders(keep.side), ...plankBoxes(stone), ...him, ...solid];
 }
 
 /** The spots with a plate of their own here: the gate (the keep's door is the yard's knock). */
