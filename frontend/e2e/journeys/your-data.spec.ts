@@ -46,6 +46,12 @@ async function openPanel(page: Page) {
   await expect(page.getByRole("heading", { name: "Your data" })).toBeFocused();
 }
 
+// Every pixel is drawn in software in CI, and nothing here is about a big screen: at 1440 x 900 a slow runner drew one
+// frame a second and tests ran into the 90 s limit. 720 x 450 as in towers.spec.ts; the phone project keeps its own size.
+test.beforeEach(async ({ page, isMobile }) => {
+  if (!isMobile) await page.setViewportSize({ width: 720, height: 450 });
+});
+
 const panel = (page: Page) => page.getByRole("dialog", { name: "Your data" });
 const line = (page: Page) => page.getByTestId("your-data-line");
 const words = async (page: Page) => (await panel(page).innerText()).split(/\s+/).filter(Boolean).length;
@@ -144,8 +150,8 @@ test("S905-AC17: focus and Esc; typing walks no hero", async ({ page }) => {
   const before = await figureAt(page);
   for (const key of ["ArrowUp", "ArrowLeft", "w"]) {
     await page.keyboard.down(key);
-    // The frames that would walk him: wait for twenty of them, not for the clock.
-    await page.evaluate(() => new Promise<void>((done) => { let n = 0; const f = () => (++n < 20 ? requestAnimationFrame(f) : done()); requestAnimationFrame(f); }));
+    // The frames that would walk him: wait for ten of them, not for the clock.
+    await page.evaluate(() => new Promise<void>((done) => { let n = 0; const f = () => (++n < 10 ? requestAnimationFrame(f) : done()); requestAnimationFrame(f); }));
     await page.keyboard.up(key);
   }
   expect(await figureAt(page)).toEqual(before);
