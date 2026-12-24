@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, literal, select
 from sqlalchemy.orm import Session
 
 from app.records.my_data.kinds import Kind, tables_of
@@ -47,3 +47,19 @@ def delete_kinds(session: Session, *kinds: Kind) -> int:
         session.execute(table.delete()).rowcount
         for table in reversed(tables_of(*kinds))
     )
+
+
+def holds_any(session: Session, kind: Kind) -> bool:
+    return any(
+        session.execute(select(literal(1)).select_from(table).limit(1)).first()
+        for table in tables_of(kind)
+    )
+
+
+def put_back(session: Session, rows: Rows) -> int:
+    """Store a copy's rows, parents first. The game's own rows go; the caller has checked that his are empty."""
+    delete_kinds(session, "game")
+    for table in tables_of("mine", "game"):
+        if rows[table.name]:
+            session.execute(table.insert(), rows[table.name])
+    return sum(len(r) for r in rows.values())
