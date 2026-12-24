@@ -310,3 +310,29 @@ data/words/speed.ts rows.fullPicture: first full picture, s
 data/words/speed.ts rows.fetched: data fetched, MB
 data/words/speed.ts rows.screen: screen
 data/words/library.ts name: Library
+data/words/library.ts walkOn: Walk on
+data/words/library.ts open: Open
+data/words/library.ts back: All books
+data/words/library.ts loading: Reading the shelves.
+data/words/library.ts opening: Opening the book.
+data/words/library.ts none: Upload your holdings first
+data/words/library.ts unread: The library did not answer
+data/words/library.ts tooOld: {year}, too old
+data/words/library.ts states.not_read: Not read yet
+data/words/library.ts states.refused: Could not be read
+data/words/library.ts states.not_oslo: Reports come from Oslo only
+data/words/library.ts states.fund: A fund: no report
+data/words/library.ts states.exchange_unknown: Exchange not known
+data/words/library.ts newerRefused: A newer report could not be read
+data/words/library.ts published: Published {day}
+data/words/library.ts link: Read it on Newsweb
+data/words/library.ts notFound: not found
+data/words/library.ts lines.operating_profit: Operating profit
+data/words/library.ts lines.interest_paid: Interest paid
+data/words/library.ts lines.profit_to_ordinary: Profit to the owners
+data/words/library.ts lines.ordinary_equity: Equity
+data/words/library.ts lines.total_assets: Everything it has
+data/words/library.ts lines.cash: Cash
+data/words/library.ts lines.borrowings: Borrowings
+data/words/library.ts lines.capital_spending: Spent on equipment
+data/words/library.ts lines.shares: Shares

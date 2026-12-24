@@ -1,7 +1,7 @@
 // What the library has read, asked for after each ready real town (S110 plan decision 9). The practice town asks for
 // nothing and has no library. Looking never fetches a report: the answer is what the weekend job stored (S110-AC7).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { fetchLibrary } from "../api/library";
+import { fetchLibrary, type Place } from "../api/library";
 import { shared } from "./hookBridge";
 import { type LibraryLoad, libraryShape } from "./libraryParts";
 import { hasMarket } from "./marketLogic";
@@ -10,7 +10,7 @@ import type { WorldLoad } from "./worldLoad";
 const OFF: LibraryLoad = Object.freeze({ kind: "off" });
 
 /** The list as the panel shows it: a list not read is never an empty one. */
-export const shelfOf = (l: LibraryLoad) => (l.kind === "ready" ? l.companies : l.kind === "failed" ? "failed" : "loading");
+export const shelfOf = (l: LibraryLoad): readonly Place[] | "loading" | "failed" => (l.kind === "ready" ? l.companies : l.kind === "failed" ? "failed" : "loading");
 
 export function useLibrary(load: WorldLoad) {
   const [library, setLibrary] = useState<LibraryLoad>(OFF);
