@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.jobs import reports_weekly
 from app.models.prices import JobRun
 from app.models.world_facts import Company
+from app.providers.base import SplitEvent
 from app.providers.newsweb_filing_provider import NewswebFilingProvider
 from app.records.imports.positions import HeldRow, store_holdings
 from app.world.build import build_world
@@ -164,11 +165,27 @@ def hold(
         s.commit()
 
 
+class Splits:
+    """A fake split source: no split unless told, every symbol asked for recorded."""
+
+    def __init__(self, **by_symbol: list[SplitEvent]) -> None:
+        self.by_symbol = by_symbol
+        self.asked: list[str] = []
+        self.error: Exception | None = None
+
+    def __call__(self, symbol: str) -> list[SplitEvent]:
+        self.asked.append(symbol)
+        if self.error is not None:
+            raise self.error
+        return self.by_symbol.get(symbol.removesuffix(".OL"), [])
+
+
 def run(
     factory: Callable[[], Session] | None,
     newsweb: Newsweb,
     now: datetime = SATURDAY,
     cfg: Mode = REAL,
+    splits: Splits | None = None,
 ) -> int:
     client = httpx.Client(transport=httpx.MockTransport(newsweb))
     return reports_weekly.run(
@@ -176,6 +193,7 @@ def run(
         now,
         cfg,
         lambda: NewswebFilingProvider(client=client, pause_seconds=0),
+        lambda: splits or Splits(),
     )
 
 

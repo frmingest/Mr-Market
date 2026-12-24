@@ -2,8 +2,9 @@
 
 Order: sample mode ends it first; then one start a UTC day; then the held companies with an Oslo price
 symbol, funds left out. For each: list its yearly reports, take the newest four not read or refused
-before, download, read in memory, store one report a commit. One `job_runs` row at the end. Exit 1 only when every
-company asked about failed, or the database did. This is the only code that calls Newsweb.
+before, download, read in memory, store one report a commit. Then the worth step (S503, `worth_step.py`,
+its own commit), unless every company failed. One `job_runs` row at the end. Exit 1 only when every
+company asked about failed, or the worth step or the database did. This is the only code that calls Newsweb.
 
 A failure stores nothing about the report, so the next run tries again (Sunday after Saturday). A refused
 report is remembered and not downloaded again until the reading rules change.
@@ -20,7 +21,6 @@ from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
-from enum import StrEnum
 from hashlib import sha256
 from typing import Protocol
 
@@ -44,6 +44,14 @@ from app.facts.filings.store import (
 )
 from app.facts.market.yahoo_symbol import OSLO_SUFFIX
 from app.jobs import runs
+from app.jobs.worth_step import (
+    Judged,
+    Outcome,
+    SplitSource,
+    WorthTally,
+    judge_worth,
+    yahoo_splits,
+)
 from app.models.world_facts import Company
 from app.providers.newsweb_filing_provider import (
     NewswebFilingProvider,
@@ -78,17 +86,6 @@ class ReportSource(Protocol):
     ) -> list[YearlyReport]: ...
 
     def fetch_report_file(self, message_id: str, *, issuer_sign: str) -> ReportFile: ...
-
-
-class Outcome(StrEnum):
-    """What a run knows about one company afterwards. S503's step goes by it."""
-
-    FUND = "fund"  # no reports of its own: not asked about
-    NOT_ASKED = "not_asked"  # no Oslo price symbol
-    NO_REPORT = "no_report"  # Newsweb lists none
-    READ = "read"  # the newest report is stored, now or earlier
-    REFUSED = "refused"  # the newest report will not do; an older one may be stored
-    FAILED = "failed"  # something went wrong: tried again next run
 
 
 @dataclass(frozen=True)
@@ -240,13 +237,29 @@ def read_reports(
     return outcomes
 
 
-def _counts(outcomes: Mapping[uuid.UUID, Outcome], tally: Tally) -> dict[str, int]:
+def _to_judge(
+    holdings: Sequence[Holding], outcomes: Mapping[uuid.UUID, Outcome]
+) -> list[Judged]:
+    return [
+        Judged(
+            h.company_id,
+            outcomes[h.company_id],
+            f"{h.issuer_sign}{OSLO_SUFFIX}" if h.issuer_sign else None,
+        )
+        for h in holdings
+    ]
+
+
+def _counts(
+    outcomes: Mapping[uuid.UUID, Outcome], tally: Tally, worth: WorthTally
+) -> dict[str, int]:
     by_outcome = Counter(outcomes.values())
     return {
         "companies": len(outcomes),
         **{outcome.value: by_outcome[outcome] for outcome in Outcome},
         "reports_stored": tally.stored,
         "reports_refused": tally.refused,
+        **worth.counts(),
         **{f"errors.{name}": n for name, n in sorted(tally.errors.items())},
     }
 
@@ -261,8 +274,10 @@ def run(
     now: datetime,
     cfg: ModeSettings,
     make_source: Callable[[], ReportSource] = newsweb_source,
+    make_splits: Callable[[], SplitSource] = yahoo_splits,
 ) -> int:
-    """One start. 0: done, or nothing to do. 1: every company asked about failed, or the database did."""
+    """One start. 0: done, or nothing to do. 1: every company asked about failed, or the worth step or the
+    database did."""
     day = now.astimezone(UTC).date()
     if cfg.sample_mode:
         log.info("%s %s: nothing called or stored, sample mode is on", JOB, day)
@@ -279,8 +294,19 @@ def run(
             holdings = read_holdings(session)
         tally = Tally()
         outcomes = read_reports(factory, make_source, holdings, day, tally)
-        counts = _counts(outcomes, tally)
-        outcome = runs.FAILED if _all_failed(outcomes) else runs.OK
+        failed = _all_failed(outcomes)
+        worth = WorthTally()
+        if not failed:
+            try:
+                worth = judge_worth(
+                    factory, _to_judge(holdings, outcomes), make_splits, day
+                )
+            except Exception as error:  # noqa: BLE001  (the reports stay; the run says it failed)
+                tally.errors[type(error).__name__] += 1
+                failed = True
+        tally.errors.update(worth.errors)
+        counts = _counts(outcomes, tally, worth)
+        outcome = runs.FAILED if failed else runs.OK
         with factory() as session:
             runs.record(
                 session,
