@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from starlette.responses import JSONResponse
 
 from app.api import auth as auth_api
+from app.api import book as book_api
 from app.api import frames as frames_api
 from app.api import holdings as holdings_api
 from app.api import market as market_api
@@ -93,6 +94,7 @@ def create_app(
     application.include_router(holdings_api.build_router(cfg, now, db_factory))
     application.include_router(my_data_api.build_router(cfg, now, db_factory))
     application.include_router(whys_api.router)
+    application.include_router(book_api.router)
     application.include_router(market_api.router)
     application.include_router(pages.build_router(dist))
     application.add_exception_handler(404, pages.not_found_handler(dist))

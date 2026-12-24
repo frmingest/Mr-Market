@@ -1,6 +1,55 @@
 {
   "components": {
     "schemas": {
+      "BookPageV1": {
+        "additionalProperties": false,
+        "properties": {
+          "opened_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened On"
+          },
+          "page": {
+            "enum": [
+              "moods",
+              "look_back"
+            ],
+            "title": "Page",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "opened_on"
+        ],
+        "title": "BookPageV1",
+        "type": "object"
+      },
+      "BookV1": {
+        "additionalProperties": false,
+        "description": "Every page, open or closed, in the Book's order.",
+        "properties": {
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/BookPageV1"
+            },
+            "title": "Pages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pages"
+        ],
+        "title": "BookV1",
+        "type": "object"
+      },
       "ChangedFact": {
         "additionalProperties": false,
         "properties": {
@@ -544,6 +593,26 @@
         "title": "MoodFact",
         "type": "object"
       },
+      "PageOpenedV1": {
+        "additionalProperties": false,
+        "properties": {
+          "opened": {
+            "title": "Opened",
+            "type": "boolean"
+          },
+          "opened_on": {
+            "format": "date",
+            "title": "Opened On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "opened_on",
+          "opened"
+        ],
+        "title": "PageOpenedV1",
+        "type": "object"
+      },
       "Place": {
         "additionalProperties": false,
         "properties": {
@@ -1020,6 +1089,45 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/book": {
+      "get": {
+        "operationId": "get_book_api_book_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No Book in sample mode"
+          }
+        },
+        "summary": "Get Book"
+      }
+    },
+    "/api/book/moods": {
+      "put": {
+        "operationId": "put_moods_api_book_moods_put",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOpenedV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Put Moods"
+      }
+    },
     "/api/frames/latest": {
       "get": {
         "operationId": "get_latest_frame_api_frames_latest_get",
