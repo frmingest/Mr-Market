@@ -51,6 +51,7 @@ places/holding-land/words.ts places.3: Second weakest of five wall kinds.
 places/holding-land/words.ts places.4: Weakest of five wall kinds.
 places/holding-land/words.ts dated: Figures dated {date}
 places/holding-land/words.ts source: Source: {source}
+places/holding-land/words.ts viewHintPhone: Drag to look around. Pinch to come closer.
 places/holding-land/words.ts failed: That land could not be shown.
 data/words/shell.ts plainView: Plain view
 data/words/shell.ts walkHint: Walk with the arrow keys or the stick.
@@ -212,6 +213,16 @@ data/words/why.ts empty: Write a line here first.
 data/words/why.ts long: Too long. Keep it to 280 characters.
 data/words/why.ts notSaved: Not saved. Try again.
 data/words/why.ts signedOut: You are signed out.
+data/words/book.ts title: Book of Wisdom
+data/words/book.ts reading: Opening the Book.
+data/words/book.ts unreadable: The Book could not be read.
+data/words/book.ts opened: Opened on {day}.
+data/words/book.ts back: Back
+data/words/book.ts moods.title: Mr Market's moods
+data/words/book.ts moods.how: Opens when you get all four days right in one play.
+data/words/book.ts lookBack.title: Look back
+data/words/book.ts lookBack.how: Opens with your first look back.
+data/words/book.ts lookBack.lesson: Judge your reasons by the business, not the price.
 data/words/yourData.ts title: Your data
 data/words/yourData.ts keepPrivate: The copy holds your data. Keep it private.
 data/words/yourData.ts save: Save a copy

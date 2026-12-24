@@ -31,7 +31,7 @@ const spots = landSpots(1.6 * landPlan.keep.scale);
 const south = (s: LandSpot, d: number) => ({ x: s.x, z: s.z + s.d / 2 + d });
 
 describe("landLogic: spots", () => {
-  it("S103-AC11: the nearest spot is the one within 2 m, none just out of reach", () => {
+  it("S103-AC15: the nearest spot is the one within 2 m, none just out of reach", () => {
     expect(spots.map((s) => s.id)).toEqual(["door", "stone", "cart", "gate"]);
     for (const s of spots) {
       // The gate stands on the south edge: come at it from the north.
@@ -43,21 +43,21 @@ describe("landLogic: spots", () => {
     }
   });
 
-  it("S103-AC11: a corner is measured to the ground's edge, not its centre", () => {
+  it("S103-AC15: a corner is measured to the ground's edge, not its centre", () => {
     const s = spots[1]!;
     const corner = (d: number) => ({ x: s.x - s.w / 2 - d * 0.6, z: s.z + s.d / 2 + d * 0.8 });
     expect(nearestSpot(corner(1.99), spots)).toBe("stone");
     expect(nearestSpot(corner(2.01), spots)).toBeNull();
   });
 
-  it("S103-AC11: the closer of two wins, and a tie goes to the first listed", () => {
+  it("S103-AC15: the closer of two wins, and a tie goes to the first listed", () => {
     const at = (id: LandSpot["id"], x: number): LandSpot => ({ id, x, z: 0, w: 1, d: 1 });
     expect(nearestSpot({ x: 0, z: 0 }, [at("stone", -2), at("cart", 2)])).toBe("stone");
     expect(nearestSpot({ x: 0, z: 0 }, [at("cart", 2), at("stone", -2)])).toBe("cart");
     expect(nearestSpot({ x: 0.1, z: 0 }, [at("stone", -2), at("cart", 2)])).toBe("cart");
   });
 
-  it("S103-AC11: no spot at arrival, without a place, or without spots", () => {
+  it("S103-AC15: no spot at arrival, without a place, or without spots", () => {
     expect(nearestSpot(landPlan.spawn, spots)).toBeNull();
     expect(nearestSpot(null, spots)).toBeNull();
     expect(nearestSpot({ x: Number.NaN, z: 0 }, spots)).toBeNull();
@@ -65,7 +65,7 @@ describe("landLogic: spots", () => {
     expect(nearestSpot({ x: 0, z: 0 }, [])).toBeNull();
   });
 
-  it("S103-AC11: a keep of unknown size is the fog tower's footprint, scaled, with the same reach", () => {
+  it("S103-AC15: a keep of unknown size is the fog tower's footprint, scaled, with the same reach", () => {
     const [placed] = towerLayout([{ id: "x", size: { value: null }, wall: { value: null } }]).placed;
     const side = placed!.side * landPlan.keep.scale;
     expect(side).toBeCloseTo(2.7);
@@ -75,7 +75,7 @@ describe("landLogic: spots", () => {
     expect(nearestSpot({ x: 0, z: edge + 2.01 }, fog)).toBeNull();
   });
 
-  it("S103-AC11: each plate names its spot and act, with K on a desktop only", () => {
+  it("S103-AC15: each plate names its spot and act, with K on a desktop only", () => {
     const plates = (phone: boolean) => spots.map((s) => spotPlate(s.id, phone, "Pip's Lemonade"));
     expect(plates(false)).toEqual([
       { spot: "door", name: "Pip's Lemonade", act: "Knock (K)" },

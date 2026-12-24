@@ -6,7 +6,10 @@ import type { ModelsState } from "../assets/modelStatus";
 
 export interface HookSource {
   ready(): boolean;
-  place: string;
+  /** The id of the place drawn now. */
+  place(): string;
+  /** Shapes and pictures in the 3D library's memory (S103 plan decision 14); counts only. Optional for older sources. */
+  memory?(): { geometries: number; textures: number };
   stats(): { draws: number; triangles: number } | null;
   position(): { x: number; z: number };
   /** Metres the figure's feet are above the ground (S311 plan decision 8). Optional for older sources. */
@@ -32,6 +35,8 @@ export interface HookSource {
 export interface Hook {
   readonly ready: boolean;
   readonly place: string;
+  /** Null before a frame or when the source gives no usable counts. */
+  memory(): Readonly<{ geometries: number; textures: number }> | null;
   stats(): { draws: number; triangles: number } | null;
   position(): Readonly<{ x: number; z: number }> | null;
   /** Metres above the ground, or null when the source gives no usable number. */
@@ -66,7 +71,13 @@ export function buildHook(src: HookSource): Hook {
     get ready() {
       return src.ready() === true;
     },
-    place: src.place,
+    get place() {
+      return src.place();
+    },
+    memory() {
+      const m = src.memory?.();
+      return m && num(m.geometries) && num(m.textures) && m.geometries >= 0 && m.textures >= 0 ? Object.freeze({ geometries: m.geometries, textures: m.textures }) : null;
+    },
     stats() {
       const s = src.stats();
       return s && num(s.draws) && num(s.triangles) ? { draws: s.draws, triangles: s.triangles } : null;

@@ -1,10 +1,11 @@
 // "Upload your holdings file" in the owner menu (S404-T3, AC13): tap 1 the menu, tap 2 the item, which opens the system
-// file picker. The menu also holds "Your data" (S905, plan decision 14). DOM only: no draw call, no 3D. It only draws what uploadLogic returns; nothing here counts or judges.
+// file picker. The menu also holds "Your data" (S905, plan decision 14) and the Book (S108). DOM only: no draw call, no 3D. It only draws what uploadLogic returns; nothing here counts or judges.
 // Hidden unless the real town is loaded (signed out never reaches this page; sample mode takes no upload).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sendFile } from "../api/holdingsFile";
 import { uploadWords } from "../data/words/upload";
 import { yourDataWords } from "../data/words/yourData";
+import { OwnerMenu } from "./OwnerMenu";
 import { answerLine, askConfirm, escKeeps, redrawsTown, type UploadAnswer } from "./uploadLogic";
 import { YourDataPanel } from "./YourDataPanel";
 import "./hud.css";
@@ -14,12 +15,14 @@ export function UploadHoldings({
   initiallyOpen = false,
   onStored,
   onCover,
+  onBook,
 }: {
   show: boolean;
   initiallyOpen?: boolean;
   onStored?: () => void;
   /** Told when a panel from this menu covers the page, so the stick can hide under it. */
   onCover?: (covered: boolean) => void;
+  onBook?: () => void;
 }) {
   const [open, setOpen] = useState(initiallyOpen);
   const [busy, setBusy] = useState(false);
@@ -79,49 +82,42 @@ export function UploadHoldings({
 
   return (
     <>
-      <div className="upload-menu" data-testid="upload-menu">
-        <button ref={menu} type="button" className="upload-menu-button" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-          {uploadWords.menu}
+      <OwnerMenu button={menu} open={open} onOpen={setOpen} onBook={onBook}>
+        <button type="button" disabled={busy} onClick={() => picker.current?.click()}>
+          {uploadWords.item}
         </button>
-        {open ? (
-          <div className="upload-menu-list">
-            <button type="button" disabled={busy} onClick={() => picker.current?.click()}>
-              {uploadWords.item}
+        <button ref={dataItem} type="button" disabled={busy || pending !== null} onClick={() => setData(true)}>
+          {yourDataWords.title}
+        </button>
+        <input
+          ref={picker}
+          type="file"
+          hidden
+          data-testid="upload-input"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (f) void send(f, false);
+          }}
+        />
+        {pending ? (
+          <div ref={question} role="alertdialog" tabIndex={-1} aria-label={uploadWords.replaceAsk}>
+            <p>{uploadWords.replaceAsk}</p>
+            <button type="button" onClick={() => {
+                setPending(null);
+                void send(pending, true);
+              }}>
+              {uploadWords.replaceYes}
             </button>
-            <button ref={dataItem} type="button" disabled={busy || pending !== null} onClick={() => setData(true)}>
-              {yourDataWords.title}
+            <button type="button" onClick={keep}>
+              {uploadWords.replaceNo}
             </button>
-            <input
-              ref={picker}
-              type="file"
-              hidden
-              data-testid="upload-input"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                e.target.value = "";
-                if (f) void send(f, false);
-              }}
-            />
-            {pending ? (
-              <div ref={question} role="alertdialog" tabIndex={-1} aria-label={uploadWords.replaceAsk}>
-                <p>{uploadWords.replaceAsk}</p>
-                <button type="button" onClick={() => {
-                    setPending(null);
-                    void send(pending, true);
-                  }}>
-                  {uploadWords.replaceYes}
-                </button>
-                <button type="button" onClick={keep}>
-                  {uploadWords.replaceNo}
-                </button>
-              </div>
-            ) : null}
-            <p role="status" data-testid="upload-line">
-              {line}
-            </p>
           </div>
         ) : null}
-      </div>
+        <p role="status" data-testid="upload-line">
+          {line}
+        </p>
+      </OwnerMenu>
       {data ? <YourDataPanel onClose={closeData} /> : null}
     </>
   );

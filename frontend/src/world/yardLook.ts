@@ -6,6 +6,8 @@ export interface YardShape {
   readonly size: number;
   readonly wall: { readonly height: number; readonly thickness: number };
   readonly spawn: { readonly x: number; readonly z: number };
+  /** A gate in the south wall (a company's land, S103): the wall is open between its posts, `apart` centre to centre. */
+  readonly gate?: { readonly x: number; readonly z: number; readonly apart: number };
 }
 
 /** The path runs from just south of the spawn straight north to the first tower row's front. */
@@ -40,7 +42,7 @@ export function grassShade(x: number, z: number): number {
 
 /** How much path shows at (x, z): 1 on the path, 0 off it, a soft edge between. */
 export function pathShade(x: number, z: number, plan: YardShape): number {
-  const south = plan.spawn.z + PATH.southPast;
+  const south = plan.gate ? plan.gate.z : plan.spawn.z + PATH.southPast; // to the gate, where there is one
   if (z < PATH.north || z > south) return 0;
   const off = Math.abs(x - plan.spawn.x) - PATH.halfWidth;
   if (off <= 0) return 1;
@@ -58,10 +60,22 @@ export function wallStones(plan: YardShape): ReadonlyArray<readonly [number, num
   const out: Array<readonly [number, number]> = [];
   for (let i = 0; i <= n; i += 1) {
     const t = round(-mid + i * step);
-    out.push([t, -mid], [t, mid]); // north, south: these hold the corners
+    out.push([t, -mid]); // north, south: these hold the corners
+    if (!plan.gate || Math.abs(t - plan.gate.x) > plan.gate.apart / 2) out.push([t, mid]); // none floats in the gate
     if (i > 0 && i < n) out.push([-mid, t], [mid, t]); // west, east, corners left out
   }
   return out;
+}
+
+/** The south wall as it is drawn: its spans along x, one, or the two beside the gate. The mover keeps the whole wall. */
+export function southWall(plan: YardShape): ReadonlyArray<readonly [number, number]> {
+  const o = plan.size / 2 + plan.wall.thickness;
+  if (!plan.gate) return [[-o, o]];
+  const { x, apart } = plan.gate;
+  return [
+    [-o, x - apart / 2],
+    [x + apart / 2, o],
+  ];
 }
 
 const round = (n: number): number => Math.round(n * 1000) / 1000;

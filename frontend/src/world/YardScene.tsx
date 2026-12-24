@@ -9,9 +9,9 @@ import { dressingBoxes } from "../places/practice-yard/dressing";
 import { yardPlan } from "../places/practice-yard/plan";
 import { yardBoxes } from "./colliders";
 import type { CartLook } from "./cartLogic";
+import { Daylight } from "./Daylight";
 import { Dressing } from "./Dressing";
 import { SkyDome } from "./SkyDome";
-import { SUN } from "./skyLook";
 import { MrMarket } from "./MrMarket";
 import type { TowerLayout } from "./towerLayout";
 import { Towers } from "./Towers";
@@ -67,23 +67,9 @@ export function YardScene({
   const cartBox = cart !== null && cart !== "unreachable";
   const walkBoxes = useMemo(() => [...boxes, ...towers.boxes, ...dressingBoxes(), ...(cartBox ? [cartCollider()] : [])], [boxes, towers, cartBox]);
   const solid = boxes.length - 4; // the plan's own boxes come first; the four walls follow
-  const sun = shadowMapSize > 0;
   return (
     <>
-      <color attach="background" args={[colours.sky]} />
-      <hemisphereLight args={[colours.sky, colours.ground, 0.9]} />
-      <directionalLight
-        key={shadowMapSize}
-        position={[8, 14, 6]}
-        color={colours.sunWarm}
-        intensity={SUN.intensity}
-        castShadow={sun}
-        shadow-mapSize={[shadowMapSize || 1, shadowMapSize || 1]}
-        shadow-camera-left={-24}
-        shadow-camera-right={24}
-        shadow-camera-top={24}
-        shadow-camera-bottom={-24}
-      />
+      <Daylight shadowMapSize={shadowMapSize} />
       <SkyDome />
       <YardGround plan={yardPlan} shadows={tier === "desktop"} />
       {boxes.slice(solid).map((b) => (

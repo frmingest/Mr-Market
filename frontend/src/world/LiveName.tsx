@@ -1,16 +1,16 @@
-// A polite live region that says the place's name once (S301-AC7; player-experience rule 27). It stays mounted when the
-// view switches, so the name is not said again.
+// A polite live region that says the place's name once on each arrival (S301-AC7, S103-AC15; player-experience rule 27).
+// It stays mounted when the view switches, so the name is not said again.
 import { useEffect, useRef, useState } from "react";
-import { newAnnouncer, type Announcer } from "./accessLogic";
+import { newPlaceAnnouncer } from "./accessLogic";
 
-export function LiveName({ name }: { name: string }) {
-  const announcer = useRef<Announcer | null>(null);
-  if (!announcer.current) announcer.current = newAnnouncer();
+export function LiveName({ name, place = "" }: { name: string; place?: string }) {
+  const announcer = useRef<ReturnType<typeof newPlaceAnnouncer> | null>(null);
+  if (!announcer.current) announcer.current = newPlaceAnnouncer();
   const [text, setText] = useState("");
   useEffect(() => {
-    const t = announcer.current!.say(name);
+    const t = announcer.current!.say(place, name);
     if (t !== null) setText(t);
-  }, [name]);
+  }, [place, name]);
   return (
     <div className="sr-only" role="status" aria-live="polite" data-testid="live-region">
       {text}
