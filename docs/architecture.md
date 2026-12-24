@@ -164,6 +164,7 @@ All routes sit under `/api` behind the session, except `/health`.
 | `GET /world/towers/{id}` | Land detail: wall inputs, value range, advisor lines, wires | M1 |
 | `GET /world/siege?drop=&yardstick=` | Storm what-if | M1 |
 | `GET /records` | Journal as a library | M1 |
+| `GET /library`, `GET /library/{company_id}` | Which yearly reports are read, and one held company's figures (S110) | M1 |
 | `POST /journal`, `PATCH /journal/{id}` | Write a why | M1 |
 | `POST /drills` | Storm drill plan | M1 |
 | `POST /tripwires`, `PATCH /tripwires/{id}`, `POST /tripwires/{id}/seen` | Watch "I'm wrong if" | M1 |
@@ -223,7 +224,7 @@ targets:
 
 | Job | When | What | Tier |
 |---|---|---|---|
-| `prices-daily` | Weekdays after the Oslo close | Prices and FX for held companies (history and benchmarks later) | M1 |
+| `prices-daily` | Weekdays after the Oslo close | Prices for held and followed companies, FX for held ones (history and benchmarks later) | M1 |
 | `filings_daily` | Daily | New ESEF reports from Newsweb for held companies; parse facts | M1 |
 | `rates_daily` | Daily | Risk-free rate for the valuation | M1 |
 | `tripwires_nightly` | Daily, after prices | Fire or clear tripwires; record the check | M1 |

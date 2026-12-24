@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Spec | `specs/405-weekday-prices/specification.md`, rev 3 |
+| Spec | `specs/405-weekday-prices/specification.md`, rev 4 |
 | Spec issue | #303 |
 
 ## In plain words
@@ -72,7 +72,7 @@ Fixtures: made-up PIP (NOK), DEMO-1 to DEMO-3 (D-009); fake `latest_closes`; out
 
 | AC | Level | Test name |
 |---|---|---|
-| S405-AC1 | integration | `test_s405_ac1_prices_and_rate_stored_once`; `test_s405_ac1_nok_only_needs_no_rate` |
+| S405-AC18 | integration | `test_s405_ac18_prices_and_rate_stored_once`; `test_s405_ac18_nok_only_needs_no_rate` |
 | S405-AC2 | unit | `test_s405_ac2_run_day_and_price_day` (with DST edges); `test_s405_ac2_rule_matches_zoneinfo` |
 | S405-AC3 | integration | `test_s405_ac3_holiday_keeps_trading_date` |
 | S405-AC4 | integration, unit | `test_s405_ac4_outage_stores_nothing_and_fails`; `test_s405_ac4_log_names_nothing`; `test_s405_ac4_six_day_price_asleep`; `test_s405_ac4_holiday_gap_over_five_days_asleep` |

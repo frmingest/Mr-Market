@@ -97,7 +97,7 @@ def provider(monkeypatch, tickers: dict[str, FakeTicker]) -> YFinanceMarketDataP
     return p
 
 
-def test_s405_ac1_prices_and_rate_stored_once(s: Session, monkeypatch) -> None:
+def test_s405_ac18_prices_and_rate_stored_once(s: Session, monkeypatch) -> None:
     pip, demo3 = company(s, "PIP", "NOK"), company(s, "DEMO-3", "USD")
     other = company(s, "DEMO-9", "NOK")  # not asked for: never priced
     p = provider(
@@ -152,7 +152,7 @@ def test_s405_ac1_prices_and_rate_stored_once(s: Session, monkeypatch) -> None:
     assert s.scalar(select(func.count()).select_from(JobRun)) == 0
 
 
-def test_s405_ac1_nok_only_needs_no_rate(s: Session, monkeypatch) -> None:
+def test_s405_ac18_nok_only_needs_no_rate(s: Session, monkeypatch) -> None:
     pip = company(s, "PIP", "NOK")
     p = provider(
         monkeypatch,
@@ -306,7 +306,7 @@ def test_s405_ac15_refused_number_is_unknown_never_zero(monkeypatch) -> None:
     assert got["C"] == Close(Decimal("3.1"), "NOK", date(2027, 1, 12))
 
 
-def test_s405_ac1_no_symbols_makes_no_call(monkeypatch) -> None:
+def test_s405_ac18_no_symbols_makes_no_call(monkeypatch) -> None:
     p = provider(monkeypatch, {})
     assert p.latest_closes([], NOW) == {}
     assert p.seen == []  # type: ignore[attr-defined]
