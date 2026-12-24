@@ -28,7 +28,7 @@ trading it. One owner (Faiz). It never buys, sells or moves money, and it gives 
 | 8 | **Logic is pure and tested; screens only draw.** Rules and mappings live in plain `.ts` or `.py` modules with a test beside them. Components and routes call them. A new file over 400 lines needs a reason in the plan. Every schema change ships its Alembic migration, and up/down/up passes. Destructive endpoints need `confirm=true`. | CI (lint, types, tests, migrations up/down/up). `constitution-auditor` on file size, purity and `confirm=true`. |
 | 9 | **Secrets and real data stay out.** Credentials live only in env vars. No key in the frontend bundle. CORS names its origins. No real holdings, amounts or documents in git, tests, fixtures, screenshots or prompts: use the practice company. Every asset has a licence row before it lands. | gitleaks in pre-commit and CI. `settings.json` and hook `guard_bash.py` refuse reading `.env`. `constitution-auditor` uses the `security-and-compliance` skill. |
 | 10 | **Status is what git, the board and the live site show.** "Merged" means on `main`. "Deployed" or "live" means checked on the live URL in this session, or Faiz said he redeployed. A claim about what code does ("fixes", "helps most") is run before it is written. Status lives on the board only: no spec, plan or task file carries a status line, and a PR never calls itself merged. | `truth-checker` at session start and before every PR. Hook `session_start.py` prints git state on every start. |
-| 11 | **The spec leads.** No code without a merged spec PR, which holds the specification, plan and tasks together (R5, D-P1). If Faiz asks for the spec alone first, no code starts until both PRs are merged. A task PR names `Spec: S101, rev N` and `Task: S101-T3`; every acceptance criterion it lists exists in that spec, and its tests carry the criterion ID (`S101-AC2: ...`). A change of behaviour starts by revising the spec. | Hook `check_pr.py` refuses a PR without a valid spec link. CI runs the same check, and `scripts/check_ac_coverage.py` finds criteria with no test. |
+| 11 | **The spec leads.** No code without a merged spec PR, which holds the specification, plan and tasks together (R5, D-P1). If Faiz asks for the spec alone first, no code starts until both PRs are merged. A task PR names `Spec: S101, rev N` and `Task: S101-T3`, or every task it carries (`Task: S101-T3, S101-T4`), all of that one spec; every acceptance criterion it lists exists in that spec, and its tests carry the criterion ID (`S101-AC2: ...`). A change of behaviour starts by revising the spec. | Hook `check_pr.py` refuses a PR without a valid spec link. CI runs the same check, and `scripts/check_ac_coverage.py` finds criteria with no test. |
 | 12 | **Builders never check their own work; only Faiz merges.** The agent that wrote a thing never marks it as checked. Agents never merge a PR, never push to `main`, never force-push. | Reviewer table in the PR, filled by the checkers. Hook `guard_bash.py` refuses merge, push to `main` and force-push. Branch protection on `main`: "CI passed" is the one required check from the first commit (R8, D-Q1); Faiz sets it. |
 | 13 | **Plain words.** Answer first, sentences of about 15 words, one idea each. PR title 72 characters or fewer; the "In plain words" opening 60 words or fewer, with no code, paths or issue numbers. | Hook `check_pr.py` and its CI twin. |
 
@@ -52,7 +52,7 @@ library is rule 7.
 
 - Python: typed, `ruff` clean, no bare `except`, no string-built SQL, no `eval`.
 - TypeScript: strict, `eslint` clean, no `any` without a comment saying why.
-- One task, one branch, one PR, 1 to 4 hours of work.
+- One feature, one branch, one PR: all the tasks of one spec that make one change Faiz can see, or a single task. Each task is 1 to 4 hours of work.
 - Tests start their name with the acceptance criterion they prove (`S101-AC2: ...`; pytest
   `test_s101_ac2_...`), so a reader and a script can trace spec to test.
 - Commit messages say what changed and why. Never commit `.env`, keys, real data or uploaded documents.
@@ -78,3 +78,4 @@ Dependencies are pinned, audited in CI, and their licences reported. Details and
 Dates live here, not in rules. One line per change: date, rule number, what changed, PR.
 
 - 2026-12-02: first version, from the Mr Market starter kit (issue #578 in Aladdin).
+- 2026-12-24: rule 11 and section 4, a PR may carry all tasks of one feature instead of one task (issue #503), PR #504.
