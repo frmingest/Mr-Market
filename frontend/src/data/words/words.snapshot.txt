@@ -257,6 +257,7 @@ data/words/yourData.ts refused.not_a_file: I cannot read this file.
 data/words/yourData.ts refused.empty: The file is empty. Nothing changed.
 data/words/yourData.ts refused.not_a_copy: This is not a Mr Market copy.
 data/words/yourData.ts refused.broken_copy: This copy is broken. Nothing changed.
+data/words/market.ts name: Marketplace
 data/words/speed.ts start: Speed check
 data/words/speed.ts running: Checking for 30 seconds. A touch stops it.
 data/words/speed.ts stop: Stop

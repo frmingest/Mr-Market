@@ -132,14 +132,19 @@ def _worth(rows: list[WorthRange]) -> WorthRangeIn | None:
         return None
     w = rows[0]  # newest first: a newer reason ends an older range (S503-AC8)
     if w.low is None or w.middle is None or w.high is None or w.currency is None:
-        return None
+        return None  # its reason goes along by itself: `_no_worth_reason`
     return WorthRangeIn(
         low=_plain(w.low),
         middle=_plain(w.middle),
         high=_plain(w.high),
         currency=w.currency,
         as_of=w.as_of,
+        rule_version=w.rule_version,
     )
+
+
+def _no_worth_reason(rows: list[WorthRange]) -> str | None:
+    return rows[0].reason if rows else None
 
 
 def _rates(session: Session, today: date) -> tuple[FxRate, ...]:
@@ -182,6 +187,7 @@ def gather_inputs(session: Session, today: date) -> WorldInputs:
                     price_date=price.as_of if price else None,
                 ),
                 worth_range=_worth(worths.get(company.id, [])),
+                no_worth_reason=_no_worth_reason(worths.get(company.id, [])),
             )
         )
     return WorldInputs(

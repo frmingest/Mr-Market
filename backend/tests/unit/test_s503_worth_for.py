@@ -145,7 +145,7 @@ def test_s503_ac5_rule_takes_no_price():
 
 def test_s503_ac13_words():
     fixed = {v for k, v in vars(why).items() if k.isupper() and isinstance(v, str)}
-    assert len(fixed) == 14
+    assert len(fixed) == 15
     said = fixed | {why.too_old(Y25), why.too_few(2, 5)}
     check = _check_words()
     words = ROOT / "docs" / "compliance" / "banned-words.txt"

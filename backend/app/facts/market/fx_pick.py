@@ -18,12 +18,20 @@ class FxRate:
     rate: Decimal
 
 
-def pick_rate(
+def pick_dated_rate(
     rates: Iterable[FxRate], pair: tuple[str, str], today: date
-) -> Decimal | None:
+) -> FxRate | None:
     """Newest rate for the pair dated on or before today, if at most 5 days old; else None."""
     ok = [r for r in rates if (r.base, r.quote) == pair and r.as_of <= today]
     if not ok:
         return None
     best = max(ok, key=lambda r: r.as_of)
-    return best.rate if (today - best.as_of).days <= MAX_AGE_DAYS else None
+    return best if (today - best.as_of).days <= MAX_AGE_DAYS else None
+
+
+def pick_rate(
+    rates: Iterable[FxRate], pair: tuple[str, str], today: date
+) -> Decimal | None:
+    """The same pick, the number alone."""
+    best = pick_dated_rate(rates, pair, today)
+    return None if best is None else best.rate
