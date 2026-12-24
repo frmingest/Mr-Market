@@ -11,7 +11,7 @@ import type { PlacedTower } from "./towerLayout";
 import { BAND, CROWN_KINDS, CLOUD, crownBatch, type CrownBatch, type CrownKind, crownLean, DOOR, FOOT_MIST, keepBatches, keepParts, MERLON, merlons, MIST_ALPHA, PLINTH, type Puff, PUFF_FLAT, PUFF_SIDES, SCAFFOLD, SHAFT_SIDE } from "./towerShape";
 
 /** A box of the given size whose bottom centre is at (x, y, z), painted one colour through a vertex colour. */
-function part(w: number, h: number, d: number, x: number, y: number, z: number, colour: ColourToken | null): BufferGeometry {
+export function part(w: number, h: number, d: number, x: number, y: number, z: number, colour: ColourToken | null): BufferGeometry {
   const g = new BoxGeometry(w, h, d).toNonIndexed();
   g.translate(x, y + h / 2, z);
   const c = new Color(colour === null ? 0xffffff : colours[colour]);
