@@ -5,8 +5,10 @@ import { cardState, expect, figureAt, modelsState, seedSave, test, viewOf, world
 
 /** S312-AC6: the browser drops the 3D picture (WebGL's own WEBGL_lose_context asks for it), with and without giving it back. */
 
-test.beforeEach(() => {
+test.beforeEach(async ({ page, isMobile }) => {
   test.skip(FAKE_API, "no gated server, so no signed-in root");
+  // Drawn in software in CI: at 1440 x 900 a slow runner walked the hero 0.43 m in 15 s. The phone project keeps its size.
+  if (!isMobile) await page.setViewportSize({ width: 720, height: 450 });
 });
 
 type Losing = { __lose?: { loseContext(): void; restoreContext(): void } | null };
