@@ -1,0 +1,259 @@
+import type { Page } from "@playwright/test";
+import { FAKE_API } from "../../playwright.auth";
+import { landWords } from "../../src/places/holding-land/words";
+import { landPlan } from "../../src/places/holding-land/plan";
+import { yardWords } from "../../src/places/practice-yard/words";
+import { expect, figureAt, test, viewOf, worldReady } from "../support/fixtures";
+import { sampleAnswer } from "../support/walk";
+
+/**
+ * S103-AC1, AC2, AC15 and AC14 in a browser (S103-T5): go in from a tower's card and come back. The sample town puts no
+ * tower near the start, and CI's software renderer walks slowly, so these tests serve the sample town with the wanted
+ * company moved to the nearest place in the row closest to the start, hold the model files back (the shapes draw, as
+ * S303-AC7 allows), and run there with Shift. One walk with the models, and the walk to a land's keep, are @slow.
+ */
+
+test.beforeEach(() => {
+  test.skip(FAKE_API, "no gated server, so no signed-in root");
+});
+
+type Tower = { id: string; name: string; wall: { value: string | null } };
+/** The answer's place 27: the row nearest the start, just left of the way north. */
+const NEAR = 27;
+
+function townWith(id: string): { towers: Tower[]; tower: Tower } {
+  const towers = [...(sampleAnswer().towers as unknown as Tower[])];
+  const from = towers.findIndex((t) => t.id === id);
+  [towers[from], towers[NEAR]] = [towers[NEAR]!, towers[from]!];
+  // Its neighbour across the way is a known one, so at equal reach the answer's order names ours.
+  const beside = towers.findIndex((t) => t.id === "thdy");
+  [towers[beside], towers[NEAR + 1]] = [towers[NEAR + 1]!, towers[beside]!];
+  return { towers, tower: towers[NEAR]! };
+}
+
+const plate = (page: Page) => page.getByTestId("knock-plate");
+const gatePlate = (page: Page) => page.getByTestId("spot-plate");
+const card = (page: Page) => page.getByTestId("tower-card");
+const cover = (page: Page) => page.getByTestId("place-cover");
+const place = (page: Page) => page.evaluate(() => (window as unknown as { __mm: { place: string } }).__mm.place);
+const knocked = (page: Page) => page.evaluate(() => (window as unknown as { __mm: { knocked: () => string | null } }).__mm.knocked());
+
+/** Every phase the cover takes from here on. */
+async function recordPhases(page: Page): Promise<() => Promise<string[]>> {
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    (window as unknown as { __phases: string[] }).__phases = seen;
+    const el = document.querySelector('[data-testid="place-cover"]')!;
+    new MutationObserver((records) => {
+      // Each change's old value and then the last one, so a phase shorter than a tick is not lost.
+      for (const p of [...records.map((r) => r.oldValue!), el.getAttribute("data-phase")!].slice(1)) {
+        if (seen[seen.length - 1] !== p) seen.push(p);
+      }
+    }).observe(el, { attributes: true, attributeFilter: ["data-phase"], attributeOldValue: true });
+  });
+  return () => page.evaluate(() => [...(window as unknown as { __phases: string[] }).__phases]);
+}
+
+/** Runs one way until `there` shows. On a land the keep or the wall stops him, so nothing is run past. */
+async function runUntil(page: Page, key: "ArrowUp" | "ArrowDown", there: ReturnType<typeof plate>): Promise<void> {
+  await page.keyboard.down("Shift");
+  await page.keyboard.down(key);
+  try {
+    await expect(there).toBeVisible({ timeout: 60_000 });
+  } finally {
+    await page.keyboard.up(key);
+    await page.keyboard.up("Shift");
+  }
+}
+
+/**
+ * North up the yard to the near row: a run most of the way, then a walk that lets go on the hero's own spot, just inside
+ * that row's reach. Waiting on the plate alone lets a fast screen carry him on to the row behind.
+ */
+async function toTower(page: Page, there: ReturnType<typeof plate>): Promise<void> {
+  const past = (z: number) => expect.poll(async () => (await figureAt(page))!.z, { timeout: 60_000, intervals: [30] }).toBeLessThan(z);
+  await page.keyboard.down("Shift");
+  await page.keyboard.down("ArrowUp");
+  try {
+    await past(0);
+    await page.keyboard.up("Shift");
+    await past(-6.2);
+  } finally {
+    await page.keyboard.up("Shift");
+    await page.keyboard.up("ArrowUp");
+  }
+  await expect(there).toBeVisible();
+}
+
+/** The yard with the company near the start, walked to, its card open. */
+async function atCard(page: Page, id: string, { models = false } = {}): Promise<Tower> {
+  const { towers, tower } = townWith(id);
+  await page.route("**/api/world", (r) => r.fulfill({ json: { ...sampleAnswer(), towers } }));
+  if (!models) await page.route(/\/assets\/[^/]+\.glb$/, () => {}); // never answered: the shapes stay
+  await page.goto("/");
+  await worldReady(page);
+  await toTower(page, plate(page).filter({ hasText: tower.name }));
+  // Let the hero stop: what is read now is what he must come back to.
+  await page.waitForTimeout(500);
+  await plate(page).getByRole("button").click();
+  await expect(card(page)).toBeVisible();
+  return tower;
+}
+
+const arrived = async (page: Page) => {
+  await expect.poll(() => place(page)).toBe("holding-land");
+  await expect(cover(page)).toHaveAttribute("data-phase", "idle", { timeout: 30_000 });
+};
+const home = async (page: Page) => {
+  await expect.poll(() => place(page)).toBe("practice-yard");
+  await expect(cover(page)).toHaveAttribute("data-phase", "idle", { timeout: 30_000 });
+};
+
+/** The words drawn on the screen: what a sighted player could read, and nothing said only to a screen reader. */
+const screenWords = (page: Page) =>
+  page.evaluate(() => {
+    const words: string[] = [];
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const el = n.parentElement!;
+      if (el.closest(".sr-only, [hidden], script, style, noscript") || !el.checkVisibility({ visibilityProperty: true })) continue;
+      words.push(...(n.textContent ?? "").split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)));
+    }
+    return words;
+  });
+
+test("S103-AC1, S103-AC2, S103-AC15, S103-AC14: Go in from Pip's card, stand on his land facing the keep, and go out by the gate as you came", async ({ page }) => {
+  const pip = await atCard(page, "pip");
+  await expect(card(page).getByRole("button", { name: landWords.goIn })).toBeVisible();
+  await expect(card(page).getByRole("button", { name: yardWords.fourDays.open })).toBeVisible();
+  const spot = await figureAt(page);
+  const view = await viewOf(page);
+  const phases = await recordPhases(page);
+
+  // A second press changes nothing: the card is gone with the first.
+  await card(page).getByRole("button", { name: landWords.goIn }).dblclick();
+  await arrived(page);
+  expect(await phases()).toEqual(["fadingOut", "loading", "fadingIn", "idle"]);
+  await expect(page.locator(".world canvas")).toHaveCount(1);
+
+  // AC1: on the spawn, the start view looking north at the keep, the company's name shown, said and on the canvas.
+  expect(await figureAt(page)).toEqual(landPlan.spawn);
+  expect(await viewOf(page)).toEqual({ yaw: 0, pitch: landPlan.startPitch, distance: 7 });
+  await expect(page.getByTestId("world-label")).toHaveText(pip.name);
+  await expect(page.getByTestId("live-region")).toHaveText(pip.name);
+  await expect(page.locator(".world canvas")).toHaveAccessibleName(new RegExp(`^${pip.name}\\. Practice\\.`));
+  await expect(card(page)).toHaveCount(0);
+  await expect(plate(page)).toHaveCount(0);
+  await expect(gatePlate(page)).toHaveCount(0);
+  // The yard's watchers stay behind.
+  for (const gone of ["guide", "town-line", "cart-slate", "tower-reason", "what-changed"]) await expect(page.getByTestId(gone)).toHaveCount(0);
+  await expect(page.getByTestId("practice-badge")).toBeVisible();
+  await expect(page.getByTestId("plain-view-button")).toBeVisible();
+  const words = await screenWords(page);
+  expect(words.length, words.join(" ")).toBeLessThanOrEqual(35);
+
+  // AC2: south to the gate; K goes out.
+  await runUntil(page, "ArrowDown", gatePlate(page));
+  await expect(gatePlate(page)).toContainText(landWords.gate);
+  await expect(gatePlate(page).getByRole("button")).toHaveText("Go out (K)");
+  await page.keyboard.press("k");
+  await home(page);
+  expect(await figureAt(page)).toEqual(spot);
+  expect(await viewOf(page)).toEqual(view);
+  await expect(page.getByTestId("world-label")).toHaveText(yardWords.name);
+  await expect(page.getByTestId("live-region")).toHaveText(yardWords.name);
+  await expect(card(page)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: `Knock on ${pip.name}` })).toBeFocused();
+  expect(await knocked(page)).toBeNull();
+});
+
+test("S103-AC1: under reduced motion the move is a cut, with the name shown, and the hero holds still in no fade", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const tower = await atCard(page, "ambc"); // an unsurveyed wall: its keep keeps the scaffold and mist
+  const phases = await recordPhases(page);
+  await card(page).getByRole("button", { name: landWords.goIn }).click();
+  await arrived(page);
+  // Covered only until the new scene has drawn; no fade either way.
+  expect((await phases()).filter((p) => p.startsWith("fading"))).toEqual([]);
+  expect((await phases()).at(-1)).toBe("idle");
+  expect(await figureAt(page)).toEqual(landPlan.spawn);
+  await expect(page.getByTestId("world-label")).toHaveText(tower.name);
+  await expect(cover(page)).toHaveCSS("transition-duration", "0s");
+});
+
+test("S103-AC1: Esc skips the fade and does nothing else; a tap on the cover skips it too", async ({ page }) => {
+  await atCard(page, "kbks");
+  let phases = await recordPhases(page);
+  // Both presses in one task, so the second lands while the fade is running however slow the frames are.
+  await page.evaluate((label) => {
+    [...document.querySelectorAll("button")].find((b) => b.textContent === label)!.click();
+    setTimeout(() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })), 50);
+  }, landWords.goIn);
+  await arrived(page);
+  expect(await phases()).not.toContain("fadingIn");
+  await expect(card(page)).toHaveCount(0);
+  await expect(page.getByTestId("plain-view")).toHaveCount(0);
+
+  // The Plain view on a land shows the town; closing it comes back to the same land.
+  await page.getByTestId("plain-view-button").click();
+  await expect(page.getByTestId("town-plain")).toBeVisible();
+  await page.getByTestId("plain-view-button").click();
+  await arrived(page);
+  // The canvas is new: keys pressed before it draws are not heard.
+  await worldReady(page);
+  expect(await figureAt(page)).toEqual(landPlan.spawn);
+
+  await runUntil(page, "ArrowDown", gatePlate(page));
+  phases = await recordPhases(page);
+  await page.evaluate(() => {
+    document.querySelector<HTMLButtonElement>('[data-testid="spot-plate"] button')!.click();
+    setTimeout(() => document.querySelector<HTMLDivElement>('[data-testid="place-cover"]')!.click(), 50);
+  });
+  await home(page);
+  expect(await phases()).not.toContain("fadingIn");
+});
+
+test("S103-AC1, S103-AC2, S103-AC15: by touch at 390 x 844, tap in and tap out; the stick comes back @phone", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "the phone project's test");
+  const tower = await atCard(page, "bchm");
+  const spot = await figureAt(page);
+  await card(page).getByRole("button", { name: landWords.goIn }).tap();
+  await arrived(page);
+  expect(await figureAt(page)).toEqual(landPlan.spawn);
+  expect((await viewOf(page))?.distance).toBe(11);
+  await expect(page.getByTestId("world-label")).toHaveText(tower.name);
+  await expect(page.getByTestId("touch-stick")).toBeVisible();
+  // A long name stands beside the Practice badge, never under it (3d-world rule 19).
+  const [name, badge] = [await page.getByTestId("world-label").boundingBox(), await page.getByTestId("practice-badge").boundingBox()];
+  expect(name!.x + name!.width).toBeLessThanOrEqual(badge!.x);
+  await expect(page.locator(".world-hint")).toContainText(landWords.viewHintPhone);
+  const words = await screenWords(page);
+  expect(words.length, words.join(" ")).toBeLessThanOrEqual(35);
+  await runUntil(page, "ArrowDown", gatePlate(page));
+  await expect(gatePlate(page).getByRole("button")).toHaveText(landWords.goOut);
+  await gatePlate(page).getByRole("button").tap();
+  await home(page);
+  expect(await figureAt(page)).toEqual(spot);
+  await expect(page.getByTestId("touch-stick")).toBeVisible();
+  // The Knock button stands inside its plate, however long the name.
+  const [box, knock] = [await plate(page).boundingBox(), await plate(page).getByRole("button").boundingBox()];
+  expect(knock!.x + knock!.width).toBeLessThanOrEqual(box!.x + box!.width);
+});
+
+test("S103-AC1, S103-AC2, S103-AC14: with the models in, the keep's door opens the same card, and its Go out leads home", { tag: "@slow" }, async ({ page }) => {
+  const pip = await atCard(page, "pip", { models: true });
+  const spot = await figureAt(page);
+  await card(page).getByRole("button", { name: landWords.goIn }).click();
+  await arrived(page);
+  await runUntil(page, "ArrowUp", plate(page));
+  await expect(plate(page)).toContainText(pip.name);
+  await page.keyboard.press("k");
+  await expect(card(page)).toHaveAccessibleName(pip.name);
+  await expect(page.getByTestId("tower-card-cart")).toHaveCount(0);
+  await expect(card(page).getByRole("button", { name: landWords.goIn })).toHaveCount(0);
+  await expect(card(page).getByRole("button", { name: yardWords.fourDays.open })).toBeVisible();
+  await card(page).getByRole("button", { name: landWords.goOut }).click();
+  await home(page);
+  expect(await figureAt(page)).toEqual(spot);
+  await expect(page.getByRole("button", { name: `Knock on ${pip.name}` })).toBeFocused();
+});

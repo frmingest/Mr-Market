@@ -19,5 +19,7 @@ export const landWords = {
   dated: "Figures dated {date}",
   /** In the Plain view only. "{source}" is the wall fact's source as stored, or "not known". */
   source: "Source: {source}",
+  /** The yard's phone hint says "Drag the yard"; this ground is not the yard. */
+  viewHintPhone: "Drag to look around. Pinch to come closer.",
   failed: "That land could not be shown.",
 } as const;

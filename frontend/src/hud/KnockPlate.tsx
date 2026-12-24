@@ -11,12 +11,17 @@ export function KnockPlate({
   phone,
   cardOpen,
   onKnock,
+  takeFocus = false,
+  onFocused,
 }: {
   name: string | null;
   phone: boolean;
   cardOpen: boolean;
   /** What a press does; null where there is nothing to open yet, and then the plate only names the place. */
   onKnock: (() => void) | null;
+  /** Back from a company's land: focus the button as after a closed card (S103-AC2). */
+  takeFocus?: boolean;
+  onFocused?: () => void;
 }) {
   const button = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
@@ -25,6 +30,12 @@ export function KnockPlate({
     if (wasOpen.current && !cardOpen) button.current?.focus();
     wasOpen.current = cardOpen;
   }, [cardOpen]);
+
+  useEffect(() => {
+    if (!takeFocus || name === null || cardOpen) return;
+    button.current?.focus();
+    onFocused?.();
+  }, [takeFocus, name, cardOpen, onFocused]);
 
   useEffect(() => {
     if (name === null || onKnock === null) return;

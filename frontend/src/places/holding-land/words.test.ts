@@ -1,4 +1,4 @@
-// The land's voice test (S103-AC11): the spec's words, short, none banned.
+// The land's voice test (S103-AC15): the spec's words, short, none banned.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { cartWords } from "../../data/words/cart";
@@ -45,12 +45,13 @@ describe("land words", () => {
     expect(landWords.itsLand).toBe("Its land");
     expect(landWords.allTowers).toBe("Back to all towers");
   });
-  it("S103-AC11: the spec's ways in and out, and the failure line", () => {
+  it("S103-AC15: the spec's ways in and out, and the failure line", () => {
     expect(landWords.goIn).toBe("Go in");
     expect(landWords.goOut).toBe("Go out");
+    expect(landWords.viewHintPhone).toBe("Drag to look around. Pinch to come closer.");
     expect(landWords.failed).toBe("That land could not be shown.");
   });
-  it("S103-AC11: words pass the lint and the caps", () => {
+  it("S103-AC15: words pass the lint and the caps", () => {
     const { allow, terms } = banned();
     expect(terms.length).toBeGreaterThan(10);
     for (const s of all) {
@@ -59,11 +60,11 @@ describe("land words", () => {
       for (const t of terms) expect(left, `${t} in ${s}`).not.toMatch(t);
     }
   });
-  it("S103-AC11: no wall word, Weigh it or unknown line is written twice", () => {
+  it("S103-AC15: no wall word, Weigh it or unknown line is written twice", () => {
     const shared = [...strings(knockWords), cartWords.weighIt, cartWords.name];
     for (const s of all) expect(shared, s).not.toContain(s);
   });
-  it("S103-AC11: the lines known so far for the arrival screen hold 35 words (T5 counts the drawn screen)", () => {
+  it("S103-AC15: the lines known so far for the arrival screen hold 35 words (T5 counts the drawn screen)", () => {
     // At arrival no spot is in reach, so no plate or card; this counts the name and the shell's lines.
     const { spawn } = landPlan;
     for (const s of landSpots(1.8 * landPlan.keep.scale)) {
@@ -71,7 +72,7 @@ describe("land words", () => {
     }
     const world = JSON.parse(readFileSync(new URL("../../../../fixtures/worlds/sample-town.json", import.meta.url), "utf8"))["/world"];
     const names: string[] = world.towers.map((t: { name: string }) => t.name);
-    for (const viewHint of [shellWords.viewHintDesktop, shellWords.viewHintPhone]) {
+    for (const viewHint of [shellWords.viewHintDesktop, landWords.viewHintPhone]) {
       for (const name of names) {
         const screen = [name, shellWords.practice, shellWords.plainView, shellWords.walkHint, viewHint];
         expect(count(screen.join(" ")), name).toBeLessThanOrEqual(35);

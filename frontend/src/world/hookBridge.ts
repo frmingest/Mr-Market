@@ -42,6 +42,12 @@ export const shared = {
   fullPictureMs: null as FullPicture,
   /** True only when a test asked for a failed start (set by the gated hook module; always false in production). */
   failStart: false,
+  /** The place drawn: the yard or a company's land (S103). */
+  place: PLACE_ID as string,
+  /** A move between places is under way (S103-AC1): the Walker lets go of every key and takes none. */
+  moving: false,
+  /** Shapes and pictures the 3D library holds (S103 plan decision 14): written by the probe; -1 before a frame. */
+  memory: { geometries: -1, textures: -1 },
   loops: newLoopCounter(reducedMotion),
   /** Towers drawn (S302-AC1): null before the world answer. */
   towerCount: null as number | null,
@@ -82,6 +88,9 @@ export function resetShared(): void {
   shared.formOpen = false;
   shared.whyMarks = null;
   shared.market = null;
+  shared.place = PLACE_ID;
+  shared.moving = false;
+  shared.memory.geometries = shared.memory.textures = -1;
 }
 
 /** Resolves once the hook is in place (at once in production), so the world starts after a test's failure flag is read. */
@@ -94,7 +103,8 @@ export function installTestHook(): Promise<void> {
       window,
       buildHook({
         ready: () => readFrameStats(shared.frameStats).known,
-        place: PLACE_ID,
+        place: () => shared.place,
+        memory: () => shared.memory,
         stats: () => {
           const r = readFrameStats(shared.frameStats);
           return r.known ? { draws: r.draws, triangles: r.triangles } : null;
