@@ -49,8 +49,8 @@ export function houseParts(): Part[] {
   parts.push({ size: [w - 0.3, 0.3, 0.12], at: [x, top, FRONT - 0.06], colour: "cartWood" });
   // The sign on the roof's front edge: an open book.
   const edge = z + run / 2 - 0.02;
-  parts.push({ size: [1.06, 0.42, 0.04], at: [x, top + 0.06, edge], colour: "bookCloth" });
-  for (const s of [-1, 1]) parts.push({ size: [0.46, 0.34, 0.04], at: [x + s * 0.25, top + 0.1, edge + 0.03], colour: "marketCream" });
+  parts.push({ size: [1.06, 0.42, 0.04], at: [x, top + 0.24, edge], colour: "bookCloth" });
+  for (const s of [-1, 1]) parts.push({ size: [0.46, 0.34, 0.04], at: [x + s * 0.25, top + 0.28, edge + 0.03], colour: "marketCream" });
   return parts;
 }
 
@@ -84,7 +84,7 @@ export function bookParts(p: PlacedBook): Part[] {
 
 /** Mist in a gap, or over a book whose newest year is too old. */
 export function placeVeil(p: PlacedBook): Veil {
-  return { x: p.x, y: p.y + 0.25, z: FRONT + (p.book ? 0.02 : -0.18), w: 0.56, h: 0.6 };
+  return { x: p.x, y: p.y + 0.25, z: FRONT + (p.book ? 0.02 : -0.18), w: 0.7, h: 0.5 };
 }
 
 /** Mist over the whole bookcase while it is not known what is read. */

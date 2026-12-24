@@ -31,6 +31,9 @@ describe("the library's shelves", () => {
     expect(s.veils).toHaveLength(6); // every place but the first
     expect(s.solid.length - bare.solid.length).toBe(4); // two books of two parts
     expect(bare.veils).toEqual([]);
+    const odd = libraryShape(ready(place("x", "some_new_state" as Place["state"], true)))!; // a state this page does not know is not a book
+    expect(odd.counts).toEqual({ places: 1, books: 0 });
+    expect(odd.veils).toHaveLength(1);
   });
   it("S110-AC2: no answer is mist and no book, never bare clear shelves", () => {
     for (const kind of ["unread", "failed"] as const) {

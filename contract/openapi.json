@@ -32,6 +32,24 @@
         "title": "BookPageV1",
         "type": "object"
       },
+      "BookV1": {
+        "additionalProperties": false,
+        "description": "Every page, open or closed, in the Book's order.",
+        "properties": {
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/BookPageV1"
+            },
+            "title": "Pages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pages"
+        ],
+        "title": "BookV1",
+        "type": "object"
+      },
       "ChangedFact": {
         "additionalProperties": false,
         "properties": {
@@ -447,6 +465,56 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "LibraryBookV1": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "newer_refused": {
+            "title": "Newer Refused",
+            "type": "boolean"
+          },
+          "published_on": {
+            "format": "date",
+            "title": "Published On",
+            "type": "string"
+          },
+          "years": {
+            "items": {
+              "$ref": "#/components/schemas/YearV1"
+            },
+            "title": "Years",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "newer_refused",
+          "published_on",
+          "link",
+          "years"
+        ],
+        "title": "LibraryBookV1",
         "type": "object"
       },
       "LibraryV1": {
@@ -1283,74 +1351,6 @@
         ],
         "title": "YearV1",
         "type": "object"
-      },
-      "app__schemas__book_v1__BookV1": {
-        "additionalProperties": false,
-        "description": "Every page, open or closed, in the Book's order.",
-        "properties": {
-          "pages": {
-            "items": {
-              "$ref": "#/components/schemas/BookPageV1"
-            },
-            "title": "Pages",
-            "type": "array"
-          }
-        },
-        "required": [
-          "pages"
-        ],
-        "title": "BookV1",
-        "type": "object"
-      },
-      "app__schemas__library_v1__BookV1": {
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "link": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Link"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "newer_refused": {
-            "title": "Newer Refused",
-            "type": "boolean"
-          },
-          "published_on": {
-            "format": "date",
-            "title": "Published On",
-            "type": "string"
-          },
-          "years": {
-            "items": {
-              "$ref": "#/components/schemas/YearV1"
-            },
-            "title": "Years",
-            "type": "array"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "newer_refused",
-          "published_on",
-          "link",
-          "years"
-        ],
-        "title": "BookV1",
-        "type": "object"
       }
     }
   },
@@ -1368,7 +1368,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__schemas__book_v1__BookV1"
+                  "$ref": "#/components/schemas/BookV1"
                 }
               }
             },
@@ -1503,7 +1503,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__schemas__library_v1__BookV1"
+                  "$ref": "#/components/schemas/LibraryBookV1"
                 }
               }
             },

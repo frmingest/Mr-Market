@@ -49,7 +49,7 @@ class YearV1(_Model):
     figures: list[FigureV1]
 
 
-class BookV1(_Model):
+class LibraryBookV1(_Model):
     id: str
     name: str
     newer_refused: bool

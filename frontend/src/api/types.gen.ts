@@ -240,6 +240,14 @@ export interface components {
              */
             page: "moods" | "look_back";
         };
+        /**
+         * BookV1
+         * @description Every page, open or closed, in the Book's order.
+         */
+        BookV1: {
+            /** Pages */
+            pages: components["schemas"]["BookPageV1"][];
+        };
         /** ChangedFact */
         ChangedFact: {
             /**
@@ -360,6 +368,24 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** LibraryBookV1 */
+        LibraryBookV1: {
+            /** Id */
+            id: string;
+            /** Link */
+            link: string | null;
+            /** Name */
+            name: string;
+            /** Newer Refused */
+            newer_refused: boolean;
+            /**
+             * Published On
+             * Format: date
+             */
+            published_on: string;
+            /** Years */
+            years: components["schemas"]["YearV1"][];
         };
         /** LibraryV1 */
         LibraryV1: {
@@ -638,32 +664,6 @@ export interface components {
              */
             year_end: string;
         };
-        /**
-         * BookV1
-         * @description Every page, open or closed, in the Book's order.
-         */
-        app__schemas__book_v1__BookV1: {
-            /** Pages */
-            pages: components["schemas"]["BookPageV1"][];
-        };
-        /** BookV1 */
-        app__schemas__library_v1__BookV1: {
-            /** Id */
-            id: string;
-            /** Link */
-            link: string | null;
-            /** Name */
-            name: string;
-            /** Newer Refused */
-            newer_refused: boolean;
-            /**
-             * Published On
-             * Format: date
-             */
-            published_on: string;
-            /** Years */
-            years: components["schemas"]["YearV1"][];
-        };
     };
     responses: never;
     parameters: never;
@@ -688,7 +688,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__book_v1__BookV1"];
+                    "application/json": components["schemas"]["BookV1"];
                 };
             };
             /** @description No Book in sample mode */
@@ -829,7 +829,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__schemas__library_v1__BookV1"];
+                    "application/json": components["schemas"]["LibraryBookV1"];
                 };
             };
             /** @description No such company here, or no report of it is read */

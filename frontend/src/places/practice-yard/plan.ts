@@ -21,5 +21,5 @@ export const yardPlan = {
   /** Its stalls: two rows of six west of the hall, filled from the hall's end of the south row. `first` is the first stall's centre. */
   marketStalls: { first: -10.2, step: -1.35, rows: [4.3, -0.2], perRow: 6, w: 1.1, d: 0.9 },
   /** The library (S110 plan decision 8): right of the path, its shelf facing the way he comes. Drawn in the real town only. */
-  library: { x: 9, z: -2, w: 4.8, d: 1.8 },
+  library: { x: 8, z: -0.4, w: 4.8, d: 1.8 },
 } as const;

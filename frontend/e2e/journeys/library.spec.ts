@@ -40,5 +40,6 @@ test("S110-AC1: walk up to the library and its plate names it; walking away take
   await walkUntil(page, "ArrowUp", async () => (await figureAt(page))!.z < home.z + home.d / 2 + 2.5);
   await walkUntil(page, "ArrowRight", async () => (await figureAt(page))!.x > home.x - home.w / 2 + 0.3);
   await walkUntil(page, "ArrowUp", () => plate.isVisible());
+  await expect(plate.getByRole("button")).toHaveCount(0); // nothing to open until the panel is built (T3)
   await walkUntil(page, "ArrowDown", async () => (await plate.count()) === 0);
 });
