@@ -197,6 +197,16 @@ class CheckPr(unittest.TestCase):
         self.assertTrue(any("S101-T9" in e for e in errs))
         self.assertTrue(any("S101-AC7" in e for e in errs))
 
+    def test_s003_ac10_a_feature_pr_names_every_task(self):
+        self.assertEqual(self.check(GOOD_BODY.replace("Task: S101-T2", "Task: S101-T1, S101-T2")), [])
+        errs = self.check(GOOD_BODY.replace("Task: S101-T2", "Task: S101-T1, S101-T9"))
+        self.assertEqual(len(errs), 1)
+        self.assertIn("S101-T9", errs[0])
+
+    def test_s003_ac10_a_range_of_tasks_refused(self):
+        errs = self.check(GOOD_BODY.replace("Task: S101-T2", "Task: S101-T1 to T2"))
+        self.assertTrue(any("in full" in e for e in errs))
+
     def test_required_checker_missing(self):
         errs = self.check(GOOD_BODY.replace("| `player-checker` | yes |", "| `player-checker` | skipped |"))
         self.assertTrue(any("player-checker" in e for e in errs))

@@ -98,6 +98,13 @@ Every PR's check also proves the issue it closes is the right one, open, and rea
 - **Then** it fails and names the rev or the box; a PR body with no `Task:` line skips this check
 - Test level: unit
 
+### S003-AC10 (US2, US3): a PR may carry several tasks
+
+- **Given** a task PR naming `Task: S101-T3, S101-T4`
+- **When** the PR check runs
+- **Then** AC5 and AC9 hold for every named task, all of one spec, each closing its own Task issue
+- Test level: unit
+
 ## States that are easy to forget
 
 | State | Covered by |
@@ -150,3 +157,4 @@ Every PR's check also proves the issue it closes is the right one, open, and rea
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-11 | First version | AC1 to AC9 added | the S003 spec PR |
+| 2 | 2026-12-24 | Several tasks per PR (#503) | AC10 added | #505's PR |

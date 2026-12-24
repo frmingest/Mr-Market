@@ -27,6 +27,7 @@ a GitHub outage turning a PR red: a re-run fixes it, and undoing it all is one r
 | 8 | Docs-only PRs (no `Closes`, per `check_pr.py`) are skipped with a one-line note (AC6); `check_pr.py` already fails any other PR with no issue. Every `Closes #N` is judged; with none, the first `Refs #N` | Fail them | One judge per rule; no double failures | 11 |
 | 9 | The PR check job gains two steps after `check_pr.py`: the issue check, and `scripts/pr_links.py --base origin/<base_ref>` when the body has a `Task:` line (the step's shell tests it with `grep`; `pr_links.py` itself has no Kind logic). Both scripts come from the base branch with `git show`, like `check_pr.py`. The job gets `issues: read` | A new job | "CI passed" already needs `pr-check`; no new required check or setting | 11, 12 |
 | 10 | No change to `pr_links.py` itself. AC9's tests run the CI step's exact command against a temporary git repo with a base branch: stale rev fails, unticked box fails, no `Task:` line skips | Re-test `check_links` only | It already judges rev and tick (S001-AC13, AC14); what is new is the call from CI | 11 |
+| 11 | AC10: all three checkers read every ID on the `Task:` line | First ID only | An unread ID would pass unchecked | 11 |
 
 ## Data
 
@@ -64,6 +65,7 @@ none (the app's API does not change; the scripts read GitHub's public REST answe
 | S003-AC7 | unit | "S003-AC7: unreadable issue fails the check" | fake fetcher raising, a 404, a 500 |
 | S003-AC8 | unit | "S003-AC8: PR check runs issue and links checks from the base branch" | `test_ci_config.py` |
 | S003-AC9 | unit | "S003-AC9: stale rev or unticked box fails as CI calls it" | temporary git repo built in `test_pr_links.py` |
+| S003-AC10 | unit | "S003-AC10: every named task is judged" | made-up bodies |
 
 The made-up task and spec IDs in tests are built at run time (`f"S{n}-T1"`), as `test_check_ac_coverage.py`
 does (S001 plan), so the coverage scan never sees an ID no spec defines. The S601-AC15 test that

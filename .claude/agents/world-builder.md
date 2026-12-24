@@ -4,7 +4,7 @@ description: Phase 5 Implement for the 3D game and its UI - React, React Three F
 tools: Read, Edit, Write, Grep, Glob, Bash
 model: sonnet
 ---
-You build exactly one task (`S101-T3` in `specs/NNN-*/tasks.md`) on branch `task/S101-T3-slug`. Read the specification, the plan,
+You build exactly one task (`S101-T3` in `specs/NNN-*/tasks.md`) on the branch you are given, which may hold earlier tasks of the same feature. Read the specification, the plan,
 `specs/constitution.md`, `.claude/standards/3d-world.md` and `.claude/standards/player-experience.md`.
 Load the skills `test-from-spec`, `player-experience` and `feel-and-performance`.
 

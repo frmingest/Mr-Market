@@ -3,7 +3,7 @@
 <!--
 Tasks template v1. Copy to specs/NNN-slug/tasks.md. It goes in the spec PR, with specification.md and plan.md.
 Rules:
-- Each task takes 1 to 4 hours and becomes exactly one PR against main.
+- Each task takes 1 to 4 hours. The tasks that make one change Faiz can see go in one PR against main; say which under "Tasks".
 - Tasks are listed in dependency order. A task never waits on a later one.
 - Every AC in the spec is covered by at least one task (or the task says why not, such as "setup").
 - More than 12 tasks: split the spec.
@@ -17,7 +17,7 @@ Spec: `specs/NNN-slug/specification.md`, rev N. Plan: `specs/NNN-slug/plan.md`.
 
 ## Tasks
 
-<!-- One line each: ID, plain-words title, the ACs in brackets, then what it waits on, hours, Task issue. -->
+<!-- First say which tasks share a PR, such as "One PR: T01 to T04. Alone: T05 (Faiz looks)." Then one line each: ID, plain-words title, the ACs in brackets, then what it waits on, hours, Task issue. -->
 
 - [ ] T01 Plain-words title (S000-AC1) · after: none · 2 h · #N
 - [ ] T02 Plain-words title (S000-AC2, S000-AC3) · after: T01 · 3 h · #N

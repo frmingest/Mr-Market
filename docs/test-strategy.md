@@ -123,7 +123,7 @@ This is the only Definition of Done (ruling R7). The workflow, the PR template, 
 
 **A task PR is done when:**
 
-1. It closes an issue and ticks one task in `tasks.md`, listing the AC IDs it delivers.
+1. It closes the issue of every task it carries and ticks each one in `tasks.md`, listing the AC IDs it delivers.
 2. Each of those ACs has at least one test that starts with its ID and asserts the "Then". A bug fix has a test that was
    seen failing before the fix.
 3. Any new number-to-world mapping is pure, with a test for the unknown case.
