@@ -94,9 +94,6 @@ export default function WorldPage() {
     const tower = load.kind === "ready" ? cartTower(load.world.towers, load.world.as_of) : null;
     return { tower, look: cartLook(load.kind, tower) };
   }, [load]);
-  useEffect(() => {
-    shared.cart = cart.look ?? "none";
-  }, [cart]);
   const slate = useMemo(() => slateFor(cart.look, cart.tower), [cart]);
   // S105: one card for the cart's tower when its mood change counts since the last look; the server judges.
   const whatChanged = useWhatChanged(load, cart.tower?.id ?? null);
@@ -106,8 +103,9 @@ export default function WorldPage() {
   const [knockedId, setKnockedId] = useState<string | null>(null);
   const towers = load.kind === "ready" ? load.world.towers : null;
   // S103: the yard or one company's land; on a land the keep is the only tower to knock on.
-  const land = useLand({ towers, failed: load.kind === "failed", plain: open === "plain", cardId: knockedId });
+  const land = useLand({ towers, practice: town.practice, failed: load.kind === "failed", plain: open === "plain", cardId: knockedId });
   const onLand = land.id !== null;
+  useEffect(() => void (shared.cart = land.facts?.look ?? cart.look ?? "none"), [cart, land.facts]);
   const viewHint = tier === "phone" ? (onLand ? landWords : shellWords).viewHintPhone : shellWords.viewHintDesktop;
   // S311-AC6: the run and the jump are named for screen readers on desktop only; the visible hints add no word.
   const nameHint = tier === "phone" ? `${shellWords.walkHint} ${viewHint}` : `${shellWords.walkHint} ${viewHint} ${shellWords.runHintDesktop} ${shellWords.jumpHintDesktop}`;
@@ -233,7 +231,7 @@ export default function WorldPage() {
               cart={cart.look}
               whyMarks={marks}
               land={land.id}
-              keep={land.keepList?.[0] ?? null}
+              facts={land.facts}
               whys={whys}
               move={land.move}
               onDrawn={land.sceneDrawn}

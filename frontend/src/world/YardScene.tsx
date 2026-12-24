@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import type { Box } from "../engine/move/mover";
 import { colours } from "../engine/look/gameTokens";
 import type { Tier } from "../engine/tier/tier";
-import { dressingBoxes } from "../places/practice-yard/dressing";
+import { CARGO, DRESSING, dressingBoxes, type DressingPiece } from "../places/practice-yard/dressing";
 import { yardPlan } from "../places/practice-yard/plan";
 import { yardBoxes } from "./colliders";
 import type { CartLook } from "./cartLogic";
@@ -21,6 +21,8 @@ import type { WhyMark } from "./whyMarks";
 import { YardGround } from "./YardGround";
 
 const BOX_HEIGHT = 1.5;
+/** The dressing and the two boxes' cargo piles, joined by file. */
+const PIECES: readonly DressingPiece[] = [...DRESSING, ...CARGO];
 const NO_MARKS: readonly WhyMark[] = [];
 
 /** The cart's footprint from the yard plan (S101 plan decision 6), as a mover box. */
@@ -85,7 +87,7 @@ export function YardScene({
       ))}
       <Towers placed={towers.placed} shadows={tier === "desktop"} />
       <WhyMarks marks={whyMarks} />
-      <Dressing shadows={tier === "desktop"} boxes={<PlainBoxes boxes={boxes.slice(0, solid)} shadows={tier === "desktop"} />} />
+      <Dressing pieces={PIECES} shadows={tier === "desktop"} boxes={<PlainBoxes boxes={boxes.slice(0, solid)} shadows={tier === "desktop"} />} />
       <MrMarket look={cart} shadows={tier === "desktop"} />
       <Walker boxes={walkBoxes} blobShadow={tier === "phone"} />
     </>

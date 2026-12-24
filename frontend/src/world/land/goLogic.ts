@@ -3,13 +3,18 @@
 // what stands on the land and when the screen is still dark.
 import { startDistance, resetView, type View } from "../../engine/camera/view";
 import { placeMover, type MoverState } from "../../engine/move/mover";
+import type { DressingPiece } from "../../engine/assets/modelFiles";
+import { landDressing } from "../../places/holding-land/dressing";
 import { landColliders, landPlan, landSpots, type LandBox, type LandSpot } from "../../places/holding-land/plan";
 import { landWords } from "../../places/holding-land/words";
+import { HORIZON } from "../../places/practice-yard/dressing";
+import { knownMood, type CartLook } from "../cartLogic";
 import { towerLayout, type PlacedTower } from "../towerLayout";
 import type { TowerFacts } from "../towerLooks";
 import { whyMarks, type WhyMark } from "../whyMarks";
 import type { WhysLoad } from "../whysLogic";
 import type { MoveState } from "./placeMove";
+import { plankBoxes, stoneKey, wallStone, type WallStone } from "./wallStone";
 
 export const LAND_PLACE_ID = "holding-land";
 
@@ -51,10 +56,37 @@ export function keepTower(t: TowerFacts): PlacedTower {
   return { ...p, x, z, side: p.side * scale };
 }
 
-/** What the hero walks round inside the wall today: the keep and the gate's posts. The stone and cart come with what
- * draws them. The mover's south wall is whole, so between the posts he stops at the land's edge. */
-export function landWalk(keepSide: number): readonly LandBox[] {
-  return landColliders(keepSide).filter((b) => b !== landPlan.stone && b !== landPlan.cart);
+/** A company as its land needs it: the tower's facts and Mr Market's mood for it, as the answer gives them. */
+export interface LandTower extends TowerFacts {
+  readonly mood: { readonly value: unknown };
+}
+
+/** Everything a land draws that differs between companies. */
+export interface LandFacts {
+  readonly keep: PlacedTower;
+  readonly stone: WallStone;
+  readonly stoneKey: string;
+  /** His pose for this company: masked for a mood this app does not know, never a mood (S103-AC6). */
+  readonly look: CartLook;
+  /** The yard's horizon, the land's plants and props, and on Pip's practice land the stall. */
+  readonly pieces: readonly DressingPiece[];
+}
+
+export function landFacts(t: LandTower, practice: boolean): LandFacts {
+  return {
+    keep: keepTower(t),
+    stone: wallStone(t.wall.value),
+    stoneKey: stoneKey(t.id, t.wall.value),
+    look: knownMood(t.mood.value),
+    pieces: [...HORIZON, ...landDressing(t.id, practice)],
+  };
+}
+
+/** What the hero walks round inside the wall: the keep, the stone and its plank, the cart, the gate's posts and the
+ * dressing's solid pieces. The mover's south wall is whole, so between the posts he stops at the land's edge. */
+export function landWalk({ keep, stone, pieces }: Pick<LandFacts, "keep" | "stone" | "pieces">): readonly LandBox[] {
+  const solid = pieces.flatMap((p) => (p.solid ? [{ x: p.x, z: p.z, ...p.solid }] : []));
+  return [...landColliders(keep.side), ...plankBoxes(stone), ...solid];
 }
 
 /** The spots with a plate of their own here: the gate (the keep's door is the yard's knock). */

@@ -36,7 +36,7 @@ type LandProps = ComponentProps<typeof LandScene>;
 
 export function PlaceScene({
   land,
-  keep,
+  facts,
   whys,
   move,
   onDrawn,
@@ -45,9 +45,9 @@ export function PlaceScene({
   onNear,
   ...yard
 }: YardProps & {
-  /** The land to draw and its keep; null is the yard. */
+  /** The land to draw and what its company puts on it; null is the yard. */
   land: string | null;
-  keep: LandProps["keep"] | null;
+  facts: LandProps["facts"] | null;
   whys: LandProps["whys"];
   move: number;
   onDrawn: (move: number, land: string | null) => void;
@@ -57,8 +57,8 @@ export function PlaceScene({
 }) {
   return (
     <Suspense key={land ?? "yard"} fallback={null}>
-      {land !== null && keep !== null ? (
-        <LandScene tier={yard.tier} shadowMapSize={yard.shadowMapSize} keep={keep} whys={whys} />
+      {land !== null && facts !== null ? (
+        <LandScene tier={yard.tier} shadowMapSize={yard.shadowMapSize} facts={facts} whys={whys} />
       ) : (
         <>
           <YardScene {...yard} />

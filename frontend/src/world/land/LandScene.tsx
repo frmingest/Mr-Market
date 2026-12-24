@@ -1,5 +1,5 @@
-// A company's land drawn from its plan (S103-AC1, AC14; plan decisions 1, 4 and 6): sky, ground, low wall, the keep
-// and the gate's two posts, with the hero. The keep is the yard's own tower, 1.5 times as large, with its why pole and
+// A company's land drawn from its plan (S103-AC1, AC4, AC6, AC14; plan decisions 1, 4, 6, 7 and 9): sky, ground, low
+// wall, horizon, plants, the keep, the wall stone, Mr Market's cart and the gate's two posts, with the hero. The keep is the yard's own tower, 1.5 times as large, with its why pole and
 // flag: no second look for a wall word, so unknown keeps its scaffold, mist and cloud. Nothing moves but the hero.
 import { useMemo } from "react";
 import { colours } from "../../engine/look/gameTokens";
@@ -7,30 +7,33 @@ import type { Tier } from "../../engine/tier/tier";
 import { landPlan } from "../../places/holding-land/plan";
 import { yardBoxes } from "../colliders";
 import { Daylight } from "../Daylight";
+import { Dressing } from "../Dressing";
+import { MrMarket } from "../MrMarket";
 import { SkyDome } from "../SkyDome";
-import type { PlacedTower } from "../towerLayout";
 import { Towers } from "../Towers";
 import { Walker } from "../Walker";
 import { WhyMarks } from "../WhyMarks";
 import type { WhysLoad } from "../whysLogic";
 import { YardGround } from "../YardGround";
 import { southWall } from "../yardLook";
-import { keepMarks, landWalk } from "./goLogic";
+import { keepMarks, landWalk, type LandFacts } from "./goLogic";
+import { WallStone } from "./WallStone";
 
 export default function LandScene({
   tier,
   shadowMapSize,
-  keep,
+  facts,
   whys,
 }: {
   tier: Tier;
   shadowMapSize: 0 | 1024;
-  /** The company's tower where the keep stands (goLogic.keepTower). */
-  keep: PlacedTower;
+  /** The company's own: keep, stone, pose and dressing (goLogic.landFacts). */
+  facts: LandFacts;
   whys: WhysLoad;
 }) {
   const shadows = tier === "desktop";
-  const boxes = useMemo(() => yardBoxes({ size: landPlan.size, wall: landPlan.wall, colliders: landWalk(keep.side) }), [keep.side]);
+  const { keep } = facts;
+  const boxes = useMemo(() => yardBoxes({ size: landPlan.size, wall: landPlan.wall, colliders: landWalk(facts) }), [facts]);
   // The tower at the group's own origin, so the group's scale grows it and not its place.
   const own = useMemo(() => [{ ...keep, x: 0, z: 0 }], [keep]);
   const marks = useMemo(() => keepMarks(keep, whys), [keep, whys]);
@@ -59,6 +62,9 @@ export default function LandScene({
           <meshStandardMaterial color={colours.cartWood} />
         </mesh>
       ))}
+      <WallStone stone={facts.stone} batchKey={facts.stoneKey} shadows={shadows} />
+      <MrMarket look={facts.look} shadows={shadows} at={landPlan.cart} />
+      <Dressing pieces={facts.pieces} shadows={shadows} />
       <Walker boxes={boxes} blobShadow={tier === "phone"} />
     </>
   );

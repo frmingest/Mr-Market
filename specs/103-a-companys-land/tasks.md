@@ -17,7 +17,7 @@ A box is ticked in the task's own PR. No task edits `ci.yml` or `.claude/`.
   - `YardHud.tsx`; every existing test stays green (decision 17).
 - [x] S103-T5 Go in and come back (S103-AC1, S103-AC2; the keep of S103-AC14; part of S103-AC12) · after: T2, T3, T4 · 4 h · world-builder
   - `useLand.ts`, `LandScene.tsx` with ground, keep and gate, `SpotPlate.tsx` for the gate, the fade, both buttons on Pip's card, "Go in" and "Go out" (absent when closed), quiet yard watchers, the hook, the registry and its test (decisions 1, 3, 6, 10, 14, 16, 17).
-- [ ] S103-T6 The stone and Mr Market drawn (S103-AC14, S103-AC4, S103-AC8; the pose of S103-AC6) · after: T5 · 3 h · world-builder
+- [x] S103-T6 The stone and Mr Market drawn (S103-AC14, S103-AC4, S103-AC8; the pose of S103-AC6) · after: T5 · 3 h · world-builder
   - `WallStone.tsx`, `MrMarket`'s spot, plants and stall, shapes disposed, draws counted (decisions 1, 7, 9).
   - The yard's horizon round the land; the dressing's solid pieces and the plank join the mover's boxes; the haze stone stays out of the batch.
 - [ ] S103-T7 Read the stone, weigh his price (S103-AC5, S103-AC6, S103-AC7, S103-AC15) · after: T6 · 4 h · world-builder

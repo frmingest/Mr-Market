@@ -8,20 +8,22 @@ import { shellWords } from "../../data/words/shell";
 import { PLACE_ID, reducedMotion, screenAspect, shared } from "../hookBridge";
 import { towerById } from "../knockLogic";
 import { LANDS_OPEN } from "../landsOpen";
-import type { TowerFacts } from "../towerLooks";
-import { arrive, gateSpots, isDark, keepTower, LAND_PLACE_ID, leftSpot, putBack, type Drawn, type LeftSpot } from "./goLogic";
+import { arrive, gateSpots, isDark, LAND_PLACE_ID, landFacts, leftSpot, putBack, type Drawn, type LandTower, type LeftSpot } from "./goLogic";
 import { nearestSpot } from "./landLogic";
 import { loadLandScene } from "./loadLandScene";
 import { fadeTime, IN_THE_YARD, instantFor, placeMove } from "./placeMove";
 
 export function useLand({
   towers,
+  practice,
   failed,
   plain,
   cardId,
 }: {
   /** The answer's towers; null while there is no answer. */
-  towers: readonly TowerFacts[] | null;
+  towers: readonly LandTower[] | null;
+  /** The practice town: Pip's land has his stall (D-028). */
+  practice: boolean;
   /** The world answer failed. */
   failed: boolean;
   /** The Plain view is open: moves are cuts. */
@@ -34,7 +36,8 @@ export function useLand({
   const dark = isDark(state, drawn);
   const busy = state.phase !== "idle" || dark;
   const tower = useMemo(() => (towers ? towerById(towers, state.land) : null), [towers, state.land]);
-  const keep = useMemo(() => (tower ? keepTower(tower) : null), [tower]);
+  const facts = useMemo(() => (tower ? landFacts(tower, practice) : null), [tower, practice]);
+  const keep = facts?.keep ?? null;
   const keepList = useMemo(() => (keep ? [keep] : null), [keep]);
   const left = useRef<LeftSpot | null>(null);
   const cut = () => plain || instantFor(reducedMotion());
@@ -125,6 +128,7 @@ export function useLand({
     id: state.land,
     /** The company's name on a land; null in the yard. */
     name: state.land === null ? null : tower?.name || shellWords.townUnknown,
+    facts,
     keepList,
     phase: dark ? ("loading" as const) : state.phase,
     move: state.move,

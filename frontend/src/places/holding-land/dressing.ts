@@ -29,8 +29,8 @@ export const LAND_PLANTS: readonly DressingPiece[] = Object.freeze([
   piece("plants", "rock_2_a", -14.3, -5, 0, 2),
   piece("props", "barrel", 9.5, -12.5, 0, PROP, 1),
   piece("props", "crate_A_big", 11, -12, Q, PROP, 1),
-  piece("props", "flag_blue", -6, -14.5, 0, FLAG, 1.2),
-  piece("props", "flag_yellow", 6, -14.5, 0, FLAG, 1.2),
+  piece("props", "flag_blue", -9.5, -14.5, 0, FLAG, 1.2),
+  piece("props", "flag_yellow", 14.3, -14.5, 0, FLAG, 1.2),
 ]);
 
 /** Pip's market goods, west of the stone: goods, never money (S303-AC5). */

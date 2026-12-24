@@ -1,4 +1,4 @@
-// S103: going in and coming back, the rules (AC1, AC2, AC12, AC14).
+// S103: going in and coming back, the rules (AC1, AC2, AC4, AC6, AC12, AC14).
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
@@ -6,19 +6,22 @@ import type { Why } from "../../api/whys";
 import { newView } from "../../engine/camera/view";
 import { advanceMover, newMover } from "../../engine/move/mover";
 import { TowerCard } from "../../hud/TowerCard";
+import { LAND_PLANTS, LAND_STALL, STALL_TOWER } from "../../places/holding-land/dressing";
 import { landPlan } from "../../places/holding-land/plan";
+import { HORIZON } from "../../places/practice-yard/dressing";
 import { yardWords } from "../../places/practice-yard/words";
 import { yardBoxes } from "../colliders";
 import { knockCard, knockTarget } from "../knockLogic";
 import { towerLayout } from "../towerLayout";
 import type { TowerFacts } from "../towerLooks";
 import { UNREAD } from "../whysLogic";
-import { arrive, cardButtons, gateSpots, isDark, keepMarks, keepTower, landWalk, leftSpot, onHisStep, putBack } from "./goLogic";
+import { arrive, cardButtons, gateSpots, isDark, keepMarks, keepTower, landFacts, landWalk, leftSpot, onHisStep, putBack, type LandTower } from "./goLogic";
 import { nearestSpot } from "./landLogic";
 import { IN_THE_YARD, placeMove } from "./placeMove";
 
 const fact = (value: string | null) => ({ value, reason: "why" });
 const tower = (wall: string | null, size: string | null): TowerFacts => ({ id: "t", name: "Testco", wall: fact(wall), size: fact(size) });
+const at = (wall: string | null, size: string | null, mood: unknown = "glum"): LandTower => ({ ...tower(wall, size), mood: { value: mood } });
 const nothing = () => {};
 const buttons = (open: boolean, onLand: boolean, other = false) =>
   cardButtons({ open, onLand, goIn: nothing, goOut: nothing, other: other ? { label: yardWords.fourDays.open, onClick: nothing } : null });
@@ -95,18 +98,48 @@ describe("S103 going in and coming back", () => {
     expect(keepMarks(keep, UNREAD)).toEqual([]);
   });
 
-  it("S103-AC14: the hero walks round the keep and the gate's posts only: nothing undrawn blocks him", () => {
-    const walk = landWalk(2.4);
-    expect(walk).toHaveLength(3);
-    expect(walk).not.toContain(landPlan.stone);
-    expect(walk).not.toContain(landPlan.cart);
-    // Walking north from the spawn he stops at the keep's face; walking south he goes out to the wall between the posts.
+  it("S103-AC14: he walks round everything solid that is drawn: keep, stone and its plank, cart, posts, dressing", () => {
+    const facts = landFacts(at("granite", "small"), false);
+    const walk = landWalk(facts);
+    const solids = facts.pieces.filter((p) => p.solid);
+    expect(solids.length).toBeGreaterThan(5);
+    expect(walk).toHaveLength(5 + 1 + solids.length);
+    expect(walk).toContainEqual({ x: landPlan.stone.x + 0.85, z: landPlan.stone.z, w: 0.5, d: 0.5 }); // the plank
+    for (const p of solids) expect(walk).toContainEqual({ x: p.x, z: p.z, ...p.solid });
+    // Walking north from the spawn he stops at the keep's face; walking south, at the open gate's edge.
     const boxes = yardBoxes({ size: landPlan.size, wall: landPlan.wall, colliders: walk });
     const m = newMover(landPlan.spawn.x, landPlan.spawn.z);
     for (let i = 0; i < 600; i++) advanceMover(m, 0, -1, 1 / 60, boxes);
-    expect(m.z).toBeCloseTo(landPlan.keep.z + 1.2 + 0.35);
+    expect(m.z).toBeCloseTo(landPlan.keep.z + facts.keep.side / 2 + 0.35);
     for (let i = 0; i < 900; i++) advanceMover(m, 0, 1, 1 / 60, boxes);
     expect(m.z).toBeGreaterThan(15);
+    expect(m.z).toBeLessThan(16);
+    // From the path, west to the stone: the plank stops him 0.35 m short of its end.
+    const w = newMover(0, landPlan.stone.z);
+    for (let i = 0; i < 600; i++) advanceMover(w, -1, 0, 1 / 60, boxes);
+    expect(w.x).toBeCloseTo(landPlan.stone.x + landPlan.stone.w / 2 + 0.5 + 0.35);
+  });
+
+  it("S103-AC4: an unknown wall and a fund have no plank to walk into", () => {
+    for (const wall of [null, "unsurveyed", "nonsense", "not_applicable"]) {
+      const facts = landFacts(at(wall, "small"), false);
+      expect(landWalk(facts), String(wall)).toHaveLength(5 + facts.pieces.filter((p) => p.solid).length);
+    }
+  });
+
+  it("S103-AC6: the pose is the company's mood; one this app does not know is masked, never a mood", () => {
+    for (const mood of ["gloomy", "glum", "cheery", "giddy", "masked", "asleep"]) expect(landFacts(at("brick", "small", mood), true).look).toBe(mood);
+    for (const mood of [null, "", "thrilled", 3]) expect(landFacts(at("brick", "small", mood), true).look, String(mood)).toBe("masked");
+  });
+
+  it("S103-AC14: the yard's horizon and the land's plants for every company; the stall only on Pip's practice land", () => {
+    const plain = landFacts(at("brick", "small"), true).pieces;
+    expect(plain).toEqual([...HORIZON, ...LAND_PLANTS]);
+    const pip = { ...at("brick", "small"), id: STALL_TOWER };
+    expect(landFacts(pip, true).pieces).toEqual([...HORIZON, ...LAND_PLANTS, ...LAND_STALL]);
+    expect(landFacts(pip, false).pieces).toEqual(plain);
+    // The horizon stands outside this smaller wall too.
+    for (const p of HORIZON) expect(Math.max(Math.abs(p.x), Math.abs(p.z)), p.node).toBeGreaterThan(landPlan.size / 2 + landPlan.wall.thickness);
   });
 
   it("S103-AC1: the yard card says Go in, a land's says Go out, and Pip has both buttons in both places", () => {

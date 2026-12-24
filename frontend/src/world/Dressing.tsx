@@ -1,4 +1,4 @@
-// The yard's dressing, drawn from the pure plan (S303-AC3 to AC6; plan decisions 2 and 8). One file per group, loaded
+// A place's dressing, the yard's or a company's land's, drawn from the pure plan (S303-AC3 to AC6; plan decisions 2 and 8). One file per group, loaded
 // behind its own guard so a slow or failed file never holds the yard back. Each group's pieces are joined by material
 // into one batch (StaticBatch), so a group costs a draw per material, not one per piece. Dressing carries no fact.
 import { useLoader } from "@react-three/fiber";
@@ -8,12 +8,7 @@ import { withEmbeddedTextures } from "../engine/assets/embeddedTextures";
 import { MODEL_FILES } from "../engine/assets/modelFiles";
 import NodeClone from "../engine/assets/NodeClone";
 import StaticBatch from "../engine/assets/StaticBatch";
-import {
-  CARGO,
-  DRESSING,
-  type DressingGroup,
-  type DressingPiece,
-} from "../places/practice-yard/dressing";
+import { CARGO, type DressingGroup, type DressingPiece } from "../places/practice-yard/dressing";
 import { colours } from "../engine/look/gameTokens";
 import { ModelGuard } from "./ModelGuard";
 
@@ -71,17 +66,17 @@ function Group({
 
 /** `boxes` draws S301's two plain boxes in place of the cargo piles (S309-AC3) while the props file loads, and for
  * good if it fails, so a collider is never left with nothing drawn on it. */
-export function Dressing({ shadows, boxes }: { shadows: boolean; boxes: ReactNode }) {
+export function Dressing({ pieces, shadows, boxes = null }: { pieces: readonly DressingPiece[]; shadows: boolean; boxes?: ReactNode }) {
   const groups = useMemo(() => {
     const by = new Map<DressingGroup, DressingPiece[]>();
-    for (const p of [...DRESSING, ...CARGO]) by.set(p.group, [...(by.get(p.group) ?? []), p]);
+    for (const p of pieces) by.set(p.group, [...(by.get(p.group) ?? []), p]);
     return [...by.entries()];
-  }, []);
+  }, [pieces]);
   return (
     <>
-      {groups.map(([group, pieces]) => (
+      {groups.map(([group, own]) => (
         <ModelGuard key={group} group={group} fallback={group === "props" ? boxes : null}>
-          <Group group={group} pieces={pieces} shadows={shadows} />
+          <Group group={group} pieces={own} shadows={shadows} />
         </ModelGuard>
       ))}
     </>

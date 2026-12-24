@@ -1,9 +1,11 @@
-import type { Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import type { Page, TestInfo } from "@playwright/test";
 import { FAKE_API } from "../../playwright.auth";
 import { landWords } from "../../src/places/holding-land/words";
 import { landPlan } from "../../src/places/holding-land/plan";
 import { yardWords } from "../../src/places/practice-yard/words";
-import { expect, figureAt, test, viewOf, worldReady } from "../support/fixtures";
+import { budgetVerdict, readBudgets, type Tier } from "../../src/engine/perf/budgets";
+import { drawStats, expect, figureAt, test, viewOf, worldReady } from "../support/fixtures";
 import { sampleAnswer } from "../support/walk";
 
 /**
@@ -256,4 +258,76 @@ test("S103-AC1, S103-AC2, S103-AC14: with the models in, the keep's door opens t
   await home(page);
   expect(await figureAt(page)).toEqual(spot);
   await expect(page.getByRole("button", { name: `Knock on ${pip.name}` })).toBeFocused();
+});
+
+type Hook = { cart: () => string; models: () => string; memory: () => { geometries: number; textures: number } | null };
+const hook = <K extends keyof Hook>(page: Page, key: K) =>
+  page.evaluate((k) => (window as unknown as { __mm: Record<string, () => unknown> }).__mm[k]!(), key) as Promise<ReturnType<Hook[K]>>;
+const budget = readBudgets(JSON.parse(readFileSync(new URL("../../perf/budgets.json", import.meta.url), "utf8"))).places["holding-land"]!;
+
+/** In to a company's land with every model drawn. The files are held back for the walk up the yard only, for CI's speed. */
+async function landWithModels(page: Page, id: string): Promise<{ fetched: string[] }> {
+  let letGo = () => {};
+  const held = new Promise<void>((done) => (letGo = done));
+  await page.route(/\/assets\/[^/]+\.glb$/, async (r) => {
+    await held;
+    await r.continue();
+  });
+  await atCard(page, id, { models: true });
+  letGo();
+  await expect.poll(() => hook(page, "models"), { timeout: 60_000 }).toBe("drawn");
+  const fetched: string[] = [];
+  page.on("request", (r) => fetched.push(new URL(r.url()).pathname));
+  await card(page).getByRole("button", { name: landWords.goIn }).click();
+  await arrived(page);
+  return { fetched };
+}
+
+async function light(page: Page, info: TestInfo, tier: Tier): Promise<void> {
+  const { fetched } = await landWithModels(page, "pip");
+  await expect(page.locator("canvas")).toHaveAttribute("data-tier", tier);
+  await page.waitForTimeout(500); // the counts are the last whole frame's
+  expect(await hook(page, "models")).toBe("drawn");
+  expect(fetched.filter((p) => p.endsWith(".glb"))).toEqual([]);
+  const stats = (await drawStats(page))!;
+  for (const [metric, n] of [["draws", stats.draws], ["triangles", stats.triangles]] as const) {
+    const limit = budget[metric][tier];
+    info.annotations.push({ type: metric, description: `holding-land ${tier}: ${n} of ${limit} (headless count)` });
+    expect(budgetVerdict(n, limit, budget.blockAbove), `${metric} ${n} of ${limit}`).toBe("ok");
+  }
+}
+
+test("S103-AC8, S103-AC6: a land fetches no new model file and stays inside the desktop budget; his pose is the company's", async ({ page }, info) => {
+  await light(page, info, "desktop");
+  const pip = sampleAnswer().towers.find((t) => t.id === "pip") as unknown as { mood: { value: string } };
+  expect(await hook(page, "cart")).toBe(pip.mood.value);
+});
+
+test("S103-AC8: at 390 x 844 a land fetches no new model file and stays inside the phone budget @phone", async ({ page, isMobile }, info) => {
+  test.skip(!isMobile, "the phone project's test");
+  await light(page, info, "phone");
+});
+
+test("S103-AC8: ten visits leave as much in memory as one", { tag: "@slow" }, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await landWithModels(page, "pip");
+  const settled = async () => {
+    await page.waitForTimeout(500);
+    return hook(page, "memory");
+  };
+  const visits = [await settled()];
+  for (let i = 1; i < 10; i += 1) {
+    await runUntil(page, "ArrowDown", gatePlate(page));
+    await page.keyboard.press("k");
+    await home(page);
+    await page.waitForTimeout(500);
+    await plate(page).getByRole("button").click();
+    await card(page).getByRole("button", { name: landWords.goIn }).click();
+    await arrived(page);
+    visits.push(await settled());
+  }
+  expect(visits[0]!.geometries).toBeGreaterThan(0);
+  // The first land visit follows the yard's own first drawing; from the second on every visit is the same.
+  expect(visits[9], JSON.stringify(visits)).toEqual(visits[1]);
+  expect(visits[9]!.geometries, JSON.stringify(visits)).toBeLessThanOrEqual(visits[0]!.geometries);
 });
