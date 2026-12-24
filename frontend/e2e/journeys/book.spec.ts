@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { FAKE_API } from "../../playwright.auth";
 import { bookWords as W } from "../../src/data/words/book";
+import { yourDataWords } from "../../src/data/words/yourData";
 import { yardWords } from "../../src/places/practice-yard/words";
 import { expect, figureAt, test, worldReady } from "../support/fixtures";
 import { yardPlan } from "../../src/places/practice-yard/plan";
@@ -44,6 +45,26 @@ test("S108-AC5: the Book is two taps away, and each closed page says how it open
   await expect(pages.nth(1)).toContainText(W.lookBack.title);
   await expect(pages.nth(1)).toContainText(W.lookBack.how);
   await expect(pages.getByRole("button")).toHaveCount(0);
+});
+
+test("S108-AC5: the Menu holds the Book beside \"Your data\", and each opens and closes in turn", { tag: "@phone" }, async ({ page }) => {
+  await realTown(page, () => answer(CLOSED));
+  await page.goto("/");
+  await worldReady(page);
+  const data = page.getByRole("dialog", { name: yourDataWords.title });
+  await menu(page).click();
+  await page.getByRole("button", { name: yourDataWords.title }).click();
+  await expect(data).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(data).toHaveCount(0);
+  await item(page).click(); // the Menu is still open under it
+  await expect(page.getByRole("dialog", { name: W.title })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(book(page)).toHaveCount(0);
+  await expect(menu(page)).toBeFocused();
+  await menu(page).click();
+  await page.getByRole("button", { name: yourDataWords.title }).click();
+  await expect(data).toBeVisible();
 });
 
 test("S108-AC5: an open page shows its lesson and its day, one page at a time; read again at each opening", async ({ page }) => {

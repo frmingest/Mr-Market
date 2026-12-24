@@ -94,7 +94,8 @@ export default function WorldPage() {
   const town = useMemo(() => townView(load), [load]);
   const { whys, formFor, save, open: openWhy, close: closeWhy, draftOf, keepDraft, pin } = useWhys(load); // S104
   const { isOpen: bookOpen, book, open: openBook, close: closeBook } = useBook(); // S108
-  const modal = formFor !== null || bookOpen; // over the yard and the Plain view alike: no other key acts
+  const [covered, setCovered] = useState(false); // S905: a panel from the Menu covers the page
+  const modal = formFor !== null || bookOpen || covered; // over the yard and the Plain view alike: no other key acts
   const plainTown = useMemo(() => townPlain(load, whys), [load, whys]);
   // The newcomer's guide (S201): the town's state and what the figure stands next to, by S302's one reach.
   const guideSees = useMemo(() => guideTown(load, town), [load, town]);
@@ -272,7 +273,7 @@ export default function WorldPage() {
       {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} fourDays={town.practice} onWhy={openWhy} /> : yard}
       {view === "world" ? <GuideLine town={guideSees} nearNow={nearNow} watchNear={watchNear} plainOpen={open === "plain"} /> : null}
       {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} keysOff={modal} /> : null}
-      <UploadHoldings show={showUpload({ kind: load.kind, mode: load.kind === "ready" ? load.world.mode : undefined })} onStored={refetch} onBook={openBook} />
+      <UploadHoldings show={showUpload({ kind: load.kind, mode: load.kind === "ready" ? load.world.mode : undefined })} onStored={refetch} onCover={setCovered} onBook={openBook} />
       {bookOpen ? <BookPanel book={book} onClose={closeBook} /> : null}
       {formFor !== null ? (
         <WhyForm key={formFor.id} name={formFor.name} draft={draftOf(formFor.id)} onDraft={(d) => keepDraft(formFor.id, d)} save={save} onPin={(d) => void pin(formFor.id, d)} onClose={closeWhy} />

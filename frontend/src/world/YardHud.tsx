@@ -33,7 +33,7 @@ interface YardHudProps {
   onCloseFourDays: () => void;
   /** The why form is open over the card. */
   formOpen: boolean;
-  /** The why form or the Book is open over the yard: K rests and the phone's stick steps aside. */
+  /** The why form, the Book or "Your data" is open over the yard: K rests and the phone's stick steps aside. */
   modal: boolean;
 }
 

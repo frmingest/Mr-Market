@@ -113,3 +113,10 @@ body:has(.guide-on) .four-days { top: calc(6.75rem + env(safe-area-inset-top, 0p
 .book-pages li { margin: 0 0 0.75rem; }
 .book-pages .knock-button { font-weight: 700; text-align: left; }
 .book-panel [role="status"]:empty { margin: 0; }
+/* S905: "Your data" covers what is open. No motion; 44 px targets; scrolls if a small screen needs it. */
+.your-data { position: fixed; inset: 0; z-index: 10; overflow-y: auto; box-sizing: border-box; padding: calc(1rem + env(safe-area-inset-top, 0px)) calc(1rem + env(safe-area-inset-right, 0px)) calc(1rem + env(safe-area-inset-bottom, 0px)) calc(1rem + env(safe-area-inset-left, 0px)); background: Canvas; color: CanvasText; }
+.your-data-box { display: flex; flex-direction: column; gap: 0.75rem; max-width: 26rem; margin: 0 auto; }
+.your-data button, .your-data input { min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; }
+.your-data h2, .your-data p { margin: 0; overflow-wrap: anywhere; }
+.your-data h2 { font-size: 1.1rem; }
+.your-data h2:focus:not(:focus-visible) { outline: none; }

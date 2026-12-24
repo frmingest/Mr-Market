@@ -78,11 +78,13 @@ Owner currency: NOK (log 1). Price day: the Oslo run date. Trading date: the sou
 - **Then** one price and date per tower; no earlier price, change, percent, arrow or up/down word
 - Checked by: API (shape test), unit (words)
 
-### S405-AC9 (US1): only the job calls outside
+### S405-AC9 (US1): retired in rev 3, replaced by S405-AC17
+
+### S405-AC17 (US1): who may call outside
 
 - **Given** any outside call fails the test
 - **When** the world is read, a file uploaded; then the job runs in sample mode (S402)
-- **Then** read and upload succeed; only the job calls out (S401-AC5's watcher); in sample mode it calls and stores nothing, one log line
+- **Then** read and upload succeed; only the job, Find and Follow (S109) call out; sample mode calls and stores nothing, one log line
 - Checked by: API, integration
 
 ### S405-AC10 (US4): the price source is registered
@@ -141,14 +143,13 @@ Owner currency: NOK (log 1). Price day: the Oslo run date. Trading date: the sou
 
 - Rules 1, 2, 7, 8, 9; ET-3, ET-4, ET-7, ET-8, ET-10, ET-13.
 - Needs S404, S401, S501. The job ends before S403's 21:00 UTC frame.
-- S401 rev 3 lands in S405-T4: S401-AC12 retired, S401-AC13 added.
 
 ## Checks every spec answers
 
 | Check | Answer |
 |---|---|
-| **Nudge check** | No. Prices arrive quietly: no alert, badge, change or arrow (AC8). Owner's-mind PASS (competence 4, moat 3, margin of safety 4, incentives 5, inversion 4) |
-| **Data check** | Stores prices and FX rates. Sends tickers to Yahoo data (D-045). No new library or vendor (AC10) |
+| **Nudge check** | No. Prices arrive quietly: no alert, badge, change or arrow (AC8). Owner's-mind PASS |
+| **Data check** | Stores prices and FX rates. Sends tickers to Yahoo data (D-045). No new vendor (AC10) |
 | **Truth check** | Yes. Prices stored as fetched, never computed or copied; unknown is Asleep or Masked |
 | **Name check** | No new names or art |
 
@@ -173,3 +174,4 @@ Owner currency: NOK (log 1). Price day: the Oslo run date. Trading date: the sou
 |---|---|---|---|---|
 | 1 | 2026-12-18 | First version, Clarify and plan-gate answers | Added AC1 to AC15 | the spec PR |
 | 2 | 2026-12-22 | Size v2 drops the statement-currency step (no statements before S407) | AC13 retired; added AC16 | the S405-T4 PR |
+| 3 | 2026-12-23 | S109's Find and Follow also call out | AC9 retired; added AC17 | the S109-T2 PR |
