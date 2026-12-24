@@ -53,11 +53,11 @@ _NEWSWEB = re.compile(r"https://newsweb\.oslobors\.no(/[!-\[\]-~]*)?")
 
 @dataclass(frozen=True)
 class Report:
-    """The newest reading of one announcement."""
+    """One announcement."""
 
     message_id: str
     published_at: datetime
-    read: bool  # False: it was refused
+    read: bool  # it gave a figure the library shows; False: refused, or it gave none
 
 
 @dataclass(frozen=True)

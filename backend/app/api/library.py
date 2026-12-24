@@ -47,7 +47,7 @@ def _year(y: Year) -> YearV1:
     return YearV1(
         year_end=y.year_end,
         currency=y.currency,
-        source=f"newsweb:{y.message_id}",
+        source=f"newsweb:{y.filing.message_id}",
         figures=figures,
     )
 

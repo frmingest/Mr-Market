@@ -11,7 +11,9 @@ from collections.abc import Iterator
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
+from sqlalchemy import select
 
+from app.models.filings import Filing
 from app.models.followed import Followed
 from app.records import library_read
 from app.records.library import LINES, Report, newsweb_link, shelf
@@ -175,6 +177,43 @@ def test_s110_ac4_a_report_that_says_none_of_the_nine_is_no_book(town: Town) -> 
     row = shelves(town)[PIP]
     assert (row["state"], row["year"]) == ("refused", None)  # it was looked at
     assert town.client.get(f"{URL}/{c}").status_code == 404
+
+
+def test_s110_ac4_a_newer_report_with_no_figure_leaves_the_older_ones_day_and_link(
+    town: Town,
+) -> None:
+    c = pip(town)
+    report(town, c, "400", A_YEAR_AGO, year(Y24))
+    report(town, c, "500", OUT, year(Y25, *LINES))
+    row = shelves(town)[PIP]
+    assert (row["state"], row["year"], row["newer_refused"]) == ("read", 2024, True)
+    b = book(town, c)
+    assert [y["year_end"] for y in b["years"]] == [str(Y24)]
+    assert (b["published_on"], b["link"]) == ("2025-03-20", NEWSWEB + "400")
+    assert b["newer_refused"] is True
+
+
+def test_s110_ac3_newer_rules_refusing_the_same_report_say_nothing_new(
+    town: Town,
+) -> None:
+    c = pip(town)
+    report(town, c, "500", OUT, year(Y25))
+    with town.factory() as db:
+        first = db.scalars(select(Filing)).one()
+        again = Filing(
+            company_id=c,
+            message_id="500",
+            url=first.url,
+            published_at=first.published_at,
+            outcome="refused",
+            reader_version="made-up v2",
+            fetched_at=first.fetched_at + timedelta(days=7),
+        )
+        db.add(again)
+        db.commit()
+    row = shelves(town)[PIP]
+    assert (row["state"], row["year"], row["newer_refused"]) == ("read", 2025, False)
+    assert book(town, c)["link"] == NEWSWEB + "500"
 
 
 # S110-AC6 ---------------------------------------------------------------------------------

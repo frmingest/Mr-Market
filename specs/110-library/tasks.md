@@ -1,6 +1,6 @@
 # S110 tasks: The library
 
-Spec: `specs/110-library/specification.md`, rev 1. Plan: `specs/110-library/plan.md`.
+Spec: `specs/110-library/specification.md`, rev 2. Plan: `specs/110-library/plan.md`.
 
 ## Tasks
 

@@ -23,7 +23,7 @@ for the figures, year by year, and the report's link.
 | Word | Meaning |
 |---|---|
 | Report | A yearly report S407 fetched from Newsweb, with its outcome |
-| Read | S407 stored at least one year of figures from it |
+| Read | It gave one of AC4's nine figures; years with none are unlisted |
 | Book | How a company with a read report shows on the shelf |
 | Figure | One stored statement line for one year |
 | Real town | The world answer's mode is `real` |
@@ -125,7 +125,7 @@ Examples are made up: Pip's Lemonade, DEMO-1.
 | State | Covered by |
 |---|---|
 | Empty (nothing held) | The panel says "Upload your holdings first"; no book, no gap |
-| No report read yet | AC2, AC3: gaps with mist, "Not read yet" |
+| No report read yet | AC2, AC3 |
 | Unknown data | AC4: "not found" |
 | Error or offline | "The library did not answer", with the panel still closable |
 | First visit and return visit | AC2: shelves come from what is stored |
@@ -181,3 +181,4 @@ Examples are made up: Pip's Lemonade, DEMO-1.
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-23 | First version | AC1 to AC11 added | the spec PR |
+| 2 | 2026-12-24 | "Read" tied to the nine figures | none | T1's |

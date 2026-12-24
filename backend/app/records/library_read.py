@@ -1,7 +1,7 @@
 """Reads what the library shows from the stored reports (S110-T1, plan decisions 2 to 4). Writes nothing, asks nobody.
 
-Which report speaks for a year is S407's one rule (`filing_for_each_year`). A year whose report gave no figure is not
-a year here.
+Which report speaks for a year is S407's one rule (`filing_for_each_year`). A year whose report gave none of the nine
+figures is not a year here, and a report counts as read only when it speaks for a year that is.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.facts.filings.newest_report import newest_first
-from app.facts.filings.store import READ, filing_for_each_year
+from app.facts.filings.store import filing_for_each_year
 from app.models.filings import Filing, FilingLine
 from app.models.world_facts import Company
 from app.records.library import LINES, YEARS_SHOWN, Report, Shelf, shelf
@@ -33,7 +33,7 @@ class Place:
 class Year:
     year_end: date
     currency: str | None  # None: the report gave no money line for this year
-    message_id: str
+    filing: Filing  # the report that speaks for it
     values: dict[str, Decimal]  # a line that is not here was not found
 
 
@@ -53,24 +53,17 @@ def _utc(at: datetime) -> datetime:
 def _filings(
     session: Session, company_ids: list[uuid.UUID]
 ) -> dict[uuid.UUID, list[Filing]]:
-    """Each announcement once, by its newest reading."""
-    newest: dict[tuple[uuid.UUID, str], Filing] = {}
-    for f in session.scalars(
-        select(Filing)
-        .where(Filing.company_id.in_(company_ids))
-        .order_by(Filing.fetched_at, Filing.reader_version)
-    ):
-        newest[f.company_id, f.message_id] = f
     found: dict[uuid.UUID, list[Filing]] = defaultdict(list)
-    for (company_id, _), f in newest.items():
-        found[company_id].append(f)
+    for f in session.scalars(select(Filing).where(Filing.company_id.in_(company_ids))):
+        found[f.company_id].append(f)
     return found
 
 
-def _reports(filings: list[Filing]) -> list[Report]:
-    return [
-        Report(f.message_id, _utc(f.published_at), f.outcome == READ) for f in filings
-    ]
+def _reports(filings: list[Filing], years: list[Year]) -> list[Report]:
+    """Each announcement once, however many times it was read. One that gave no figure was not read."""
+    gave = {y.filing.message_id for y in years}
+    at = {f.message_id: _utc(f.published_at) for f in filings}
+    return [Report(message, when, message in gave) for message, when in at.items()]
 
 
 def _years(session: Session, company_id: uuid.UUID) -> list[Year]:
@@ -88,7 +81,7 @@ def _years(session: Session, company_id: uuid.UUID) -> list[Year]:
         Year(
             year_end=year_end,
             currency=next((x.currency for x in found if x.currency), None),
-            message_id=filing.message_id,
+            filing=filing,
             values={x.line: x.value for x in found},
         )
         for year_end, filing in sorted(speaks.items(), reverse=True)
@@ -108,7 +101,7 @@ def _shelf(
     return shelf(
         exchange=company.exchange,
         instrument_type=company.instrument_type,
-        reports=_reports(filings),
+        reports=_reports(filings, years),
         years=[y.year_end for y in years],
         today=today,
     )
@@ -133,14 +126,14 @@ def read_book(session: Session, company_id: uuid.UUID, today: date) -> Book | No
         return None
     filings = _filings(session, [company_id]).get(company_id, [])
     years = _years(session, company_id)
-    read = {f.message_id: f for f in filings if f.outcome == READ}
-    if not years or not read:
+    if not years:
         return None
-    newest = newest_first(r for r in _reports(filings) if r.read)[0]
+    newest = newest_first(r for r in _reports(filings, years) if r.read)[0]
+    url = next(y.filing.url for y in years if y.filing.message_id == newest.message_id)
     return Book(
         company=company,
         shelf=_shelf(company, filings, years, today),
         published_at=newest.published_at,
-        url=read[newest.message_id].url,
+        url=url,
         years=years[:YEARS_SHOWN],
     )
