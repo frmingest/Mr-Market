@@ -12,21 +12,15 @@ import { GuideLine } from "../hud/GuideLine";
 import { PlainViewButton } from "../hud/PlainViewButton";
 import { PracticeBadge } from "../hud/PracticeBadge";
 import { nextView, type View } from "../hud/plainViewLogic";
-import { TouchStick } from "../hud/TouchStick";
 import { PlainPage } from "../plain/PlainPage";
 import { cartPlain, slateFor } from "../plain/cartLines";
-import { CartSlate } from "../hud/CartSlate";
-import { WhatChangedCard, type CardState } from "../hud/WhatChangedCard";
-import { KnockPlate } from "../hud/KnockPlate";
-import { TowerCard } from "../hud/TowerCard";
+import type { CardState } from "../hud/WhatChangedCard";
 import { UploadHoldings } from "../hud/UploadHoldings";
 import { showUpload } from "../hud/uploadLogic";
-import { FourDaysPanel } from "../hud/FourDaysPanel";
 import { WhyForm } from "../hud/WhyForm";
 import { opensFourDays } from "../places/practice-yard/fourDays";
 import { yardWords } from "../places/practice-yard/words";
 import { CanvasName } from "./CanvasName";
-import { TowerReason } from "./TowerReason";
 import { nearKind } from "./nearestTower";
 import { NearWatch } from "./NearWatch";
 import type { NearKind } from "./nearWatch";
@@ -41,6 +35,7 @@ import { PerfProbe } from "./PerfProbe";
 import { townPlain } from "./townPlainLogic";
 import { guideTown, townView } from "./townView";
 import { cartLook, cartTower } from "./cartLogic";
+import { useLostPicture } from "./useLostPicture";
 import { useWhatChanged } from "./useWhatChanged";
 import { knockCard, knockTarget, towerById } from "./knockLogic";
 import { useWhys } from "./useWhys";
@@ -48,6 +43,7 @@ import { useWorld } from "./useWorld";
 import { markCounts, whyMarks } from "./whyMarks";
 import { whyCard } from "./whysLogic";
 import { WorldLabel } from "./WorldLabel";
+import { YardHud } from "./YardHud";
 import { YardScene } from "./YardScene";
 import "./world.css";
 
@@ -186,6 +182,14 @@ export default function WorldPage() {
     else setAttempt((n) => n + 1);
   }, []);
 
+  // S312-AC6: a lost picture the browser keeps is drawn afresh; giving up opens the Plain view for the visit.
+  const [gaveUp, setGaveUp] = useState(false);
+  const giveUp = useCallback(() => {
+    setGaveUp(true);
+    setView("plain");
+  }, []);
+  const picture = useLostPicture(view === "world" && open === "yard", giveUp);
+
   // A test can ask for a failed start: it counts as a failed start and draws no frame (S301-AC7, "two starts").
   useEffect(() => {
     if (forced) failed();
@@ -194,23 +198,26 @@ export default function WorldPage() {
   const yard = (
     <main className="world">
       <WorldLabel name={yardWords.name} />
-      <p className="world-hint">
-        {shellWords.walkHint}
-        {/* S107-AC1: the view hint steps aside while a plate shows, so the screen gains no words. */}
-        {nearTower === null ? (
-          <>
-            <br />
-            {viewHint}
-          </>
-        ) : null}
-      </p>
+      {/* The picture-lost line stands where the hints are, and they say nothing useful without a picture. */}
+      {picture.lost ? null : (
+        <p className="world-hint">
+          {shellWords.walkHint}
+          {/* S107-AC1: the view hint steps aside while a plate shows, so the screen gains no words. */}
+          {nearTower === null ? (
+            <>
+              <br />
+              {viewHint}
+            </>
+          ) : null}
+        </p>
+      )}
       {town.line ? (
         <p className="world-town-line" data-testid="town-line">
           {town.line}
         </p>
       ) : null}
       {armed && !shared.failStart ? (
-        <StartGuard key={attempt} onFail={failed}>
+        <StartGuard key={`${attempt}-${picture.drawing}`} onFail={failed}>
           <Canvas
             className="world-canvas"
             frameloop={tier === "phone" ? "demand" : "always"}
@@ -219,6 +226,7 @@ export default function WorldPage() {
             onCreated={({ gl }) => {
               gl.domElement.setAttribute("data-tier", tier);
               gl.domElement.setAttribute("role", "img");
+              picture.watch(gl.domElement);
             }}
             camera={{ fov: FOV, near: 0.1, far: 200, position: [0, 15, 12] }}
           >
@@ -232,13 +240,24 @@ export default function WorldPage() {
           </Canvas>
         </StartGuard>
       ) : null}
-      <TowerReason placed={town.layout.placed} where={figureSpot} />
-      <CartSlate slate={slate} />
-      <WhatChangedCard words={whatChanged.words} onPick={whatChanged.pick} onClose={whatChanged.close} onState={cardShown} />
-      <KnockPlate name={nearTower ? nearTower.name : null} phone={tier === "phone"} cardOpen={card !== null} onKnock={knock} />
-      <TowerCard card={card} onClose={closeCard} extra={cardExtra} why={cardWhy} onWhy={writeWhy} covered={fourDays || formFor !== null} />
-      {fourDays ? <FourDaysPanel onClose={closeFourDays} /> : null}
-      {tier === "phone" && card === null && !fourDays && formFor === null ? <TouchStick wish={shared.stick} /> : null}
+      <YardHud
+        placed={town.layout.placed}
+        where={figureSpot}
+        slate={slate}
+        whatChanged={whatChanged}
+        onCardState={cardShown}
+        nearName={nearTower ? nearTower.name : null}
+        phone={tier === "phone"}
+        onKnock={knock}
+        card={card}
+        onCloseCard={closeCard}
+        cardExtra={cardExtra}
+        cardWhy={cardWhy}
+        onWhy={writeWhy}
+        fourDays={fourDays}
+        onCloseFourDays={closeFourDays}
+        formOpen={formFor !== null}
+      />
     </main>
   );
 
@@ -252,6 +271,10 @@ export default function WorldPage() {
       {formFor !== null ? (
         <WhyForm key={formFor.id} name={formFor.name} draft={draftOf(formFor.id)} onDraft={(d) => keepDraft(formFor.id, d)} save={save} onPin={(d) => void pin(formFor.id, d)} onClose={closeWhy} />
       ) : null}
+      {/* One live region for both views, so a screen reader hears why the Plain view opened by itself. */}
+      <p className="world-lost" role="status" data-testid="picture-lost">
+        {gaveUp ? shellWords.pictureGone : picture.lost ? shellWords.pictureLost : null}
+      </p>
       <PracticeBadge show={town.practice} />
       <DevOverlay read={readStats} plain={view === "plain" || open === "plain"} keysOff={formFor !== null} />
       <LiveName name={yardWords.name} />

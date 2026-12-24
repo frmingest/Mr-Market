@@ -9,6 +9,10 @@ export const shellWords = {
   jumpHintDesktop: "Press Space to jump.",
   viewHintPhone: "Drag the yard to look around. Pinch to come closer.",
   overlay: { draws: "draw calls", triangles: "triangles", fps: "fps" },
+  // S312-AC6: the browser dropped the 3D picture.
+  pictureLost: "The picture stopped. Drawing it again.",
+  /** It kept stopping, so the Plain view opened by itself. */
+  pictureGone: "The 3D picture stopped. Reload to try again.",
   // S302-AC5: on screen the whole time the town is made up.
   practice: "Practice",
   // S302-AC6 and AC1: plain lines in the yard.

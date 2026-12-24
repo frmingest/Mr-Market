@@ -35,6 +35,8 @@ export const shared = {
   quality: null as QualityState | null,
   /** The phone rests (S312-AC5): written by Pace, read by the probe. Always false on desktop. */
   resting: false,
+  /** The browser dropped the 3D picture (S312-AC6): written by useLostPicture, read by the probe. */
+  pictureLost: false,
   /** True only when a test asked for a failed start (set by the gated hook module; always false in production). */
   failStart: false,
   loops: newLoopCounter(reducedMotion),
@@ -65,6 +67,7 @@ export function resetShared(): void {
   shared.frameStats.reset();
   shared.quality = null;
   shared.resting = false;
+  shared.pictureLost = false;
   shared.towerCount = null;
   shared.models.reset();
   shared.cart = "none";
