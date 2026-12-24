@@ -179,6 +179,15 @@ test("S103-AC1: under reduced motion the move is a cut, with the name shown, and
   expect(await figureAt(page)).toEqual(landPlan.spawn);
   await expect(page.getByTestId("world-label")).toHaveText(tower.name);
   await expect(cover(page)).toHaveCSS("transition-duration", "0s");
+
+  // S312-AC7: the speed check walks the yard's own path, so a land shows the developer view without its button.
+  await page.keyboard.press("p");
+  await expect(page.getByTestId("dev-overlay")).toBeVisible();
+  await expect(page.getByTestId("speed-check")).toHaveCount(0);
+  await runUntil(page, "ArrowDown", gatePlate(page));
+  await page.keyboard.press("k");
+  await home(page);
+  await expect(page.getByTestId("speed-check").getByRole("button", { name: "Speed check" })).toBeVisible();
 });
 
 test("S103-AC1: Esc skips the fade and does nothing else; a tap on the cover skips it too", async ({ page }) => {

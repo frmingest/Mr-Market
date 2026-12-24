@@ -30,17 +30,24 @@ export function SpeedRunner({ onEnd }: { onEnd: (result: SpeedResult | null) => 
     log.count = 0;
     placeMover(shared.mover, yardPlan.spawn.x, yardPlan.spawn.z);
     resetView(shared.view, screenAspect());
-    // Set after the start's own press, so a press from here on stops it.
     const stop = () => {
       if (r.done) return;
       r.done = true;
       onEnd(null);
     };
+    // A press on the check's own button is left to its click, or the click would start a new check.
+    const onButton = (e: Event) => e.target instanceof Element && e.target.closest("[data-speed-button]") !== null;
+    const touched = (e: Event) => {
+      if (!onButton(e)) stop();
+    };
+    const pressed = (e: KeyboardEvent) => {
+      if (!(onButton(e) && (e.key === "Enter" || e.key === " "))) stop();
+    };
     const hidden = () => {
       if (document.visibilityState === "hidden") stop();
     };
-    window.addEventListener("pointerdown", stop);
-    window.addEventListener("keydown", stop);
+    window.addEventListener("pointerdown", touched);
+    window.addEventListener("keydown", pressed);
     document.addEventListener("visibilitychange", hidden);
     gl.domElement.addEventListener("webglcontextlost", stop);
     if (gl.getContext().isContextLost()) stop(); // already lost: no event will come
@@ -48,8 +55,8 @@ export function SpeedRunner({ onEnd }: { onEnd: (result: SpeedResult | null) => 
       r.done = true;
       shared.stick.x = 0;
       shared.stick.z = 0;
-      window.removeEventListener("pointerdown", stop);
-      window.removeEventListener("keydown", stop);
+      window.removeEventListener("pointerdown", touched);
+      window.removeEventListener("keydown", pressed);
       document.removeEventListener("visibilitychange", hidden);
       gl.domElement.removeEventListener("webglcontextlost", stop);
     };
