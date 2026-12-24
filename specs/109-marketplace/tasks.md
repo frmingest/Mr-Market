@@ -4,7 +4,7 @@ Spec: `specs/109-marketplace/specification.md`, rev 1. Plan: `specs/109-marketpl
 
 ## Tasks
 
-- [ ] S109-T1 The `followed` table, its store and kinds row, `GET /api/market` and stop following; the decision row for #451 and the roadmap line (S109-AC6 API half, S109-AC8, S109-AC10 API half, S109-AC12 for these routes) · after: S406-T4 · 4 h
+- [x] S109-T1 The `followed` table, its store and kinds row, `GET /api/market` and stop following; the decision row for #451 and the roadmap line (S109-AC6 API half, S109-AC8, S109-AC10 API half, S109-AC12 for these routes) · after: S406-T4 · 4 h
 - [ ] S109-T2 Search and follow on the server, with limits, hostile rows, the register and data-map rows and S405 rev 3 (S109-AC2 API half, S109-AC3 API half, S109-AC4 API half, S109-AC5, S109-AC11 unit half, S109-AC12) · after: T1 · 4 h
 - [ ] S109-T3 Followed companies in the weekday price job (S109-AC9) · after: T1 · 2 h
 - [ ] S109-T4 The hall, the stalls and the shared plate in the yard (S109-AC1 the building and its plate, S109-AC7, S109-AC10 unit half, S109-AC12 yard half) · after: T1, S313-T1 · 4 h

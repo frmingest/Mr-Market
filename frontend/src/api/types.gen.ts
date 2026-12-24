@@ -38,6 +38,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/market": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Market */
+        get: operations["get_market_api_market_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/market/followed/{follow_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Followed */
+        delete: operations["delete_followed_api_market_followed__follow_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/what-changed": {
         parameters: {
             query?: never;
@@ -118,6 +152,20 @@ export interface components {
             /** Value */
             value: string | null;
         };
+        /** FollowedV1 */
+        FollowedV1: {
+            /** Held */
+            held: boolean;
+            /** Id */
+            id: string;
+            /** Market */
+            market: ("Oslo" | "US") | null;
+            /** Name */
+            name: string;
+            price: components["schemas"]["MoneyFact"];
+            /** Symbol */
+            symbol: string | null;
+        };
         /** FrameEntry */
         FrameEntry: {
             analysis_date: components["schemas"]["FrameFact"];
@@ -188,6 +236,29 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * MarketRefusedV1
+         * @description A refusal is a code only.
+         */
+        MarketRefusedV1: {
+            /**
+             * Error
+             * @enum {string}
+             */
+            error: "confirm_needed" | "not_found";
+        };
+        /**
+         * MarketV1
+         * @description Every followed company, in name order.
+         */
+        MarketV1: {
+            /** As Of */
+            as_of: string | null;
+            /** Followed */
+            followed: components["schemas"]["FollowedV1"][];
+            /** Rules Version */
+            rules_version: string;
         };
         /**
          * MoneyFact
@@ -435,6 +506,82 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_market_api_market_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketV1"];
+                };
+            };
+            /** @description No marketplace in sample mode */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete_followed_api_market_followed__follow_id__delete: {
+        parameters: {
+            query?: {
+                confirm?: string | null;
+            };
+            header?: never;
+            path: {
+                follow_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No confirm=true */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketRefusedV1"];
+                };
+            };
+            /** @description No such follow */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketRefusedV1"];
+                };
             };
             /** @description Validation Error */
             422: {

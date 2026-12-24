@@ -25,11 +25,11 @@ from app.models.world_facts import Account, PositionSnapshot
 from app.records.imports.csv_parser import Refusal, parse_holdings
 from app.records.imports.positions import ACCOUNT_NAME, store_holdings
 from app.records.my_data.store import take_lock
+from app.web.body import is_raw_file, read_capped
 
 log = logging.getLogger(__name__)
 
 MAX_BYTES = 1_048_576
-CONTENT_TYPE = "application/octet-stream"
 
 
 def _answer(status: int, body: dict[str, object]) -> JSONResponse:
@@ -39,16 +39,6 @@ def _answer(status: int, body: dict[str, object]) -> JSONResponse:
 def _refuse(status: int, error: str, **more: object) -> JSONResponse:
     log.info("holdings upload: %s", error)
     return _answer(status, {"error": error, **more})
-
-
-async def _read_capped(request: Request) -> bytes | None:
-    """The body, or None once it passes the cap; nothing after that chunk is read."""
-    data = bytearray()
-    async for chunk in request.stream():
-        data += chunk
-        if len(data) > MAX_BYTES:
-            return None
-    return bytes(data)
 
 
 def _newest(session: Session) -> tuple[str, str] | None:
@@ -119,10 +109,9 @@ def build_router(
         # S402's write guard already answers 403 in front of this; the route refuses on its own too.
         if cfg.sample_mode:
             return _refuse(409, "sample_mode")
-        kind = request.headers.get("content-type", "").split(";")[0].strip().lower()
-        if kind != CONTENT_TYPE:
+        if not is_raw_file(request):
             return _refuse(415, "not_a_file")
-        data = await _read_capped(request)
+        data = await read_capped(request, MAX_BYTES)
         if data is None:
             return _refuse(413, "too_big")
         confirmed = request.query_params.get("confirm") == "true"
