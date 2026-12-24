@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Spec | `specs/103-a-companys-land/specification.md`, rev 1 |
+| Spec | `specs/103-a-companys-land/specification.md`, rev 2 |
 | Spec issue | #428 |
 
 ## In plain words
@@ -21,7 +21,7 @@ Biggest risk: a phone may stutter as the scene changes. Undo: revert; nothing is
 | 2 | Pure `world/land/placeMove.ts`, from Aladdin's reducer in `reuse-parts/frontend/src/engine/places/areaMachine.ts`, cut to two places: `idle`, `fadingOut` (350 ms), `loading`, `fadingIn` (450 ms); `enter(id)`, `leave`, `ready`, `fail`, `skip`, `gone`. `instant` under reduced or unknown motion. `ready` is the new scene's second frame, inside Suspense. The Plain view moves with `instant` | `useState` | Presses never stack | 3D 25, 31, 32 |
 | 3 | `world/land/useLand.ts` holds the move, its timers, and the yard's hero spot, heading and view; it puts them back on `leave`, `fail` and `gone`. A failed answer, or one without the id, is `gone` | Spawn before the tower's door | "Where he stood" is always a free spot | C8 |
 | 4 | `places/holding-land/plan.ts`, metres: 32 square, wall 1.2 high; spawn (0, 10); keep (0, -10); stone (-3.6, 0), 1.2 by 0.8; cart (3.6, 1); gate on the south edge (0, 16), two posts 1.4 high, no arch, so the hero stays in a phone's view. A test holds spots over 4 m apart and over 2 m from the spawn, so one plate at most and none at arrival | 40 m, as the yard | Short walks | 3D 30 |
-| 5 | The land's start view: tilt 0.2 rad, S310's distance rule. `resetView` takes a start tilt, default unchanged. A pure `inView` test proves AC3 at the three screens: a desktop frame reaches 11.5 m at the keep; the tallest is 9 m, 10.4 m with S104's pole | The yard's 0.45 rad | At 0.45 a great keep's top is cut off | 3D 46 |
+| 5 | The land's start view: tilt 0.2 rad, S310's distance rule. `resetView` takes a start tilt, default unchanged. A pure `inView` test proves AC14 at the three screens: a desktop frame reaches 11.5 m at the keep; the tallest is 9 m, 10.4 m with S104's pole | The yard's 0.45 rad | At 0.45 a great keep's top is cut off | 3D 46 |
 | 6 | The keep is `<Towers placed={[tower at 0, 0]}>` in a group scaled 1.5, with S104's and S108's marks in the same group once merged. A `PlacedTower` with 1.5 times the side goes to the unchanged `knockTarget`, so K opens the same card; `knockCard` gets `onCart` false | A new keep mesh | One look per wall word | C2, ET-2 |
 | 7 | `world/land/wallStone.ts`, pure (`places/` may not import `world/`): a wall word to `{kind: "ladder", rung}` (0 to 4), `"bare"` or `"haze"`, with parts for `WallStone.tsx`: five courses in the `WALL_LOOKS` colours, crowned by `towerShape`'s battlements, and a plank 0.5 m proud at the rung. `StaticBatch` with `rebuildKey` id and word | A text sign | Shape says it, not colour | 3D 20, 22, 36 |
 | 8 | The order sits in `wallStone.ts`; a test reads `WALL_TIERS` from `backend/app/engine/tables/world_rules_v1.py` and fails if they differ | Send the order in the answer | The test catches drift | ET-2 |
@@ -62,7 +62,7 @@ None.
 |---|---|---|---|
 | AC1 | Vitest; e2e | "four phases, second press ignored"; "skip and instant"; "Go in lands"; "Pip has both buttons"; "reduced motion cuts and names" | sample town |
 | AC2 | Vitest; e2e | "leave restores spot, heading and view"; "gate and Go out lead home, focus on Knock" | sample town |
-| AC3 | Vitest; e2e | "all in view at three screens, for every size"; "the yard's look"; "stall only on Pip's"; "the door opens the same card" | every size and wall |
+| AC14 | Vitest; e2e | "all in view at three screens, for every size"; "the yard's look"; "stall only on Pip's"; "the door opens the same card" | every size and wall |
 | AC4 | Vitest; headless 3D | "every wall word, null and an unknown word"; "the order is the server's"; three screenshots | sample town |
 | AC5 | Vitest; e2e | "card lines for each wall"; "K, click and tap open it" | sample town |
 | AC6 | Vitest; e2e | "the pose is the company's mood"; "no price before the cart"; "K opens the worth panel, walking away closes it"; "the yard unchanged" | sample town |

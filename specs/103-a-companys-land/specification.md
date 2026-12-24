@@ -5,18 +5,18 @@
 | Spec issue | #428 |
 | Area | game |
 | Roadmap sprint | Sprint 5 |
-| Written by | main session, for Faiz, 2026-12-23 |
+| Written by | main session, 2026-12-23 |
 
 ## In plain words
 
-Knock on a tower and go in. You stand on that company's own land: its keep up close, a stone showing how strong its walls are, and Mr Market waiting with his price. The business comes first.
+Knock on a tower and go in. You stand on that company's own land: its keep, a stone showing how strong its walls are, and Mr Market waiting with his price.
 
 ## User stories
 
-- **S103-US1.** As the owner, I want to walk into one company's land, to see one business at a time.
+- **S103-US1.** As the owner, I want to walk into one company's land, one business at a time.
 - **S103-US2.** As the owner, I want its walls explained, so that I learn strong from weak.
 - **S103-US3.** As the owner, I want his price only when I walk up to him, so the business comes first.
-- **S103-US4.** As a phone, keyboard or screen-reader player, I want the same.
+- **S103-US4.** As a phone, keyboard or screen-reader player, I want that.
 
 A **land** is one tower's place, with four **spots**: the keep's door, wall stone, cart and gate. **Next to** is S302's 2 m reach.
 
@@ -38,11 +38,13 @@ A **land** is one tower's place, with four **spots**: the keep's door, wall ston
 - **Then** the same fade leads to the yard, hero and view as he left them, focus as after a closed card (S107-AC4)
 - Test level: unit, e2e
 
-### S103-AC3 (US1): the keep is the yard's tower, closer
+### S103-AC3 (US1): retired in rev 2, replaced by S103-AC14
+
+### S103-AC14 (US1): the keep is the yard's tower, closer
 
 - **Given** any tower
 - **When** its land is drawn
-- **Then** the keep has the yard tower's colour, battlements and marks, 1.5 times as large; an unknown tower is the same haze
+- **Then** the keep is the yard's tower, 1.5 times as large, with its colour, battlements, why flag and S313's unknown marks
 - **And** at arrival the whole keep, the stone and the cart are in view at 1440 x 900, 390 x 844 and 360 x 640
 - **And** its door opens the tower card, with "Go out" for "Go in" and no cart line
 - Test level: unit, e2e
@@ -108,7 +110,7 @@ A **land** is one tower's place, with four **spots**: the keep's door, wall ston
 - **Given** a land
 - **When** it is played by keyboard, by touch at 390 x 844, or read aloud
 - **Then** each spot's plate names spot and act, with K on a desktop only; one plate and one card at most; a card takes focus, Esc closes it, focus returns; the stick hides
-- **And** each arrival is announced once by the company's name; the canvas is named as the yard's is; lines have 12 words at most, none banned; the arrival screen 35
+- **And** each arrival is announced once by the company's name; the canvas is named as the yard's is; fixed lines have 12 words at most, none banned; the arrival screen 35
 - Test level: unit, e2e
 
 ### S103-AC12 (US1): no land goes live before the yard is measured
@@ -130,10 +132,10 @@ A **land** is one tower's place, with four **spots**: the keep's door, wall ston
 | State | Covered by |
 |---|---|
 | Empty (no towers) | Not applicable: no land |
-| Unknown data | AC3 to AC6 |
+| Unknown data | AC4 to AC6, AC14 |
 | Error or offline | AC9 |
 | First visit and return visit | AC7; a reload starts in the yard |
-| Phone, portrait | AC3, AC11 |
+| Phone, portrait | AC11, AC14 |
 | Reduced motion | AC1 |
 | Screen reader | AC10, AC11 |
 
@@ -147,9 +149,9 @@ A **land** is one tower's place, with four **spots**: the keep's door, wall ston
 
 | Check | Answer |
 |---|---|
-| **Nudge check.** | No. Every price can now be seen, but nothing calls him to it |
+| **Nudge check.** | No. Every price can be seen; nothing calls him to it |
 | **Data check.** | The world answer's facts; nothing stored or sent |
-| **Truth check.** | No number is made; unknown is haze with its reason |
+| **Truth check.** | No number is made; an unknown is marked, with its reason |
 | **Name check.** | Plain words; no new art |
 
 **Game page fields:**
@@ -157,7 +159,7 @@ A **land** is one tower's place, with four **spots**: the keep's door, wall ston
 | Field | Answer |
 |---|---|
 | Visual verb + scene | Read the wall stone |
-| Real fact shown | Its wall among five; keep; mood |
+| Real fact shown | Wall, size, mood |
 | Identity score target | 2 |
 | Main task and taps | Read the stone: 1; 3 from the yard |
 | Key labels | "Go in", "Read it" |
@@ -170,11 +172,12 @@ A **land** is one tower's place, with four **spots**: the keep's door, wall ston
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-23 | Every company's price? The yard shows one a day | Yes: he never calls | open: Faiz confirms at spec PR | AC6 |
-| 2 | 2026-12-23 | Wait for the phone measurement? | Yes (3D rule 4): build now, open after | open: Faiz confirms at spec PR | AC12 |
+| 1 | 2026-12-23 | Every company's price? | Yes: he never calls | Faiz, by merging #432 | AC6 |
+| 2 | 2026-12-23 | Open only after the phone measurement? | Yes | Faiz, by merging #432 | AC12 |
 
 ## Revisions
 
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-23 | First version | AC1 to AC13 added | the spec PR |
+| 2 | 2026-12-24 | S313's unknown towers; word cap: fixed lines | AC3 retired, AC14 added | S103-T5's |
