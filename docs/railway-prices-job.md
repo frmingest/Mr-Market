@@ -50,12 +50,12 @@ Do not start the job by hand. A start in the 18:00 hour, Oslo time, on a weekday
 
 ## After the first weekday
 
-1. Upload your holdings in the game first, if you have not. With none, the job has nothing to price.
+1. Upload your holdings in the game first, if you have not. With nothing held or followed, the job has nothing to price.
 2. Service `mr-market-prices` → open that evening's 18:30 run → **Logs**.
 3. A good run shows one long line that starts like this (the date and counts are yours):
 
    ```
-   INFO prices-daily YYYY-MM-DD slot 1: ok, companies=N no_symbol=N priced=N ...
+   INFO prices-daily YYYY-MM-DD slot 1: ok, companies=N followed=N no_symbol=N priced=N ...
    ```
 
 4. The other two starts say `no run`.
