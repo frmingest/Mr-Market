@@ -1,4 +1,4 @@
-// The plate by the tower next to the hero (S107-AC1, AC2, AC7; plan decisions 4 and 5). HTML over the canvas, no 3D.
+// The plate by the tower or building next to the hero (S107-AC1, AC2, AC7; plan decisions 4 and 5; S109 plan decision 12). HTML over the canvas, no 3D.
 // K, a click and a tap all call the one `onKnock` (player-experience rule 13). It hides while the card is open and
 // takes focus back when the card closes (S107-AC4).
 import { useEffect, useRef } from "react";
@@ -18,7 +18,8 @@ export function KnockPlate({
   name: string | null;
   phone: boolean;
   cardOpen: boolean;
-  onKnock: () => void;
+  /** What a press does; null where there is nothing to open yet, and then the plate only names the place. */
+  onKnock: (() => void) | null;
   /** A form or the Book is open: K does nothing (S104-AC10, S108-AC11). */
   keysOff?: boolean;
   /** Back from a company's land: focus the button as after a closed card (S103-AC2). */
@@ -40,7 +41,7 @@ export function KnockPlate({
   }, [takeFocus, name, cardOpen, onFocused]);
 
   useEffect(() => {
-    if (name === null || keysOff) return;
+    if (name === null || onKnock === null || keysOff) return;
     const down = (e: KeyboardEvent) => {
       const tag = e.target instanceof Element ? e.target.tagName : undefined;
       if (!isKnockKey(e.code, { alt: e.altKey, ctrl: e.ctrlKey, meta: e.metaKey, shift: e.shiftKey }, tag)) return;
@@ -55,9 +56,11 @@ export function KnockPlate({
   return (
     <section hidden={cardOpen} className="knock-plate" data-testid="knock-plate">
       <p className="knock-plate-name">{name}</p>
-      <button ref={button} type="button" className="knock-button" aria-label={knockLabel(name)} onClick={onKnock}>
-        {phone ? knockWords.knockPhone : knockWords.knockDesktop}
-      </button>
+      {onKnock ? (
+        <button ref={button} type="button" className="knock-button" aria-label={knockLabel(name)} onClick={onKnock}>
+          {phone ? knockWords.knockPhone : knockWords.knockDesktop}
+        </button>
+      ) : null}
     </section>
   );
 }

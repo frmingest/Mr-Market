@@ -1,0 +1,25 @@
+// The speed check's words (S312-AC7, AC8). Developer view only. Edited in place; git is the version.
+export const speedWords = {
+  start: "Speed check",
+  running: "Checking for 30 seconds. A touch stops it.",
+  stop: "Stop",
+  done: "Done",
+  stopped: "Stopped",
+  copy: "Copy",
+  copied: "Copied",
+  byHand: "Copy this line by hand:",
+  unknown: "?",
+  viewStill: "view still",
+  rows: {
+    average: "average fps",
+    slow5: "slowest 5 %, ms",
+    longest: "longest frame, ms",
+    changes: "level changes",
+    sharpness: "sharpness at the end",
+    draws: "most draw calls",
+    triangles: "most triangles",
+    fullPicture: "first full picture, s",
+    fetched: "data fetched, MB",
+    screen: "screen",
+  },
+} as const;

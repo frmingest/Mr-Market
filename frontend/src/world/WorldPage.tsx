@@ -3,11 +3,9 @@
 // that is a fact. Under 300 lines (3D standard rule 40).
 import { Canvas } from "@react-three/fiber";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { readFrameStats } from "../engine/perf/frameStats";
 import { newStartPolicy, type StartPolicy } from "../engine/start/startPolicy";
 import { chooseTier, tierSettings } from "../engine/tier/tier";
 import { shellWords } from "../data/words/shell";
-import { DevOverlay } from "../hud/DevOverlay";
 import { GuideLine } from "../hud/GuideLine";
 import { PlainViewButton } from "../hud/PlainViewButton";
 import { PracticeBadge } from "../hud/PracticeBadge";
@@ -26,6 +24,7 @@ import { CanvasName } from "./CanvasName";
 import { nearKind } from "./nearestTower";
 import type { NearKind } from "./nearWatch";
 import { FOV } from "../engine/camera/cameraFit";
+import { DevTools } from "./DevTools";
 import { ViewControls } from "./ViewControls";
 import { canvasName } from "./accessLogic";
 import { installTestHook, resetShared, shared } from "./hookBridge";
@@ -35,10 +34,14 @@ import { PerfProbe } from "./PerfProbe";
 import { townPlain } from "./townPlainLogic";
 import { guideTown, townView } from "./townView";
 import { cartLook, cartTower } from "./cartLogic";
+import { SpeedRunner } from "./SpeedRunner";
 import { useLostPicture } from "./useLostPicture";
+import { useSpeedCheck } from "./useSpeedCheck";
 import { useWhatChanged } from "./useWhatChanged";
-import { knockCard, knockTarget, towerById } from "./knockLogic";
+import { knockCard, towerById } from "./knockLogic";
 import { useBook } from "./useBook";
+import { useMarket } from "./useMarket";
+import { useNear } from "./useNear";
 import { useWhys } from "./useWhys";
 import { useWorld } from "./useWorld";
 import { markCounts, whyMarks } from "./whyMarks";
@@ -56,7 +59,6 @@ import { PlaceScene } from "./PlaceScene";
 import { StartGuard, webglSupported } from "./StartGuard";
 import "./world.css";
 
-const readStats = () => readFrameStats(shared.frameStats);
 const figureSpot = () => ({ x: shared.mover.x, z: shared.mover.z });
 
 export default function WorldPage() {
@@ -106,8 +108,8 @@ export default function WorldPage() {
   // S105: one card for the cart's tower when its mood change counts since the last look; the server judges.
   const whatChanged = useWhatChanged(load, cart.tower?.id ?? null);
   const cardShown = useCallback((s: CardState) => void (shared.card = s), []);
-  // Knock on a tower (S107, plan decisions 6 to 9): the tower next to the hero, and the one whose card is open.
-  const [nearId, setNearId] = useState<string | null>(null);
+  const { hall } = useMarket(load); // S109: the marketplace and its stalls, in the real town only
+  // Knock on a tower (S107, plan decisions 6 to 9): the tower whose card is open.
   const [knockedId, setKnockedId] = useState<string | null>(null);
   const towers = load.kind === "ready" ? load.world.towers : null;
   // S103: the yard or one company's land; on a land the keep is the only tower to knock on.
@@ -117,13 +119,9 @@ export default function WorldPage() {
   // S311-AC6: the run and the jump are named for screen readers on desktop only; the visible hints add no word.
   const nameHint = tier === "phone" ? `${shellWords.walkHint} ${viewHint}` : `${shellWords.walkHint} ${viewHint} ${shellWords.runHintDesktop} ${shellWords.jumpHintDesktop}`;
   const placed = land.keepList ?? town.layout.placed;
-  useEffect(() => {
-    const look = () => setNearId(knockTarget(figureSpot(), placed)?.id ?? null);
-    look();
-    const id = window.setInterval(look, 100);
-    return () => window.clearInterval(id);
-  }, [placed]);
-  const nearTower = useMemo(() => (towers ? towerById(towers, nearId) : null), [towers, nearId]);
+  // What stands next to the hero (S107, plan decision 6; S109): a tower, the keep on a land, or the marketplace.
+  const near = useNear(figureSpot, placed, hall !== null && !onLand);
+  const nearId = near?.kind === "tower" ? near.id : null;
   const card = useMemo(() => {
     const t = towers ? towerById(towers, knockedId) : null;
     return t ? knockCard(t, onHisStep(onLand, cart.tower?.id ?? null, t.id)) : null;
@@ -193,6 +191,7 @@ export default function WorldPage() {
     setView("plain");
   }, []);
   const picture = useLostPicture(view === "world" && open === "yard", giveUp);
+  const check = useSpeedCheck({ plain: view === "plain" || open === "plain", away: onLand || land.busy, form: modal });
 
   // A test can ask for a failed start: it counts as a failed start and draws no frame (S301-AC7, "two starts").
   useEffect(() => {
@@ -203,7 +202,7 @@ export default function WorldPage() {
     <main className={`world${onLand ? " world-land" : ""}${land.busy ? " world-moving" : ""}`}>
       <WorldLabel name={land.name ?? yardWords.name} />
       {/* The picture-lost line stands where the hints are, and they say nothing useful without a picture. */}
-      {picture.lost ? null : <WorldHint view={nearTower === null && !land.atGate ? viewHint : null} />}
+      {picture.lost ? null : <WorldHint view={near === null && !land.atGate ? viewHint : null} />}
       {town.line && !onLand ? (
         <p className="world-town-line" data-testid="town-line">
           {town.line}
@@ -229,6 +228,7 @@ export default function WorldPage() {
               towers={town.layout}
               cart={cart.look}
               whyMarks={marks}
+              market={hall}
               land={land.id}
               keep={land.keepList?.[0] ?? null}
               whys={whys}
@@ -240,6 +240,7 @@ export default function WorldPage() {
             />
             {tier === "phone" ? <Pace /> : null}
             <ViewControls />
+            {check.speed === "running" ? <SpeedRunner onEnd={check.end} /> : null}
             <CanvasName name={canvasName(land.name ?? yardWords.name, nameHint, town.practice ? shellWords.practice : undefined)} />
             <PerfProbe tier={tier} onStep={setStep} onReady={() => policy.current?.ready()} />
           </Canvas>
@@ -257,9 +258,9 @@ export default function WorldPage() {
         slate={slate}
         whatChanged={whatChanged}
         onCardState={cardShown}
-        nearName={nearTower ? nearTower.name : null}
+        nearName={near?.name ?? null}
         phone={tier === "phone"}
-        onKnock={knock}
+        onKnock={nearId === null ? null : knock}
         card={card}
         onCloseCard={closeCard}
         cardExtra={cardExtra}
@@ -290,7 +291,7 @@ export default function WorldPage() {
         {gaveUp ? shellWords.pictureGone : picture.lost ? shellWords.pictureLost : null}
       </p>
       <PracticeBadge show={town.practice} />
-      <DevOverlay read={readStats} plain={view === "plain" || open === "plain"} keysOff={modal} />
+      <DevTools check={check} plain={view === "plain" || open === "plain"} />
       <LiveName name={land.name ?? yardWords.name} place={land.id ?? ""} />
     </>
   );

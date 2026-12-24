@@ -1,8 +1,8 @@
-"""The weekday price job (S405-T3): one price per held company, dated by its market.
+"""The weekday price job (S405-T3): one price per company held, or followed in the marketplace (S109-T3), dated by its market.
 
 Order (S405 plan): sample mode ends it first; then the Oslo slot and the retry memory; then, in the
 18:30 slot only, a symbol lookup by ISIN (S406, `symbol_lookup.py`, its own commit); then the held
-companies and currency pairs; one provider pass; judge; store; one `job_runs` row. Exit 1 on an outage
+and followed companies and the held ones' currency pairs; one provider pass; judge; store; one `job_runs` row. Exit 1 on an outage
 or a failure, else 0. Beside a press of Find or Follow (S109), nothing else calls outside (S405-AC17); a provider is imported
 only when a real run needs it.
 
@@ -36,6 +36,7 @@ from app.facts.market.oslo_clock import price_day, run_slot
 from app.facts.market.yahoo_symbol import fx_symbol
 from app.jobs import runs
 from app.jobs.symbol_lookup import Search, look_up_symbols
+from app.models.followed import Followed
 from app.models.world_facts import Company
 from app.records.prices_store import PriceItem, store_prices, store_rate
 from app.world.gather import held_quantities
@@ -65,6 +66,7 @@ class Holding:
     company_id: uuid.UUID
     symbol: str | None  # None: unknown, never sent (S405-AC5)
     currency: str
+    held: bool = True  # False: only followed, so no currency rate is asked for it
 
 
 def yahoo_source() -> PriceSource:
@@ -80,14 +82,27 @@ def yahoo_search() -> Search:
 
 
 def read_holdings(session: Session) -> list[Holding]:
-    """The companies in the newest snapshot of each account, with their price symbols."""
+    """The companies in the newest snapshot of each account, with their price symbols, then the followed ones.
+
+    A followed company whose symbol is held is the held one: asked for once, counted once (S109-AC9)."""
     held = held_quantities(session)
     rows = session.execute(
         select(Company.id, Company.price_symbol, Company.currency).where(
             Company.id.in_(list(held))
         )
     )
-    return [Holding(cid, symbol, currency) for cid, symbol, currency in rows]
+    holdings = [Holding(cid, symbol, currency) for cid, symbol, currency in rows]
+    symbols = {h.symbol for h in holdings if h.symbol}
+    followed = session.execute(
+        select(Company.id, Company.price_symbol, Company.currency)
+        .join(Followed, Followed.company_id == Company.id)
+        .where(Company.price_symbol.is_not(None), Company.id.not_in(list(held)))
+    )
+    return holdings + [
+        Holding(cid, symbol, currency, held=False)
+        for cid, symbol, currency in followed
+        if symbol not in symbols
+    ]
 
 
 def _quiet_vendor_logs() -> None:
@@ -96,8 +111,8 @@ def _quiet_vendor_logs() -> None:
 
 
 def _pairs(holdings: list[Holding]) -> dict[str, str]:
-    """FX symbol -> base, for each non-owner currency among the companies that have a symbol."""
-    bases = {h.currency.upper() for h in holdings if h.symbol}
+    """FX symbol -> base, for each non-owner currency among the held companies that have a symbol."""
+    bases = {h.currency.upper() for h in holdings if h.symbol and h.held}
     bases.discard(OWNER_CURRENCY)
     return {fx_symbol(base, OWNER_CURRENCY): base for base in sorted(bases)}
 
@@ -134,7 +149,8 @@ def _store(
 
 def _zero_counts(holdings: list[Holding]) -> dict[str, int]:
     return {
-        "companies": len(holdings),
+        "companies": sum(1 for h in holdings if h.held),
+        "followed": sum(1 for h in holdings if not h.held),
         "no_symbol": sum(1 for h in holdings if not h.symbol),
         "priced": 0,
         "unknown": 0,
