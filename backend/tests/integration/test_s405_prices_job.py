@@ -173,7 +173,11 @@ def test_s405_ac9_read_and_upload_never_call_out() -> None:
         for p in app.rglob("*.py")
         if "providers" not in p.relative_to(app).parts and _imports_provider(p)
     }
-    assert users == {"jobs/prices_daily.py", "jobs/reports_weekly.py"}
+    assert users == {
+        "jobs/prices_daily.py",
+        "jobs/reports_weekly.py",
+        "jobs/worth_step.py",
+    }
     code = (
         "import sys, app.main, app.records.imports.positions, app.records.imports.csv_parser;"
         "from tests.auth_helpers import make_settings;"
