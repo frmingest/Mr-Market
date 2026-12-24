@@ -2,16 +2,32 @@
 // four days, then the lessons. It draws only what places/practice-yard/fourDays.ts writes; it fetches nothing and
 // stores nothing, so every opening starts at Monday. Esc or "Back to the yard" closes it; focus moves to each
 // day's heading and to the result of an answer (the answered button is disabled and would drop it), and on close goes back to the button that opened it when that button is still in the page.
-import { useCallback, useEffect, useRef, useState } from "react";
-import { dayLines, judge, type Answer } from "../places/practice-yard/fourDays";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { DAYS, dayLines, judge, type Answer } from "../places/practice-yard/fourDays";
 import { yardWords } from "../places/practice-yard/words";
 import "./hud.css";
 
 const W = yardWords.fourDays;
 
-export function FourDaysPanel({ onClose, inline = false }: { onClose: () => void; inline?: boolean }) {
+export function FourDaysPanel({
+  onClose,
+  inline = false,
+  back = W.back,
+  onFinish,
+  note,
+}: {
+  onClose: () => void;
+  inline?: boolean;
+  /** What the closing button says; the Book closes back to itself. */
+  back?: string;
+  /** Hears the four picks when the last day is answered (S108-AC6). The practice town passes none, so nothing leaves the panel (S102-AC6). */
+  onFinish?: (picks: readonly Answer[]) => void;
+  /** What the Book has to say, above the closing button. */
+  note?: ReactNode;
+}) {
   const [day, setDay] = useState(0);
   const [pick, setPick] = useState<Answer | null>(null);
+  const picks = useRef<Answer[]>([]); // each day's one pick, as the buttons lock after it
   const heading = useRef<HTMLHeadingElement>(null);
   const resultLine = useRef<HTMLParagraphElement>(null);
   const opener = useRef<Element | null>(null);
@@ -47,6 +63,13 @@ export function FourDaysPanel({ onClose, inline = false }: { onClose: () => void
     setPick(null);
   }, []);
 
+  const answer = (key: Answer) => {
+    if (picks.current.length !== day) return; // one pick a day, whatever is pressed twice
+    setPick(key);
+    picks.current.push(key);
+    if (day === DAYS.length - 1) onFinish?.(picks.current);
+  };
+
   const lines = dayLines(day);
   const result = lines !== null && pick !== null ? judge(day, pick) : null;
 
@@ -73,7 +96,7 @@ export function FourDaysPanel({ onClose, inline = false }: { onClose: () => void
                 className="knock-button"
                 aria-pressed={pick === a.key}
                 disabled={pick !== null}
-                onClick={() => setPick(a.key)}
+                onClick={() => answer(a.key)}
               >
                 {a.label}
               </button>
@@ -106,8 +129,9 @@ export function FourDaysPanel({ onClose, inline = false }: { onClose: () => void
           </ul>
         </>
       )}
+      {note}
       <button type="button" className="knock-button four-days-back" onClick={onClose}>
-        {W.back}
+        {back}
       </button>
     </div>
   );

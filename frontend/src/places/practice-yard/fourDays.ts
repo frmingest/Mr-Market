@@ -85,6 +85,11 @@ export function judge(
   return { right: false, line: fill(W.missed, "why", why), answer: fill(W.rightWas, "right", W.answers[d.right]) };
 }
 
+/** True only for four right first picks, one per day, in order (S108-AC6): one of the 81 ways to answer. */
+export function cleanRun(picks: readonly unknown[]): boolean {
+  return picks.length === DAYS.length && DAYS.every((d, i) => picks[i] === d.right);
+}
+
 /** Only Pip's Lemonade's card, and only in practice, opens the four days (S102-AC1). */
 export function opensFourDays(towerId: string | null | undefined, practice: boolean): boolean {
   return practice === true && towerId === PIP_ID;
