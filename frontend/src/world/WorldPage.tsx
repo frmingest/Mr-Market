@@ -40,6 +40,7 @@ import { useWhys } from "./useWhys";
 import { useWorld } from "./useWorld";
 import { markCounts, whyMarks } from "./whyMarks";
 import { whyCard } from "./whysLogic";
+import { WorldHint } from "./WorldHint";
 import { WorldLabel } from "./WorldLabel";
 import { SpotPlate } from "../hud/SpotPlate";
 import { spotPlate } from "./land/landLogic";
@@ -204,18 +205,7 @@ export default function WorldPage() {
     <main className={`world${onLand ? " world-land" : ""}${land.busy ? " world-moving" : ""}`}>
       <WorldLabel name={land.name ?? yardWords.name} />
       {/* The picture-lost line stands where the hints are, and they say nothing useful without a picture. */}
-      {picture.lost ? null : (
-        <p className="world-hint">
-          {shellWords.walkHint}
-          {/* S107-AC1: the view hint steps aside while a plate shows, so the screen gains no words. */}
-          {nearTower === null && !land.atGate ? (
-            <>
-              <br />
-              {viewHint}
-            </>
-          ) : null}
-        </p>
-      )}
+      {picture.lost ? null : <WorldHint view={nearTower === null && !land.atGate ? viewHint : null} />}
       {town.line && !onLand ? (
         <p className="world-town-line" data-testid="town-line">
           {town.line}

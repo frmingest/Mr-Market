@@ -15,6 +15,7 @@ import { WhyMarks } from "../WhyMarks";
 import { whyMarks } from "../whyMarks";
 import type { WhysLoad } from "../whysLogic";
 import { YardGround } from "../YardGround";
+import { southWall } from "../yardLook";
 import { landWalk } from "./goLogic";
 
 export default function LandScene({
@@ -36,12 +37,14 @@ export default function LandScene({
   const marks = useMemo(() => whyMarks(own, whys), [own, whys]);
   const { x, z, scale } = landPlan.keep;
   const { gate, wall } = landPlan;
+  // Drawn, the south wall is open at the gate, so the hero shows there; the mover's south wall is whole.
+  const walls = useMemo(() => boxes.slice(-4).flatMap((b) => (b.minZ === landPlan.size / 2 ? southWall(landPlan).map(([minX, maxX]) => ({ ...b, minX, maxX })) : [b])), [boxes]);
   return (
     <>
       <Daylight shadowMapSize={shadowMapSize} />
       <SkyDome />
       <YardGround plan={landPlan} shadows={shadows} />
-      {boxes.slice(-4).map((b) => (
+      {walls.map((b) => (
         <mesh key={`${b.minX},${b.minZ}`} position={[(b.minX + b.maxX) / 2, wall.height / 2, (b.minZ + b.maxZ) / 2]} castShadow={shadows} receiveShadow={shadows}>
           <boxGeometry args={[b.maxX - b.minX, wall.height, b.maxZ - b.minZ]} />
           <meshStandardMaterial color={colours.yardStone} />
