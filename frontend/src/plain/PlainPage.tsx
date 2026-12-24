@@ -26,8 +26,9 @@ export function PlainPage({
 }) {
   return (
     <main className="plain">
-      <YardPlain placeId={placeId} town={town} cart={cart} fourDays={fourDays} onWhy={onWhy} />
-      {buildings && inside ? <PlainBuildings buildings={buildings} inside={inside} /> : null}
+      <YardPlain placeId={placeId} town={town} cart={cart} fourDays={fourDays} onWhy={onWhy}>
+        {buildings && inside ? <PlainBuildings buildings={buildings} inside={inside} /> : null}
+      </YardPlain>
     </main>
   );
 }

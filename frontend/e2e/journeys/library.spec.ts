@@ -105,7 +105,7 @@ test("S110-AC1, S110-AC4, S110-AC6: walk up, look in, open a company, walk on", 
   await walkUntil(page, "ArrowDown", async () => (await plate.count()) === 0);
 });
 
-test("S110-AC1, S110-AC10, S109-AC13: Plain view, keys and phone; none held, and a failed read", async ({ page, problems }) => {
+test("S110-AC1, S110-AC10: Plain view, keys and phone; none held, and a failed read", async ({ page, problems }) => {
   const state = { answer: "failed" as "failed" | "none" | "books" };
   const place = { too_old: false, newer_refused: false };
   const route = async (p: Page) => {
@@ -173,7 +173,7 @@ test.describe("on a phone", () => {
     await page.route("**/api/world", (r) => r.fulfill({ json: { ...sampleAnswer(), mode: "real" } }));
     await page.route("**/api/library", (r) => r.fulfill({ json: { companies: [{ id: "a", name: "Pip's Lemonade", state: "read", year: 2025, too_old: false, newer_refused: false }] } }));
     await page.route("**/api/library/a", (r) =>
-      r.fulfill({ json: { id: "a", name: "Pip's Lemonade", newer_refused: false, published_on: "2026-03-20", link: null, years: [year("2025-12-31", {}), year("2024-12-31", { cash: "950000" })] } }),
+      r.fulfill({ json: { id: "a", name: "Pip's Lemonade", newer_refused: false, published_on: "2026-03-20", link: "https://newsweb.oslobors.no/message/1", years: [year("2025-12-31", {}), year("2024-12-31", { cash: "950000" })] } }),
     );
     await page.goto("/");
     await worldReady(page);
@@ -182,6 +182,10 @@ test.describe("on a phone", () => {
     await page.getByRole("button", { name: "Open: Pip's Lemonade" }).tap();
     const table = page.getByTestId("library-figures");
     await expect(table.getByRole("columnheader")).toHaveText(["2025 NOK"]);
+    for (const b of [...(await panel(page).getByRole("button").all()), page.getByRole("link", { name: "Read it on Newsweb" })]) {
+      const box = (await b.boundingBox())!;
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+    }
     await page.getByRole("button", { name: "2024" }).tap();
     await expect(table.getByRole("columnheader")).toHaveText(["2024 NOK"]);
     await expect(table.getByRole("row", { name: /^Cash/ })).toContainText(/0\.95\smillion/);
