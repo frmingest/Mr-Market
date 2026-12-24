@@ -46,16 +46,16 @@ def _announcement(filing: Filing) -> Announcement:
     return Announcement(filing.message_id, filing.url, at)
 
 
-def known_reports(db: Session, company_id: uuid.UUID) -> frozenset[str]:
-    """Message ids already read or refused by today's reading rules: not to be downloaded again."""
-    return frozenset(
-        db.scalars(
-            select(Filing.message_id).where(
-                Filing.company_id == company_id,
-                Filing.reader_version == READER_VERSION,
-            )
+def known_reports(db: Session, company_id: uuid.UUID) -> dict[str, str]:
+    """Message ids already read or refused by today's reading rules, with which of the two: not to be
+    downloaded again."""
+    rows = db.execute(
+        select(Filing.message_id, Filing.outcome).where(
+            Filing.company_id == company_id,
+            Filing.reader_version == READER_VERSION,
         )
     )
+    return {message_id: outcome for message_id, outcome in rows}
 
 
 def _filing(
