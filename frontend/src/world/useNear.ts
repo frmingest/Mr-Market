@@ -15,6 +15,9 @@ export function useNear(where: () => { x: number; z: number }, placed: readonly 
   return near;
 }
 
+/** The panel shows only while he stands there, whatever moved him. */
+export const looksIn = (asked: boolean, near: Knockable | null): boolean => asked && near?.kind === "market";
+
 /** Looking in at the marketplace (S109-AC1): open from a press until it is closed or he walks away. */
 export function useLookIn(near: Knockable | null): { open: boolean; lookIn: () => void; close: () => void } {
   const [asked, setAsked] = useState(false);
@@ -22,5 +25,5 @@ export function useLookIn(near: Knockable | null): { open: boolean; lookIn: () =
   useEffect(() => {
     if (!there) setAsked(false);
   }, [there]);
-  return { open: asked && there, lookIn: useCallback(() => setAsked(true), []), close: useCallback(() => setAsked(false), []) };
+  return { open: looksIn(asked, near), lookIn: useCallback(() => setAsked(true), []), close: useCallback(() => setAsked(false), []) };
 }

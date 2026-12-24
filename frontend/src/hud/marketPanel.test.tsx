@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { followCompany, searchCompanies, stopFollowing, type Followed } from "../api/market";
 import { marketWords as W } from "../data/words/market";
+import { KnockPlate } from "./KnockPlate";
 import { MarketPanel, type MarketPanelProps } from "./MarketPanel";
 import { priceLine, refusalLine, textToSend } from "./marketPanelLogic";
 
@@ -22,6 +23,13 @@ const down = (async () => {
 }) as unknown as typeof fetch;
 
 describe("the marketplace's panel", () => {
+  it("S109-AC1: the plate says Look in with its key, and without it on a phone; a tower's plate still says Knock", () => {
+    const plate = (building: boolean, phone: boolean) => renderToStaticMarkup(<KnockPlate name="Marketplace" building={building} phone={phone} cardOpen={false} onKnock={noop} />);
+    expect(plate(true, false)).toContain(">Look in (K)<");
+    expect(plate(true, true)).toContain(">Look in<");
+    expect(plate(true, true)).toContain('aria-label="Look in: Marketplace"');
+    expect(plate(false, true)).not.toContain("Look in");
+  });
   it("S109-AC3: 2 to 40 characters after trimming are sent; anything else is refused with one line", () => {
     expect(textToSend(" pip ")).toBe("pip");
     expect(textToSend("é".repeat(40))).toBe("é".repeat(40));
@@ -30,7 +38,7 @@ describe("the marketplace's panel", () => {
   });
   it("S109-AC4: a followed company reads as name, price, currency and day", () => {
     expect(priceLine(pip).replace(/\u00a0/g, " ")).toBe("40.00 NOK, 1 Dec 2026");
-    expect(draw([pip]).replace(/\u00a0/g, " ").replace(/&#x27;/g, "'")).toContain("Pip's Lemonade, 40.00 NOK, 1 Dec 2026");
+    expect(draw([pip]).replace(/\u00a0/g, " ").replace(/&#x27;/g, "'")).toContain('Pip\'s Lemonade<span class="market-price">40.00 NOK, 1 Dec 2026</span>');
   });
   it("S109-AC4: a price that is missing, or lacks its currency or day, is said to be missing with the reason, never 0", () => {
     const none = { ...pip, price: { amount: null, reason: "price is older than 10 days" } };

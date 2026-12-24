@@ -1,6 +1,6 @@
-// The marketplace's panel (S109-AC1 to AC6; plan decision 13): find a company, follow it, stop following. A dialog over
-// what is open; no draw call. Nothing is sent while he types, only on a press. While it is open every key press stops
-// here, so no hero walks and nothing behind it opens. An answer that comes after it closed still reaches the page.
+// The marketplace's panel (S109-AC1 to AC6; plan decision 13): find a company, follow it, stop following. A modal
+// dialog over everything, so nothing behind it can be pressed; no draw call. Nothing is sent while he types, only on a
+// press. While it is open every key press stops here, so no hero walks. An answer that comes after it closed still reaches the page.
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { followCompany, searchCompanies, stopFollowing, type Followed, type Listing, type Refusal } from "../api/market";
 import { marketWords as W } from "../data/words/market";
@@ -23,16 +23,23 @@ export function MarketPanel({ followed, phone, onFollowed, onStopped, onUnsure, 
   const [found, setFound] = useState<readonly Listing[]>([]);
   const [line, setLine] = useState("");
   const [busy, setBusy] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
+  const reread = useRef(followed === "failed" ? onUnsure : null);
 
-  // A phone starts on the heading, so its keyboard does not cover the list before he asks for it.
+  // A phone starts on the heading, so its keyboard does not cover the list before he asks for it. Looking in again is
+  // the way back from a list that did not load.
   useEffect(() => {
+    if (box.current?.open === false) box.current.showModal();
     (phone ? heading : input).current?.focus();
   }, [phone]);
+  useEffect(() => {
+    reread.current?.();
+    reread.current = null;
+  }, []);
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -55,7 +62,7 @@ export function MarketPanel({ followed, phone, onFollowed, onStopped, onUnsure, 
   }, []);
 
   /** One press at a time. The buttons stay enabled to the eye and the keyboard, so focus is never dropped. */
-  async function send<T extends { kind: string }>(ask: () => Promise<T | Refusal>, lost: string, done: (a: T) => string): Promise<void> {
+  async function send<T extends { kind: string }>(ask: () => Promise<T | Refusal>, lost: string, done: (a: T) => string, changes: boolean): Promise<void> {
     if (busy) return;
     setBusy(true);
     setLine(W.sending);
@@ -64,7 +71,7 @@ export function MarketPanel({ followed, phone, onFollowed, onStopped, onUnsure, 
     if (a.kind === "signedOut") return window.location.reload();
     const no = a.kind === "refused" || a.kind === "failed";
     setLine(no ? refusalLine(a as Refusal, lost) : done(a as T));
-    if (a.kind === "failed") onUnsure();
+    if (a.kind === "failed" && changes) onUnsure(); // a lost search stored nothing
   }
 
   const find = (e: FormEvent) => {
@@ -80,36 +87,50 @@ export function MarketPanel({ followed, phone, onFollowed, onStopped, onUnsure, 
         setFound(a.listings);
         return a.listings.length === 0 ? W.noMatch : "";
       },
+      false,
     );
   };
-  // The pressed button goes with its row, so focus moves to the heading.
+  // The pressed button goes with its row, so focus moves to the heading, which is always in sight: the list stays put.
   const follow = (l: Listing) =>
     void send(
       () => followCompany(l.symbol),
       W.notFollowed,
       (a) => {
-        heading.current?.focus();
+        heading.current?.focus({ preventScroll: true });
         onFollowed(a.item);
-        return W.followed;
+        return W.followed.replace("{name}", () => a.item.name);
       },
+      true,
     );
   const stop = (f: Followed) =>
     void send(
       () => stopFollowing(f.id),
       W.notStopped,
       () => {
-        heading.current?.focus();
+        heading.current?.focus({ preventScroll: true });
         onStopped(f.id);
-        return W.stopped;
+        return W.stopped.replace("{name}", () => f.name);
       },
+      true,
     );
 
   const here = Array.isArray(followed) ? (followed as readonly Followed[]) : [];
   return (
-    <div ref={box} className="four-days market-panel" role="dialog" tabIndex={-1} aria-modal="true" aria-labelledby="market-title" data-testid="market-panel">
-      <h2 id="market-title" ref={heading} tabIndex={-1}>
-        {W.name}
-      </h2>
+    <dialog ref={box} className="four-days market-panel" role="dialog" tabIndex={-1} aria-labelledby="market-title" data-testid="market-panel" onCancel={(e) => {
+        e.preventDefault(); // the phone's back gesture: the page closes the panel, as Esc does
+        onClose();
+      }}>
+      <header className="market-head">
+        <h2 id="market-title" ref={heading} tabIndex={-1}>
+          {W.name}
+        </h2>
+        <button type="button" className="knock-button" onClick={onClose}>
+          {W.walkOn}
+        </button>
+        <p className="market-line" role="status" data-testid="market-line">
+          {line}
+        </p>
+      </header>
       <form noValidate autoComplete="off" onSubmit={find}>
         <label htmlFor="market-text">{W.label}</label>
         <div className="market-find">
@@ -119,9 +140,6 @@ export function MarketPanel({ followed, phone, onFollowed, onStopped, onUnsure, 
           </button>
         </div>
       </form>
-      <p className="market-line" role="status" data-testid="market-line">
-        {line}
-      </p>
       {found.length > 0 ? (
         <ul className="market-rows" data-testid="market-found">
           {found.map((l) => (
@@ -146,7 +164,8 @@ export function MarketPanel({ followed, phone, onFollowed, onStopped, onUnsure, 
           {here.map((f) => (
             <li key={f.id}>
               <span>
-                {f.name}, {priceLine(f)}
+                {f.name}
+                <span className="market-price">{priceLine(f)}</span>
                 {f.held ? <span className="market-held">{W.refused.held}</span> : null}
               </span>
               <button type="button" className="knock-button" aria-label={`${W.stop}: ${f.name}`} aria-disabled={busy} onClick={() => stop(f)}>
@@ -158,9 +177,6 @@ export function MarketPanel({ followed, phone, onFollowed, onStopped, onUnsure, 
       ) : (
         <p data-testid="market-none">{followed === "loading" ? W.loading : followed === "failed" ? W.unread : W.none}</p>
       )}
-      <button type="button" className="knock-button" onClick={onClose}>
-        {W.walkOn}
-      </button>
-    </div>
+    </dialog>
   );
 }

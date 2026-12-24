@@ -15,9 +15,15 @@ export function twoDecimals(amount: string | null | undefined): string | null {
   return `${m[1] !== "" && cents !== 0n ? "-" : ""}${whole}.${digits.slice(-2)}`;
 }
 
+/** Two decimals, but a real amount never reads as 0.00: one that would keeps its own digits, "0.0049". */
+function shownAmount(amount: string | null | undefined): string | null {
+  const n = twoDecimals(amount);
+  return n === "0.00" && /[1-9]/.test(amount!) ? amount!.replace(/^(-?)0+(?=\d)/, "$1").replace(/0+$/, "") : n;
+}
+
 /** "40" and "NOK" as "40.00 NOK". An amount with no currency says nothing, so it is null. */
 export function moneyText(amount: string | null | undefined, currency: string | null | undefined): string | null {
-  const n = twoDecimals(amount);
+  const n = shownAmount(amount);
   return n === null || typeof currency !== "string" || currency === "" ? null : `${n}${GAP}${currency}`;
 }
 

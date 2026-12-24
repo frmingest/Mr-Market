@@ -10,6 +10,7 @@ import { FAILED, hasMarket, listOf, OFF, stallsOf, UNREAD, withFollowed, without
 import { marketShape, STALL_PLACES, stallParts, placeStalls } from "./marketParts";
 import { REACH } from "./nearestTower";
 import { towerLayout } from "./towerLayout";
+import { looksIn } from "./useNear";
 import type { WorldLoad } from "./worldLoad";
 import { solidGeometry } from "./YardBuildings";
 
@@ -131,6 +132,12 @@ describe("the marketplace's place", () => {
       expect(nearestKnockable({ x: px + ux * 2.01, z: pz + uz * 2.01 }, real)).toBeNull();
       expect(nearestKnockable({ x: px + ux, z: pz + uz }, knockables([], false))).toBeNull();
     }
+  });
+  it("S109-AC1: the panel is open only after a press, and walking away or up to a tower closes it", () => {
+    expect(looksIn(true, MARKET)).toBe(true);
+    expect(looksIn(false, MARKET)).toBe(false);
+    expect(looksIn(true, null)).toBe(false);
+    expect(looksIn(true, { ...MARKET, kind: "tower" })).toBe(false);
   });
   it("S109-AC7: the plate names the nearest tower or building within reach, a tie to the tower", () => {
     const hallEdge = yardPlan.market.x + yardPlan.market.w / 2;

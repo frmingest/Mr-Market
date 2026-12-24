@@ -262,16 +262,16 @@ data/words/market.ts unread: Your list did not load.
 data/words/market.ts noPrice: No price: {reason}
 data/words/market.ts noReason: not known
 data/words/market.ts sending: One moment.
-data/words/market.ts followed: Its stall stands.
-data/words/market.ts stopped: Its stall is gone.
+data/words/market.ts followed: {name} has a stall.
+data/words/market.ts stopped: {name}: stall gone.
 data/words/market.ts noMatch: No match in Oslo or the US
 data/words/market.ts noAnswer: The search did not answer
 data/words/market.ts notFollowed: No answer. Try again.
 data/words/market.ts notStopped: Not stopped. Try again.
-data/words/market.ts refused.length: Type 2 to 40 letters
+data/words/market.ts refused.length: Type 2 to 40 characters
 data/words/market.ts refused.wait: Wait a little
 data/words/market.ts refused.held: One of your towers
 data/words/market.ts refused.followed: Already here
 data/words/market.ts refused.full: Twelve is the most
 data/words/market.ts refused.search_again: Search again
-data/words/market.ts refused.no_price: No price to be had. Nothing is kept.
+data/words/market.ts refused.no_price: No price found. Nothing saved.
