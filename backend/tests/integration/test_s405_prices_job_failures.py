@@ -155,6 +155,7 @@ def test_s405_ac4_job_row_counts_are_numbers_only(
     assert all(type(v) is int for v in counts.values()), counts
     assert counts == {
         "companies": 3,
+        "followed": 0,
         "no_symbol": 1,
         "priced": 2,
         "unknown": 0,
