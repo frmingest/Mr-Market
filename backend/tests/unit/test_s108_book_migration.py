@@ -1,4 +1,4 @@
-"""S108-T1 and T2: migrations 0009 and 0010 up, down, up on throw-away SQLite (CI runs the same on Postgres 16)."""
+"""S108-T1 and T2: migrations 0009 and 0011 up, down, up on throw-away SQLite (CI runs the same on Postgres 16)."""
 
 from __future__ import annotations
 
@@ -46,8 +46,8 @@ def test_s108_ac8_migration_0009_up_down_up(cfg: Config) -> None:
     assert "book_pages" in _inspect().get_table_names()
 
 
-def test_s108_ac4_migration_0010_up_down_up(cfg: Config) -> None:
-    command.upgrade(cfg, "0010")
+def test_s108_ac4_migration_0011_up_down_up(cfg: Config) -> None:
+    command.upgrade(cfg, "0011")
     columns = {c["name"]: c["nullable"] for c in _inspect().get_columns("look_backs")}
     names = ("id", "why_id", "seal", "choice", "answered_on", "rule_version")
     assert columns == dict.fromkeys(names, False)  # no price, mood or worth
@@ -58,7 +58,7 @@ def test_s108_ac4_migration_0010_up_down_up(cfg: Config) -> None:
     assert [(k["constrained_columns"], k["referred_table"]) for k in keys] == [
         (["why_id"], "whys")
     ]
-    command.downgrade(cfg, "0009")
+    command.downgrade(cfg, "0010")
     assert "look_backs" not in _inspect().get_table_names()
     assert {"whys", "book_pages"} <= set(_inspect().get_table_names())
     command.upgrade(cfg, "head")
