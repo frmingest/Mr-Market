@@ -17,6 +17,7 @@ import { UploadHoldings } from "../hud/UploadHoldings";
 import { showUpload } from "../hud/uploadLogic";
 import { BookPanel } from "../hud/BookPanel";
 import { WhyForm } from "../hud/WhyForm";
+import { MarketPanel } from "../hud/MarketPanel";
 import { opensFourDays } from "../places/practice-yard/fourDays";
 import { landWords } from "../places/holding-land/words";
 import { yardWords } from "../places/practice-yard/words";
@@ -41,7 +42,7 @@ import { useWhatChanged } from "./useWhatChanged";
 import { knockCard, towerById } from "./knockLogic";
 import { useBook } from "./useBook";
 import { useMarket } from "./useMarket";
-import { useNear } from "./useNear";
+import { useLookIn, useNear } from "./useNear";
 import { useWhys } from "./useWhys";
 import { useWorld } from "./useWorld";
 import { markCounts, whyMarks } from "./whyMarks";
@@ -79,7 +80,6 @@ export default function WorldPage() {
   const { whys, formFor, save, open: openWhy, close: closeWhy, draftOf, keepDraft, pin } = useWhys(load); // S104
   const { isOpen: bookOpen, book, save: pageSave, open: openBook, close: closeBook, openMoods, seen: pageSeen } = useBook(); // S108
   const [covered, setCovered] = useState(false); // S905: a panel from the Menu covers the page
-  const modal = formFor !== null || bookOpen || covered; // over the yard and the Plain view alike: no other key acts
   const plainTown = useMemo(() => townPlain(load, whys), [load, whys]);
   // The newcomer's guide (S201): the town's state and what the figure stands next to, by S302's one reach.
   const guideSees = useMemo(() => guideTown(load, town), [load, town]);
@@ -108,7 +108,7 @@ export default function WorldPage() {
   // S105: one card for the cart's tower when its mood change counts since the last look; the server judges.
   const whatChanged = useWhatChanged(load, cart.tower?.id ?? null);
   const cardShown = useCallback((s: CardState) => void (shared.card = s), []);
-  const { hall } = useMarket(load); // S109: the marketplace and its stalls, in the real town only
+  const { hall, panel } = useMarket(load); // S109: the marketplace and its stalls, in the real town only
   // Knock on a tower (S107, plan decisions 6 to 9): the tower whose card is open.
   const [knockedId, setKnockedId] = useState<string | null>(null);
   const towers = load.kind === "ready" ? load.world.towers : null;
@@ -122,6 +122,8 @@ export default function WorldPage() {
   // What stands next to the hero (S107, plan decision 6; S109): a tower, the keep on a land, or the marketplace.
   const near = useNear(figureSpot, placed, hall !== null && !onLand);
   const nearId = near?.kind === "tower" ? near.id : null;
+  const market = useLookIn(near);
+  const modal = formFor !== null || bookOpen || covered || market.open; // over the yard and the Plain view alike: no other key acts
   const card = useMemo(() => {
     const t = towers ? towerById(towers, knockedId) : null;
     return t ? knockCard(t, onHisStep(onLand, cart.tower?.id ?? null, t.id)) : null;
@@ -160,11 +162,8 @@ export default function WorldPage() {
   useEffect(() => {
     shared.knocked = card?.id ?? null;
     shared.formOpen = modal;
-    // A phone's stick hides under the card; its wish is let go so the hero stops (plan decision 7).
-    if (card !== null || fourDays || modal) {
-      shared.stick.x = 0;
-      shared.stick.z = 0;
-    }
+    // A phone's stick hides under a card or a panel; its wish is let go so the hero stops (plan decision 7).
+    if (card !== null || fourDays || modal) shared.stick.x = shared.stick.z = 0;
   }, [card, fourDays, modal]);
   const plainCart = useMemo(() => cartPlain(slate), [slate]);
 
@@ -260,7 +259,9 @@ export default function WorldPage() {
         onCardState={cardShown}
         nearName={near?.name ?? null}
         phone={tier === "phone"}
-        onKnock={nearId === null ? null : knock}
+        nearBuilding={near?.kind === "market"}
+        onKnock={near?.kind === "market" ? market.lookIn : knock}
+        market={market.open ? <MarketPanel {...panel} phone={tier === "phone"} onClose={market.close} /> : null}
         card={card}
         onCloseCard={closeCard}
         cardExtra={cardExtra}
