@@ -1,4 +1,4 @@
-// "Your data" (S905): save a copy, bring one back. Edited in place; git is the version. "{day}" is a day as YYYY-MM-DD.
+// "Your data" (S905): save a copy, bring one back, delete everything. Edited in place; git is the version. "{day}" is a day as YYYY-MM-DD.
 // No value from a file or an answer reaches any line but that day. Each step shows at most 35 words (S905-AC17).
 export const yourDataWords = {
   /** The menu item and the panel's name. */
@@ -7,6 +7,18 @@ export const yourDataWords = {
   save: "Save a copy",
   bring: "Bring a copy back",
   close: "Close",
+  /** The delete step (S905-AC14): what goes, the one way back, and what the game cannot reach. */
+  deleteOpen: "Delete everything",
+  goes: "All your companies and records go.",
+  onlyCopy: "Only a copy undoes this.",
+  backups: "Host backups may last longer.",
+  typeIt: "Type DELETE",
+  deleteNow: "Delete for good",
+  back: "Back",
+  deleting: "Deleting.",
+  deleted: "Everything is deleted.",
+  deleteFailed: "That failed. Nothing was deleted. Try again.",
+  deleteLost: "Not known if deleted. Close to reload.",
   saving: "Saving your copy.",
   bringing: "Reading your copy.",
   saved: "Copy saved. Keep it private.",
