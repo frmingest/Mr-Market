@@ -21,7 +21,7 @@ function shownAmount(amount: string | null | undefined): string | null {
   return n === "0.00" && /[1-9]/.test(amount!) ? amount!.replace(/^(-?)0+(?=\d)/, "$1").replace(/0+$/, "") : n;
 }
 
-/** "40" and "NOK" as "40.00 NOK". An amount with no currency says nothing, so it is null. */
+/** An amount and its currency, as in "40.00 NOK". An amount with no currency says nothing, so it is null. */
 export function moneyText(amount: string | null | undefined, currency: string | null | undefined): string | null {
   const n = shownAmount(amount);
   return n === null || typeof currency !== "string" || currency === "" ? null : `${n}${GAP}${currency}`;
