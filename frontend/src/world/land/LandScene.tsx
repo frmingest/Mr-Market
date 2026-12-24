@@ -12,11 +12,10 @@ import type { PlacedTower } from "../towerLayout";
 import { Towers } from "../Towers";
 import { Walker } from "../Walker";
 import { WhyMarks } from "../WhyMarks";
-import { whyMarks } from "../whyMarks";
 import type { WhysLoad } from "../whysLogic";
 import { YardGround } from "../YardGround";
 import { southWall } from "../yardLook";
-import { landWalk } from "./goLogic";
+import { keepMarks, landWalk } from "./goLogic";
 
 export default function LandScene({
   tier,
@@ -34,7 +33,7 @@ export default function LandScene({
   const boxes = useMemo(() => yardBoxes({ size: landPlan.size, wall: landPlan.wall, colliders: landWalk(keep.side) }), [keep.side]);
   // The tower at the group's own origin, so the group's scale grows it and not its place.
   const own = useMemo(() => [{ ...keep, x: 0, z: 0 }], [keep]);
-  const marks = useMemo(() => whyMarks(own, whys), [own, whys]);
+  const marks = useMemo(() => keepMarks(keep, whys), [keep, whys]);
   const { x, z, scale } = landPlan.keep;
   const { gate, wall } = landPlan;
   // Drawn, the south wall is open at the gate, so the hero shows there; the mover's south wall is whole.

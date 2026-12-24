@@ -7,7 +7,7 @@ import { expect, figureAt, test, viewOf, worldReady } from "../support/fixtures"
 import { sampleAnswer } from "../support/walk";
 
 /**
- * S103-AC1, AC2, AC11 and AC14 in a browser (S103-T5): go in from a tower's card and come back. The sample town puts no
+ * S103-AC1, AC2, AC15 and AC14 in a browser (S103-T5): go in from a tower's card and come back. The sample town puts no
  * tower near the start, and CI's software renderer walks slowly, so these tests serve the sample town with the wanted
  * company moved to the nearest place in the row closest to the start, hold the model files back (the shapes draw, as
  * S303-AC7 allows), and run there with Shift. One walk with the models, and the walk to a land's keep, are @slow.
@@ -122,7 +122,7 @@ const screenWords = (page: Page) =>
     return words;
   });
 
-test("S103-AC1, S103-AC2, S103-AC11, S103-AC14: Go in from Pip's card, stand on his land facing the keep, and go out by the gate as you came", async ({ page }) => {
+test("S103-AC1, S103-AC2, S103-AC15, S103-AC14: Go in from Pip's card, stand on his land facing the keep, and go out by the gate as you came", async ({ page }) => {
   const pip = await atCard(page, "pip");
   await expect(card(page).getByRole("button", { name: landWords.goIn })).toBeVisible();
   await expect(card(page).getByRole("button", { name: yardWords.fourDays.open })).toBeVisible();
@@ -213,7 +213,7 @@ test("S103-AC1: Esc skips the fade and does nothing else; a tap on the cover ski
   expect(await phases()).not.toContain("fadingIn");
 });
 
-test("S103-AC1, S103-AC2, S103-AC11: by touch at 390 x 844, tap in and tap out; the stick comes back @phone", async ({ page, isMobile }) => {
+test("S103-AC1, S103-AC2, S103-AC15: by touch at 390 x 844, tap in and tap out; the stick comes back @phone", async ({ page, isMobile }) => {
   test.skip(!isMobile, "the phone project's test");
   const tower = await atCard(page, "bchm");
   const spot = await figureAt(page);
@@ -226,6 +226,7 @@ test("S103-AC1, S103-AC2, S103-AC11: by touch at 390 x 844, tap in and tap out; 
   // A long name stands beside the Practice badge, never under it (3d-world rule 19).
   const [name, badge] = [await page.getByTestId("world-label").boundingBox(), await page.getByTestId("practice-badge").boundingBox()];
   expect(name!.x + name!.width).toBeLessThanOrEqual(badge!.x);
+  await expect(page.locator(".world-hint")).toContainText(landWords.viewHintPhone);
   const words = await screenWords(page);
   expect(words.length, words.join(" ")).toBeLessThanOrEqual(35);
   await runUntil(page, "ArrowDown", gatePlate(page));
@@ -234,6 +235,9 @@ test("S103-AC1, S103-AC2, S103-AC11: by touch at 390 x 844, tap in and tap out; 
   await home(page);
   expect(await figureAt(page)).toEqual(spot);
   await expect(page.getByTestId("touch-stick")).toBeVisible();
+  // The Knock button stands inside its plate, however long the name.
+  const [box, knock] = [await plate(page).boundingBox(), await plate(page).getByRole("button").boundingBox()];
+  expect(knock!.x + knock!.width).toBeLessThanOrEqual(box!.x + box!.width);
 });
 
 test("S103-AC1, S103-AC2, S103-AC14: with the models in, the keep's door opens the same card, and its Go out leads home", { tag: "@slow" }, async ({ page }) => {

@@ -27,7 +27,7 @@ export function newAnnouncer(): Announcer {
   };
 }
 
-/** An announcer whose memory starts over when the place changes, so each arrival is said once (S103-AC11). */
+/** An announcer whose memory starts over when the place changes, so each arrival is said once (S103-AC15). */
 export function newPlaceAnnouncer(): { say(place: string, text: string | undefined): string | null } {
   let at: string | null = null;
   let announcer = newAnnouncer();

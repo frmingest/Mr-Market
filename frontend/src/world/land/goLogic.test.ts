@@ -2,6 +2,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import type { Why } from "../../api/whys";
 import { newView } from "../../engine/camera/view";
 import { advanceMover, newMover } from "../../engine/move/mover";
 import { TowerCard } from "../../hud/TowerCard";
@@ -11,7 +12,8 @@ import { yardBoxes } from "../colliders";
 import { knockCard, knockTarget } from "../knockLogic";
 import { towerLayout } from "../towerLayout";
 import type { TowerFacts } from "../towerLooks";
-import { arrive, cardButtons, gateSpots, isDark, keepTower, landWalk, leftSpot, putBack } from "./goLogic";
+import { UNREAD } from "../whysLogic";
+import { arrive, cardButtons, gateSpots, isDark, keepMarks, keepTower, landWalk, leftSpot, onHisStep, putBack } from "./goLogic";
 import { nearestSpot } from "./landLogic";
 import { IN_THE_YARD, placeMove } from "./placeMove";
 
@@ -76,7 +78,21 @@ describe("S103 going in and coming back", () => {
     // Just south of the keep's face.
     expect(knockTarget({ x: 0, z: keep.z + keep.side / 2 + 1.9 }, [keep])?.id).toBe("t");
     expect(knockTarget(landPlan.spawn, [keep])).toBeNull();
-    expect(knockCard(tower("brick", "small"), false).cart).toBeNull();
+    // The company Mr Market stands by today: his line is on its yard card and not on its land's.
+    const his = tower("brick", "small");
+    expect(knockCard(his, onHisStep(false, "t", "t")).cart).not.toBeNull();
+    expect(knockCard(his, onHisStep(true, "t", "t")).cart).toBeNull();
+    expect(onHisStep(false, "other", "t")).toBe(false);
+    expect(onHisStep(false, null, "t")).toBe(false);
+  });
+
+  it("S103-AC14: the keep wears its own why mark: a flag when a why is pinned, a bare pole when not, none while unread", () => {
+    const keep = keepTower(tower("brick", "small"));
+    const why = { company: "t" } as Why;
+    const on = { x: 0, z: 0, y: keep.height, id: "t" };
+    expect(keepMarks(keep, { kind: "ready", whys: new Map([["t", why]]) })).toEqual([{ ...on, kind: "flag" }]);
+    expect(keepMarks(keep, { kind: "ready", whys: new Map([["other", why]]) })).toEqual([{ ...on, kind: "bare" }]);
+    expect(keepMarks(keep, UNREAD)).toEqual([]);
   });
 
   it("S103-AC14: the hero walks round the keep and the gate's posts only: nothing undrawn blocks him", () => {

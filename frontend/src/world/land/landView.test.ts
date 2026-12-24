@@ -17,7 +17,7 @@ const SCREENS = [
   [390, 844],
   [360, 640],
 ] as const;
-/** S104's pole on a tower's top, metres before the keep's scale (S104 plan decision 10; not on main yet). */
+/** S104's pole on a tower's top, metres before the keep's scale (S104 plan decision 10). */
 const POLE = 0.9;
 
 function box(x: number, z: number, hx: number, hz: number, y0: number, y1: number): Vec3[] {

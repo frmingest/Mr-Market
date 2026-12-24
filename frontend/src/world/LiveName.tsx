@@ -1,4 +1,4 @@
-// A polite live region that says the place's name once on each arrival (S301-AC7, S103-AC11; player-experience rule 27).
+// A polite live region that says the place's name once on each arrival (S301-AC7, S103-AC15; player-experience rule 27).
 // It stays mounted when the view switches, so the name is not said again.
 import { useEffect, useRef, useState } from "react";
 import { newPlaceAnnouncer } from "./accessLogic";

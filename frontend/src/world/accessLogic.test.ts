@@ -30,7 +30,7 @@ describe("accessLogic", () => {
     expect(a.say(undefined)).toBeNull();
     expect(a.say("Practice yard")).toBe("Practice yard");
   });
-  it("S103-AC11: each arrival is said once: the memory starts over when the place changes", () => {
+  it("S103-AC15: each arrival is said once: the memory starts over when the place changes", () => {
     const a = newPlaceAnnouncer();
     expect(a.say("", "Practice yard")).toBe("Practice yard");
     expect(a.say("", "Practice yard")).toBeNull();

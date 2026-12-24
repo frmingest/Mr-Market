@@ -1,4 +1,4 @@
-// The plate at a spot on a company's land (S103-AC2, AC11; plan decision 10). Today the gate's: its name and its act,
+// The plate at a spot on a company's land (S103-AC2, AC15; plan decision 10). Today the gate's: its name and its act,
 // by K, click or tap, all one `onAct`. It draws the words world/land/landLogic.ts wrote; HTML, no 3D.
 import { useEffect } from "react";
 import { isKnockKey } from "./knockPlateLogic";

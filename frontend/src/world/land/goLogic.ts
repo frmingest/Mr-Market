@@ -7,6 +7,8 @@ import { landColliders, landPlan, landSpots, type LandBox, type LandSpot } from 
 import { landWords } from "../../places/holding-land/words";
 import { towerLayout, type PlacedTower } from "../towerLayout";
 import type { TowerFacts } from "../towerLooks";
+import { whyMarks, type WhyMark } from "../whyMarks";
+import type { WhysLoad } from "../whysLogic";
 import type { MoveState } from "./placeMove";
 
 export const LAND_PLACE_ID = "holding-land";
@@ -50,7 +52,7 @@ export function keepTower(t: TowerFacts): PlacedTower {
 }
 
 /** What the hero walks round inside the wall today: the keep and the gate's posts. The stone and cart come with what
- * draws them, so nothing unseen blocks him. */
+ * draws them. The mover's south wall is whole, so between the posts he stops at the land's edge. */
 export function landWalk(keepSide: number): readonly LandBox[] {
   return landColliders(keepSide).filter((b) => b !== landPlan.stone && b !== landPlan.cart);
 }
@@ -60,12 +62,22 @@ export function gateSpots(keepSide: number): readonly LandSpot[] {
   return landSpots(keepSide).filter((s) => s.id === "gate");
 }
 
+/** "Mr Market is on this tower's step today" is the yard's news: on a land the keep's card never says it (S103-AC14). */
+export function onHisStep(onLand: boolean, cartId: string | null, cardId: string): boolean {
+  return !onLand && cartId === cardId;
+}
+
+/** The keep's own mark, at the group's origin as the keep is drawn: its why flag, or the bare pole (S103-AC14). */
+export function keepMarks(keep: PlacedTower, whys: WhysLoad): readonly WhyMark[] {
+  return whyMarks([{ ...keep, x: 0, z: 0 }], whys);
+}
+
 export interface CardButton {
   readonly label: string;
   readonly onClick: () => void;
 }
 
-/** The card's extra buttons: "Go in" in the yard or "Go out" on a land (neither while lands are closed, S103-AC12),
+/** The card's extra buttons: "Go in" in the yard or "Go out" on a land (no way in while lands are closed, S103-AC12),
  * then the card's other one, such as Pip's four days, in both places. */
 export function cardButtons({
   open,

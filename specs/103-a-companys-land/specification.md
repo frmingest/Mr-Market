@@ -16,7 +16,7 @@ Knock on a tower and go in. You stand on that company's own land: its keep, a st
 - **S103-US1.** As the owner, I want to walk into one company's land, one business at a time.
 - **S103-US2.** As the owner, I want its walls explained, so that I learn strong from weak.
 - **S103-US3.** As the owner, I want his price only when I walk up to him, so the business comes first.
-- **S103-US4.** As a phone, keyboard or screen-reader player, I want that.
+- **S103-US4.** As a phone, keyboard or screen-reader player, I want these.
 
 A **land** is one tower's place, with four **spots**: the keep's door, wall stone, cart and gate. **Next to** is S302's 2 m reach.
 
@@ -105,7 +105,7 @@ A **land** is one tower's place, with four **spots**: the keep's door, wall ston
 - **And** the Plain and 3D views always show the same place
 - Test level: unit, e2e
 
-### S103-AC11 (US4): keyboard, touch and screen reader
+### S103-AC15 (US4): keyboard, touch and screen reader
 
 - **Given** a land
 - **When** it is played by keyboard, by touch at 390 x 844, or read aloud
@@ -135,9 +135,9 @@ A **land** is one tower's place, with four **spots**: the keep's door, wall ston
 | Unknown data | AC4 to AC6, AC14 |
 | Error or offline | AC9 |
 | First visit and return visit | AC7; a reload starts in the yard |
-| Phone, portrait | AC11, AC14 |
+| Phone, portrait | AC15, AC14 |
 | Reduced motion | AC1 |
-| Screen reader | AC10, AC11 |
+| Screen reader | AC10, AC15 |
 
 ## Constraints
 
@@ -180,4 +180,4 @@ A **land** is one tower's place, with four **spots**: the keep's door, wall ston
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-23 | First version | AC1 to AC13 added | the spec PR |
-| 2 | 2026-12-24 | S313's unknown towers; word cap: fixed lines | AC3 retired, AC14 added | S103-T5's |
+| 2 | 2026-12-24 | S313's unknown towers; word cap: fixed lines | AC3, AC11 retired; AC14, AC15 added | S103-T5's |

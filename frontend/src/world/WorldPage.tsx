@@ -19,6 +19,7 @@ import { UploadHoldings } from "../hud/UploadHoldings";
 import { showUpload } from "../hud/uploadLogic";
 import { WhyForm } from "../hud/WhyForm";
 import { opensFourDays } from "../places/practice-yard/fourDays";
+import { landWords } from "../places/holding-land/words";
 import { yardWords } from "../places/practice-yard/words";
 import { CanvasName } from "./CanvasName";
 import { nearKind } from "./nearestTower";
@@ -45,7 +46,7 @@ import { WorldLabel } from "./WorldLabel";
 import { SpotPlate } from "../hud/SpotPlate";
 import { spotPlate } from "./land/landLogic";
 import { YardHud } from "./YardHud";
-import { cardButtons } from "./land/goLogic";
+import { cardButtons, onHisStep } from "./land/goLogic";
 import { useLand } from "./land/useLand";
 import { LANDS_OPEN } from "./landsOpen";
 import { PlaceCover } from "./PlaceCover";
@@ -64,9 +65,6 @@ export default function WorldPage() {
   const [step, setStep] = useState(0);
   const tier = useMemo(() => chooseTier({ coarsePointer: window.matchMedia("(pointer: coarse)").matches }), []);
   const settings = tierSettings(tier, step, window.devicePixelRatio);
-  const viewHint = tier === "phone" ? shellWords.viewHintPhone : shellWords.viewHintDesktop;
-  // S311-AC6: the run and the jump are named for screen readers on desktop only; the visible hints add no word.
-  const nameHint = tier === "phone" ? `${shellWords.walkHint} ${viewHint}` : `${shellWords.walkHint} ${viewHint} ${shellWords.runHintDesktop} ${shellWords.jumpHintDesktop}`;
 
   const [armed, setArmed] = useState(false);
   const [open, setOpen] = useState<View>("yard");
@@ -110,6 +108,9 @@ export default function WorldPage() {
   // S103: the yard or one company's land; on a land the keep is the only tower to knock on.
   const land = useLand({ towers, failed: load.kind === "failed", plain: open === "plain", cardId: knockedId });
   const onLand = land.id !== null;
+  const viewHint = tier === "phone" ? (onLand ? landWords : shellWords).viewHintPhone : shellWords.viewHintDesktop;
+  // S311-AC6: the run and the jump are named for screen readers on desktop only; the visible hints add no word.
+  const nameHint = tier === "phone" ? `${shellWords.walkHint} ${viewHint}` : `${shellWords.walkHint} ${viewHint} ${shellWords.runHintDesktop} ${shellWords.jumpHintDesktop}`;
   const placed = land.keepList ?? town.layout.placed;
   useEffect(() => {
     const look = () => setNearId(knockTarget(figureSpot(), placed)?.id ?? null);
@@ -120,7 +121,7 @@ export default function WorldPage() {
   const nearTower = useMemo(() => (towers ? towerById(towers, nearId) : null), [towers, nearId]);
   const card = useMemo(() => {
     const t = towers ? towerById(towers, knockedId) : null;
-    return t ? knockCard(t, !onLand && cart.tower !== null && cart.tower.id === t.id) : null;
+    return t ? knockCard(t, onHisStep(onLand, cart.tower?.id ?? null, t.id)) : null;
   }, [towers, knockedId, cart, onLand]);
   // Walking out of reach, or next to another tower, closes the card (S107-AC4).
   useEffect(() => {
