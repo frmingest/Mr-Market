@@ -74,7 +74,10 @@ export function useLand<T extends LandTower>({
   }, []);
 
   /** The scene could not be fetched or drawn (S103-AC9). */
-  const cannotShow = useCallback(() => dispatch({ type: "fail", instant: instantFor(reducedMotion()) }), []);
+  const cannotShow = useCallback(() => {
+    setFocusKnock(true);
+    dispatch({ type: "fail", instant: instantFor(reducedMotion()) });
+  }, []);
 
   // A land whose company the answer no longer has, or whose answer failed, leads home (S103-AC9).
   const lost = lostLand(state, failed, towers);

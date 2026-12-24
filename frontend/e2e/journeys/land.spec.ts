@@ -504,6 +504,7 @@ test("S103-AC9: a land's scene that cannot be fetched leads back to where he sto
   await expect(line).toHaveAttribute("role", "status");
   await home(page);
   expect({ at: await figureAt(page), view: await viewOf(page) }).toEqual(was);
+  await expect(page.getByRole("button", { name: "Knock on Pip's Lemonade" })).toBeFocused();
   await expect(page.getByTestId("land-plain")).toHaveCount(0);
   // The browser and React each say why on the console; nothing else may be there.
   expect(problems.filter((p) => !/dynamically imported module|LandScene/.test(p))).toEqual([]);
@@ -536,7 +537,7 @@ test("S103-AC9: a lost picture comes back as the same land", async ({ page }) =>
   await expect(page.getByTestId("world-label")).toHaveText("Pip's Lemonade");
 });
 
-test("S103-AC10, S103-AC7: Its land in the Plain view, and both views always show the same place @phone", async ({ page }) => {
+test("S103-AC10, S103-AC7: Its land in the Plain view, and both views always show the same place @phone", async ({ page, isMobile }) => {
   await page.route(/\/assets\/[^/]+\.glb$/, () => {});
   await page.goto("/");
   await worldReady(page);
@@ -551,6 +552,8 @@ test("S103-AC10, S103-AC7: Its land in the Plain view, and both views always sho
   for (const [id, name] of [["pip", "Pip's Lemonade"], ["ambc", "Almondsbury Candles"], ["hgrl", "Harrowgate Rail"]] as const) {
     await page.getByRole("button", { name: `${landWords.itsLand}: ${name}` }).click();
     await expect(land.getByRole("heading", { name })).toBeFocused();
+    const [title, out] = [await land.getByRole("heading", { name }).boundingBox(), await page.getByRole("button", { name: "Sign out" }).boundingBox()];
+    if (isMobile) expect(title!.y, "the name clears Sign out").toBeGreaterThanOrEqual(out!.y + out!.height);
     await expect(page.getByTestId("town-plain")).toHaveCount(0);
     await expect(page.getByTestId("land-plain-weighed")).toHaveCount(0);
     await land.getByRole("button", { name: "Weigh it" }).click();

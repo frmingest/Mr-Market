@@ -197,8 +197,8 @@ export default function WorldPage() {
   const yard = (
     <main className={`world${onLand ? " world-land" : ""}${land.busy ? " world-moving" : ""}`}>
       <WorldLabel name={land.name ?? yardWords.name} />
-      {/* The picture-lost line stands where the hints are, and they say nothing useful without a picture. */}
-      {picture.lost || land.failed ? null : <WorldHint view={near === null && land.spot === null ? viewHint : null} />}
+      {/* The picture-lost line stands where the hints are, and they say nothing useful without a picture or behind a land's card. */}
+      {picture.lost || land.failed || spotOpen ? null : <WorldHint view={near === null && land.spot === null ? viewHint : null} />}
       {town.line && !onLand ? (
         <p className="world-town-line" data-testid="town-line">
           {town.line}
