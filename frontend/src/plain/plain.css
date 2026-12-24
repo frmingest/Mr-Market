@@ -6,3 +6,5 @@
 .plain-why { margin: 0.25rem 0 1rem; padding-left: 0.75rem; border-left: 2px solid CanvasText; overflow-wrap: anywhere; }
 .plain-why p { margin: 0 0 0.25rem; }
 .plain-why button { min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; }
+/* S108: on a narrow screen the page starts below the Menu and Sign out, so no button covers its heading. */
+@media (max-width: 40rem) { body:has(.upload-menu) .plain { padding-top: calc(4.25rem + env(safe-area-inset-top, 0px)); } }
