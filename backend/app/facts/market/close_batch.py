@@ -1,13 +1,14 @@
 """Judging one pass over the price source (S405 plan decisions 4 to 7). Pure: no network, no database.
 
-A symbol answers with a close, an empty history, a refused number, or a failure. A rate-limited failure, or no symbol
-priced at all, is an outage (nothing stored, the run fails). An empty answer while another symbol priced
+A symbol answers with a close, an empty history, a refused number, or a failure. A rate-limited failure, or no share
+priced at all, is an outage (nothing stored, the run fails). An empty answer while another share priced
 is an unknown ticker (nothing stored, not a failure). Any other failure fails the run. Failure kinds are
 error type names only, never a ticker or a number.
 """
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation
@@ -71,7 +72,12 @@ class Verdict:
         return self.outage or bool(self.failed)
 
 
-def judge_batch(results: dict[str, Close | Empty | Refused | Failed]) -> Verdict:
+def judge_batch(
+    results: dict[str, Close | Empty | Refused | Failed],
+    rates: Collection[str] = (),
+) -> Verdict:
+    """`rates` names the exchange rates among the symbols: one that answers does not hide that no share
+    was priced. Asked for by themselves, they are judged like any symbol."""
     v = Verdict()
     limited = False
     for symbol, r in results.items():
@@ -85,7 +91,8 @@ def judge_batch(results: dict[str, Close | Empty | Refused | Failed]) -> Verdict
             v.failed.append(symbol)
             v.error_counts[r.error_type] = v.error_counts.get(r.error_type, 0) + 1
             limited = limited or r.rate_limited
-    if limited or (results and not v.priced):
+    shares = [symbol for symbol in results if symbol not in rates]
+    if limited or (results and not set(v.priced) & set(shares or results)):
         v.outage = True
     return v
 

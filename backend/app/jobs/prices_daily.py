@@ -24,6 +24,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.engine.tables.world_rules_v2 import OWNER_CURRENCY
+from app.facts.filings.worth_store import worth_currencies
 from app.facts.market.close_batch import (
     Close,
     Empty,
@@ -95,9 +96,11 @@ def _quiet_vendor_logs() -> None:
     logging.getLogger("yfinance").setLevel(logging.CRITICAL + 1)
 
 
-def _pairs(holdings: list[Holding]) -> dict[str, str]:
-    """FX symbol -> base, for each non-owner currency among the companies that have a symbol."""
+def _pairs(holdings: list[Holding], worth_in: set[str]) -> dict[str, str]:
+    """FX symbol -> base, for each non-owner currency: of the companies that have a symbol, and of the
+    held companies' newest worth ranges, so worth and price can be compared (S503-AC11)."""
     bases = {h.currency.upper() for h in holdings if h.symbol}
+    bases |= {currency.upper() for currency in worth_in}
     bases.discard(OWNER_CURRENCY)
     return {fx_symbol(base, OWNER_CURRENCY): base for base in sorted(bases)}
 
@@ -230,9 +233,10 @@ def run(
                 _quiet_vendor_logs()
                 lookup_counts = look_up_symbols(session, make_search()).as_counts()
             holdings = read_holdings(session)
+            worth_in = worth_currencies(session, [h.company_id for h in holdings])
 
         # No session is open while the source is asked.
-        pairs = _pairs(holdings)
+        pairs = _pairs(holdings, worth_in)
         symbols = sorted({h.symbol for h in holdings if h.symbol}) + list(pairs)
         results: dict[str, Close | Empty | Refused | Failed] = {}
         errors: Counter[str] = Counter()
@@ -248,11 +252,11 @@ def run(
                 outcome = runs.OUTAGE
                 errors[type(error).__name__] += 1
             else:
-                verdict = judge_batch(results)
+                verdict = judge_batch(results, pairs)
                 errors.update(verdict.error_counts)
                 if verdict.outage:
                     outcome = runs.OUTAGE
-                    if not errors:  # the source answered, but with nothing at all
+                    if not errors:  # the source answered, but with no share price
                         errors["NothingPriced"] = len(symbols)
                 elif verdict.run_failed:
                     outcome = runs.FAILED
