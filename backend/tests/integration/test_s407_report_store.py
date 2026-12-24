@@ -198,7 +198,7 @@ def test_s407_ac8_companies_do_not_touch_each_other(db: Session, pip: uuid.UUID)
     assert walls(db, pip, Y25)["ebitda"] == 100
     assert walls(db, demo, Y25)["ebitda"] == 40
     assert set(filing_for_each_year(db, pip)) == {Y25}
-    assert known_reports(db, pip) == {"200"}
+    assert known_reports(db, pip) == {"200": "read"}
 
 
 def test_s407_ac12_a_refused_report_leaves_no_line_and_is_known(
@@ -212,7 +212,7 @@ def test_s407_ac12_a_refused_report_leaves_no_line_and_is_known(
     assert (refused.sha256, refused.year_end, refused.currency) == (None, None, None)
     assert said(db, "201") == {}
     assert walls(db, pip, Y25)["ebitda"] == 100
-    assert known_reports(db, pip) == {"200", "201"}
+    assert known_reports(db, pip) == {"200": "read", "201": "refused"}
 
 
 def test_s407_ac12_a_report_that_covers_no_year_is_refused(db: Session, pip: uuid.UUID):
@@ -230,7 +230,7 @@ def test_s407_ac12_new_reading_rules_read_the_same_report_again(
         save(db, pip, listed("200"), year(Y25, 70))
     db.rollback()
     monkeypatch.setattr(store, "READER_VERSION", "ifrs_lines_v2")
-    assert known_reports(db, pip) == frozenset()
+    assert known_reports(db, pip) == {}
     save(db, pip, listed("200"), year(Y25, 75))
     assert walls(db, pip, Y25)["ebitda"] == 105
     assert filing_for_each_year(db, pip)[Y25].reader_version == "ifrs_lines_v2"

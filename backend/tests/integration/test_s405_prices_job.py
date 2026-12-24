@@ -173,8 +173,12 @@ def test_s405_ac17_read_and_upload_never_call_out() -> None:
         for p in app.rglob("*.py")
         if "providers" not in p.relative_to(app).parts and _imports_provider(p)
     }
-    # S109: Find and Follow, and nothing else in the app
-    assert users == {"jobs/prices_daily.py", "api/market_out.py"}
+    # S109: Find and Follow, and nothing else that answers a request
+    assert users == {
+        "jobs/prices_daily.py",
+        "jobs/reports_weekly.py",
+        "api/market_out.py",
+    }
     code = (
         "import sys, app.main, app.records.imports.positions, app.records.imports.csv_parser;"
         "from tests.auth_helpers import make_settings;"
