@@ -62,9 +62,9 @@ export function sealGeometry(): BufferGeometry {
   return g;
 }
 
-/** Where a seal's back is: a little proud of the tower's footprint, so no part of the tower lies in its plane. */
+/** Where a seal's back is: its paper a little proud of the tower's front, so no rail or band crosses it. */
 export function sealAt(k: WhyMark): Spot {
-  return { x: k.x, y: SEAL.height, z: k.front + 0.02 - SEAL.depth };
+  return { x: k.x, y: SEAL.height, z: k.front + 0.02 + SEAL.wax - SEAL.depth };
 }
 
 type Spot = Pick<WhyMark, "x" | "y" | "z">;

@@ -3,7 +3,7 @@ import type { Why } from "../api/whys";
 import { colours } from "../engine/look/gameTokens";
 import { clothGeometry, poleGeometry, sealAt, sealGeometry } from "./WhyMarks";
 import { towerLayout } from "./towerLayout";
-import { BAND, DOOR, PLINTH } from "./towerShape";
+import { BAND, DOOR, PLINTH, SCAFFOLD } from "./towerShape";
 import { SIZE_HEIGHTS, type SizeWord } from "./towerLooks";
 import { CLOTH, POLE, SEAL, markCounts, whyMarks } from "./whyMarks";
 import { FAILED, OFF, UNREAD, readyWith } from "./whysLogic";
@@ -59,10 +59,10 @@ describe("why marks", () => {
     expect(SEAL.height + b.min.y).toBeGreaterThan(PLINTH.height + DOOR.height);
     for (const m of whyMarks(placed, readyWith([]))) {
       expect(SEAL.height + b.max.y, m.id).toBeLessThan(m.y);
-      const front = sealAt(m).z + b.max.z;
-      expect(front).toBeGreaterThan(m.front); // the haze of a fog tower is as wide as its footprint
-      expect(front - m.z).toBeGreaterThan(BAND.side / 2);
-      expect(front - m.front).toBeLessThan(0.05); // it never sticks out past the tower's own box
+      const paper = sealAt(m).z + SEAL.depth - SEAL.wax;
+      const fog = m.id === "fog"; // its wall is unread: a scaffold stands round it
+      expect(paper - m.z, m.id).toBeGreaterThan(fog ? SCAFFOLD.half + SCAFFOLD.pole / 2 : BAND.side / 2);
+      expect(sealAt(m).z + b.max.z - m.front).toBeLessThan(0.1); // it never sticks far out over the path
     }
   });
   it("S108-AC2: it reads as cracked by its shape: two wax pieces with paper in the gap, under 2,000 triangles for 32", () => {

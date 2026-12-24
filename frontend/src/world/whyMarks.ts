@@ -3,7 +3,7 @@
 // Metres. A bare pole: none yet. A pole with a flag: one is pinned. Shape says it, never colour alone. Every pole rises
 // the same 0.9 m over its own tower's size height, so poles keep the towers' order and say nothing about size.
 import type { PlacedTower } from "./towerLayout";
-import { BAND, MERLON } from "./towerShape";
+import { BAND, MERLON, PLINTH, SCAFFOLD } from "./towerShape";
 import { dueSeal, type WhysLoad } from "./whysLogic";
 
 export const POLE = {
@@ -30,7 +30,8 @@ export interface WhyMark {
   readonly y: number;
   readonly z: number;
   readonly kind: "bare" | "flag";
-  /** A look back is due: a cracked seal hangs on the south face, whose z is `front`. */
+  /** A look back is due: a cracked seal hangs on the south face. `front` is the z of what stands out most there: the
+   * plinth, or the scaffold of an unread wall. */
   readonly seal: boolean;
   readonly front: number;
 }
@@ -40,7 +41,7 @@ export function whyMarks(placed: readonly PlacedTower[], whys: WhysLoad): readon
   if (whys.kind !== "ready") return NONE;
   return placed.map((t) => {
     const why = whys.whys.get(t.id);
-    return { id: t.id, x: t.x, y: t.height, z: t.z, kind: why ? "flag" : "bare", seal: why !== undefined && dueSeal(why) !== null, front: t.z + t.side / 2 };
+    return { id: t.id, x: t.x, y: t.height, z: t.z, kind: why ? "flag" : "bare", seal: why !== undefined && dueSeal(why) !== null, front: t.z + (t.wallKnown ? PLINTH.side / 2 : SCAFFOLD.half + SCAFFOLD.pole / 2) };
   });
 }
 const NONE: readonly WhyMark[] = Object.freeze([]);
