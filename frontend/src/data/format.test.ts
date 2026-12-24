@@ -37,8 +37,8 @@ describe("the one formatter", () => {
   it("S109-AC4: no other file prints numbers its own way (ET-11)", () => {
     const root = fileURLToPath(new URL("../", import.meta.url));
     const walk = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));
-    // heroPrepare writes shader code, never an owner's number.
-    const hits = walk(root).filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f) && !f.endsWith("heroPrepare.ts") && /toLocaleString|Intl\.NumberFormat|\.toFixed\(/.test(readFileSync(f, "utf8")));
+    // heroPrepare writes shader code and speedCheckLogic a machine's frame rates: neither is an owner's number.
+    const hits = walk(root).filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f) && !/(heroPrepare|speedCheckLogic)\.ts$/.test(f) && /toLocaleString|Intl\.NumberFormat|\.toFixed\(/.test(readFileSync(f, "utf8")));
     expect(hits).toEqual([]);
   });
 });
