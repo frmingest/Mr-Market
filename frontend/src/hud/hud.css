@@ -18,6 +18,8 @@
   .speed-check { top: calc(7.5rem + env(safe-area-inset-top, 0px)); left: calc(8.5rem + env(safe-area-inset-left, 0px)); right: auto; width: 15rem; max-height: calc(100% - 7.75rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); line-height: 1.15; text-align: left; }
   .speed-check dl, .speed-check p { margin: 0.125rem 0; }
 }
+/* On the smallest of them the slate's words wrap sooner, so a wide typeface never pushes it under the check. */
+@media (max-height: 500px) and (max-width: 44rem) { body:has(.speed-check) .cart-slate { max-width: 13.5rem; } }
 .practice-badge { position: fixed; top: calc(0.5rem + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 3; margin: 0; padding: 0.25rem 0.6rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; font-weight: 700; pointer-events: none; }
 /* S101: Mr Market's slate and the worth panel. Bottom right, clear of the stick; the cart stays in view above. */
 .cart-slate { position: fixed; right: calc(0.5rem + env(safe-area-inset-right, 0px)); bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)); z-index: 2; max-width: min(18rem, 60vw); margin: 0; padding: 0.5rem 0.75rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }

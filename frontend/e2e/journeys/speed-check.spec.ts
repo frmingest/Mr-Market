@@ -36,22 +36,6 @@ test("S312-AC7: the check walks, lists its numbers and copies them @phone", asyn
   await expect(list.locator("[data-line='changes'] dd"), "the level never moves in e2e").toHaveText("0");
   await expect(list.locator("[data-line='screen'] dd")).toHaveText("390 x 844");
   await expect(check.getByRole("status")).toHaveText("Done");
-  // Held sideways, the list and Copy are there to read and press without a scroll, clear of the other controls.
-  for (const size of [{ width: 844, height: 390 }, { width: 640, height: 360 }]) {
-    await page.setViewportSize(size);
-    await expect(list.locator("[data-line='average'] dd")).toBeInViewport({ ratio: 1 });
-    const copy = check.getByRole("button", { name: "Copy" });
-    await expect(copy).toBeInViewport({ ratio: 1 });
-    await copy.click({ trial: true });
-    const now = (await check.boundingBox())!;
-    expect(now.height, "room for more than the button").toBeGreaterThan(200);
-    for (const other of [page.getByTestId("dev-overlay"), page.getByTestId("touch-stick"), page.locator(".plain-view-button"), page.locator(".login-out"), page.locator(".cart-slate"), page.locator(".guide-on")]) {
-      const o = (await other.boundingBox())!;
-      const apart = o.y >= now.y + now.height || now.y >= o.y + o.height || o.x >= now.x + now.width || now.x >= o.x + o.width;
-      expect(apart, `clear of the other controls at ${size.width} x ${size.height}`).toBe(true);
-    }
-  }
-  await page.setViewportSize({ width: 390, height: 844 });
   await check.getByRole("button", { name: "Copy" }).tap();
   await expect(check.getByRole("button", { name: "Copied" })).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
@@ -72,6 +56,33 @@ test("S312-AC7: the check walks, lists its numbers and copies them @phone", asyn
   await expect(page.getByTestId("speed-line")).toContainText(copied);
   expect(sent, "nothing is sent").toEqual([]);
   expect(await saved(), "nothing is stored").toBe(savedBefore);
+});
+
+test("S312-AC7: held sideways, the list and Copy are clear of the other controls @phone", async ({ page, taps, isMobile }) => {
+  test.skip(!isMobile, "a phone's layout");
+  await taps.coldLoad("/?debug");
+  // The widest typeface a phone may bring, so the slate is as wide as it gets.
+  await page.evaluate(() => {
+    document.body.style.fontFamily = "'DejaVu Sans', Verdana, sans-serif";
+  });
+  const check = page.getByTestId("speed-check");
+  await check.getByRole("button", { name: "Speed check" }).tap();
+  const list = page.getByTestId("speed-list");
+  await expect(list).toBeVisible({ timeout: 45_000 });
+  for (const size of [{ width: 844, height: 390 }, { width: 640, height: 360 }]) {
+    await page.setViewportSize(size);
+    await expect(list.locator("[data-line='average'] dd")).toBeInViewport({ ratio: 1 });
+    const copy = check.getByRole("button", { name: "Copy" });
+    await expect(copy).toBeInViewport({ ratio: 1 });
+    await copy.click({ trial: true });
+    const now = (await check.boundingBox())!;
+    expect(now.height, "room for more than the button").toBeGreaterThan(200);
+    for (const other of [page.getByTestId("dev-overlay"), page.getByTestId("touch-stick"), page.locator(".plain-view-button"), page.locator(".login-out"), page.locator(".cart-slate"), page.locator(".guide-on")]) {
+      const o = (await other.boundingBox())!;
+      const apart = o.y >= now.y + now.height || now.y >= o.y + o.height || o.x >= now.x + now.width || now.x >= o.x + o.width;
+      expect(apart, `clear of ${other} at ${size.width} x ${size.height}`).toBe(true);
+    }
+  }
 });
 
 test("S312-AC7: a touch on the yard stops it with no numbers @phone", async ({ page, taps }) => {
@@ -129,11 +140,18 @@ test("S312-AC7: a held Enter starts it once", async ({ page, taps }) => {
 test("S312-AC7: the hero and the view go to the start", async ({ page, taps }) => {
   await taps.coldLoad("/?debug");
   const arrival = (await viewOf(page))!;
-  for (const key of ["e", "f", "-", "ArrowLeft"]) await page.keyboard.down(key);
-  await expect.poll(async () => Math.hypot((await figureAt(page))!.x - START.x, (await figureAt(page))!.z - START.z)).toBeGreaterThan(4);
-  for (const key of ["e", "f", "-", "ArrowLeft"]) await page.keyboard.up(key);
-  expect((await viewOf(page))!.pitch).not.toBeCloseTo(arrival.pitch, 2);
-  expect((await viewOf(page))!.distance).not.toBeCloseTo(arrival.distance, 1);
+  // Walk first, then turn: both at once walks a circle, too small on a slow machine.
+  await page.keyboard.down("ArrowLeft");
+  await expect.poll(async () => Math.abs((await figureAt(page))!.x - START.x)).toBeGreaterThan(2.5);
+  await page.keyboard.up("ArrowLeft");
+  for (const key of ["e", "f", "-"]) await page.keyboard.down(key);
+  await expect
+    .poll(async () => {
+      const v = (await viewOf(page))!;
+      return Math.abs(v.yaw - arrival.yaw) > 0.6 && Math.abs(v.pitch - arrival.pitch) > 0.1 && Math.abs(v.distance - arrival.distance) > 0.5;
+    }, { message: "turned, tilted and further off" })
+    .toBe(true);
+  for (const key of ["e", "f", "-"]) await page.keyboard.up(key);
   // Read in the page a few frames after the press, before the walk has gone far.
   const began = await page.evaluate(async () => {
     type Hook = { position(): { x: number; z: number }; view(): { yaw: number; pitch: number; distance: number } };
