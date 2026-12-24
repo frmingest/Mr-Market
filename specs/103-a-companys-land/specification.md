@@ -9,7 +9,7 @@
 
 ## In plain words
 
-Knock on a tower and go in. You stand on that company's own land: its keep, a stone showing how strong its walls are, and Mr Market waiting with his price.
+Go into a tower and stand on its company's land: its keep, a stone about its walls, and Mr Market with his price.
 
 ## User stories
 
@@ -105,6 +105,8 @@ A **land** is one tower's place, with four **spots**: the keep's door, wall ston
 - **And** the Plain and 3D views always show the same place
 - Test level: unit, e2e
 
+### S103-AC11 (US4): retired in rev 2, replaced by S103-AC15
+
 ### S103-AC15 (US4): keyboard, touch and screen reader
 
 - **Given** a land
@@ -135,7 +137,7 @@ A **land** is one tower's place, with four **spots**: the keep's door, wall ston
 | Unknown data | AC4 to AC6, AC14 |
 | Error or offline | AC9 |
 | First visit and return visit | AC7; a reload starts in the yard |
-| Phone, portrait | AC15, AC14 |
+| Phone, portrait | AC14, AC15 |
 | Reduced motion | AC1 |
 | Screen reader | AC10, AC15 |
 
@@ -149,7 +151,7 @@ A **land** is one tower's place, with four **spots**: the keep's door, wall ston
 
 | Check | Answer |
 |---|---|
-| **Nudge check.** | No. Every price can be seen; nothing calls him to it |
+| **Nudge check.** | No. Every price can be seen; nothing calls him |
 | **Data check.** | The world answer's facts; nothing stored or sent |
 | **Truth check.** | No number is made; an unknown is marked, with its reason |
 | **Name check.** | Plain words; no new art |
