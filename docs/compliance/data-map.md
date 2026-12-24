@@ -20,6 +20,7 @@ Owner of the data and of this file: Faiz. Not legal advice.
 | account name (a label chosen by the owner) | `accounts` | personal | UNKNOWN - owner: Faiz | optional | until deleted |
 | account number | none | identifier | no | **never stored** | n/a |
 | the owner's why: two lines in his own words, the day and time, and that day's wall (word, reason, source, date, rule version); no price, mood, size, worth or quantity (S104) | `whys` | private opinion | yes (the look back, S108); the need D-043 asks for, see D-068 | yes; owner-only, never logged or sent out, plain text at rest | until deleted; a copy and a full delete will cover it (S905, kind `mine`) |
+| followed company: which company, and when the follow began; no quantity, no reason (S109) | `followed` | personal (what he studies) | yes (the marketplace's stalls) | yes; owner-only, never logged | until he stops following, or deletes everything (S905, kind `mine`); the company and its stored prices stay after a stop |
 | other notes, analysis or journal text | none | private opinion | no for v1 | no | n/a |
 | uploaded documents and extracted text | none | financial documents | no | **not in v1** | n/a |
 | LLM prompts and responses | none | evidence copies | no | **not in v1** | n/a |
@@ -70,7 +71,7 @@ Planned in S905; each act arrives with its own task. All three follow one list, 
 
 | Kind | Tables | Save a copy | Delete everything | Bring a copy back |
 |---|---|---|---|---|
-| `mine` | companies, accounts, snapshots, positions, prices, statement lines, worth ranges, yearly reports read and their lines, whys | in it | deleted | only when all are empty |
+| `mine` | companies, accounts, snapshots, positions, prices, statement lines, worth ranges, yearly reports read and their lines, whys, followed companies | in it | deleted | only when all are empty |
 | `game` | exchange rates, job runs, nightly frames | in it | deleted | replaced by the copy's |
 | `sign_in` | owner sessions, failed logins | left out, and the copy says so | stay, so the owner is not locked out | untouched |
 

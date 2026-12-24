@@ -202,9 +202,9 @@ def test_s404_ac6_failure_keeps_old_snapshot(s: Session) -> None:
 
 
 def test_s404_ac16_unknown_instrument_type_world_is_unsurveyed(s: Session) -> None:
-    """T1 note: a NULL type reaches the world build and stays unknown, never 'stock'."""
+    """T1 note: a NULL type reaches the world build and stays unknown until a report is read (S407-AC4)."""
     store_holdings(s, [row("PIP")], None, "h1", T1)
     world = build_world(gather_inputs(s, date(2026, 12, 3)))
     wall = world.towers[0].wall
-    assert wall.value == "unsurveyed" and "type" in (wall.reason or "")
+    assert (wall.value, wall.reason) == ("unsurveyed", "no yearly report read yet")
     assert world.towers[0].size.value == "unknown"

@@ -107,6 +107,7 @@ def _statement(company: Company, facts: list[FinancialFact]) -> StatementIn | No
 
     cover = newest.get("interest_cover")
     no_interest = newest.get("no_interest_paid")
+    bank = newest.get("bank_or_insurer")
     return StatementIn(
         as_of=min(f.as_of for f in newest.values()),
         currency=currency,
@@ -119,6 +120,10 @@ def _statement(company: Company, facts: list[FinancialFact]) -> StatementIn | No
         no_interest_paid=no_interest is not None and no_interest.value == 1,
         equity=money("equity"),
         total_assets=money("total_assets"),
+        # 1 or 0; absent, NULL or any other value is unclear
+        bank_or_insurer=bank.value == 1
+        if bank and bank.value in (Decimal(0), Decimal(1))
+        else None,
     )
 
 

@@ -1008,7 +1008,7 @@
         },
         "wall": {
           "as_of": null,
-          "reason": "net debt not stored",
+          "reason": "no yearly report read yet",
           "source": null,
           "value": "unsurveyed"
         },
@@ -1046,7 +1046,7 @@
         },
         "wall": {
           "as_of": null,
-          "reason": "net debt not stored",
+          "reason": "no yearly report read yet",
           "source": null,
           "value": "unsurveyed"
         },
