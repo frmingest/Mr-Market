@@ -11,7 +11,15 @@ import uuid
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import Date, DateTime, ForeignKey, Numeric, String, UniqueConstraint
+from sqlalchemy import (
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    Numeric,
+    String,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
@@ -135,17 +143,31 @@ class FinancialFact(Base):
 
 
 class WorthRange(Base):
+    """One company on one run day: a range, or the reason for none (S503)."""
+
     __tablename__ = "worth_ranges"
     __table_args__ = (
         UniqueConstraint("company_id", "as_of", name="uq_worth_ranges_company_as_of"),
+        CheckConstraint(
+            "(low IS NOT NULL AND middle IS NOT NULL AND high IS NOT NULL"
+            " AND currency IS NOT NULL AND reason IS NULL)"
+            " OR (low IS NULL AND middle IS NULL AND high IS NULL"
+            " AND currency IS NULL AND reason IS NOT NULL)",
+            name="ck_worth_ranges_range_or_reason",
+        ),
     )
 
     id: Mapped[uuid.UUID] = _id()
     company_id: Mapped[uuid.UUID] = _company_fk()
     as_of: Mapped[date] = mapped_column(Date, nullable=False)
-    low: Mapped[Decimal] = mapped_column(_MONEY, nullable=False)
-    middle: Mapped[Decimal] = mapped_column(_MONEY, nullable=False)
-    high: Mapped[Decimal] = mapped_column(_MONEY, nullable=False)
-    currency: Mapped[str] = mapped_column(String(3), nullable=False)
+    low: Mapped[Decimal | None] = mapped_column(_MONEY)
+    middle: Mapped[Decimal | None] = mapped_column(_MONEY)
+    high: Mapped[Decimal | None] = mapped_column(_MONEY)
+    currency: Mapped[str | None] = mapped_column(String(3))
+    reason: Mapped[str | None] = mapped_column(String(200))
+    year_end: Mapped[date | None] = mapped_column(Date)  # the newest filed year
+    split_factor: Mapped[Decimal | None] = mapped_column(
+        _MONEY
+    )  # what later splits multiplied the share count by
     source: Mapped[str] = mapped_column(String(100), nullable=False)
     rule_version: Mapped[str] = mapped_column(String(30), nullable=False)
