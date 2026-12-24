@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canvasName, newAnnouncer } from "./accessLogic";
+import { canvasName, newAnnouncer, newPlaceAnnouncer } from "./accessLogic";
 
 describe("accessLogic", () => {
   it("S301-AC7: the canvas name holds the place and how to move", () => {
@@ -29,5 +29,14 @@ describe("accessLogic", () => {
     expect(a.say("  ")).toBeNull();
     expect(a.say(undefined)).toBeNull();
     expect(a.say("Practice yard")).toBe("Practice yard");
+  });
+  it("S103-AC11: each arrival is said once: the memory starts over when the place changes", () => {
+    const a = newPlaceAnnouncer();
+    expect(a.say("", "Practice yard")).toBe("Practice yard");
+    expect(a.say("", "Practice yard")).toBeNull();
+    expect(a.say("pip", "Pip's Lemonade")).toBe("Pip's Lemonade");
+    expect(a.say("pip", "Pip's Lemonade")).toBeNull();
+    expect(a.say("", "Practice yard")).toBe("Practice yard");
+    expect(a.say("pip", "Pip's Lemonade")).toBe("Pip's Lemonade");
   });
 });

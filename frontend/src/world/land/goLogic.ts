@@ -1,0 +1,97 @@
+// Going in and coming back, the rules (S103-AC1, AC2, AC12, AC14; plan decisions 1, 3, 5, 6, 13). Pure, no React, no
+// three. world/land/useLand.ts holds the move and its timers; this says where the hero stands, what the card offers,
+// what stands on the land and when the screen is still dark.
+import { startDistance, resetView, type View } from "../../engine/camera/view";
+import { placeMover, type MoverState } from "../../engine/move/mover";
+import { landColliders, landPlan, landSpots, type LandBox, type LandSpot } from "../../places/holding-land/plan";
+import { landWords } from "../../places/holding-land/words";
+import { towerLayout, type PlacedTower } from "../towerLayout";
+import type { TowerFacts } from "../towerLooks";
+import type { MoveState } from "./placeMove";
+
+export const LAND_PLACE_ID = "holding-land";
+
+/** Where the hero stood in the yard and how he looked, kept to put both back exactly (S103-AC2). */
+export interface LeftSpot {
+  readonly x: number;
+  readonly z: number;
+  readonly heading: number;
+  readonly view: Readonly<View>;
+}
+
+export function leftSpot(m: Readonly<MoverState>, v: Readonly<View>): LeftSpot {
+  return { x: m.x, z: m.z, heading: m.heading, view: { yaw: v.yaw, pitch: v.pitch, distance: v.distance } };
+}
+
+function stand(m: MoverState, x: number, z: number, heading: number): void {
+  placeMover(m, x, z);
+  m.heading = m.fromHeading = heading;
+}
+
+export function putBack(left: LeftSpot, m: MoverState, v: View): void {
+  stand(m, left.x, left.z, left.heading);
+  v.yaw = left.view.yaw;
+  v.pitch = left.view.pitch;
+  v.distance = left.view.distance;
+}
+
+/** On the land's spawn, facing the keep (north, -z; the mover's own start faces south), with the land's start view. */
+export function arrive(m: MoverState, v: View, aspect: number): void {
+  stand(m, landPlan.spawn.x, landPlan.spawn.z, Math.PI);
+  resetView(v, aspect, landPlan.startPitch);
+  v.distance = startDistance(aspect);
+}
+
+/** The company's tower as the yard draws it, standing where the land's keep stands, its side 1.5 times (S103-AC14). */
+export function keepTower(t: TowerFacts): PlacedTower {
+  const p = towerLayout([t]).placed[0]!;
+  const { x, z, scale } = landPlan.keep;
+  return { ...p, x, z, side: p.side * scale };
+}
+
+/** What the hero walks round inside the wall today: the keep and the gate's posts. The stone and cart come with what
+ * draws them, so nothing unseen blocks him. */
+export function landWalk(keepSide: number): readonly LandBox[] {
+  return landColliders(keepSide).filter((b) => b !== landPlan.stone && b !== landPlan.cart);
+}
+
+/** The spots with a plate of their own here: the gate (the keep's door is the yard's knock). */
+export function gateSpots(keepSide: number): readonly LandSpot[] {
+  return landSpots(keepSide).filter((s) => s.id === "gate");
+}
+
+export interface CardButton {
+  readonly label: string;
+  readonly onClick: () => void;
+}
+
+/** The card's extra buttons: "Go in" in the yard or "Go out" on a land (neither while lands are closed, S103-AC12),
+ * then the card's other one, such as Pip's four days, in both places. */
+export function cardButtons({
+  open,
+  onLand,
+  goIn,
+  goOut,
+  other,
+}: {
+  open: boolean;
+  onLand: boolean;
+  goIn: () => void;
+  goOut: () => void;
+  other: CardButton | null;
+}): readonly CardButton[] {
+  const door: CardButton | null = onLand ? { label: landWords.goOut, onClick: goOut } : open ? { label: landWords.goIn, onClick: goIn } : null;
+  return [door, other].filter((b) => b !== null);
+}
+
+/** Which scene has drawn, and for which move. */
+export interface Drawn {
+  readonly move: number;
+  readonly land: string | null;
+}
+
+/** A cut has no fade and no loading phase: the cover stays until the new scene has drawn, so no half scene shows. */
+export function isDark(state: Pick<MoveState, "phase" | "move" | "land">, drawn: Drawn): boolean {
+  if (state.phase === "loading") return true;
+  return state.phase === "idle" && (drawn.move !== state.move || drawn.land !== state.land);
+}
