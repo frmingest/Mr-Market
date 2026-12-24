@@ -57,7 +57,6 @@ body:has(.guide-on) .world-town-line { top: calc(6.5rem + env(safe-area-inset-to
 .knock-plate { position: fixed; width: max-content; left: 50%; bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: 0.5rem; max-width: min(22rem, calc(100vw - 1rem)); box-sizing: border-box; margin: 0; padding: 0.25rem 0.25rem 0.25rem 0.75rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
 .knock-plate[hidden] { display: none; }
 .knock-plate-name { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
-.knock-plate-name:only-child { padding: 0.5rem 0.5rem 0.5rem 0; }
 .knock-button { flex-shrink: 0; min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; }
 .knock-button:focus-visible, .tower-card h2:focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
 .tower-card { position: fixed; left: 50%; top: calc(6rem + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 4; width: min(26rem, calc(100vw - 1rem)); max-height: 50vh; overflow-y: auto; box-sizing: border-box; padding: 0.75rem 1rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
@@ -159,3 +158,13 @@ body:has(.guide-on) .four-days { top: calc(6.75rem + env(safe-area-inset-top, 0p
 .market-rows li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
 .market-rows .knock-button { flex: none; }
 .market-price, .market-held { display: block; }
+/* S110: the library's panel: the marketplace's box, wide enough for four years side by side; the table scrolls in its own frame. */
+.library-panel { width: min(40rem, calc(100vw - 2rem)); max-width: none; box-sizing: border-box; }
+.library-ways { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.library-figures { overflow-x: auto; }
+.library-figures table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.library-figures th, .library-figures td { padding: 0.35rem 0.5rem; border-top: 1px solid CanvasText; text-align: right; white-space: nowrap; }
+.library-figures tr > :first-child { padding-left: 0; text-align: left; white-space: normal; }
+.library-figures tbody th, .library-currency { font-weight: 400; }
+.library-source { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.library-source a { display: inline-flex; align-items: center; padding-inline: 0; color: LinkText; }

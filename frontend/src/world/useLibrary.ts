@@ -1,31 +1,38 @@
 // What the library has read, asked for after each ready real town (S110 plan decision 9). The practice town asks for
 // nothing and has no library. Looking never fetches a report: the answer is what the weekend job stored (S110-AC7).
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchLibrary } from "../api/library";
 import { shared } from "./hookBridge";
-import { type LibraryLoad, type LibraryShape, libraryShape } from "./libraryParts";
+import { type LibraryLoad, libraryShape } from "./libraryParts";
 import { hasMarket } from "./marketLogic";
 import type { WorldLoad } from "./worldLoad";
 
 const OFF: LibraryLoad = Object.freeze({ kind: "off" });
 
-export function useLibrary(load: WorldLoad): LibraryShape | null {
+/** The list as the panel shows it: a list not read is never an empty one. */
+export const shelfOf = (l: LibraryLoad) => (l.kind === "ready" ? l.companies : l.kind === "failed" ? "failed" : "loading");
+
+export function useLibrary(load: WorldLoad) {
   const [library, setLibrary] = useState<LibraryLoad>(OFF);
+  const asked = useRef(0); // only the newest ask is drawn
+  const reread = useCallback(() => {
+    const mine = ++asked.current;
+    void fetchLibrary().then((r) => {
+      if (mine === asked.current) setLibrary(r.kind === "ok" ? { kind: "ready", companies: r.companies } : { kind: "failed" });
+    });
+  }, []);
   useEffect(() => {
     if (!hasMarket(load)) {
       setLibrary(OFF);
       return;
     }
-    let live = true;
     setLibrary((was) => (was.kind === "off" ? { kind: "unread" } : was)); // after an upload the books stay until the new answer
-    void fetchLibrary().then((r) => {
-      if (live) setLibrary(r.kind === "ok" ? { kind: "ready", companies: r.companies } : { kind: "failed" });
-    });
-    return () => void (live = false);
-  }, [load]);
+    reread();
+    return () => void (asked.current += 1);
+  }, [load, reread]);
   const shape = useMemo(() => libraryShape(library), [library]);
   useEffect(() => {
     shared.library = shape?.counts ?? null;
   }, [shape]);
-  return shape;
+  return { shape, companies: shelfOf(library), reread };
 }

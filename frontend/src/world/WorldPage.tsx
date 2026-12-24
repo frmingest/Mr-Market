@@ -17,7 +17,6 @@ import { UploadHoldings } from "../hud/UploadHoldings";
 import { showUpload } from "../hud/uploadLogic";
 import { BookPanel } from "../hud/BookPanel";
 import { WhyForm } from "../hud/WhyForm";
-import { MarketPanel } from "../hud/MarketPanel";
 import { opensFourDays } from "../places/practice-yard/fourDays";
 import { landWords } from "../places/holding-land/words";
 import { yardWords } from "../places/practice-yard/words";
@@ -41,6 +40,7 @@ import { useSpeedCheck } from "./useSpeedCheck";
 import { useWhatChanged } from "./useWhatChanged";
 import { knockCard, towerById } from "./knockLogic";
 import { useBook } from "./useBook";
+import { BuildingPanel } from "./BuildingPanel";
 import { useBuildings, useNearby } from "./useBuildings";
 import { useWhys } from "./useWhys";
 import { useWorld } from "./useWorld";
@@ -107,7 +107,7 @@ export default function WorldPage() {
   // S105: one card for the cart's tower when its mood change counts since the last look; the server judges.
   const whatChanged = useWhatChanged(load, cart.tower?.id ?? null);
   const cardShown = useCallback((s: CardState) => void (shared.card = s), []);
-  const { shapes, panel, stands } = useBuildings(load); // S109, S110: the marketplace and the library, in the real town only
+  const { shapes, panels, stands } = useBuildings(load); // S109, S110: the marketplace and the library, in the real town only
   // Knock on a tower (S107, plan decisions 6 to 9): the tower whose card is open.
   const [knockedId, setKnockedId] = useState<string | null>(null);
   const towers = load.kind === "ready" ? load.world.towers : null;
@@ -119,9 +119,9 @@ export default function WorldPage() {
   const nameHint = tier === "phone" ? `${shellWords.walkHint} ${viewHint}` : `${shellWords.walkHint} ${viewHint} ${shellWords.runHintDesktop} ${shellWords.jumpHintDesktop}`;
   const placed = land.keepList ?? town.layout.placed;
   // What stands next to the hero (S107, plan decision 6; S109): a tower, the keep on a land, or the marketplace.
-  const { near, market } = useNearby(figureSpot, placed, stands, onLand);
+  const { near, inside } = useNearby(figureSpot, placed, stands, onLand);
   const nearId = near?.kind === "tower" ? near.id : null;
-  const modal = formFor !== null || bookOpen || covered || market.open; // over the yard and the Plain view alike: no other key acts
+  const modal = formFor !== null || bookOpen || covered || inside.open !== null; // over the yard and the Plain view alike: no other key acts
   const card = useMemo(() => {
     const t = towers ? towerById(towers, knockedId) : null;
     return t ? knockCard(t, onHisStep(onLand, cart.tower?.id ?? null, t.id)) : null;
@@ -258,8 +258,8 @@ export default function WorldPage() {
         nearName={near?.name ?? null}
         phone={tier === "phone"}
         nearBuilding={near !== null && near.kind !== "tower"}
-        onKnock={near?.kind === "market" ? market.lookIn : near?.kind === "library" ? null : knock}
-        market={market.open ? <MarketPanel {...panel} phone={tier === "phone"} onClose={market.close} /> : null}
+        onKnock={near !== null && near.kind !== "tower" ? inside.lookIn : knock}
+        panel={inside.open ? <BuildingPanel building={inside.open} panels={panels} phone={tier === "phone"} onClose={inside.close} /> : null}
         card={card}
         onCloseCard={closeCard}
         cardExtra={cardExtra}

@@ -8,6 +8,7 @@ import { yardBoxes } from "./colliders";
 import { knockables, LIBRARY, MARKET, nearestKnockable } from "./knockables";
 import { joinShapes, type LibraryLoad, libraryShape, placeBooks, SHELF_PLACES } from "./libraryParts";
 import { marketShape } from "./marketParts";
+import { looksIn } from "./useNear";
 import { towerLayout } from "./towerLayout";
 import { mistPieces, solidGeometry } from "./YardBuildings";
 
@@ -94,6 +95,10 @@ describe("the library's place", () => {
       expect(nearestKnockable({ x: x + dx * (w / 2 + 2.01), z: z + dz * (d / 2 + 2.01) }, all)).toBeNull();
     }
     expect(nearestKnockable(yardPlan.market, all)).toBe(MARKET);
+  });
+  it("S110-AC1: the panel is open only after a press, and walking away or up to the marketplace closes it", () => {
+    expect(looksIn("library", LIBRARY)).toBe("library");
+    for (const [asked, near] of [[null, LIBRARY], ["library", null], ["library", MARKET], ["market", LIBRARY]] as const) expect(looksIn(asked, near)).toBeNull();
   });
   it("S110-AC2: under 1,800 triangles at its fullest, and joined with the marketplace it stays one solid piece and one of mist", () => {
     for (const s of [full, libraryShape(many(32, "not_read"))!, libraryShape({ kind: "failed" })!]) expect(triangles(s)).toBeLessThan(1800);

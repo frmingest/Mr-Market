@@ -1,4 +1,35 @@
 // The library's words (S110, plan "Frontend and 3D"). Edited in place; git is the version. Standard 3d-world rule 38.
+// No word grades a figure or says what to do about one (S110-AC9). "{day}" and "{year}" are the report's own.
 export const libraryWords = {
   name: "Library",
+  walkOn: "Walk on",
+  open: "Open",
+  back: "All books",
+  loading: "Reading the shelves.",
+  opening: "Opening the book.",
+  none: "Upload your holdings first",
+  unread: "The library did not answer",
+  tooOld: "{year}, too old",
+  states: {
+    not_read: "Not read yet",
+    refused: "Could not be read",
+    not_oslo: "Reports come from Oslo only",
+    fund: "A fund: no report",
+    exchange_unknown: "Exchange not known",
+  },
+  newerRefused: "A newer report could not be read",
+  published: "Published {day}",
+  link: "Read it on Newsweb",
+  notFound: "not found",
+  lines: {
+    operating_profit: "Operating profit",
+    interest_paid: "Interest paid",
+    profit_to_ordinary: "Profit to the owners",
+    ordinary_equity: "Equity",
+    total_assets: "Everything it has",
+    cash: "Cash",
+    borrowings: "Borrowings",
+    capital_spending: "Spent on equipment",
+    shares: "Shares",
+  },
 } as const;

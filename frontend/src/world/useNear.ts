@@ -15,15 +15,15 @@ export function useNear(where: () => { x: number; z: number }, placed: readonly 
   return near;
 }
 
-/** The panel shows only while he stands there, whatever moved him. */
-export const looksIn = (asked: boolean, near: Knockable | null): boolean => asked && near?.kind === "market";
+export type Building = Exclude<Knockable["kind"], "tower">;
 
-/** Looking in at the marketplace (S109-AC1): open from a press until it is closed or he walks away. */
-export function useLookIn(near: Knockable | null): { open: boolean; lookIn: () => void; close: () => void } {
-  const [asked, setAsked] = useState(false);
-  const there = near?.kind === "market";
-  useEffect(() => {
-    if (!there) setAsked(false);
-  }, [there]);
-  return { open: looksIn(asked, near), lookIn: useCallback(() => setAsked(true), []), close: useCallback(() => setAsked(false), []) };
+/** The building whose panel shows: the one asked for, only while he stands there, whatever moved him. */
+export const looksIn = (asked: Building | null, near: Knockable | null): Building | null => (asked !== null && near?.kind === asked ? asked : null);
+
+/** Looking in at a building (S109-AC1, S110-AC1): open from a press until it is closed or he walks away. */
+export function useLookIn(near: Knockable | null): { open: Building | null; lookIn: () => void; close: () => void } {
+  const [asked, setAsked] = useState<Building | null>(null);
+  const kind = near === null || near.kind === "tower" ? null : near.kind;
+  useEffect(() => setAsked(null), [kind]);
+  return { open: looksIn(asked, near), lookIn: useCallback(() => setAsked(kind), [kind]), close: useCallback(() => setAsked(null), []) };
 }
