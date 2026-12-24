@@ -286,3 +286,4 @@ data/words/market.ts refused.followed: Already here
 data/words/market.ts refused.full: Twelve is the most
 data/words/market.ts refused.search_again: Search again
 data/words/market.ts refused.no_price: No price found. Nothing saved.
+data/words/library.ts name: Library

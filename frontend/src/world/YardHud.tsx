@@ -34,7 +34,8 @@ interface YardHudProps {
   /** It is a building, not a tower. */
   nearBuilding: boolean;
   phone: boolean;
-  onKnock: () => void;
+  /** Null where there is nothing to open yet. */
+  onKnock: (() => void) | null;
   card: TowerCardProps["card"];
   onCloseCard: () => void;
   cardExtra: TowerCardProps["extra"];

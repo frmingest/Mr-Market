@@ -42,6 +42,9 @@ export const colours = {
   // S109: the marketplace's striped cloth. No wall word and no mood wears it.
   marketCloth: "#2f7d7a",
   marketCream: "#f3e7cf",
+  // S110: the library's roof, and the one cloth every book wears. No wall word and no mood wears them.
+  libraryRoof: "#7462a3",
+  bookCloth: "#a5478a",
 } as const;
 
 export type ColourToken = keyof typeof colours;

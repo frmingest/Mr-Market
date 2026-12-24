@@ -170,7 +170,16 @@ const marketOf = (n: number) => ({
 });
 const stalls = (page: Page) => page.evaluate(() => (window as unknown as { __mm: { market: () => unknown } }).__mm.market());
 
-/** S109-AC7: 32 towers with nothing known and twelve stalls in mist: the most triangles the yard ever draws. */
+/** S110: `n` made-up companies held; `mixed`: books, misty books and gaps by turns; else every one a misty book, the most triangles. */
+const libraryOf = (n: number, mixed: boolean) => ({
+  companies: Array.from({ length: n }, (_, i) => {
+    const read = !mixed || i % 3 !== 2;
+    return { id: `c${i}`, name: `Made Up ${i}`, state: read ? "read" : "not_read", year: read ? 2025 : null, too_old: read && (!mixed || i % 3 === 1), newer_refused: false };
+  }),
+});
+const shelves = (page: Page) => page.evaluate(() => (window as unknown as { __mm: { library: () => unknown } }).__mm.library());
+
+/** S109-AC7, S110-AC2: 32 towers with nothing known and twelve stalls in mist, 32 misty books: the most triangles the yard ever draws. */
 async function mistyYard(page: Page) {
   const sample = sampleAnswer();
   const nothing = { value: null, reason: "made up" };
@@ -178,12 +187,14 @@ async function mistyYard(page: Page) {
   await page.route("**/api/world", (r) => r.fulfill({ json: { ...sample, mode: "real", towers } }));
   const market = marketOf(12);
   await page.route("**/api/market", (r) => r.fulfill({ json: { ...market, followed: market.followed.map((f) => ({ ...f, price: market.followed[1]!.price })) } }));
+  await page.route("**/api/library", (r) => r.fulfill({ json: libraryOf(32, false) }));
 }
 
-/** S109-AC7: 32 mixed towers served as the real town, each with a flag, and twelve stalls: the most the yard ever draws. */
+/** S109-AC7, S110-AC2: 32 mixed towers served as the real town, each with a flag, twelve stalls and a full library: the most the yard ever draws. */
 async function fullYard(page: Page) {
   await flagEveryTower(page, 32, true);
   await page.route("**/api/market", (r) => r.fulfill({ json: marketOf(12) }));
+  await page.route("**/api/library", (r) => r.fulfill({ json: libraryOf(32, true) }));
 }
 
 async function countTown(page: Page, info: import("@playwright/test").TestInfo, tier: Tier, towers = 30) {
@@ -270,15 +281,16 @@ test("S104-AC6: the poles and the flags are two draws; the practice town, and wh
   expect(await marks(page)).toBeNull();
 });
 
-test("S109-AC12: no marketplace in practice: none stands and nothing is asked", async ({ page }) => {
+test("S109-AC12, S110-AC8: no marketplace and no library in practice: none stands and nothing is asked", async ({ page }) => {
   const urls: string[] = [];
   page.on("request", (r) => urls.push(new URL(r.url()).pathname));
   await page.goto("/");
   await worldReady(page);
   await expect.poll(() => towerCount(page)).toBe(30);
   expect(await stalls(page)).toBeNull();
+  expect(await shelves(page)).toBeNull();
   expect(urls).toContain("/api/world");
-  expect(urls.filter((u) => u.startsWith("/api/market"))).toEqual([]);
+  expect(urls.filter((u) => u.startsWith("/api/market") || u.startsWith("/api/library"))).toEqual([]);
 });
 
 test.describe("desktop at 720 x 450", () => {
@@ -295,15 +307,17 @@ test.describe("desktop at 720 x 450", () => {
     await mixTheFacts(page);
     await countTown(page, info, "desktop");
   });
-  test("S109-AC7: under the caps with 32 mixed towers, flags and twelve stalls, desktop", async ({ page }, info) => {
+  test("S109-AC7, S110-AC2: full yard under the caps with 32 mixed towers, flags, twelve stalls and 32 places, desktop", async ({ page }, info) => {
     await fullYard(page);
     await countTown(page, info, "desktop", 32);
     expect(await stalls(page)).toEqual({ stalls: 12, boards: 6 });
+    expect(await shelves(page)).toEqual({ places: 32, books: 22 });
   });
-  test("S109-AC7: under the caps with 32 towers and twelve stalls all in mist, desktop", async ({ page }, info) => {
+  test("S109-AC7, S110-AC2: full yard under the caps with 32 towers, twelve stalls and 32 books all in mist, desktop", async ({ page }, info) => {
     await mistyYard(page);
     await countTown(page, info, "desktop", 32);
     expect(await stalls(page)).toEqual({ stalls: 12, boards: 0 });
+    expect(await shelves(page)).toEqual({ places: 32, books: 32 });
   });
   test("S313-AC7: under the caps with nothing known, desktop", async ({ page }, info) => {
     await knowNothing(page);
@@ -320,15 +334,17 @@ test.describe("phone at 390 px", () => {
     await mixTheFacts(page);
     await countTown(page, info, "phone");
   });
-  test("S109-AC7: under the caps with 32 mixed towers, flags and twelve stalls, phone", async ({ page }, info) => {
+  test("S109-AC7, S110-AC2: full yard under the caps with 32 mixed towers, flags, twelve stalls and 32 places, phone", async ({ page }, info) => {
     await fullYard(page);
     await countTown(page, info, "phone", 32);
     expect(await stalls(page)).toEqual({ stalls: 12, boards: 6 });
+    expect(await shelves(page)).toEqual({ places: 32, books: 22 });
   });
-  test("S109-AC7: under the caps with 32 towers and twelve stalls all in mist, phone", async ({ page }, info) => {
+  test("S109-AC7, S110-AC2: full yard under the caps with 32 towers, twelve stalls and 32 books all in mist, phone", async ({ page }, info) => {
     await mistyYard(page);
     await countTown(page, info, "phone", 32);
     expect(await stalls(page)).toEqual({ stalls: 12, boards: 0 });
+    expect(await shelves(page)).toEqual({ places: 32, books: 32 });
   });
   test("S313-AC7: under the caps with nothing known, phone", async ({ page }, info) => {
     await knowNothing(page);

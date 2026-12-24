@@ -3,15 +3,15 @@ import { useCallback, useEffect, useState } from "react";
 import { knockables, nearestKnockable, type Knockable } from "./knockables";
 import type { PlacedTower } from "./towerLayout";
 
-export function useNear(where: () => { x: number; z: number }, placed: readonly PlacedTower[], market: boolean): Knockable | null {
+export function useNear(where: () => { x: number; z: number }, placed: readonly PlacedTower[], market: boolean, library: boolean): Knockable | null {
   const [near, setNear] = useState<Knockable | null>(null);
   useEffect(() => {
-    const all = knockables(placed, market);
+    const all = knockables(placed, market, library);
     const look = () => setNear(nearestKnockable(where(), all));
     look();
     const id = window.setInterval(look, 100);
     return () => window.clearInterval(id);
-  }, [where, placed, market]);
+  }, [where, placed, market, library]);
   return near;
 }
 
