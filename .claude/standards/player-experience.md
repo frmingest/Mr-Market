@@ -44,6 +44,7 @@ It replaces Aladdin's `game-visual-identity.md`, `game-ui-standards.md` and the 
 10. **The main task takes 2 taps or fewer from arriving at the place.** Holds are counted apart.
     Check: a committed tap script asserts the numbers, on desktop and on 390 x 844 touch. The PR says "N taps, was M".
 11. **Selecting acts.** No Save, Next or Confirm after a choice. No step that only unlocks the next step. No empty form where a default exists. No button that only scrolls.
+    One exception: deleting everything asks him to type DELETE (D-070, S905-AC14).
     Check: the tap script; the reviewer's walk-through names any such step.
 12. **No control twice on one screen, and one name means one target.** Two "Plain view" controls that go to different places is a finding.
     Check: e2e collects the visible control names per place and fails on a duplicate.
