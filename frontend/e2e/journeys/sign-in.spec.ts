@@ -238,8 +238,10 @@ test("S901-AC6: a session ended on the server shows the login screen mid-use, an
 
 test("S901-AC6: the Sign out button ends the server session, not only the cookie @phone", async ({ page, context, baseURL, playwright }) => {
   await signInByCode(context);
+  const answered = page.waitForResponse("**/api/world");
   await page.goto("/");
   await expectWorld(page);
+  await answered; // else the page's own request can land after the sign-out and log a 401
   const copy = await otherClient(context, baseURL ?? "", (o) => playwright.request.newContext(o));
 
   await page.getByRole("button", { name: loginWords.signOut }).click();
