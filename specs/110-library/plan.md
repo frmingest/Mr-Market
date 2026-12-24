@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Spec | `specs/110-library/specification.md`, rev 1 |
+| Spec | `specs/110-library/specification.md`, rev 2 |
 | Spec issue | #450 |
 
 ## In plain words
@@ -19,7 +19,7 @@ shelf is empty. Undo: revert the pull requests.
 |---|---|---|---|---|
 | 1 | Two routes of their own, not fields in the world answer | Extend `WorldStateV1` | The world answer feeds the frozen nightly frame and has a size cap | 3, 8 |
 | 2 | Each year's report comes from S407 plan decision 3, as `filing_for_each_year` from S407-T4 (PR #444); its lines are read from `filing_lines` | A rule of our own | One rule for which report speaks for a year (AC4) | 1, 2 |
-| 3 | Pure `records/library.py` turns stored rows into a state per company: `read`, `not_read`, `refused`, `not_oslo`, `fund`, `exchange_unknown`. First match wins: any read filing; instrument is a fund; the exchange's market unknown; market is US; any refused filing; else not read. `too_old`: past `filings_v1`'s 18 months, today passed in. A newer refused filing beside a read one sets `newer_refused` | In the route | Unit tests cover each state | 2, 8 |
+| 3 | Pure `records/library.py` turns stored rows into a state per company: `read`, `not_read`, `refused`, `not_oslo`, `fund`, `exchange_unknown`. First match wins: any year with one of the nine figures, whose reports count as read; instrument is a fund; the exchange's market unknown; market is US; any other filing: refused; else not read. `too_old`: past `filings_v1`'s 18 months, today passed in. A newer filing that is not read, beside a read one, sets `newer_refused` | In the route | Unit tests cover each state | 2, 8 |
 | 4 | A figure with no stored line is sent as null with reason `not_found`. Lines sent, in order: operating profit, interest paid, profit to ordinary holders, equity to ordinary holders, total assets, cash, borrowings, capital spending, shares, by `statement_lines_v1`'s names | Send every line | Nine fit one phone screen | 2 |
 | 5 | The browser formats through the one pure module, `frontend/src/data/format.ts`, begun by S109-T5: BigInt on the decimal string, half away from zero; 100 million and more: whole millions; 10 to 100 million: whole for money, one decimal for shares; 1 to 10 million: one decimal; 10 000 to 1 million: two decimals; under 10 000: the whole number, no "million"; zero is "0"; thousands parted by a no-break space | Format on the server | ET-11: one formatter | 1, 8 |
 | 6 | The route sends the link only when it is `https`, its host is exactly `newsweb.oslobors.no` and it holds no user part; else null. The page opens it with `rel="noopener noreferrer"` | Trust the stored address | It is outside text (rule 5) | 5, 9 |
