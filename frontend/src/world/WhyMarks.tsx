@@ -19,23 +19,23 @@ export function clothGeometry(): BufferGeometry {
 
 /**
  * The tag and the wax's two pieces, centred on x and y, their backs at z = 0. Both colours are in the vertices, so all
- * seals are one draw. The backs are inside the wall and not drawn.
+ * seals are one draw. The backs face the tower, a few centimetres away, and are not drawn.
  */
 export function sealGeometry(): BufferGeometry {
   const half = (side: 1 | -1) => {
     const s = new Shape();
     const x = (side * SEAL.gap) / 2;
     const y = -side * SEAL.slip;
-    const r = SEAL.radius - SEAL.gap / 2;
+    const r = SEAL.radius;
     for (let i = 0; i <= SEAL.arc; i++) {
       const a = Math.PI * (i / SEAL.arc - 0.5);
-      const at = [x + side * r * Math.cos(a), y + SEAL.radius * Math.sin(a)] as const;
+      const at = [x + side * r * Math.cos(a), y + r * Math.sin(a)] as const;
       if (i === 0) s.moveTo(...at);
       else s.lineTo(...at);
     }
     // The broken edge: the same zigzag on both pieces, so they read as one disc that cracked.
-    s.lineTo(x + 0.05, y + SEAL.radius / 3);
-    s.lineTo(x - 0.05, y - SEAL.radius / 3);
+    s.lineTo(x + 0.05, y + r / 3);
+    s.lineTo(x - 0.05, y - r / 3);
     s.closePath();
     return s;
   };

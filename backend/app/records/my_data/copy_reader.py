@@ -12,11 +12,13 @@ import json
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any, Literal, NoReturn
+from typing import Any, Literal, NoReturn, get_args
 
 from sqlalchemy import DateTime, Table, UniqueConstraint
 
+from app.engine.tables.look_back_v1 import Seal
 from app.facts.market.close_batch import clean_price, clean_rate
+from app.records.look_backs import CHOICES
 from app.records.my_data.copy_values import ValueRefused, from_json
 from app.records.my_data.copy_writer import COPY_FORMAT
 from app.records.my_data.kinds import tables_of
@@ -146,6 +148,7 @@ _ROW_RULES: dict[str, Callable[[Row], bool]] = {
     "world_frames": _frame_ok,
     "job_runs": lambda r: isinstance(r["counts"], dict),
     "worth_ranges": _worth_ok,
+    "look_backs": lambda r: r["seal"] in get_args(Seal) and r["choice"] in CHOICES,
     "positions": lambda r: r["quantity"] >= 0,
     "filings": lambda r: r["url"].startswith("https://"),  # shown as a link
     "price_points": lambda r: clean_price(r["value"]) == r["value"],

@@ -75,6 +75,10 @@ describe("why marks", () => {
     const left = top(SEAL.radius + SEAL.slip).filter((x) => x < 0);
     expect(right.length * left.length).toBeGreaterThan(0);
     expect(Math.min(...right) - Math.max(...left)).toBeCloseTo(SEAL.gap, 6);
+    // Round once the gap and the slip are taken away.
+    const reach = (k: 0 | 1) => Math.max(...wax.map((p) => p[k])) - Math.min(...wax.map((p) => p[k]));
+    expect(reach(0) - SEAL.gap).toBeCloseTo(2 * SEAL.radius, 6);
+    expect(reach(1) - 2 * SEAL.slip).toBeCloseTo(2 * SEAL.radius, 6);
     expect(SEAL.paper.width / 2).toBeGreaterThan(SEAL.radius); // the paper is behind the whole gap and shows on both sides
     expect((at.count / 3) * 32).toBeLessThan(2000);
     expect(new Set(Array.from({ length: at.count }, (_, i) => g.getAttribute("color").getX(i).toFixed(4))).size).toBe(2);

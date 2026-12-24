@@ -6,6 +6,8 @@ import type { CardWhy } from "./whyFormLogic";
 export function WhyLines({ why }: { why: CardWhy }) {
   return (
     <>
+      {/* First: with two long lines it would lie under the card's buttons. */}
+      {why.lookBack !== undefined ? <p>{why.lookBack.line}</p> : null}
       <p>{why.line}</p>
       {why.lines !== null ? (
         <>
@@ -17,7 +19,6 @@ export function WhyLines({ why }: { why: CardWhy }) {
           </p>
         </>
       ) : null}
-      {why.lookBack !== undefined ? <p>{why.lookBack.line}</p> : null}
     </>
   );
 }

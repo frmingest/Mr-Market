@@ -34,6 +34,11 @@ export function LookBack({ view, save, onPick, onNewWhy, onClose }: { view: Look
     // On a small phone the line and the buttons after it are below the fold.
     if (shown && box.current) box.current.scrollTop = box.current.scrollHeight;
   }, [shown]);
+  const refused = save.state === "refused";
+  useEffect(() => {
+    // The answers leave, and the pressed one had the focus. The line stays in sight.
+    if (refused) heading.current?.focus({ preventScroll: true });
+  }, [refused]);
   const busy = save.state === "sending";
   const pick = (c: Choice) => {
     if (busy) return;
@@ -50,7 +55,7 @@ export function LookBack({ view, save, onPick, onNewWhy, onClose }: { view: Look
         <Wall when={W.then} wall={view.then} />
         <Wall when={W.now} wall={view.now} />
       </div>
-      {save.state !== "refused" ? (
+      {!refused ? (
         <div className="four-days-answers" role="group" aria-label={W.open}>
           {CHOICES.map((c) => (
             // Not `disabled` while sending: a disabled button drops focus out of the panel.

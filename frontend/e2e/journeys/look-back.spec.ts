@@ -163,6 +163,7 @@ test("S108-AC9: a look back answered on another device says it is closed, and it
   await page.evaluate(() => void ((window as unknown as { __answer: string }).__answer = "closed"));
   await answer(page, "stands").click();
   await expect(said(page)).toHaveText(W.closed);
+  await expect(page.locator("#look-back-title")).toBeFocused(); // the pressed answer left
   await expect(answer(page, "stands")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(panel(page)).toHaveCount(0);
