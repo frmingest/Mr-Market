@@ -42,11 +42,11 @@ interface YardHudProps {
   onCloseFourDays: () => void;
   /** The why form is open over the card. */
   formOpen: boolean;
-  /** A panel from the Menu covers the yard (S905). */
-  menuPanelOpen: boolean;
+  /** The why form, the Book or "Your data" is open over the yard: K rests and the phone's stick steps aside. */
+  modal: boolean;
 }
 
-export function YardHud({ onLand, busy, gate, takeFocus, onFocused, placed, where, slate, whatChanged, onCardState, nearName, phone, onKnock, card, onCloseCard, cardExtra, cardWhy, onWhy, fourDays, onCloseFourDays, formOpen, menuPanelOpen }: YardHudProps) {
+export function YardHud({ onLand, busy, gate, takeFocus, onFocused, placed, where, slate, whatChanged, onCardState, nearName, phone, onKnock, card, onCloseCard, cardExtra, cardWhy, onWhy, fourDays, onCloseFourDays, formOpen, modal }: YardHudProps) {
   // The day's card is put away on a land, so it is not "open" there.
   useEffect(() => {
     if (onLand) onCardState("none");
@@ -60,11 +60,11 @@ export function YardHud({ onLand, busy, gate, takeFocus, onFocused, placed, wher
           <WhatChangedCard words={whatChanged.words} onPick={whatChanged.pick} onClose={whatChanged.close} onState={onCardState} />
         </>
       )}
-      <KnockPlate name={busy ? null : nearName} phone={phone} cardOpen={card !== null} onKnock={onKnock} takeFocus={takeFocus} onFocused={onFocused} />
+      <KnockPlate name={busy ? null : nearName} phone={phone} cardOpen={card !== null} onKnock={onKnock} keysOff={modal} takeFocus={takeFocus} onFocused={onFocused} />
       {busy ? null : gate}
       <TowerCard card={card} onClose={onCloseCard} extra={cardExtra} why={cardWhy} onWhy={onWhy} covered={fourDays || formOpen} />
       {fourDays ? <FourDaysPanel onClose={onCloseFourDays} /> : null}
-      {phone && card === null && !busy && !fourDays && !formOpen && !menuPanelOpen ? <TouchStick wish={shared.stick} /> : null}
+      {phone && card === null && !busy && !fourDays && !modal ? <TouchStick wish={shared.stick} /> : null}
     </>
   );
 }
