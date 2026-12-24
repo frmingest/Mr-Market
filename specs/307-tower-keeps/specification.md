@@ -10,7 +10,7 @@
 ## In plain words
 
 Each known tower becomes a small stone keep: a plinth, a shaft, battlements and a door. Height still says size
-and colour still says the wall. The battlements say the wall a second way, by shape. Fog stays plain haze. The yard
+and colour still says the wall. The battlements say the wall a second way, by shape. An unknown shows on its own part of a keep (S313). The yard
 wall gets stones along its top, and the ground gets grass patches and a path.
 
 ## User stories
@@ -24,7 +24,6 @@ wall gets stones along its top, and the ground gets grass patches and a path.
 |---|---|
 | Keep | How a known tower is drawn: plinth, shaft, crown band, battlements and door |
 | Battlements | The blocks on top of the crown band |
-| Haze | S302's see-through box for a fog tower |
 
 ## Acceptance criteria
 
@@ -46,21 +45,9 @@ wall gets stones along its top, and the ground gets grass patches and a path.
   top; the same word always gives the same battlements
 - Test level: unit
 
-### S307-AC3 (US1, US2): fog is never a keep
+### S307-AC3 (US1): retired in rev 2, replaced by S313-AC1 to S313-AC3
 
-- **Given** a tower with an unknown size or wall word
-- **When** the yard draws it
-- **Then** it stays S302's see-through haze, 1.8 m wide and 3 m tall, with no plinth, door, band or battlements
-- Test level: unit
-
-### S307-AC4 (US1): keeps cost draws per part, not per tower
-
-- **Given** any town of up to 32 towers
-- **When** the towers are drawn
-- **Then** they take at most seven draws (shafts, bases, one crown per battlement kind in use, flat included,
-  and haze); a tower whose wall word changes takes its new crown and colour on the next answer; with the 30-tower
-  sample town the yard stays under S303-AC8's caps (70 draws desktop, 45 phone, 100,000 triangles), counted headless
-- Test level: unit, e2e
+### S307-AC4 (US1): retired in rev 2, replaced by S313-AC5 and S313-AC7
 
 ### S307-AC5 (US1): the ground has patches and a path
 
@@ -91,11 +78,11 @@ wall gets stones along its top, and the ground gets grass patches and a path.
 
 | State | Covered by |
 |---|---|
-| Empty (no towers) | AC4: no tower draws; ground and wall as AC5, AC6 |
-| Unknown data | AC3: fog stays haze, never a keep |
+| Empty (no towers) | No tower draws; ground and wall as AC5, AC6 |
+| Unknown data | S313-AC1 to AC4 |
 | Error or offline | Not applicable: no file is loaded; a failed world answer draws no towers, as now |
 | First visit and return visit | AC5: the same ground every load |
-| Phone, portrait | AC4 (phone caps); shadows stay desktop-only, as S303 |
+| Phone, portrait | S313-AC7 (phone caps); shadows stay desktop-only, as S303 |
 | Reduced motion | Not applicable: nothing moves |
 | Screen reader | Not applicable: no words change; the Plain view is unchanged (AC1) |
 
@@ -108,7 +95,7 @@ wall gets stones along its top, and the ground gets grass patches and a path.
 
 ## Dependencies
 
-- **S302**: size heights, wall looks, fog haze and footprints. **S303**: draw caps (AC8). **S301**: yard plan and walls.
+- **S302**: size heights, wall looks, fog and footprints. **S303**: draw caps (AC8). **S301**: yard plan and walls.
 
 ## Checks every spec answers
 
@@ -116,7 +103,7 @@ wall gets stones along its top, and the ground gets grass patches and a path.
 |---|---|
 | **Nudge check.** | No: no reward, timer or price; a keep earns nothing and changes only when the stored wall word does |
 | **Data check.** | Shows the size and wall words S302 already shows. Stores and sends nothing; no new library |
-| **Truth check.** | No number shown. Unknown stays haze, never a keep |
+| **Truth check.** | No number shown. An unknown shows its scaffold or cloud (S313), never a guess |
 | **Name check.** | No new name. Shapes are plain boxes made in code, no outside art |
 
 **Game page fields:**
@@ -148,3 +135,4 @@ wall gets stones along its top, and the ground gets grass patches and a path.
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-15 | First version | AC1 to AC7 added | the spec PR |
+| 2 | 2026-12-23 | A tower with an unknown is a keep too; at most nine draws (S313) | AC3, AC4 retired | S313-T1's |

@@ -2,9 +2,9 @@
 // handed: world/knockLogic.ts writes them from the world answer. Focus lands on the company's name; Esc closes.
 import { useEffect, useRef } from "react";
 import { knockWords } from "../data/words/knock";
-import { whyWords } from "../data/words/why";
 import type { KnockCard } from "./knockPlateLogic";
 import type { CardWhy } from "./whyFormLogic";
+import { WhyLines } from "./WhyLines";
 import "./hud.css";
 
 /** A second button on the card, e.g. "Watch his four days" on Pip's card in practice (S102 plan decision 5). */
@@ -70,17 +70,7 @@ export function TowerCard({
       {card.cart !== null ? <p data-testid="tower-card-cart">{card.cart}</p> : null}
       {why !== null ? (
         <div className="tower-card-why" data-testid="tower-card-why">
-          <p>{why.line}</p>
-          {why.lines !== null ? (
-            <>
-              <p>
-                <strong>{whyWords.why}:</strong> {why.lines.why}
-              </p>
-              <p>
-                <strong>{whyWords.wrongIf}:</strong> {why.lines.wrongIf}
-              </p>
-            </>
-          ) : null}
+          <WhyLines why={why} />
         </div>
       ) : null}
       {why !== null && why.button !== null ? (

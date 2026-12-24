@@ -14,7 +14,7 @@ for the two allowed hosts. Each task writes its failing tests first, named `S301
   - `allowed-hosts.txt`: `docs.pmnd.rs` and `github.com`, each reason quoting the library's exact error text.
   - New `scripts/check_bundle_size.py` sums all `dist/assets/*.js`; pytest first; retire the 80 kB step; measured number in the PR.
   - Bundle grep fails on `mmFail` as well as `__mm`.
-- [x] S301-T2 Pick the tier and step quality down and up (S301-AC3) · after: none · 3 h · #46
+- [x] S301-T2 Pick the tier and step quality down and up (S301-AC3, now S312-AC3 and S312-AC4) · after: none · 3 h · #46
   - `engine/tier/tier.ts`, `quality.ts`: `chooseTier`, `tierSettings`, `qualityStep(state, frameMs, nowMs)`; off in e2e. `engine/look/gameTokens.ts` with its hex grep test.
 - [x] S301-T3 The mover, input and camera follow (S301-AC10, S301-AC2 unit) · after: none · 4 h · #47
   - `engine/move/mover.ts`: 0.35 m circle against XZ boxes, 1/60 s steps, at most 3 a frame, rest dropped; heading smoothing here.
@@ -32,7 +32,7 @@ for the two allowed hosts. Each task writes its failing tests first, named `S301
   - `app/route.ts` `routeFor` (`/` world, `/plain`, others `/`); lazy world in `App.tsx`; no login routing.
   - `world/WorldPage.tsx` (300 lines at most), `YardScene`, `Figure` with back-face outline, `CameraRig`, `PerfProbe`.
   - A pure adapter (in `world/`, with a unit test) turns the yard plan's `{x, z, w, d}` boxes into the mover's `{minX, maxX, minZ, maxZ}` and adds four perimeter wall boxes from `size` and `wall.thickness`; a test walks the figure into each wall and it stays inside.
-- [x] S301-T7 Thumb stick and the phone tier on a phone (S301-AC2 phone, S301-AC3 e2e) · after: T6 · 3 h · #51
+- [x] S301-T7 Thumb stick and the phone tier on a phone (S301-AC2 phone, S301-AC3 e2e, now S312-AC3) · after: T6 · 3 h · #51
   - First test: `S301-AC2: the stick moves the hook's position @phone`.
   - `hud/TouchStick.tsx`, 44 px; `data-tier` on the canvas; blob shadow; e2e at 390 x 844.
 - [x] S301-T8 Plain page, Plain view and access (S301-AC7, S301-AC11) · after: T6 · 4 h · #52
@@ -53,7 +53,6 @@ for the two allowed hosts. Each task writes its failing tests first, named `S301
 |---|---|---|
 | S301-AC1 | T6 | e2e |
 | S301-AC2 | T3, T6, T7 | unit, e2e (position from the hook) |
-| S301-AC3 | T2, T7 | unit, e2e (phone) |
 | S301-AC4 | T4 | unit |
 | S301-AC5 | T9 | headless 3D, unit |
 | S301-AC6 | T1 | CI size gate, pytest |

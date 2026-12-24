@@ -39,3 +39,14 @@ BANK_RETURN_STEP = Decimal("0.02")
 BELIEF_LIMIT_TIMES = Decimal(3)
 
 SIGNIFICANT_DIGITS = 3
+
+# A share count worked out from earnings per share: rounding of that figure may move it by this much at most.
+SHARE_COUNT_SLACK = Decimal("0.01")
+
+# A savings bank's certificate holders own a part of it. Under the first: no range. Above the second: the
+# whole bank, as the gap is more likely new or bought-back shares.
+HOLDERS_PART_MIN = Decimal("0.05")
+HOLDERS_PART_MAX = Decimal("0.85")
+
+# A year that ends in the first days of January belongs to the year before (52-week years).
+FISCAL_YEAR_SLACK_DAYS = 15

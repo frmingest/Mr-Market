@@ -74,6 +74,8 @@ def _value(table: Table, column: Column[Any], n: int) -> Any:
         return "frame_v1"
     if column.name in {"currency", "base", "quote"}:
         return "NOK"
+    if column.name == "url":
+        return f"https://example.test/{n}/{MARK}"
     length = column.type.length or 1000  # type: ignore[attr-defined]
     return f"{n}{MARK}"[:length]
 
@@ -83,6 +85,10 @@ def rows_for(table: Table) -> list[dict[str, Any]]:
     full = {c.name: _value(table, c, 1) for c in table.columns}
     bare = {c.name: None if c.nullable else _value(table, c, 2) for c in table.columns}
     return [full, bare]
+
+
+def all_rows() -> dict[str, list[dict[str, Any]]]:
+    return {t.name: rows_for(t) for t in tables_of("mine", "game")}
 
 
 def fill(factory: Callable[[], Session]) -> int:

@@ -9,8 +9,8 @@
 
 ## In plain words
 
-The yard opens looking out over the town, so the towers are in view from the first second. Fog haze thins toward
-its top, so a keep behind it shows through. A rotted keep's broken top also leans, so it reads as broken from far
+The yard opens looking out over the town, so the towers are in view from the first second. A rotted
+keep's broken top also leans, so it reads as broken from far
 off, not only as a gap. Nothing new is shown and nothing is stored.
 
 ## User stories
@@ -28,20 +28,13 @@ off, not only as a gap. Nothing new is shown and nothing is stored.
 |---|---|
 | Start view | The view's turn, tilt and distance when a visit opens (S304) |
 | Front row | The tower row nearest the spawn |
-| Haze | S302's see-through box for a fog tower, 1.8 m wide and 3 m tall |
 | Crown | A keep's band and battlements (S307) |
 
 ## Acceptance criteria
 
 ### S308-AC1 (US1): retired in rev 2, replaced by S310-AC7 (every visit starts as in Aladdin)
 
-### S308-AC2 (US2): haze thins toward its top
-
-- **Given** a fog tower
-- **When** the yard draws its haze
-- **Then** the haze box's own shade is 0.55 opaque at the ground and thins evenly to 0.15 at its 3 m top; its size,
-  place, colour and collider are unchanged and it is still never a keep
-- Test level: unit
+### S308-AC2 (US2): retired in rev 3, replaced by S313-AC2
 
 ### S308-AC3 (US3): a broken crown leans
 
@@ -52,13 +45,7 @@ off, not only as a gap. Nothing new is shown and nothing is stored.
   door stay upright; whole, gapped and flat crowns stay level
 - Test level: unit
 
-### S308-AC4 (US1, US2, US3): no new draws
-
-- **Given** the 30-tower sample town
-- **When** the yard is counted headless with the new start view
-- **Then** towers still take at most seven draws, and the yard stays under S303-AC8's caps (70 draws desktop, 45
-  phone, 100,000 triangles)
-- Test level: unit, e2e
+### S308-AC4 (US1): retired in rev 3, replaced by S313-AC7
 
 ### S308-AC5 [manual] (US1, US2, US3): Faiz looks
 
@@ -72,24 +59,24 @@ off, not only as a gap. Nothing new is shown and nothing is stored.
 
 | State | Covered by |
 |---|---|
-| Empty (no towers) | S310-AC7 (was AC1): the same start view over an empty yard; AC4 |
-| Unknown data | AC2: fog stays haze in its place, still never a keep |
+| Empty (no towers) | S310-AC7 (was AC1): the same start view over an empty yard |
+| Unknown data | S313-AC1 to AC4 |
 | Error or offline | Not applicable: no file is loaded; a failed world answer draws no towers, as now |
 | First visit and return visit | S310-AC7 (was AC1): every visit opens with the same start view; nothing stored |
-| Phone, portrait | S310-AC7 (was AC1: tall screen distance), AC4 (phone caps) |
+| Phone, portrait | S310-AC7 (was AC1: tall screen distance), S313-AC7 (phone caps) |
 | Reduced motion | Not applicable: nothing new moves; the lean is fixed |
 | Screen reader | Not applicable: no words change; the Plain view is unchanged |
 
 ## Constraints
 
-- Shapes, the start view and the haze shade are pure and tested (rule 8). No new library or model file (rule 7).
+- Shapes and the start view are pure and tested (rule 8). No new library or model file (rule 7).
 - Shape never flatters (3D 36): every rotted keep leans the same, whatever its size.
-- Unknown stays in its place (rule 2): fog keeps its row, size and colour; only its top thins.
+- Unknown stays in its place (rule 2): a tower with an unknown keeps its row (S313).
 - No visible word added: the yard is already over its word budget.
 
 ## Dependencies
 
-- **S307**: keeps and crowns. **S304**: the view and its limits. **S302**: fog haze. **S303**: draw caps (AC8).
+- **S307**: keeps and crowns. **S304**: the view and its limits. **S302**: fog. **S303**: draw caps (AC8).
 
 ## Checks every spec answers
 
@@ -97,7 +84,7 @@ off, not only as a gap. Nothing new is shown and nothing is stored.
 |---|---|
 | **Nudge check.** | No: no reward, timer or price; the start view points at the town, not at any tower |
 | **Data check.** | Shows the size and wall words already shown. Stores and sends nothing; no new library |
-| **Truth check.** | No number shown. Unknown stays haze in its place |
+| **Truth check.** | No number shown. An unknown stays in its place (S313) |
 | **Name check.** | No new name. Shapes are made in code, no outside art |
 
 **Game page fields:**
@@ -132,3 +119,4 @@ off, not only as a gap. Nothing new is shown and nothing is stored.
 |---|---|---|---|---|
 | 1 | 2026-12-15 | First version | AC1 to AC5 added | the spec PR |
 | 2 | 2026-12-20 | The start view is Aladdin's (S310) | AC1 retired | S310-T2's |
+| 3 | 2026-12-23 | The haze box is gone; at most nine tower draws (S313) | AC2, AC4 retired | S313-T1's |

@@ -17,19 +17,19 @@ Biggest risk: a worth guess from past figures can be wrong for a company that is
 
 | # | Decision | Options weighed | Why this one | Rule |
 |---|---|---|---|---|
-| 1 | Every number lives in `engine/tables/worth_v1.py`, the steps in `engine/world_rules/`: hurdle 10%, long-run growth 2.5%, growth cap 10%, 10 years, plus and minus 3 points, window 5 years, at least 3, uneven above 2x or below half the median, bank return cap 20%, plus and minus 2 points, belief limit 3x. T2 and T4 give freeze lines for every file used, reused ones too | Aladdin's `valuation_assumptions_v1.py` | It imports a file missing here, and its discount rate moves with the market (D-020 says fixed) | 1, 3 |
-| 2 | Reuse `engine/valuation/dcf.py`, `growth.py`, `financials.py` unchanged. `worth_v1` passes them only the latest five fiscal years and makes every refusal itself first (they accept gaps, a loss, a zero median). Rewrite the owner earnings and certificate steps from `reuse-parts/backend/app/engine/metrics.py` with provenance | Write the discounting again | Tested; the spec's examples come from it | 1, 9 |
+| 1 | Every number lives in `engine/tables/worth_v1.py`, the steps in `engine/world_rules/`: hurdle 10%, long-run growth 2.5%, growth cap 10%, 10 years, plus and minus 3 points, window 5 years, at least 3, uneven above 2x or below half the median, bank return cap 20%, plus and minus 2 points, belief limit 3x. T2 and T4 give freeze lines for every file used, reused ones too | Aladdin's `valuation_assumptions_v1.py` | Its discount rate moves with the market (D-020 says fixed) | 1, 3 |
+| 2 | Reuse `engine/valuation/dcf.py`, `growth.py`, `financials.py` unchanged. `worth_v1` passes them only the latest five fiscal years and makes every refusal itself first (they accept gaps, a loss, a zero median). Owner earnings and certificates come from `reuse-parts/backend/app/engine/metrics.py` with provenance | Write the discounting again | Tested | 1, 9 |
 | 3 | Explicit 50-digit `Decimal` context; round once, at the end, to three significant digits, half-even | Ambient context; round per step | Same answer on any machine | 1 |
 | 4 | The rule takes statement lines, splits and nothing else; no price parameter, and a test checks its signature | - | AC5 | 1 |
 | 5 | Each year's lines come from the newest report covering it, by S407's `newest_report.py` | A second pick rule | One home | 2 |
-| 6 | A missing line makes that year unusable. Exception: a stored 0 with `how` = none printed. S407 stores it for untagged discontinued profit, and for lease or decommissioning payments given a tagged cash flow statement, no line and no matching debt | Always unusable; prove by adding up the section | Reports must tag each cash flow line, so no tag and no debt means none paid | 2 |
-| 7 | Shares: filed count at year end, else reported profit over basic earnings per share when half a unit of its last printed digit (`decimals`) is at most 1% of it. Later splits multiply it: after year end for a filed count, after publication for a derived one, up to the run day | Yahoo's share count | Undated, not filed. Printed earnings per share already include splits made before publication | 2 |
+| 6 | A missing line, or two years claiming one fiscal year (one ending by 15 January counts as the year before), makes that year unusable. No clear class: no range. Exception: a stored 0 with `how` = none printed. S407 stores it for untagged discontinued profit, and for lease or decommissioning payments given a tagged cash flow statement, no line and no matching debt | Always unusable | Reports must tag each cash flow line, so no tag and no debt means none paid | 2 |
+| 7 | Shares: filed count at year end, else reported profit over basic earnings per share when half a unit of its last printed digit (`decimals`) is at most 1% of it. Later splits multiply it: after year end for a filed count, after publication for a derived one, up to the run day | Yahoo's share count | Printed earnings per share already include splits made before publication | 2 |
 | 8 | One row a company a run day, in `worth_ranges`: a range, or a reason with empty amounts. The newest row wins | Delete the old range | AC8, and history stays for S505 | 2, 3 |
 | 9 | S407's job hands over each company's outcome. Newest report read, now or earlier: a range or a reason. No report, not looked up, or past S407's age limit on the run day: a reason. Newest report refused, or a failure: no row | Date by report year end | A year-end date would mask every range for half the year (question 2) | 2, 10 |
 | 10 | Splits are read once per company per run by `get_split_history`; a failure means no new row for that company | Skip the split | A missed split is wrong by its whole factor | 2 |
 | 11 | The belief limit is judged at read time, in `build`, with the newest stored price of any age, by multiplying (`middle > 3 * price`, `3 * middle < price`). It sets `withheld`, which `mood_v1` already knows. A reason row passes no range at all. The stored row never changes | At the weekend step | Price must not touch the stored range (AC5) | 1, 2 |
 | 12 | Different currencies: `build` multiplies each side into NOK with S405's `pick_rate` (5 days), no division, in an exact context, then calls `mood_v1` in NOK. The mood's date is the oldest of range, price and rate. The amounts shown keep their own currency. No usable rate: passed as they are, and `mood_v1` gives its currency reason. The belief limit uses the same NOK amounts; with no rate it is not judged, and the mood is Masked anyway | Divide to one currency | Exact; `mood_v1` unchanged | 1, 2, 3 |
-| 13 | A bank's return is profit over the mean of opening and closing ordinary equity; closing alone when the year before is not stored. Book value is the newest year's ordinary equity. The 4.5% floor is where the low worth reaches zero | Year-end equity | Aladdin's method; year-end equity understates a growing bank | 1, 2 |
+| 13 | A bank's return is profit over the mean of opening and closing ordinary equity; closing alone only when the year before is not stored. The certificate part also needs precise earnings per share. Book value is the newest year's ordinary equity. The 4.5% floor is where the low worth reaches zero | Year-end equity | Aladdin's method | 1, 2 |
 | 14 | The weekday price job also asks for a NOK rate for each currency in a held company's newest `worth_ranges` row | A second rate job | One home for rates | 8 |
 
 T4 writes the rule's name, `worth_v1`, into the world answer's source line, not into `rules_version`, whose shape is frozen with frames.
@@ -53,13 +53,13 @@ The downgrade deletes rows that hold only a reason, then restores NOT NULL. Rete
 
 ## Logic and files
 
-Pure: `engine/tables/worth_v1.py`; in `engine/world_rules/`: `worth_v1.py` (entry `worth_for(years, splits, run_day) -> WorthResult`), `owner_earnings_v1.py`, `share_count_v1.py`, `bank_return_v1.py`, `compare_worth_v1.py` (decisions 11 and 12).
+Pure: `engine/tables/worth_v1.py`; in `engine/world_rules/`: `worth_v1.py`, `worth_for_v1.py` (entry `worth_for(years, splits, run_day) -> WorthResult`), `owner_earnings_v1.py`, `share_count_v1.py`, `bank_return_v1.py`, `compare_worth_v1.py` (decisions 11 and 12).
 
 With I/O: `facts/filings/worth_store.py`, `jobs/worth_step.py`, called by `jobs/reports_weekly.py` after its last company. Own commit: if it fails, report lines stay and the job exits 1.
 
 Changed: `models/world_facts.py`, `world/gather.py`, `world/build.py`, `world/sample_town.py` (optional reason, default None; the frozen sample file is untouched), `jobs/prices_daily.py`.
 
-Reasons are fixed sentences with counts or dates only, in one place. Logs: counts and error types.
+Reasons: fixed sentences, counts or dates only, in one place. Logs: counts and error types.
 
 ## Frontend and 3D
 

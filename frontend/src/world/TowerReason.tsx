@@ -1,4 +1,4 @@
-// The fog reason of the tower the figure stands next to (S302-AC4, plan decision 8). Reads the figure's spot
+// The fog reason of the tower the figure stands next to (S313-AC6, plan decision 8). Reads the figure's spot
 // 4 times a second, like the developer view; the pure choice is fogReasonNear. A polite region says each new line once.
 import { useEffect, useState } from "react";
 import { fogReasonNear } from "./nearestTower";
