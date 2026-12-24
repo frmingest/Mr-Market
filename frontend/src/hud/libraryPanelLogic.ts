@@ -27,7 +27,7 @@ export function figureRows(book: Book): readonly FigureRow[] {
   }));
 }
 
-/** "2025" and "NOK": the currency is named once a year, and not at all where no money line was found. */
+/** A year and its currency, as in "2025 NOK": named once a year, and not at all where no money line was found. */
 export function yearHead(y: Book["years"][number]): { year: string; currency: string } {
   return { year: y.year_end.slice(0, 4), currency: y.currency ?? "" };
 }
