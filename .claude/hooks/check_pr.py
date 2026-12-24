@@ -117,8 +117,8 @@ def check(body, title, changed, root, read_main):
                 lines = re.findall(r"^Task:.*(?:\n[^\S\n]*[sS]\d{3}-.*)*", body, flags=re.M)  # with IDs wrapped below it
                 # The whole line is IDs and commas: anything else could name a task that no check reads.
                 if len(lines) != 1 or not re.fullmatch(r"Task:[ \t]*S\d{3}-T\d+(?:,[ \t]*S\d{3}-T\d+)*\s*", lines[0]):
-                    errs.append("a task PR names its tasks on one 'Task:' line, IDs in full and nothing else: "
-                                "'Task: S101-T3', or 'Task: S101-T3, S101-T4'")
+                    errs.append("a task PR names its task: 'Task: S101-T3', or each one: 'Task: S101-T3, S101-T4' "
+                                "(one line, IDs in full, nothing else)")
                 for task in dict.fromkeys(re.findall(r"\bS\d{3}-T\d+\b", " ".join(lines))):
                     if not task.startswith(f"S{num}-") or not re.search(rf"\b{task}\b", tasks):
                         errs.append(f"'{task}' is not a task in {folder}/tasks.md on main")
