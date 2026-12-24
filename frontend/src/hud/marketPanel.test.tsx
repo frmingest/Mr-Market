@@ -7,7 +7,7 @@ import { KnockPlate } from "./KnockPlate";
 import { MarketPanel, type MarketPanelProps } from "./MarketPanel";
 import { priceLine, refusalLine, textToSend } from "./marketPanelLogic";
 
-const pip: Followed = { id: "f1", name: "Pip's Lemonade", symbol: "PIP.OL", market: "Oslo", held: false, price: { amount: "40", currency: "NOK", as_of: "2026-12-01", source: "made up", reason: null } };
+const pip: Followed = { id: "f1", name: "Pip's Lemonade", symbol: "PIP.OL", market: "Oslo", held: false, price: { amount: "40", currency: "SEK", as_of: "2026-12-01", source: "made up", reason: null } };
 const noop = () => undefined;
 const draw = (followed: MarketPanelProps["followed"]) => renderToStaticMarkup(<MarketPanel followed={followed} phone={false} onFollowed={noop} onStopped={noop} onUnsure={noop} onClose={noop} />);
 const answer = (status: number, body: unknown = null) => {
@@ -37,8 +37,8 @@ describe("the marketplace's panel", () => {
     expect(textToSend("🍋🍋")).toBe("🍋🍋");
   });
   it("S109-AC4: a followed company reads as name, price, currency and day", () => {
-    expect(priceLine(pip).replace(/\u00a0/g, " ")).toBe("40.00 NOK, 1 Dec 2026");
-    expect(draw([pip]).replace(/\u00a0/g, " ").replace(/&#x27;/g, "'")).toContain('Pip\'s Lemonade<span class="market-price">40.00 NOK, 1 Dec 2026</span>');
+    expect(priceLine(pip).replace(/\u00a0/g, " ")).toBe("40.00 SEK, 1 Dec 2026");
+    expect(draw([pip]).replace(/\u00a0/g, " ").replace(/&#x27;/g, "'")).toContain('Pip\'s Lemonade<span class="market-price">40.00 SEK, 1 Dec 2026</span>');
   });
   it("S109-AC4: a price that is missing, or lacks its currency or day, is said to be missing with the reason, never 0", () => {
     const none = { ...pip, price: { amount: null, reason: "price is older than 10 days" } };
