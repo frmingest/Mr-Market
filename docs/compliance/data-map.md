@@ -50,7 +50,7 @@ S401-T4 (migration `0002`) adds the seven world tables above. No real rows are w
 
 | Flow | To | What | When | Needed |
 |---|---|---|---|---|
-| Price request | Yahoo Finance data via `yfinance` (unlicensed, owner-only, replace before sharing: D-045; see `third-party-register.md`) | ticker symbols and FX pairs; for the ISIN search (S406), ISINs of held companies on Oslo and US markets that have no price symbol yet; for the marketplace (S109), the words he types in the search and the symbol of a company he follows. Never quantity, cost, account or name; search news unread. The vendor sees the server IP | once per weekday run, from the price job (S405; the ISIN search from S406-T4), and once per press of Find or Follow (S109; at most 20 of each in ten minutes). Never on a page load, a keystroke or an upload | yes |
+| Price request | Yahoo Finance data via `yfinance` (unlicensed, owner-only, replace before sharing: D-045; see `third-party-register.md`) | ticker symbols and FX pairs; for the ISIN search (S406), ISINs of held companies on Oslo and US markets that have no price symbol yet; for the marketplace (S109), the words he types in the search and the symbol of a company he follows. Never quantity, cost, account or name; search news unread. The vendor sees the server IP | once per weekday at 18:30 Oslo, with one retry at 19:30 after an outage, from the price job (S405; the ISIN search from S406-T4), and once per press of Find or Follow (S109; at most 20 of each in ten minutes). Never on a page load, a keystroke or an upload. The price job is scheduled by the Railway cron service `mr-market-prices` (`railway.prices.json`), which is given `DATABASE_URL` only; written, not set up in Railway | yes |
 | Yearly report request | Oslo Newsweb (undocumented address, owner-only, terms not confirmed; see `third-party-register.md`) | issuer signs of held Oslo companies, a date range and announcement numbers, nothing else. Never quantity, cost, account or name. The site sees the server IP | Saturday and Sunday, from the weekend job only (S407) | yes |
 | Page load | host of the frontend (Railway or self-hosted) | visitor IP, browser details | each visit | yes |
 | Fonts | none (self-hosted) | nothing | n/a | n/a |
@@ -63,7 +63,7 @@ Rule: a new flow out needs a row here, a row in `third-party-register.md`, and a
 | Store | What | Region | Backup |
 |---|---|---|---|
 | Postgres on the host | all tables above | UNKNOWN - owner: Faiz (check Railway dashboard) | UNKNOWN - owner: Faiz |
-| Browser local storage | UI settings only, no holdings. `mm.guide` (S201): the newcomer guide's finished step names and a skipped flag; never sent, kept until the browser clears it. `mm.lastLook` (S105): the last day the yard loaded and the "What changed?" card's answer slot (0 to 2); its day is sent only as the `since` date of one read, kept until the browser clears it | owner's device | n/a |
+| Browser local storage | UI settings only, no holdings. `mm.guide` (S201): the newcomer guide's finished step names and a skipped flag; never sent, kept until the browser clears it or "Delete everything" (S905) does. `mm.lastLook` (S105): the last day the yard loaded and the "What changed?" card's answer slot (0 to 2); its day is sent only as the `since` date of one read, kept until the browser clears it or "Delete everything" does | owner's device | n/a |
 | Logs | no request bodies, no holdings, no tokens | host | UNKNOWN - owner: Faiz |
 | Git | made-up name list and sample town file, no real data | the repository | n/a |
 
@@ -78,6 +78,7 @@ Planned in S905; each act arrives with its own task. All three follow one list, 
 | `sign_in` | owner sessions, failed logins | left out, and the copy says so | stay, so the owner is not locked out | untouched |
 
 - Delete needs `confirm=true`, and is never called against production by an agent unless Faiz asks in the conversation.
+- A confirmed delete also clears the `mm.` marks in the browser it was done from. Other browsers keep theirs.
 - The copy goes to the owner's own browser only. It is plain text, so where he keeps it is up to him.
 - The host's own backups may keep deleted rows. How long: UNKNOWN - owner: Faiz (check Railway dashboard).
 - Demo mode: made-up data only; refuses writes.
