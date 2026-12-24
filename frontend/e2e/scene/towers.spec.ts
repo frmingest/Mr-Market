@@ -1,14 +1,15 @@
 import { readFileSync } from "node:fs";
 import { FAKE_API } from "../../playwright.auth";
 import { budgetVerdict, readBudgets, type Tier } from "../../src/engine/perf/budgets";
+import { sampleAnswer } from "../support/walk";
 import { drawStats, expect, modelsState, refusePointerLock, test, towerCount, viewOf, worldReady } from "../support/fixtures";
 
 /**
  * S303-AC8 (was S302-AC9, retired in S302 rev 2): the yard with the 30-tower sample town and its models, counted headless
  * (software WebGL) per tier. Draws stay at or under 70 on desktop and 45 on phone, and triangles at or under 100,000.
  * The demo stack serves the sample town; the test checks that all 30 towers stand and the models are drawn before it
- * counts. These are headless counts, not a real GPU's. S307-AC4: the same counts hold with every known tower drawn as a
- * keep (its parts instanced, at most seven tower draws). S309-AC4: the four-side counts include the sky dome, the
+ * counts. These are headless counts, not a real GPU's. S313-AC7: the same counts hold with every tower drawn as a
+ * keep (its parts instanced, at most nine tower draws). S309-AC4: the four-side counts include the sky dome, the
  * grass and the cargo piles.
  */
 
@@ -138,11 +139,25 @@ async function countEverySide(page: Page, info: import("@playwright/test").TestI
   }
 }
 
+/** S104-AC6: the same 30 towers served as the real town, each with a why, so both of its batches are drawn. */
+async function flagEveryTower(page: Page) {
+  const town = sampleAnswer();
+  await page.route("**/api/world", (r) => r.fulfill({ json: { ...town, mode: "real" } }));
+  await page.route("**/api/whys", (r) =>
+    r.fulfill({
+      json: {
+        whys: town.towers.map((t, i) => ({ id: `w${i}`, company: t.id, why: "made up", wrong_if: "made up", written_on: "2026-12-23", wall_then: { value: "unsurveyed", reason: "made up" }, world_rules: "made up" })),
+      },
+    }),
+  );
+}
+const marks = (page: Page) => page.evaluate(() => (window as unknown as { __mm: { whyMarks: () => unknown } }).__mm.whyMarks());
+
 async function countTown(page: Page, info: import("@playwright/test").TestInfo, tier: Tier) {
   await page.goto("/");
   await worldReady(page);
   await expect(page.locator("canvas")).toHaveAttribute("data-tier", tier);
-  // S308-AC4: counted at the start view (S310-AC7: 0.45 rad; 7 m wide, 11 m on the tall phone).
+  // S313-AC7: counted at the start view (S310-AC7: 0.45 rad; 7 m wide, 11 m on the tall phone).
   expect(await viewOf(page), "the start view").toEqual({ yaw: 0, pitch: 0.45, distance: tier === "desktop" ? 7 : 11 });
   await expect.poll(() => towerCount(page), { message: "the sample town stands" }).toBe(30);
   await expect.poll(() => modelsState(page), { message: "the models are drawn", timeout: 30_000 }).toBe("drawn");
@@ -155,8 +170,64 @@ async function countTown(page: Page, info: import("@playwright/test").TestInfo, 
   expect(stats.triangles, `${tier} triangles with the models`).toBeLessThanOrEqual(TRIANGLE_CAP);
 }
 
-test("S303-AC8, S307-AC4, S308-AC4: practice-yard with models and the sample town's keeps at the start view, desktop", async ({ page }, info) => {
+/** The sample town with every pair of known and unknown facts in it: the town that takes the most tower draws. */
+async function mixTheFacts(page: Page) {
+  await page.route("**/api/world", async (route) => {
+    const res = await route.fetch();
+    if (!res.ok()) return route.fulfill({ response: res });
+    const world = (await res.json()) as { towers: Array<Record<"size" | "wall", { value: string | null; reason: string | null }>> };
+    const walls = ["basalt", "timber", "rotted", "not_applicable", "unsurveyed"];
+    world.towers.forEach((t, i) => {
+      t.wall = { ...t.wall, value: walls[i % walls.length]!, reason: "made up" };
+      t.size = { ...t.size, value: i % 3 === 0 ? null : "medium", reason: "made up" };
+    });
+    return route.fulfill({ response: res, json: world });
+  });
+}
+
+/** The sample town as it stands on upload day, nothing known yet: the town that takes the most triangles. */
+async function knowNothing(page: Page) {
+  await page.route("**/api/world", async (route) => {
+    const res = await route.fetch();
+    if (!res.ok()) return route.fulfill({ response: res });
+    const world = (await res.json()) as { towers: Array<Record<"size" | "wall", { value: string | null; reason: string | null }>> };
+    for (const t of world.towers) {
+      t.wall = { ...t.wall, value: "unsurveyed", reason: "made up" };
+      t.size = { ...t.size, value: null, reason: "made up" };
+    }
+    return route.fulfill({ response: res, json: world });
+  });
+}
+
+test("S303-AC8, S313-AC7: practice-yard with models and the sample town's keeps at the start view, desktop", async ({ page }, info) => {
   await countTown(page, info, "desktop");
+});
+
+test("S104-AC6: a pole and a flag on every tower stay under the caps, desktop", async ({ page }, info) => {
+  await flagEveryTower(page);
+  await countTown(page, info, "desktop");
+  expect(await marks(page)).toEqual({ poles: 30, flags: 30 });
+});
+
+test("S104-AC6: the poles and the flags are two draws; the practice town, and whys that fail, draw none", async ({ page }) => {
+  const drawn = async () => {
+    await page.goto("/");
+    await worldReady(page);
+    await expect.poll(() => towerCount(page)).toBe(30);
+    await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");
+    return (await settledStats(page)).draws;
+  };
+  const practice = await drawn();
+  expect(await marks(page)).toBeNull();
+
+  await flagEveryTower(page);
+  expect(await drawn(), "one draw for the poles, one for the flags").toBe(practice + 2);
+
+  await page.route("**/api/whys", (r) => r.fulfill({ json: {} }));
+  const read = page.waitForResponse("**/api/whys");
+  expect(await drawn(), "whys that fail").toBe(practice);
+  await read;
+  expect(await marks(page)).toBeNull();
 });
 
 test.describe("desktop at 720 x 450", () => {
@@ -169,12 +240,33 @@ test.describe("desktop at 720 x 450", () => {
     await countTown(page, info, "desktop");
     await countEverySide(page, info, "desktop");
   });
+  test("S313-AC7: under the caps with mixed facts, desktop", async ({ page }, info) => {
+    await mixTheFacts(page);
+    await countTown(page, info, "desktop");
+  });
+  test("S313-AC7: under the caps with nothing known, desktop", async ({ page }, info) => {
+    await knowNothing(page);
+    await countTown(page, info, "desktop");
+  });
 });
 
 test.describe("phone at 390 px", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  test("S303-AC8, S307-AC4, S308-AC4: practice-yard with models and the sample town's keeps at the start view, phone", async ({ page }, info) => {
+  test("S303-AC8, S313-AC7: practice-yard with models and the sample town's keeps at the start view, phone", async ({ page }, info) => {
     await countTown(page, info, "phone");
+  });
+  test("S313-AC7: under the caps with mixed facts, phone", async ({ page }, info) => {
+    await mixTheFacts(page);
+    await countTown(page, info, "phone");
+  });
+  test("S313-AC7: under the caps with nothing known, phone", async ({ page }, info) => {
+    await knowNothing(page);
+    await countTown(page, info, "phone");
+  });
+  test("S104-AC6: a pole and a flag on every tower stay under the caps, phone", async ({ page }, info) => {
+    await flagEveryTower(page);
+    await countTown(page, info, "phone");
+    expect(await marks(page)).toEqual({ poles: 30, flags: 30 });
   });
   test("S304-AC11, S309-AC4: four sides, lowest camera, furthest distance, with the sky, grass and cargo: within the caps, phone", async ({ page }, info) => {
     test.setTimeout(90_000); // four sides at software-WebGL speed: 42 s seen on CI against the 60 s default

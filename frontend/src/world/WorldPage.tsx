@@ -36,6 +36,7 @@ import { ViewControls } from "./ViewControls";
 import { canvasName } from "./accessLogic";
 import { installTestHook, resetShared, shared } from "./hookBridge";
 import { LiveName } from "./LiveName";
+import { Pace } from "./Pace";
 import { PerfProbe } from "./PerfProbe";
 import { townPlain } from "./townPlainLogic";
 import { guideTown, townView } from "./townView";
@@ -44,6 +45,7 @@ import { useWhatChanged } from "./useWhatChanged";
 import { knockCard, knockTarget, towerById } from "./knockLogic";
 import { useWhys } from "./useWhys";
 import { useWorld } from "./useWorld";
+import { markCounts, whyMarks } from "./whyMarks";
 import { whyCard } from "./whysLogic";
 import { WorldLabel } from "./WorldLabel";
 import { YardScene } from "./YardScene";
@@ -92,7 +94,8 @@ export default function WorldPage() {
   const forced = view === "world" && armed && open === "yard" && shared.failStart;
   const { load, refetch } = useWorld();
   const town = useMemo(() => townView(load), [load]);
-  const plainTown = useMemo(() => townPlain(load), [load]);
+  const { whys, formFor, save, open: openWhy, close: closeWhy, draftOf, keepDraft, pin } = useWhys(load); // S104
+  const plainTown = useMemo(() => townPlain(load, whys), [load, whys]);
   // The newcomer's guide (S201): the town's state and what the figure stands next to, by S302's one reach.
   const guideSees = useMemo(() => guideTown(load, town), [load, town]);
   const nearNow = useCallback(() => nearKind(figureSpot(), town.layout.placed), [town]);
@@ -150,8 +153,11 @@ export default function WorldPage() {
     [card?.id, town.practice, openFourDays],
   );
   // S104: the owner's why on the card, and the one form that pins it, over the card in the yard.
-  const { whys, formFor, save, open: openWhy, close: closeWhy, draftOf, keepDraft, pin } = useWhys(load);
   const cardWhy = useMemo(() => (card ? whyCard(whys, card.id) : null), [whys, card]);
+  const marks = useMemo(() => whyMarks(town.layout.placed, whys), [town, whys]);
+  useEffect(() => {
+    shared.whyMarks = markCounts(marks);
+  }, [marks]);
   const writeWhy = useCallback(() => void (card && openWhy(card.id, card.title)), [card, openWhy]);
   useEffect(() => {
     shared.knocked = card?.id ?? null;
@@ -207,7 +213,7 @@ export default function WorldPage() {
         <StartGuard key={attempt} onFail={failed}>
           <Canvas
             className="world-canvas"
-            frameloop="always"
+            frameloop={tier === "phone" ? "demand" : "always"}
             shadows={tier === "desktop"}
             dpr={settings.dpr}
             onCreated={({ gl }) => {
@@ -216,9 +222,10 @@ export default function WorldPage() {
             }}
             camera={{ fov: FOV, near: 0.1, far: 200, position: [0, 15, 12] }}
           >
-            <YardScene tier={tier} shadowMapSize={settings.shadowMapSize} towers={town.layout} cart={cart.look} />
+            <YardScene tier={tier} shadowMapSize={settings.shadowMapSize} towers={town.layout} cart={cart.look} whyMarks={marks} />
             <NearWatch placed={town.layout.placed} onChange={nearChanged} />
             <CameraRig />
+            {tier === "phone" ? <Pace /> : null}
             <ViewControls />
             <CanvasName name={canvasName(yardWords.name, nameHint, town.practice ? shellWords.practice : undefined)} />
             <PerfProbe tier={tier} onStep={setStep} onReady={() => policy.current?.ready()} />
@@ -238,7 +245,7 @@ export default function WorldPage() {
   // One tree shape for every view, so the control keeps focus and the live region keeps its one announcement.
   return (
     <>
-      {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} fourDays={town.practice} /> : yard}
+      {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} fourDays={town.practice} onWhy={openWhy} /> : yard}
       {view === "world" ? <GuideLine town={guideSees} nearNow={nearNow} watchNear={watchNear} plainOpen={open === "plain"} /> : null}
       {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} keysOff={formFor !== null} /> : null}
       {view === "world" ? <UploadHoldings show={showUpload({ kind: load.kind, mode: load.kind === "ready" ? load.world.mode : undefined })} onStored={refetch} /> : null}

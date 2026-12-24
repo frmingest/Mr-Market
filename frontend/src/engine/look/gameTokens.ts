@@ -24,6 +24,9 @@ export const colours = {
   // S307: a keep's plinth and door (plan decision 6).
   towerPlinth: "#77736b",
   towerDoor: "#4a3423",
+  // S313: a tower whose walls are not surveyed: bare chalk, and the scaffold round it.
+  wallUnsurveyed: "#ddd3bd",
+  scaffold: "#7a5230",
   // S307: the yard wall's stone, and the ground's two grass tones and its path (plan decision 6).
   yardStone: "#9b968a",
   groundLight: "#c8d4a2",
@@ -33,6 +36,9 @@ export const colours = {
   skyTop: "#5f9ad6",
   skyHorizon: "#dfeaf0",
   sunWarm: "#fff1dc",
+  // S104: the pole on every tower, and the flag on one with a why (plan decision 9; 3D rule 14).
+  whyPole: "#4a4640",
+  whyFlag: "#f4c430",
 } as const;
 
 export type ColourToken = keyof typeof colours;

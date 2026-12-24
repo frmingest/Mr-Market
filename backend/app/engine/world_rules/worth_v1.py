@@ -22,6 +22,7 @@ from decimal import (
     localcontext,
 )
 
+from app.engine.tables import worth_reasons_v1 as why
 from app.engine.tables import worth_v1 as t
 from app.engine.valuation.dcf import dcf_scenarios
 from app.engine.valuation.financials import financials_valuation
@@ -66,7 +67,7 @@ def _latest_years(years: Sequence[Year]) -> list[tuple[int, Decimal]] | NoWorth:
     if len(by_year) != len(years):
         raise ValueError("a fiscal year is given twice")
     if not by_year:
-        return NoWorth("no yearly figures")
+        return NoWorth(why.NO_REPORT)
     newest = max(by_year)
     window = range(newest - t.WINDOW_YEARS + 1, newest + 1)
     usable = [
@@ -75,13 +76,11 @@ def _latest_years(years: Sequence[Year]) -> list[tuple[int, Decimal]] | NoWorth:
         if (value := by_year.get(year)) is not None and value.is_finite()
     ]
     if not usable or usable[-1][0] != newest:
-        return NoWorth("the newest year has no full figures")
+        return NoWorth(why.NEWEST_NOT_FULL)
     if usable[-1][1] <= 0:
-        return NoWorth("the newest year made no profit for its owners")
+        return NoWorth(why.NEWEST_A_LOSS)
     if len(usable) < t.MIN_YEARS:
-        return NoWorth(
-            f"only {len(usable)} of {t.WINDOW_YEARS} years have full figures"
-        )
+        return NoWorth(why.too_few(len(usable), t.WINDOW_YEARS))
     return usable
 
 
@@ -98,7 +97,7 @@ def company_worth(
         if isinstance(years, NoWorth):
             return years
         if shares is None or not shares.is_finite() or shares <= 0:
-            return NoWorth("no share count")
+            return NoWorth(why.NO_SHARES)
         normal = normalised_base(
             years,
             window_years=t.WINDOW_YEARS,
@@ -106,7 +105,7 @@ def company_worth(
             dispersion=t.UNEVEN_TIMES,
         )
         if normal is None or normal.base <= 0:
-            return NoWorth("the middle of its years is no profit for its owners")
+            return NoWorth(why.MIDDLE_A_LOSS)
         if normal.volatile:
             start, growth = normal.base, t.LONG_RUN_GROWTH
         else:
@@ -140,14 +139,14 @@ def bank_worth(
             return years
         book = book_value_per_share
         if book is None or not book.is_finite():
-            return NoWorth("its equity per share is not known")
+            return NoWorth(why.EQUITY_UNKNOWN)
         if book <= 0:
-            return NoWorth("no equity above zero")
+            return NoWorth(why.NO_EQUITY)
         rates = [rate for _, rate in years]
         average = sum(rates, Decimal(0)) / len(rates)
         # At this return or less the low worth is zero or below: nothing to compare a price with.
         if _CLEARED.plus(average) <= t.LONG_RUN_GROWTH + t.BANK_RETURN_STEP:
-            return NoWorth("its return on equity is too low to judge")
+            return NoWorth(why.RETURN_TOO_LOW)
         result = financials_valuation(
             roes=rates,
             book_value_per_share=book,

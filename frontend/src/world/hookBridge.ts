@@ -6,6 +6,7 @@ import { newView, newViewKeys, releaseViewKeys, resetView } from "../engine/came
 import { newLoopCounter } from "../engine/motion/motion";
 import { drawnPose, newMover, placeMover, type Pose } from "../engine/move/mover";
 import { newFrameStats, readFrameStats } from "../engine/perf/frameStats";
+import type { QualityState } from "../engine/tier/quality";
 import { yardPlan } from "../places/practice-yard/plan";
 
 export const PLACE_ID = "practice-yard";
@@ -30,6 +31,10 @@ export const shared = {
   /** Held view keys, written by the Walker's key handler, applied by the camera each frame. */
   viewKeys: newViewKeys(),
   frameStats: newFrameStats(),
+  /** This visit's quality step and what it learned (S312-AC4): null until the first frame. Never stored. */
+  quality: null as QualityState | null,
+  /** The phone rests (S312-AC5): written by Pace, read by the probe. Always false on desktop. */
+  resting: false,
   /** True only when a test asked for a failed start (set by the gated hook module; always false in production). */
   failStart: false,
   loops: newLoopCounter(reducedMotion),
@@ -45,6 +50,8 @@ export const shared = {
   knocked: null as string | null,
   /** A form is open (S104-AC10): the Walker lets go of every key and takes none. */
   formOpen: false,
+  /** Poles and flags on the towers (S104-AC6): counts; null until the whys are read. */
+  whyMarks: null as { poles: number; flags: number } | null,
 };
 
 /** A fresh visit to the yard: the figure at the spawn, no frame known yet. */
@@ -56,12 +63,15 @@ export function resetShared(): void {
   resetView(shared.view, screenAspect());
   releaseViewKeys(shared.viewKeys);
   shared.frameStats.reset();
+  shared.quality = null;
+  shared.resting = false;
   shared.towerCount = null;
   shared.models.reset();
   shared.cart = "none";
   shared.card = "none";
   shared.knocked = null;
   shared.formOpen = false;
+  shared.whyMarks = null;
 }
 
 /** Resolves once the hook is in place (at once in production), so the world starts after a test's failure flag is read. */
@@ -88,6 +98,8 @@ export function installTestHook(): Promise<void> {
         cart: () => shared.cart,
         card: () => shared.card,
         knocked: () => shared.knocked,
+        whyMarks: () => shared.whyMarks,
+        resting: () => shared.resting,
       }),
     );
   });

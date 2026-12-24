@@ -24,6 +24,7 @@ from app.config.auth_settings import AuthSettings
 from app.models.world_facts import Account, PositionSnapshot
 from app.records.imports.csv_parser import Refusal, parse_holdings
 from app.records.imports.positions import ACCOUNT_NAME, store_holdings
+from app.records.my_data.store import take_lock
 
 log = logging.getLogger(__name__)
 
@@ -69,6 +70,7 @@ def _newest(session: Session) -> tuple[str, str] | None:
 def _take(
     session: Session, data: bytes, confirmed: bool, now: datetime
 ) -> JSONResponse:
+    take_lock(session)  # never beside a full delete or bring back (S905)
     file_hash = hashlib.sha256(data).hexdigest()
     newest = _newest(session)
     if newest is not None and newest[0] == file_hash:

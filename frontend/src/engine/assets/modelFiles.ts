@@ -42,3 +42,22 @@ export const HERO_HIDE: readonly string[] = Object.freeze(["Knife_Offhand", "1H_
 
 /** The hero stands as tall as S301's capsule figure, so the collider and camera framing stay as they are. */
 export const HERO_HEIGHT = 1.6;
+
+/** A model group that can dress a place: every group but the hero. */
+export type DressingGroup = Exclude<ModelGroup, "hero">;
+
+/** One piece of a place's dressing. Metres, +x east, +z south; `turn` is radians about the vertical. */
+export interface DressingPiece {
+  readonly group: DressingGroup;
+  /** The top-level node in the group's file. */
+  readonly node: string;
+  readonly x: number;
+  /** Height of the node's origin; below 0 sinks a hex tile's earth rim into the ground. */
+  readonly y: number;
+  readonly z: number;
+  readonly turn: number;
+  /** Multiplies the node's own size: KayKit packs come in different units. */
+  readonly scale: number;
+  /** A box the figure cannot walk through, centred on the piece (S303 plan decision 9). */
+  readonly solid?: { readonly w: number; readonly d: number };
+}

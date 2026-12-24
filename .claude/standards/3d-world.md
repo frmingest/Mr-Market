@@ -13,7 +13,7 @@ Owner: 3D Tech Lead. Applies to everything under `src/engine/`, `src/world/`, `s
 
 ## Quality tiers
 
-7. **Two tiers from day one: `desktop` and `phone`** (`engine/tier/tier.ts`). Phone = coarse pointer, or auto-downshift when the average frame is over 33 ms for 3 s (our pure `qualityStep` in `engine/tier/quality.ts`, no drei monitor). Check: unit test on the tier function; the phone tier is covered by one e2e at a 390 px viewport.
+7. **Two tiers from day one: `desktop` and `phone`** (`engine/tier/tier.ts`). Phone = coarse pointer, or auto-downshift when the average frame is over 33 ms for 3 s (our pure `qualityStep` in `engine/tier/quality.ts`, no drei monitor). One exception (S312-AC4): softness that does not help is dropped, and the game stays sharp for that visit. Check: unit test on the tier function; the phone tier is covered by one e2e at a 390 px viewport.
 8. **Phone tier settings:** dpr at most 1.5, no shadow map (blob shadows only), outline on characters only, no post-processing. Desktop: dpr at most 2, one 1024 sun map that follows the hero. No full-screen post-process pass on either tier unless a spec shows a measured cost. Check: settings object test.
 9. **No shadow map over 1024.** No `castShadow` on scatter (plants, small props). Check: grep test on `shadow-mapSize` and review.
 

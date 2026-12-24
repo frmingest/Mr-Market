@@ -32,11 +32,11 @@ describe("testHook", () => {
     r = true;
     expect(h.ready).toBe(true);
   });
-  it("S301-AC8: the hook is frozen and refuses writes to all twelve keys (S302 adds towerCount, S303 models, S101 cart, S304 view, S105 card, S107 knocked, S311 height)", () => {
+  it("S301-AC8: the hook is frozen and refuses writes to all fourteen keys (S302 adds towerCount, S303 models, S101 cart, S304 view, S105 card, S107 knocked, S311 height, S104 whyMarks, S312 resting)", () => {
     const h = buildHook(src());
     expect(Object.isFrozen(h)).toBe(true);
-    expect(Object.keys(h).sort()).toEqual(["activeLoops", "card", "cart", "height", "knocked", "models", "place", "position", "ready", "stats", "towerCount", "view"]);
-    for (const k of ["ready", "place", "stats", "position", "activeLoops", "towerCount", "models", "cart", "card", "view", "knocked", "height"]) {
+    expect(Object.keys(h).sort()).toEqual(["activeLoops", "card", "cart", "height", "knocked", "models", "place", "position", "ready", "resting", "stats", "towerCount", "view", "whyMarks"]);
+    for (const k of ["ready", "place", "stats", "position", "activeLoops", "towerCount", "models", "cart", "card", "view", "knocked", "height", "whyMarks", "resting"]) {
       expect(() => {
         (h as unknown as Record<string, unknown>)[k] = 1;
       }).toThrow();
@@ -66,6 +66,11 @@ describe("testHook", () => {
     const h = buildHook(src({ position: () => ({ x: NaN, z: 0 }) }));
     expect(h.position()).toBeNull();
   });
+  it("S104-AC6: whyMarks gives two counts; a missing source or a bad count is unknown (null), never a passing 0", () => {
+    expect(buildHook(src({ whyMarks: () => ({ poles: 30, flags: 2 }) })).whyMarks()).toEqual({ poles: 30, flags: 2 });
+    expect(buildHook(src()).whyMarks()).toBeNull();
+    expect(buildHook(src({ whyMarks: () => ({ poles: NaN, flags: 0 }) })).whyMarks()).toBeNull();
+  });
   it("S311-AC2: height is the source's metres; a bad or missing one is unknown (null), never a passing 0", () => {
     expect(buildHook(src()).height()).toBe(0.5);
     expect(buildHook(src({ height: () => NaN })).height()).toBeNull();
@@ -76,10 +81,10 @@ describe("testHook", () => {
     expect(buildHook(src({ activeLoops: () => -1 })).activeLoops()).toBeNull();
     expect(buildHook(src({ activeLoops: () => 2 })).activeLoops()).toBe(2);
   });
-  it("S301-AC8: holds no fact: only the twelve keys, numbers and status ids", () => {
+  it("S301-AC8: holds no fact: only the thirteen keys, numbers and status ids", () => {
     const h = buildHook(src());
     expect(
-      JSON.stringify({ s: h.stats(), p: h.position(), l: h.activeLoops(), pl: h.place, r: h.ready, t: h.towerCount(), m: h.models(), c: h.cart(), d: h.card(), v: h.view(), k: h.knocked(), y: h.height() }),
+      JSON.stringify({ s: h.stats(), p: h.position(), l: h.activeLoops(), pl: h.place, r: h.ready, t: h.towerCount(), m: h.models(), c: h.cart(), d: h.card(), v: h.view(), k: h.knocked(), y: h.height(), z: h.resting() }),
     ).not.toMatch(/holding|price|value|owner/i);
   });
   it("S310-AC7: view is a frozen copy in radians and metres; changing it never turns the camera", () => {
@@ -144,6 +149,12 @@ describe("readFailFlag", () => {
     expect(readFailFlag("?mmFail=other")).toBeNull();
     expect(readFailFlag("?debug")).toBeNull();
   });
+  it("S312-AC5: resting is a plain yes or no, and no when the source has none", () => {
+    expect(buildHook(src({ resting: () => true })).resting()).toBe(true);
+    expect(buildHook(src({ resting: () => false })).resting()).toBe(false);
+    expect(buildHook(src({ resting: undefined })).resting()).toBe(false);
+  });
+
   it("S107-AC6: knocked is the open card's tower id, or null when none is open or the source has none", () => {
     expect(buildHook(src({ knocked: () => "pip" })).knocked()).toBe("pip");
     expect(buildHook(src({ knocked: () => null })).knocked()).toBeNull();

@@ -16,9 +16,12 @@ import { MrMarket } from "./MrMarket";
 import type { TowerLayout } from "./towerLayout";
 import { Towers } from "./Towers";
 import { Walker } from "./Walker";
+import { WhyMarks } from "./WhyMarks";
+import type { WhyMark } from "./whyMarks";
 import { YardGround } from "./YardGround";
 
 const BOX_HEIGHT = 1.5;
+const NO_MARKS: readonly WhyMark[] = [];
 
 /** The cart's footprint from the yard plan (S101 plan decision 6), as a mover box. */
 function cartCollider() {
@@ -50,12 +53,15 @@ export function YardScene({
   shadowMapSize,
   towers,
   cart = null,
+  whyMarks = NO_MARKS,
 }: {
   tier: Tier;
   shadowMapSize: 0 | 1024;
   towers: TowerLayout;
   /** Mr Market's look (S101); null before the world answer, so no cart and no cart collider yet. */
   cart?: CartLook | null;
+  /** The poles and flags (S104); none in the practice town and until the whys are read. */
+  whyMarks?: readonly WhyMark[];
 }) {
   const boxes = useMemo(() => yardBoxes(yardPlan), []);
   const cartBox = cart !== null && cart !== "unreachable";
@@ -92,6 +98,7 @@ export function YardScene({
         </mesh>
       ))}
       <Towers placed={towers.placed} shadows={tier === "desktop"} />
+      <WhyMarks marks={whyMarks} />
       <Dressing shadows={tier === "desktop"} boxes={<PlainBoxes boxes={boxes.slice(0, solid)} shadows={tier === "desktop"} />} />
       <MrMarket look={cart} shadows={tier === "desktop"} />
       <Walker boxes={walkBoxes} blobShadow={tier === "phone"} />

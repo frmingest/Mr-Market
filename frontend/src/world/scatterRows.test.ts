@@ -6,7 +6,7 @@ import { GROUND_SCATTER, TOWER_ROWS_CLEAR } from "../places/practice-yard/dressi
 import { CAPACITY, towerLayout } from "./towerLayout";
 import type { TowerFacts } from "./towerLooks";
 
-// The fullest town: 32 towers, every one a fog haze, the widest footprint.
+// The fullest town: 32 towers, every one with an unknown, the widest footprint.
 const fullTown: TowerFacts[] = Array.from({ length: CAPACITY }, (_, i) => ({
   id: `T${i}`,
   size: { value: null, reason: "no price" },
