@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Spec | `specs/405-weekday-prices/specification.md`, rev 3 |
+| Spec | `specs/405-weekday-prices/specification.md`, rev 4 |
 | Spec issue | #303 |
 
 ## In plain words
