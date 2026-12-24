@@ -125,7 +125,7 @@ the change log, only required reviewer rows, and a checker review after 10 task 
 | A builder reviewed its own work | `game-feel-engineer` in `/game-review` | Builders and checkers are different agents |
 | "Tune after first use" never happened | `docs/ops/team-org-chart-2026-11-17.md`, "Still open" | Scheduled tune-up: Spec S805 |
 | Hook quirks cost sessions time | Relative hook paths broke after a `cd` (#508); literal `--input` path; worktree diffs | `$CLAUDE_PROJECT_DIR`, the session's own git root, clear refusal messages, hook tests in CI |
-| Stacked PRs merged into dead branches | #224, #226, #240 (audit 2026-11-01, finding 5) | One task, one branch off `main`; `truth-checker` flags any other base |
+| Stacked PRs merged into dead branches | #224, #226, #240 (audit 2026-11-01, finding 5) | One feature, one branch off `main`; `truth-checker` flags any other base |
 
 ## 6. First specs
 

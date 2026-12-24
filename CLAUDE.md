@@ -48,8 +48,7 @@ Rules of the road:
 - No code before the spec PR is merged. It holds the specification, plan and tasks. Only if Faiz asks, the spec
   goes alone first and the plan follows in a second PR.
 - One feature is one branch and one PR against `main`: all the tasks of one spec that make one change Faiz can
-  see, or a single task. An older `tasks.md` that says one PR per task no longer binds (D-074).
-- Build the tasks in order, at least one commit each. Never stack on an unmerged branch.
+  see, or a single task. D-074 replaces "one PR per task" in older `tasks.md` files. Never stack on an unmerged branch.
 - Tests come first and start with the criterion ID they prove (`S101-AC2: ...`).
 - A change after merge starts by revising the spec: retire the old criterion ID, add a new one. No `-v2` copies.
 - No status in spec, plan or task files. Approval is Faiz's merge; status lives on the board.
