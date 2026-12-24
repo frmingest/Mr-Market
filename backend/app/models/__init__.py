@@ -2,6 +2,7 @@
 New models are added by their spec; the rest of Aladdin's models wait in reuse-parts/backend/app/models/."""
 
 from app.models import (  # noqa: F401
+    book,
     filings,
     followed,
     owner_auth,
