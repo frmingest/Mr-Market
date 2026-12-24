@@ -312,7 +312,7 @@ data/words/speed.ts rows.screen: screen
 data/words/library.ts name: Library
 data/words/library.ts walkOn: Walk on
 data/words/library.ts open: Open
-data/words/library.ts back: All books
+data/words/library.ts back: Back
 data/words/library.ts loading: Reading the shelves.
 data/words/library.ts opening: Opening the book.
 data/words/library.ts none: Upload your holdings first

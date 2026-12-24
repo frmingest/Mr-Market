@@ -25,8 +25,8 @@ const book: Book = {
 };
 const noop = () => undefined;
 const plain = (html: string) => html.replace(/\u00a0/g, " ").replace(/&#x27;/g, "'");
-const draw = (companies: LibraryPanelProps["companies"]) => plain(renderToStaticMarkup(<LibraryPanel companies={companies} onReread={noop} onClose={noop} />));
-const drawBook = (b: Book) => plain(renderToStaticMarkup(<Figures book={b} />));
+const draw = (companies: LibraryPanelProps["companies"]) => plain(renderToStaticMarkup(<LibraryPanel phone={false} companies={companies} onReread={noop} onClose={noop} />));
+const drawBook = (b: Book, phone = false) => plain(renderToStaticMarkup(<Figures book={b} phone={phone} />));
 
 describe("the library's list", () => {
   it("S110-AC3: a line per state", () => {
@@ -85,6 +85,14 @@ describe("a company's figures", () => {
       expect(text).toMatch(/^(-?[\d ]+(\.\d+)?( million)?|not found)$/);
     }
     expect(JSON.stringify(W)).not.toMatch(/%|↑|↓|better|worse|good|bad|grew|fell|strong|weak/i);
+  });
+  it("S110-AC10: one year at a time on the phone, a button for each; 35 fixed words or fewer", () => {
+    const html = drawBook({ ...book, newer_refused: true }, true);
+    expect(html.match(/<th scope="col">/g)).toHaveLength(1);
+    expect([...html.matchAll(/aria-pressed="(true|false)"[^>]*>(\d+)</g)].map((m) => [m[1], m[2]])).toEqual([["true", "2025"], ["false", "2024"]]);
+    expect(drawBook({ ...book, years: book.years.slice(0, 1) }, true)).not.toContain("aria-pressed");
+    const fixed = [W.back, W.walkOn, W.newerRefused, W.published.replace("{day}", ""), W.link, W.notFound, ...Object.values(W.lines)].join(" ").trim().split(/\s+/);
+    expect(fixed.length).toBeLessThanOrEqual(35);
   });
   it("S110-AC4: a bad body or no answer is a failure; a lost sign-in is told apart", async () => {
     const give = (status: number, body: unknown = null) => (async () => new Response(JSON.stringify(body), { status })) as typeof fetch;

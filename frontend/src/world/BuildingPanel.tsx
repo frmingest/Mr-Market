@@ -6,5 +6,5 @@ import type { Building } from "./useNear";
 
 export function BuildingPanel({ building, panels, phone, onClose }: { building: Building; panels: ReturnType<typeof useBuildings>["panels"]; phone: boolean; onClose: () => void }) {
   if (building === "market") return <MarketPanel {...panels.market} phone={phone} onClose={onClose} />;
-  return <LibraryPanel companies={panels.library.companies} onReread={panels.library.reread} onClose={onClose} />;
+  return <LibraryPanel phone={phone} companies={panels.library.companies} onReread={panels.library.reread} onClose={onClose} />;
 }

@@ -33,7 +33,7 @@ export function moneyText(amount: string | null | undefined, currency: string | 
 }
 
 /** A report's figure as people read it (S110-AC5, S110 plan decision 5): "1 235 million", "0.95 million", "4 000", "0".
- * Shares keep one decimal up to 100 million. A real amount too small for a whole number keeps its own digits. */
+ * From 10 to 100 million shares keep one decimal and money none. A real amount too small for a whole number keeps its own digits. */
 export function figureText(amount: string | null | undefined, isShares: boolean): string | null {
   const whole = rounded(amount, 0, 0);
   if (whole === null) return null;

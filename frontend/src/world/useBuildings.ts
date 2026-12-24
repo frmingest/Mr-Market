@@ -17,7 +17,7 @@ export function useBuildings(load: WorldLoad) {
 }
 
 /** The nearest tower or building (a land has no building), and looking in at a building. */
-export function useNearby(where: () => { x: number; z: number }, placed: readonly PlacedTower[], stands: { market: boolean; library: boolean }, onLand: boolean) {
+export function useNearby(where: () => { x: number; z: number }, placed: readonly PlacedTower[], stands: { market: boolean; library: boolean }, onLand: boolean, plain: boolean) {
   const near = useNear(where, placed, stands.market && !onLand, stands.library && !onLand);
-  return { near, inside: useLookIn(near) };
+  return { near, inside: useLookIn(near, plain) };
 }

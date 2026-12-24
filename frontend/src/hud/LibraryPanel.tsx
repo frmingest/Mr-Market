@@ -11,17 +11,20 @@ import "./hud.css";
 export interface LibraryPanelProps {
   /** The companies held in name order; "loading" or "failed" while they are not known. */
   companies: readonly Place[] | "loading" | "failed";
+  /** One year at a time (S110-AC10). */
+  phone: boolean;
   /** Looking in again is the way back from a list that did not load. */
   onReread: () => void;
   onClose: () => void;
 }
 
-export function LibraryPanel({ companies, onReread, onClose }: LibraryPanelProps) {
+export function LibraryPanel({ companies, phone, onReread, onClose }: LibraryPanelProps) {
   const [open, setOpen] = useState<{ id: string; name: string; book: Book | "loading" | "failed" } | null>(null);
   const box = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const reread = useRef(companies === "failed" ? onReread : null);
   const asked = useRef(0);
+  const left = useRef<string | null>(null); // the book he comes back from: the list opens at its button
   useModalKeys(box, onClose);
 
   useEffect(() => {
@@ -30,8 +33,13 @@ export function LibraryPanel({ companies, onReread, onClose }: LibraryPanelProps
     reread.current = null;
     return () => void (asked.current += 1);
   }, []);
-  // A new page of the panel starts at its heading.
-  useEffect(() => heading.current?.focus(), [open?.id]);
+  // A book starts at its heading; the list, on the way back, at the button he pressed.
+  const openId = open?.id ?? null;
+  useEffect(() => {
+    const from = openId === null ? box.current?.querySelector<HTMLElement>(`[data-book="${CSS.escape(left.current ?? "")}"]`) : null;
+    (from ?? heading.current)?.focus();
+    left.current = openId;
+  }, [openId]);
 
   const show = (p: Place) => {
     const mine = ++asked.current;
@@ -70,7 +78,7 @@ export function LibraryPanel({ companies, onReread, onClose }: LibraryPanelProps
           {open?.book === "loading" ? W.opening : open?.book === "failed" ? W.unread : null}
         </p>
       </header>
-      {open === null ? <Shelf companies={companies} onOpen={show} /> : typeof open.book === "string" ? null : <Figures book={open.book} />}
+      {open === null ? <Shelf companies={companies} onOpen={show} /> : typeof open.book === "string" ? null : <Figures key={open.id} book={open.book} phone={phone} />}
     </dialog>
   );
 }
@@ -88,7 +96,7 @@ function Shelf({ companies, onOpen }: { companies: LibraryPanelProps["companies"
             <span className="market-price">{placeLine(p)}</span>
           </span>
           {p.state === "read" ? (
-            <button type="button" className="knock-button" aria-label={`${W.open}: ${p.name}`} onClick={() => onOpen(p)}>
+            <button type="button" className="knock-button" data-book={p.id} aria-label={`${W.open}: ${p.name}`} onClick={() => onOpen(p)}>
               {W.open}
             </button>
           ) : null}
@@ -98,18 +106,29 @@ function Shelf({ companies, onOpen }: { companies: LibraryPanelProps["companies"
   );
 }
 
-export function Figures({ book }: { book: Book }) {
+export function Figures({ book, phone }: { book: Book; phone: boolean }) {
+  const [at, setAt] = useState(0);
+  const shown = phone ? { ...book, years: book.years.slice(at, at + 1) } : book;
   const day = dayText(book.published_on);
   const link = newswebLink(book.link);
   return (
     <>
       {book.newer_refused ? <p>{W.newerRefused}</p> : null}
+      {phone && book.years.length > 1 ? (
+        <p className="library-years">
+          {book.years.map((y, i) => (
+            <button key={y.year_end} type="button" className="knock-button" aria-pressed={i === at} onClick={() => setAt(i)}>
+              {yearHead(y).year}
+            </button>
+          ))}
+        </p>
+      ) : null}
       <div className="library-figures">
         <table data-testid="library-figures">
           <thead>
             <tr>
               <td />
-              {book.years.map((y) => {
+              {shown.years.map((y) => {
                 const { year, currency } = yearHead(y);
                 return (
                   <th key={y.year_end} scope="col">
@@ -120,11 +139,11 @@ export function Figures({ book }: { book: Book }) {
             </tr>
           </thead>
           <tbody>
-            {figureRows(book).map((r) => (
+            {figureRows(shown).map((r) => (
               <tr key={r.line}>
                 <th scope="row">{r.line}</th>
                 {r.values.map((v, i) => (
-                  <td key={book.years[i]!.year_end}>{v}</td>
+                  <td key={shown.years[i]!.year_end}>{v}</td>
                 ))}
               </tr>
             ))}

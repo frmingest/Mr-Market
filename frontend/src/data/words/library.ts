@@ -4,7 +4,7 @@ export const libraryWords = {
   name: "Library",
   walkOn: "Walk on",
   open: "Open",
-  back: "All books",
+  back: "Back",
   loading: "Reading the shelves.",
   opening: "Opening the book.",
   none: "Upload your holdings first",

@@ -119,7 +119,7 @@ export default function WorldPage() {
   const nameHint = tier === "phone" ? `${shellWords.walkHint} ${viewHint}` : `${shellWords.walkHint} ${viewHint} ${shellWords.runHintDesktop} ${shellWords.jumpHintDesktop}`;
   const placed = land.keepList ?? town.layout.placed;
   // What stands next to the hero (S107, plan decision 6; S109): a tower, the keep on a land, or the marketplace.
-  const { near, inside } = useNearby(figureSpot, placed, stands, onLand);
+  const { near, inside } = useNearby(figureSpot, placed, stands, onLand, view === "plain" || open === "plain");
   const nearId = near?.kind === "tower" ? near.id : null;
   const modal = formFor !== null || bookOpen || covered || inside.open !== null; // over the yard and the Plain view alike: no other key acts
   const card = useMemo(() => {
@@ -259,7 +259,7 @@ export default function WorldPage() {
         phone={tier === "phone"}
         nearBuilding={near !== null && near.kind !== "tower"}
         onKnock={near !== null && near.kind !== "tower" ? inside.lookIn : knock}
-        panel={inside.open ? <BuildingPanel building={inside.open} panels={panels} phone={tier === "phone"} onClose={inside.close} /> : null}
+        lookingIn={inside.open !== null}
         card={card}
         onCloseCard={closeCard}
         cardExtra={cardExtra}
@@ -276,7 +276,8 @@ export default function WorldPage() {
   // One tree shape for every view, so the control keeps focus and the live region keeps its one announcement.
   return (
     <>
-      {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} fourDays={town.practice} onWhy={openWhy} /> : yard}
+      {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} fourDays={town.practice} onWhy={openWhy} buildings={stands} inside={inside} /> : yard}
+      {inside.open ? <BuildingPanel building={inside.open} panels={panels} phone={tier === "phone"} onClose={inside.close} /> : null}
       {view === "world" && !onLand ? <GuideLine town={guideSees} nearNow={nearNow} watchNear={watchNear} plainOpen={open === "plain"} /> : null}
       {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} keysOff={modal} /> : null}
       {/* The Menu stays in the yard (S103); it is there without 3D too (S108-AC5). */}

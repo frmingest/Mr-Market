@@ -38,11 +38,11 @@ const panel = (page: Page) => page.getByTestId("library-panel");
 
 test("S110-AC1, S110-AC4, S110-AC6: walk up, look in, open a company, walk on", async ({ page, problems }) => {
   test.setTimeout(90_000); // one walk of about 12 m at the software renderer's pace
-  const town = { fail: false, held: true };
+  const town = { fail: false };
   const place = { year: 2025, too_old: false, newer_refused: false };
   await page.route("**/api/world", (r) => r.fulfill({ json: { ...sampleAnswer(), mode: "real" } }));
   await page.route("**/api/library", (r) =>
-    r.fulfill({ json: { companies: town.held ? [{ id: "a", name: "Pip's Lemonade", state: "read", ...place }, { id: "b", name: HOSTILE, state: "not_read", ...place, year: null }] : [] } }),
+    r.fulfill({ json: { companies: [{ id: "a", name: "Pip's Lemonade", state: "read", ...place }, { id: "b", name: HOSTILE, state: "not_read", ...place, year: null }] } }),
   );
   await page.route("**/api/library/a", (r) =>
     town.fail
@@ -76,7 +76,9 @@ test("S110-AC1, S110-AC4, S110-AC6: walk up, look in, open a company, walk on", 
   await expect(page.getByTestId("library-line")).toHaveText("The library did not answer");
   problems.length = 0; // the browser logs the request this test cut off
   town.fail = false;
-  await page.getByRole("button", { name: "All books" }).click();
+  await page.getByRole("button", { name: "Back" }).click();
+
+  await expect(openPip).toBeFocused(); // the list opens where he left it
 
   // AC4: the years, newest first; a figure the report lacks is said to be missing.
   await openPip.click();
@@ -101,4 +103,88 @@ test("S110-AC1, S110-AC4, S110-AC6: walk up, look in, open a company, walk on", 
   await panel(page).getByRole("button", { name: "Walk on" }).click();
   await expect(panel(page)).toHaveCount(0);
   await walkUntil(page, "ArrowDown", async () => (await plate.count()) === 0);
+});
+
+test("S110-AC1, S110-AC10, S109-AC13: Plain view, keys and phone; none held, and a failed read", async ({ page, problems }) => {
+  const state = { answer: "failed" as "failed" | "none" | "books" };
+  const place = { too_old: false, newer_refused: false };
+  const route = async (p: Page) => {
+    await p.route("**/api/world", (r) => r.fulfill({ json: { ...sampleAnswer(), mode: "real" } }));
+    await p.route("**/api/library", (r) =>
+      state.answer === "failed" ? r.fulfill({ status: 503, json: {} }) : r.fulfill({ json: { companies: state.answer === "none" ? [] : [{ id: "a", name: "Pip's Lemonade", state: "read", year: 2025, ...place }] } }),
+    );
+    await p.route("**/api/library/a", (r) =>
+      r.fulfill({ json: { id: "a", name: "Pip's Lemonade", newer_refused: false, published_on: "2026-03-20", link: null, years: [year("2025-12-31", {}), year("2024-12-31", { cash: "950000" })] } }),
+    );
+  };
+  await page.setViewportSize({ width: 390, height: 844 });
+  await route(page);
+  await page.goto("/");
+  await worldReady(page);
+  await page.getByRole("button", { name: "Plain view" }).click();
+
+  // A failed list says so; looking in reads it again, and nothing held says what to do.
+  const lookIn = page.getByRole("button", { name: "Look in: Library" });
+  await expect(lookIn).toBeVisible();
+  const line = page.getByTestId("library-none");
+  await lookIn.focus();
+  await page.keyboard.press("Enter");
+  await expect(line).toHaveText("The library did not answer");
+  await page.keyboard.press("Escape");
+  await expect(lookIn).toBeFocused();
+  state.answer = "none";
+  await page.keyboard.press("Enter");
+  await expect(line).toHaveText("Upload your holdings first");
+  await page.keyboard.press("Escape");
+  problems.length = 0; // the browser logs the 503s this test asked for
+
+  // With the keys alone: the list, a book, back, out. Every target is 44 px or more.
+  state.answer = "books";
+  await page.reload();
+  await worldReady(page);
+  await page.getByRole("button", { name: "Plain view" }).click();
+  await lookIn.focus();
+  await page.keyboard.press("Enter");
+  await expect(panel(page).getByRole("heading", { name: "Library" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: "Open: Pip's Lemonade" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("library-figures").getByRole("row", { name: /^Cash/ })).toBeVisible();
+  for (const b of await panel(page).getByRole("button").all()) {
+    const box = (await b.boundingBox())!;
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  }
+  await page.keyboard.press("Escape");
+  await expect(panel(page)).toHaveCount(0);
+  await expect(lookIn).toBeFocused();
+
+  // The marketplace opens from the Plain view too, and gives focus back.
+  const market = page.getByRole("button", { name: "Look in: Marketplace" });
+  await market.click();
+  await expect(page.getByTestId("market-panel")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(market).toBeFocused();
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test("S110-AC10: one year at a time, by touch, with nothing cut off @phone", async ({ page }) => {
+    await page.route("**/api/world", (r) => r.fulfill({ json: { ...sampleAnswer(), mode: "real" } }));
+    await page.route("**/api/library", (r) => r.fulfill({ json: { companies: [{ id: "a", name: "Pip's Lemonade", state: "read", year: 2025, too_old: false, newer_refused: false }] } }));
+    await page.route("**/api/library/a", (r) =>
+      r.fulfill({ json: { id: "a", name: "Pip's Lemonade", newer_refused: false, published_on: "2026-03-20", link: null, years: [year("2025-12-31", {}), year("2024-12-31", { cash: "950000" })] } }),
+    );
+    await page.goto("/");
+    await worldReady(page);
+    await page.getByRole("button", { name: "Plain view" }).tap();
+    await page.getByRole("button", { name: "Look in: Library" }).tap();
+    await page.getByRole("button", { name: "Open: Pip's Lemonade" }).tap();
+    const table = page.getByTestId("library-figures");
+    await expect(table.getByRole("columnheader")).toHaveText(["2025 NOK"]);
+    await page.getByRole("button", { name: "2024" }).tap();
+    await expect(table.getByRole("columnheader")).toHaveText(["2024 NOK"]);
+    await expect(table.getByRole("row", { name: /^Cash/ })).toContainText(/0\.95\smillion/);
+    expect(await panel(page).evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(true);
+  });
 });

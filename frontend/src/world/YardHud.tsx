@@ -46,11 +46,11 @@ interface YardHudProps {
   formOpen: boolean;
   /** The why form, the Book, "Your data" or a building's panel is open over the yard: K rests and the phone's stick steps aside. */
   modal: boolean;
-  /** The open panel of the marketplace or the library, or null (S109, S110). */
-  panel: ReactNode;
+  /** The marketplace's or the library's panel is open (S109, S110): the plate steps aside. */
+  lookingIn: boolean;
 }
 
-export function YardHud({ onLand, busy, gate, takeFocus, onFocused, placed, where, slate, whatChanged, onCardState, nearName, nearBuilding, phone, onKnock, card, onCloseCard, cardExtra, cardWhy, onWhy, fourDays, onCloseFourDays, formOpen, modal, panel }: YardHudProps) {
+export function YardHud({ onLand, busy, gate, takeFocus, onFocused, placed, where, slate, whatChanged, onCardState, nearName, nearBuilding, phone, onKnock, card, onCloseCard, cardExtra, cardWhy, onWhy, fourDays, onCloseFourDays, formOpen, modal, lookingIn }: YardHudProps) {
   // The day's card is put away on a land, so it is not "open" there.
   useEffect(() => {
     if (onLand) onCardState("none");
@@ -64,11 +64,10 @@ export function YardHud({ onLand, busy, gate, takeFocus, onFocused, placed, wher
           <WhatChangedCard words={whatChanged.words} onPick={whatChanged.pick} onClose={whatChanged.close} onState={onCardState} />
         </>
       )}
-      <KnockPlate name={busy ? null : nearName} building={nearBuilding} phone={phone} cardOpen={card !== null || panel !== null} onKnock={onKnock} keysOff={modal} takeFocus={takeFocus} onFocused={onFocused} />
+      <KnockPlate name={busy ? null : nearName} building={nearBuilding} phone={phone} cardOpen={card !== null || lookingIn} onKnock={onKnock} keysOff={modal} takeFocus={takeFocus} onFocused={onFocused} />
       {busy ? null : gate}
       <TowerCard card={card} onClose={onCloseCard} extra={cardExtra} why={cardWhy} onWhy={onWhy} covered={fourDays || formOpen} />
       {fourDays ? <FourDaysPanel onClose={onCloseFourDays} /> : null}
-      {panel}
       {phone && card === null && !busy && !fourDays && !modal ? <TouchStick wish={shared.stick} /> : null}
     </>
   );
