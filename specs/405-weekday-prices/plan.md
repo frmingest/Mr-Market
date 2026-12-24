@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Spec | `specs/405-weekday-prices/specification.md`, rev 2 |
+| Spec | `specs/405-weekday-prices/specification.md`, rev 3 |
 | Spec issue | #303 |
 
 ## In plain words
@@ -80,7 +80,7 @@ Fixtures: made-up PIP (NOK), DEMO-1 to DEMO-3 (D-009); fake `latest_closes`; out
 | S405-AC6 | integration, unit | `test_s405_ac6_currency_mismatch_stores_nothing`; `test_s405_ac6_pence_is_a_mismatch` |
 | S405-AC7 | API | `test_s405_ac7_fresh_price_no_range_masked` |
 | S405-AC8 | API, Vitest | `test_s405_ac8_one_price_no_move`; "S405-AC8: price words hold no move" |
-| S405-AC9 | API, integration | `test_s405_ac9_read_and_upload_never_call_out`; `test_s405_ac9_sample_mode_job_calls_nothing` |
+| S405-AC17 | API, integration | `test_s405_ac17_upload_and_world_routes_call_nobody`; `test_s405_ac17_sample_mode_job_calls_nothing` |
 | S405-AC10 | unit | `test_s405_ac10_price_source_registered` |
 | S405-AC11 | manual | Faiz after a weekday run; `evidence.md` line |
 | S405-AC12 | integration, unit | `test_s405_ac12_trading_date_not_run_date`; `test_s405_ac12_open_session_bar_dropped` |

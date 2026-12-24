@@ -81,7 +81,7 @@ Terms. Market: the row's market from the file, mapped by S404-AC11's rule to Osl
 
 - **Given** every outcome above; then sample mode (S402)
 - **When** the logs are read
-- **Then** counts by outcome only in the log and the job's run record (found, none, two or more, invalid or missing ISIN, unknown market, refused shape, error type); no ISIN, symbol, name or quantity (S404-AC9). Sample mode: no search sent, one log line (S405-AC9)
+- **Then** counts by outcome only in the log and the job's run record (found, none, two or more, invalid or missing ISIN, unknown market, refused shape, error type); no ISIN, symbol, name or quantity (S404-AC9). Sample mode: no search sent, one log line (S405-AC17)
 - Checked by: unit (log capture), integration
 
 ### S406-AC10 (US1): a re-upload keeps a found symbol

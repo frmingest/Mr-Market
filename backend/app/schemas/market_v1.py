@@ -9,11 +9,24 @@ from __future__ import annotations
 from datetime import date
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.world_v1 import MoneyFact
 
-MarketError = Literal["confirm_needed", "not_found"]
+MarketError = Literal[
+    "confirm_needed",
+    "not_found",
+    "not_valid",
+    "too_big",
+    "length",
+    "wait",
+    "held",
+    "followed",
+    "full",
+    "search_again",
+    "no_price",
+    "no_answer",
+]
 
 
 class _Model(BaseModel):
@@ -35,6 +48,32 @@ class MarketV1(_Model):
     rules_version: str  # whose age limit makes an old price unknown (ET-3)
     as_of: date | None  # the newest price shown; None: none is known
     followed: list[FollowedV1]
+
+
+class FindV1(_Model):
+    """What the browser sends to search. The text is never logged or echoed (S109-AC12)."""
+
+    text: str = Field(repr=False)
+
+
+class ListingV1(_Model):
+    """One company found. No price is shown before a follow (S109-AC2)."""
+
+    name: str
+    symbol: str
+    market: Literal["Oslo", "US"]
+
+
+class ListingsV1(_Model):
+    """At most eight, in the source's order."""
+
+    listings: list[ListingV1]
+
+
+class FollowV1(_Model):
+    """What the browser sends to follow: a symbol only, from its last search."""
+
+    symbol: str = Field(repr=False)
 
 
 class MarketRefusedV1(_Model):
