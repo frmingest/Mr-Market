@@ -56,6 +56,7 @@ class StatementIn(_Strict):
     no_interest_paid: bool = False
     equity: MoneyIn | None = None
     total_assets: MoneyIn | None = None
+    bank_or_insurer: bool | None = None  # from the report (S407); None: unclear
 
 
 class PositionIn(_Strict):
