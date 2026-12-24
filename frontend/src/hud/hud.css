@@ -108,6 +108,11 @@ body:has(.guide-on) .four-days { top: calc(6.75rem + env(safe-area-inset-top, 0p
 .why-form .why-form-problem:empty { margin: 0; } /* stays in the tree, so its line is said */
 /* On a phone the why makes the card taller and the form taller still, so both take the slate's place, as S105's card does. */
 @media (max-width: 40rem), (pointer: coarse) { body:has(.why-form) .cart-slate, body:has(.tower-card-why) .cart-slate { display: none; } }
+/* S108: the Book. It sits and closes as the why form does. */
+.book-pages { list-style: none; margin: 0 0 0.5rem; padding: 0; }
+.book-pages li { margin: 0 0 0.75rem; }
+.book-pages .knock-button { font-weight: 700; text-align: left; }
+.book-panel [role="status"]:empty { margin: 0; }
 /* S905: "Your data" covers what is open. No motion; 44 px targets; scrolls if a small screen needs it. */
 .your-data { position: fixed; inset: 0; z-index: 10; overflow-y: auto; box-sizing: border-box; padding: calc(1rem + env(safe-area-inset-top, 0px)) calc(1rem + env(safe-area-inset-right, 0px)) calc(1rem + env(safe-area-inset-bottom, 0px)) calc(1rem + env(safe-area-inset-left, 0px)); background: Canvas; color: CanvasText; }
 .your-data-box { display: flex; flex-direction: column; gap: 0.75rem; max-width: 26rem; margin: 0 auto; }

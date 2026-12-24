@@ -84,6 +84,12 @@ BROKEN: dict[str, Edit] = {
     "counts_are_a_word": put("job_runs", "counts", "x"),
     "less_than_nothing": put("positions", "quantity", "-1"),
     "a_link_that_runs_code": put("filings", "url", "javascript:alert(1)"),
+    "a_worth_and_a_reason_for_none": put("worth_ranges", "reason", "x", 1),
+    "a_worth_without_its_middle": put("worth_ranges", "middle", None, 1),
+    "a_worth_without_its_currency": put("worth_ranges", "currency", None, 1),
+    "a_reason_with_a_currency": put("worth_ranges", "currency", "NOK"),
+    "a_reason_with_a_middle": put("worth_ranges", "middle", "1"),
+    "no_worth_and_no_reason": put("worth_ranges", "reason", None),
     "row_is_a_list": lambda c: c["tables"].update(accounts=[[]]),
     "table_is_a_row": lambda c: c["tables"].update(accounts={}),
     "tables_is_a_list": lambda c: c.update(tables=[]),
@@ -155,6 +161,21 @@ def test_s905_ac9_first_version_copy_restores() -> None:
 def test_s905_ac9_missing_optional_is_unknown() -> None:
     copy = read_copy(edited(drop("accounts", "cash")))
     assert copy.rows["accounts"][0]["cash"] is None
+
+
+def test_s905_ac9_a_worth_saved_before_reasons_reads_back() -> None:
+    added = ("reason", "year_end", "split_factor")  # migration 0010
+
+    def before(c: dict[str, Any]) -> None:
+        row = c["tables"]["worth_ranges"][1]
+        assert row["low"] is not None
+        for name in added:
+            row.pop(name)
+        c["tables"]["worth_ranges"] = [row]
+
+    (row,) = read_copy(edited(before)).rows["worth_ranges"]
+    assert row["low"] is not None
+    assert [row[name] for name in added] == [None] * 3
 
 
 def test_s905_ac9_missing_table_is_empty() -> None:

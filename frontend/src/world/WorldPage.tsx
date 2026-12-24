@@ -17,6 +17,7 @@ import { cartPlain, slateFor } from "../plain/cartLines";
 import type { CardState } from "../hud/WhatChangedCard";
 import { UploadHoldings } from "../hud/UploadHoldings";
 import { showUpload } from "../hud/uploadLogic";
+import { BookPanel } from "../hud/BookPanel";
 import { WhyForm } from "../hud/WhyForm";
 import { MarketPanel } from "../hud/MarketPanel";
 import { opensFourDays } from "../places/practice-yard/fourDays";
@@ -38,6 +39,7 @@ import { cartLook, cartTower } from "./cartLogic";
 import { useLostPicture } from "./useLostPicture";
 import { useWhatChanged } from "./useWhatChanged";
 import { knockCard, towerById } from "./knockLogic";
+import { useBook } from "./useBook";
 import { useMarket } from "./useMarket";
 import { useLookIn, useNear } from "./useNear";
 import { useWhys } from "./useWhys";
@@ -76,6 +78,8 @@ export default function WorldPage() {
   const { load, refetch } = useWorld();
   const town = useMemo(() => townView(load), [load]);
   const { whys, formFor, save, open: openWhy, close: closeWhy, draftOf, keepDraft, pin } = useWhys(load); // S104
+  const { isOpen: bookOpen, book, open: openBook, close: closeBook } = useBook(); // S108
+  const [covered, setCovered] = useState(false); // S905: a panel from the Menu covers the page
   const plainTown = useMemo(() => townPlain(load, whys), [load, whys]);
   // The newcomer's guide (S201): the town's state and what the figure stands next to, by S302's one reach.
   const guideSees = useMemo(() => guideTown(load, town), [load, town]);
@@ -119,6 +123,7 @@ export default function WorldPage() {
   const near = useNear(figureSpot, placed, hall !== null && !onLand);
   const nearId = near?.kind === "tower" ? near.id : null;
   const market = useLookIn(near);
+  const modal = formFor !== null || bookOpen || covered || market.open; // over the yard and the Plain view alike: no other key acts
   const card = useMemo(() => {
     const t = towers ? towerById(towers, knockedId) : null;
     return t ? knockCard(t, onHisStep(onLand, cart.tower?.id ?? null, t.id)) : null;
@@ -154,13 +159,12 @@ export default function WorldPage() {
     shared.whyMarks = markCounts(marks);
   }, [marks]);
   const writeWhy = useCallback(() => void (card && openWhy(card.id, card.title)), [card, openWhy]);
-  const [covered, setCovered] = useState(false); // S905: a panel from the Menu covers the yard
   useEffect(() => {
     shared.knocked = card?.id ?? null;
-    shared.formOpen = formFor !== null || market.open;
+    shared.formOpen = modal;
     // A phone's stick hides under a card or a panel; its wish is let go so the hero stops (plan decision 7).
-    if (card !== null || fourDays || formFor !== null || market.open || covered) shared.stick.x = shared.stick.z = 0;
-  }, [card, fourDays, formFor, market.open, covered]);
+    if (card !== null || fourDays || modal) shared.stick.x = shared.stick.z = 0;
+  }, [card, fourDays, modal]);
   const plainCart = useMemo(() => cartPlain(slate), [slate]);
 
   useEffect(() => {
@@ -264,7 +268,7 @@ export default function WorldPage() {
         fourDays={fourDays}
         onCloseFourDays={closeFourDays}
         formOpen={formFor !== null}
-        menuPanelOpen={covered}
+        modal={modal}
       />
     </main>
   );
@@ -274,8 +278,10 @@ export default function WorldPage() {
     <>
       {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} fourDays={town.practice} onWhy={openWhy} /> : yard}
       {view === "world" && !onLand ? <GuideLine town={guideSees} nearNow={nearNow} watchNear={watchNear} plainOpen={open === "plain"} /> : null}
-      {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} keysOff={formFor !== null} /> : null}
-      {view === "world" && !onLand ? <UploadHoldings show={showUpload({ kind: load.kind, mode: load.kind === "ready" ? load.world.mode : undefined })} onStored={refetch} onCover={setCovered} /> : null}
+      {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} keysOff={modal} /> : null}
+      {/* The Menu stays in the yard (S103); it is there without 3D too (S108-AC5). */}
+      {onLand ? null : <UploadHoldings show={showUpload({ kind: load.kind, mode: load.kind === "ready" ? load.world.mode : undefined })} onStored={refetch} onCover={setCovered} onBook={openBook} />}
+      {bookOpen ? <BookPanel book={book} onClose={closeBook} /> : null}
       {formFor !== null ? (
         <WhyForm key={formFor.id} name={formFor.name} draft={draftOf(formFor.id)} onDraft={(d) => keepDraft(formFor.id, d)} save={save} onPin={(d) => void pin(formFor.id, d)} onClose={closeWhy} />
       ) : null}
@@ -284,7 +290,7 @@ export default function WorldPage() {
         {gaveUp ? shellWords.pictureGone : picture.lost ? shellWords.pictureLost : null}
       </p>
       <PracticeBadge show={town.practice} />
-      <DevOverlay read={readStats} plain={view === "plain" || open === "plain"} keysOff={formFor !== null} />
+      <DevOverlay read={readStats} plain={view === "plain" || open === "plain"} keysOff={modal} />
       <LiveName name={land.name ?? yardWords.name} place={land.id ?? ""} />
     </>
   );

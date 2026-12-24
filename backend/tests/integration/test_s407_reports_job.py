@@ -225,6 +225,9 @@ def test_s407_ac11_who_is_asked(factory: sessionmaker[Session]) -> None:
         "failed": 0,
         "reports_stored": 1,
         "reports_refused": 0,
+        "worth_ranges": 0,
+        "worth_reasons": 4,
+        "worth_not_judged": 0,
     }
     for name in ("Made Up Three", "Made Up Four"):
         assert wall(factory, name).reason == "no yearly report read yet"

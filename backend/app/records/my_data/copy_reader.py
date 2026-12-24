@@ -135,10 +135,17 @@ def _frame_ok(row: Row) -> bool:
     return True
 
 
+def _worth_ok(row: Row) -> bool:
+    """A whole range or the reason for none (S503-AC8), as the table's own rule says."""
+    parts = [row[name] is None for name in ("low", "middle", "high", "currency")]
+    return all(parts) if row["reason"] is not None else not any(parts)
+
+
 # What the app's own writers refuse, a copy may not bring in by the back door.
 _ROW_RULES: dict[str, Callable[[Row], bool]] = {
     "world_frames": _frame_ok,
     "job_runs": lambda r: isinstance(r["counts"], dict),
+    "worth_ranges": _worth_ok,
     "positions": lambda r: r["quantity"] >= 0,
     "filings": lambda r: r["url"].startswith("https://"),  # shown as a link
     "price_points": lambda r: clean_price(r["value"]) == r["value"],
