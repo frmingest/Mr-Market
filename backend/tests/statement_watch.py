@@ -1,6 +1,6 @@
 """The statement watcher (S401-T5 writes, S402-T3 reads): a listener on every SQL statement an engine runs.
 
-Default: fails any INSERT, UPDATE or DELETE that names a world-facts, frame or whys table as a whole word.
+Default: fails any INSERT, UPDATE or DELETE that names a world-facts, frame, whys or Book table as a whole word.
 `reads=True`: fails any statement at all that names one, selects included (S402-AC6).
 S901's session bookkeeping uses the sessions table, which is not a world table, so it passes either way.
 """
@@ -13,6 +13,7 @@ from typing import Self
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
 
+from app.models.book import BOOK_TABLES
 from app.models.filings import FILING_TABLES
 from app.models.followed import FOLLOW_TABLES
 from app.models.prices import PRICE_TABLES as _MODEL_PRICE_TABLES
@@ -21,8 +22,15 @@ from app.models.world_facts import WORLD_TABLES
 from app.models.world_frames import FRAME_TABLES
 
 _WRITE = re.compile(r"^\s*(INSERT|UPDATE|DELETE)\b", re.IGNORECASE)
-# S403: the frame table is watched too; S104: the whys; S407: what the yearly reports said; S109: follows
-_WATCHED = WORLD_TABLES + FRAME_TABLES + WHY_TABLES + FILING_TABLES + FOLLOW_TABLES
+# S403: the frame table is watched too; S104: the whys; S407: what the yearly reports said; S108: the Book; S109: follows
+_WATCHED = (
+    WORLD_TABLES
+    + FRAME_TABLES
+    + WHY_TABLES
+    + FILING_TABLES
+    + BOOK_TABLES
+    + FOLLOW_TABLES
+)
 _WORDS = re.compile(r"\b(" + "|".join(_WATCHED) + r")\b", re.IGNORECASE)
 
 

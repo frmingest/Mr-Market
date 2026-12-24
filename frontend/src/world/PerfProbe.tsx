@@ -4,6 +4,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { recordFrame } from "../engine/perf/frameStats";
+import { noteFullPicture } from "../engine/perf/speedCheck";
 import { initialQuality, judged, pauseQuality, qualityStep, type FrameCause } from "../engine/tier/quality";
 import type { Tier } from "../engine/tier/tier";
 import { shared } from "./hookBridge";
@@ -23,10 +24,13 @@ export function PerfProbe({ tier, onStep, onReady }: { tier: Tier; onStep: (step
         onReady();
       }
     }
+    if (!loaded.current && shared.models.state() !== "loading") {
+      loaded.current = true;
+      shared.fullPictureMs = noteFullPicture(shared.fullPictureMs, shared.models.state(), performance.now());
+    }
     // Kept in `shared` for the visit, so the Plain view and back keeps the step and what was learned (S312-AC4).
     const q = (shared.quality ??= initialQuality(tier, import.meta.env.MODE));
     if (!q.enabled) return;
-    loaded.current ||= shared.models.state() !== "loading";
     cause.drawnOnce = told.current;
     cause.modelsLoading = !loaded.current;
     cause.resting = shared.resting;

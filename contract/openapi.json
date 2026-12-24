@@ -1,6 +1,55 @@
 {
   "components": {
     "schemas": {
+      "BookPageV1": {
+        "additionalProperties": false,
+        "properties": {
+          "opened_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened On"
+          },
+          "page": {
+            "enum": [
+              "moods",
+              "look_back"
+            ],
+            "title": "Page",
+            "type": "string"
+          }
+        },
+        "required": [
+          "page",
+          "opened_on"
+        ],
+        "title": "BookPageV1",
+        "type": "object"
+      },
+      "BookV1": {
+        "additionalProperties": false,
+        "description": "Every page, open or closed, in the Book's order.",
+        "properties": {
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/BookPageV1"
+            },
+            "title": "Pages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pages"
+        ],
+        "title": "BookV1",
+        "type": "object"
+      },
       "ChangedFact": {
         "additionalProperties": false,
         "properties": {
@@ -365,6 +414,53 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "ListingV1": {
+        "additionalProperties": false,
+        "description": "One company found. No price is shown before a follow (S109-AC2).",
+        "properties": {
+          "market": {
+            "enum": [
+              "Oslo",
+              "US"
+            ],
+            "title": "Market",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "symbol",
+          "market"
+        ],
+        "title": "ListingV1",
+        "type": "object"
+      },
+      "ListingsV1": {
+        "additionalProperties": false,
+        "description": "At most eight, in the source's order.",
+        "properties": {
+          "listings": {
+            "items": {
+              "$ref": "#/components/schemas/ListingV1"
+            },
+            "title": "Listings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "listings"
+        ],
+        "title": "ListingsV1",
+        "type": "object"
+      },
       "MarketRefusedV1": {
         "additionalProperties": false,
         "description": "A refusal is a code only.",
@@ -372,7 +468,17 @@
           "error": {
             "enum": [
               "confirm_needed",
-              "not_found"
+              "not_found",
+              "not_valid",
+              "too_big",
+              "length",
+              "wait",
+              "held",
+              "followed",
+              "full",
+              "search_again",
+              "no_price",
+              "no_answer"
             ],
             "title": "Error",
             "type": "string"
@@ -542,6 +648,26 @@
           "value"
         ],
         "title": "MoodFact",
+        "type": "object"
+      },
+      "PageOpenedV1": {
+        "additionalProperties": false,
+        "properties": {
+          "opened": {
+            "title": "Opened",
+            "type": "boolean"
+          },
+          "opened_on": {
+            "format": "date",
+            "title": "Opened On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "opened_on",
+          "opened"
+        ],
+        "title": "PageOpenedV1",
         "type": "object"
       },
       "Place": {
@@ -1020,6 +1146,45 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/book": {
+      "get": {
+        "operationId": "get_book_api_book_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No Book in sample mode"
+          }
+        },
+        "summary": "Get Book"
+      }
+    },
+    "/api/book/moods": {
+      "put": {
+        "operationId": "put_moods_api_book_moods_put",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PageOpenedV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Put Moods"
+      }
+    },
     "/api/frames/latest": {
       "get": {
         "operationId": "get_latest_frame_api_frames_latest_get",
@@ -1105,6 +1270,96 @@
         "summary": "Get Market"
       }
     },
+    "/api/market/followed": {
+      "post": {
+        "operationId": "follow_api_market_followed_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "description": "What the browser sends to follow: a symbol only, from its last search.",
+                "properties": {
+                  "symbol": {
+                    "title": "Symbol",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "symbol"
+                ],
+                "title": "FollowV1",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FollowedV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketRefusedV1"
+                }
+              }
+            },
+            "description": "Held, followed already, twelve followed, or not in the last search"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketRefusedV1"
+                }
+              }
+            },
+            "description": "Over 1 KB"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketRefusedV1"
+                }
+              }
+            },
+            "description": "Not valid, or the source gave no usable price"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketRefusedV1"
+                }
+              }
+            },
+            "description": "Over 20 follows in ten minutes"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketRefusedV1"
+                }
+              }
+            },
+            "description": "The source did not answer"
+          }
+        },
+        "summary": "Follow"
+      }
+    },
     "/api/market/followed/{follow_id}": {
       "delete": {
         "operationId": "delete_followed_api_market_followed__follow_id__delete",
@@ -1171,6 +1426,86 @@
           }
         },
         "summary": "Delete Followed"
+      }
+    },
+    "/api/market/search": {
+      "post": {
+        "operationId": "search_api_market_search_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "description": "What the browser sends to search. The text is never logged or echoed (S109-AC12).",
+                "properties": {
+                  "text": {
+                    "title": "Text",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "title": "FindV1",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingsV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketRefusedV1"
+                }
+              }
+            },
+            "description": "Over 1 KB"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketRefusedV1"
+                }
+              }
+            },
+            "description": "Not valid, or under 2 or over 40 characters"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketRefusedV1"
+                }
+              }
+            },
+            "description": "Over 20 searches in ten minutes"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketRefusedV1"
+                }
+              }
+            },
+            "description": "The source did not answer"
+          }
+        },
+        "summary": "Search"
       }
     },
     "/api/what-changed": {

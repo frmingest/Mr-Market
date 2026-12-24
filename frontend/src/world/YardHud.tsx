@@ -42,9 +42,11 @@ interface YardHudProps {
   onCloseFourDays: () => void;
   /** The why form is open over the card. */
   formOpen: boolean;
+  /** A panel from the Menu covers the yard (S905). */
+  menuPanelOpen: boolean;
 }
 
-export function YardHud({ onLand, busy, gate, takeFocus, onFocused, placed, where, slate, whatChanged, onCardState, nearName, phone, onKnock, card, onCloseCard, cardExtra, cardWhy, onWhy, fourDays, onCloseFourDays, formOpen }: YardHudProps) {
+export function YardHud({ onLand, busy, gate, takeFocus, onFocused, placed, where, slate, whatChanged, onCardState, nearName, phone, onKnock, card, onCloseCard, cardExtra, cardWhy, onWhy, fourDays, onCloseFourDays, formOpen, menuPanelOpen }: YardHudProps) {
   // The day's card is put away on a land, so it is not "open" there.
   useEffect(() => {
     if (onLand) onCardState("none");
@@ -62,7 +64,7 @@ export function YardHud({ onLand, busy, gate, takeFocus, onFocused, placed, wher
       {busy ? null : gate}
       <TowerCard card={card} onClose={onCloseCard} extra={cardExtra} why={cardWhy} onWhy={onWhy} covered={fourDays || formOpen} />
       {fourDays ? <FourDaysPanel onClose={onCloseFourDays} /> : null}
-      {phone && card === null && !busy && !fourDays && !formOpen ? <TouchStick wish={shared.stick} /> : null}
+      {phone && card === null && !busy && !fourDays && !formOpen && !menuPanelOpen ? <TouchStick wish={shared.stick} /> : null}
     </>
   );
 }
