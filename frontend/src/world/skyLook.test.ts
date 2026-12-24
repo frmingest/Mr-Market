@@ -42,9 +42,12 @@ describe("S309-AC1: a sky overhead and a warm sun", () => {
     expect(sr).toBeGreaterThanOrEqual(sg);
     expect(sg).toBeGreaterThan(sb); // warm: a little yellow
     expect(SUN.intensity).toBe(1.5);
+    // The lights sit in Daylight.tsx, which the yard and a company's land both draw (S103).
+    const light = readFileSync(new URL("./Daylight.tsx", import.meta.url), "utf8");
+    expect(light).toContain("color={colours.sunWarm}");
+    expect(light).toContain("intensity={SUN.intensity}");
     const scene = readFileSync(new URL("./YardScene.tsx", import.meta.url), "utf8");
-    expect(scene).toContain("color={colours.sunWarm}");
-    expect(scene).toContain("intensity={SUN.intensity}");
+    expect(scene).toContain("<Daylight shadowMapSize={shadowMapSize} />");
     expect(scene).toContain("<SkyDome />");
   });
   it("S309-AC1: the sky reads no town, mood or clock", () => {

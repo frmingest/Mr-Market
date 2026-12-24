@@ -15,3 +15,15 @@
   /* S304: the two-line hint sits under the stick (bottom 3rem) and the Plain view button, not across them. */
   .world-hint { bottom: calc(0.25rem + env(safe-area-inset-bottom, 0px)); padding: 0 0.5rem; font-size: 0.875rem; line-height: 1.2; }
 }
+/* S103: the fade between places, over the canvas and every plate and card in the yard, under the name. Its time is
+   set by PlaceCover. */
+.place-cover { position: absolute; inset: 0; z-index: 6; opacity: 0; pointer-events: none; transition-property: opacity; transition-timing-function: linear; }
+.place-cover:not([data-phase="idle"]) { pointer-events: auto; }
+.place-cover[data-phase="fadingOut"], .place-cover[data-phase="loading"] { opacity: 1; }
+.world-moving .world-name { z-index: 7; padding: 0.1rem 0.5rem; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+/* S103: on a land the low wall can lie under the hint, so it stands on a plate; a long company name wraps beside the
+   Practice badge on a narrow screen, never under it (3d-world rule 19). */
+.world-land .world-hint { margin: 0 auto; width: fit-content; max-width: calc(100% - 1rem); border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+@media (max-width: 40rem) {
+  .world-land .world-name { max-width: calc(50% - 4rem); font-size: 1rem; line-height: 1.2; overflow-wrap: anywhere; }
+}

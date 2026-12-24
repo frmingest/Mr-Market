@@ -5,17 +5,29 @@ import type { SpeedResult } from "../engine/perf/speedCheck";
 import { useDevView } from "../hud/DevOverlay";
 import type { SpeedState } from "../hud/SpeedCheck";
 
-/** `plain`: the Plain view stands in for the yard. `form`: a form is open, which also keeps the developer view's key for typing. */
-export function useSpeedCheck(plain: boolean, form: boolean): { dev: boolean; speed: SpeedState; start: () => void; stop: () => void; end: (r: SpeedResult | null) => void } {
+export type SpeedCheckState = {
+  /** The developer view is open. */
+  dev: boolean;
+  /** The button shows: the developer view is open over the yard, with nothing in front of it. */
+  offered: boolean;
+  speed: SpeedState;
+  start: () => void;
+  stop: () => void;
+  end: (r: SpeedResult | null) => void;
+};
+
+/** `plain`: the Plain view stands in for the yard. `away`: the hero is on a company's land, or on his way: the path is the yard's.
+ * `form`: a form is open, which also keeps the developer view's key for typing. */
+export function useSpeedCheck({ plain, away, form }: { plain: boolean; away: boolean; form: boolean }): SpeedCheckState {
   const dev = useDevView(form);
-  const covered = plain || form;
+  const covered = plain || away || form;
   const [speed, setSpeed] = useState<SpeedState>("idle");
   const start = useCallback(() => setSpeed("running"), []);
   const stop = useCallback(() => setSpeed("stopped"), []);
   const end = useCallback((r: SpeedResult | null) => setSpeed(r ?? "stopped"), []);
-  // The Plain view takes the canvas away, and a form covers the yard: both end the check, however they were opened.
+  // The Plain view takes the canvas away, a land has another floor, and a form covers the yard: each ends the check.
   useEffect(() => {
     if (covered) setSpeed((s) => (s === "running" ? "stopped" : s));
   }, [covered]);
-  return { dev, speed, start, stop, end };
+  return { dev, offered: dev && !covered, speed, start, stop, end };
 }
