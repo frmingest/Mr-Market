@@ -45,6 +45,8 @@ data/words/shell.ts viewHintPhone: Drag the yard to look around. Pinch to come c
 data/words/shell.ts overlay.draws: draw calls
 data/words/shell.ts overlay.triangles: triangles
 data/words/shell.ts overlay.fps: fps
+data/words/shell.ts pictureLost: The picture stopped. Drawing it again.
+data/words/shell.ts pictureGone: The 3D picture stopped. Reload to try again.
 data/words/shell.ts practice: Practice
 data/words/shell.ts townFailed: The town could not be fetched
 data/words/shell.ts townOverflow: {n} more in the Plain view

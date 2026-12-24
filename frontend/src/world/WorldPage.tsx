@@ -35,6 +35,7 @@ import { PerfProbe } from "./PerfProbe";
 import { townPlain } from "./townPlainLogic";
 import { guideTown, townView } from "./townView";
 import { cartLook, cartTower } from "./cartLogic";
+import { useLostPicture } from "./useLostPicture";
 import { useWhatChanged } from "./useWhatChanged";
 import { knockCard, knockTarget, towerById } from "./knockLogic";
 import { useWhys } from "./useWhys";
@@ -181,6 +182,14 @@ export default function WorldPage() {
     else setAttempt((n) => n + 1);
   }, []);
 
+  // S312-AC6: a lost picture the browser keeps is drawn afresh; giving up opens the Plain view for the visit.
+  const [gaveUp, setGaveUp] = useState(false);
+  const giveUp = useCallback(() => {
+    setGaveUp(true);
+    setView("plain");
+  }, []);
+  const picture = useLostPicture(view === "world" && open === "yard", giveUp);
+
   // A test can ask for a failed start: it counts as a failed start and draws no frame (S301-AC7, "two starts").
   useEffect(() => {
     if (forced) failed();
@@ -189,23 +198,26 @@ export default function WorldPage() {
   const yard = (
     <main className="world">
       <WorldLabel name={yardWords.name} />
-      <p className="world-hint">
-        {shellWords.walkHint}
-        {/* S107-AC1: the view hint steps aside while a plate shows, so the screen gains no words. */}
-        {nearTower === null ? (
-          <>
-            <br />
-            {viewHint}
-          </>
-        ) : null}
-      </p>
+      {/* The picture-lost line stands where the hints are, and they say nothing useful without a picture. */}
+      {picture.lost ? null : (
+        <p className="world-hint">
+          {shellWords.walkHint}
+          {/* S107-AC1: the view hint steps aside while a plate shows, so the screen gains no words. */}
+          {nearTower === null ? (
+            <>
+              <br />
+              {viewHint}
+            </>
+          ) : null}
+        </p>
+      )}
       {town.line ? (
         <p className="world-town-line" data-testid="town-line">
           {town.line}
         </p>
       ) : null}
       {armed && !shared.failStart ? (
-        <StartGuard key={attempt} onFail={failed}>
+        <StartGuard key={`${attempt}-${picture.drawing}`} onFail={failed}>
           <Canvas
             className="world-canvas"
             frameloop={tier === "phone" ? "demand" : "always"}
@@ -214,6 +226,7 @@ export default function WorldPage() {
             onCreated={({ gl }) => {
               gl.domElement.setAttribute("data-tier", tier);
               gl.domElement.setAttribute("role", "img");
+              picture.watch(gl.domElement);
             }}
             camera={{ fov: FOV, near: 0.1, far: 200, position: [0, 15, 12] }}
           >
@@ -258,6 +271,10 @@ export default function WorldPage() {
       {formFor !== null ? (
         <WhyForm key={formFor.id} name={formFor.name} draft={draftOf(formFor.id)} onDraft={(d) => keepDraft(formFor.id, d)} save={save} onPin={(d) => void pin(formFor.id, d)} onClose={closeWhy} />
       ) : null}
+      {/* One live region for both views, so a screen reader hears why the Plain view opened by itself. */}
+      <p className="world-lost" role="status" data-testid="picture-lost">
+        {gaveUp ? shellWords.pictureGone : picture.lost ? shellWords.pictureLost : null}
+      </p>
       <PracticeBadge show={town.practice} />
       <DevOverlay read={readStats} plain={view === "plain" || open === "plain"} keysOff={formFor !== null} />
       <LiveName name={yardWords.name} />
