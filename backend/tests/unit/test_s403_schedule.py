@@ -22,8 +22,11 @@ from app.models.base import Base
 ROOT = Path(__file__).resolve().parents[3]
 ENTRYPOINT = ROOT / "docker" / "backend-entrypoint.sh"
 
-# One row per cron service: config file -> (job, cron in UTC). S405-T5 adds `railway.prices.json`.
-JOB_CONFIGS = {"railway.jobs.json": ("world-frame", "0,30 21 * * *")}
+# One row per cron service: config file -> (job, cron in UTC).
+JOB_CONFIGS = {
+    "railway.jobs.json": ("world-frame", "0,30 21 * * *"),
+    "railway.prices.json": ("prices-daily", "30 16,17,18 * * *"),
+}
 
 
 def _stubs(tmp_path: Path, codes: dict[str, int] | None = None) -> dict[str, str]:

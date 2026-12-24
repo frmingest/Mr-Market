@@ -1,6 +1,6 @@
 // The "Your data" calls (S905 plan, "API contracts"). Same-origin, cookie only. The answers are read by
 // hud/yourDataLogic. The copy is held in memory only long enough to hand it to the browser as a file.
-import { parseBring, parseSave, URL_CHANGE, URL_COPY, type ChangeAnswer, type SaveAnswer } from "../hud/yourDataLogic";
+import { parseBring, parseDelete, parseSave, URL_CHANGE, URL_COPY, type ChangeAnswer, type SaveAnswer } from "../hud/yourDataLogic";
 
 export type Saved = Exclude<SaveAnswer, { kind: "copy" }> | { kind: "copy"; name: string; blob: Blob };
 
@@ -51,4 +51,9 @@ async function change(init: RequestInit, fetchFn: typeof fetch): Promise<{ statu
 export async function bringBack(file: File, fetchFn: typeof fetch = fetch): Promise<ChangeAnswer> {
   const { status, body } = await change({ method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: file }, fetchFn);
   return parseBring(status, body);
+}
+
+export async function deleteEverything(fetchFn: typeof fetch = fetch): Promise<ChangeAnswer> {
+  const { status, body } = await change({ method: "DELETE" }, fetchFn);
+  return parseDelete(status, body);
 }
