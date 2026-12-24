@@ -81,9 +81,14 @@ def _value(table: Table, column: Column[Any], n: int) -> Any:
 
 
 def rows_for(table: Table) -> list[dict[str, Any]]:
-    """Two rows: one with every field, one with every optional field unknown."""
+    """Two rows: one with every field, one with every optional field unknown.
+    A table may forbid some of them together: then the two rows hold every field between them."""
     full = {c.name: _value(table, c, 1) for c in table.columns}
     bare = {c.name: None if c.nullable else _value(table, c, 2) for c in table.columns}
+    if (
+        table.name == "worth_ranges"
+    ):  # a range or the reason for none, never both (S503)
+        bare["reason"], full["reason"] = full["reason"], None
     return [full, bare]
 
 
