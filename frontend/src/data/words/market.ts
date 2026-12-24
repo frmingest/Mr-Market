@@ -14,7 +14,7 @@ export const marketWords = {
   yours: "You follow",
   none: "No company yet.",
   loading: "Reading your list.",
-  unread: "Your list did not load.",
+  unread: "Your list did not load. Walk on, then look in again.",
   noPrice: "No price: {reason}",
   noReason: "not known",
   sending: "One moment.",

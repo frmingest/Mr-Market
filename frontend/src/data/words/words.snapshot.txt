@@ -258,7 +258,7 @@ data/words/market.ts walkOn: Walk on
 data/words/market.ts yours: You follow
 data/words/market.ts none: No company yet.
 data/words/market.ts loading: Reading your list.
-data/words/market.ts unread: Your list did not load.
+data/words/market.ts unread: Your list did not load. Walk on, then look in again.
 data/words/market.ts noPrice: No price: {reason}
 data/words/market.ts noReason: not known
 data/words/market.ts sending: One moment.

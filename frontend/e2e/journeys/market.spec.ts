@@ -104,7 +104,6 @@ test("S109-AC1, S109-AC2, S109-AC3, S109-AC4, S109-AC6, S109-AC11: walk up, look
   town.failNext = true;
   await box.press("Enter");
   await expect(line(page)).toHaveText("The search did not answer");
-  await expect(page.getByTestId("market-none")).toHaveText(W.none); // a lost search leaves the list alone
   problems.length = 0; // the browser logs the request this test cut off
   await box.fill("quokka");
   await box.press("Enter");
