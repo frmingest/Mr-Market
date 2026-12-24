@@ -10,15 +10,17 @@ export function PlainPage({
   town = null,
   cart = null,
   fourDays = false,
+  onWhy,
 }: {
   placeId?: string;
   town?: TownPlainProps | null;
   cart?: CartPlainProps | null;
   fourDays?: boolean;
+  onWhy?: (id: string, name: string) => void;
 }) {
   return (
     <main className="plain">
-      <YardPlain placeId={placeId} town={town} cart={cart} fourDays={fourDays} />
+      <YardPlain placeId={placeId} town={town} cart={cart} fourDays={fourDays} onWhy={onWhy} />
     </main>
   );
 }

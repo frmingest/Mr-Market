@@ -48,14 +48,7 @@ After sign-in, Faiz walks the practice yard. CI stops heavy places; without 3D, 
 - **Then** it never passes through or sticks, slides along, and runs at most 3 steps that frame
 - Test level: unit
 
-### S301-AC3 (US1): two tiers and a step down
-
-- **Given** a device
-- **When** the game starts
-- **Then** only a coarse main pointer gives the phone tier; a fine-pointer touch laptop gets desktop (rule 7)
-- **And** each tier's settings follow rule 8
-- **And** quality steps down one (rule 7's auto-downshift; tier name unchanged; desktop: full, lower resolution, no shadow map; phone: full, lower resolution) after 3 s averaging over 33 ms, and up one after 10 s under 25 ms; the plan sets resolutions; a pure, unit-tested function of frame times; off in e2e; headless never judges frame time
-- Test level: unit, e2e (phone)
+### S301-AC3 (US1): retired in rev 3, replaced by S312-AC3 (two tiers) and S312-AC4 (sharpness settles)
 
 ### S301-AC4 (US2): budgets and Plain views
 
@@ -172,3 +165,4 @@ After sign-in, Faiz walks the practice yard. CI stops heavy places; without 3D, 
 |---|---|---|---|---|
 | 1 | 2026-12-06 | First version, clarify included | AC1 to AC12 added | the spec PR |
 | 2 | 2026-12-09 | Pointers to S302 | none | S302's |
+| 3 | 2026-12-23 | Quality steps learn within a visit (S312) | AC3 retired | S312-T2's |

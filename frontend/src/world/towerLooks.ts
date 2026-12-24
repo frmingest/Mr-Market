@@ -1,12 +1,12 @@
-// Word to look for one tower (S302-AC2 to AC4, plan decisions 2 and 3). Pure, no three.
+// Word to look for one tower (S302-AC2; S313-AC1 to AC4, plan decision 1). Pure, no three.
 // The browser judges nothing: the size and wall words come from the world answer. A word it does not know is
-// fog with the answer's reason, never a guessed height or wall.
+// unknown, with the answer's reason, never a guessed height or wall.
 import type { ColourToken } from "../engine/look/gameTokens";
 
 export const SIZE_HEIGHTS = { great: 6, medium: 4, small: 2.5, tiny: 1.5 } as const;
 export type SizeWord = keyof typeof SIZE_HEIGHTS;
 
-/** Fixed fog height: between small and medium, so unknown never reads as a size (clarification 3). */
+/** The one height of a tower whose size is unknown (S313-AC2): between small and medium, its top lost in mist. */
 export const FOG_HEIGHT = 3;
 
 export const WALL_LOOKS = {
@@ -18,19 +18,24 @@ export const WALL_LOOKS = {
   not_applicable: "wallNotApplicable",
 } as const satisfies Record<string, ColourToken>;
 export type WallWord = keyof typeof WALL_LOOKS;
-export type TowerLookToken = (typeof WALL_LOOKS)[WallWord] | "fog";
+/** `wallUnsurveyed` is the look of a wall nobody has read yet: bare chalk behind a scaffold, never a wall word. */
+export type TowerLookToken = (typeof WALL_LOOKS)[WallWord] | "wallUnsurveyed";
 
 /** The two facts a look needs, as the world answer gives them. */
 export interface TowerFacts {
   readonly id: string;
-  /** The company's name, as the answer gives it; shown with a fog reason (S302-AC4). */
+  /** The company's name, as the answer gives it; shown with a fog reason (S313-AC6). */
   readonly name?: string;
   readonly size: { readonly value: string | null; readonly reason?: string | null };
   readonly wall: { readonly value: string | null; readonly reason?: string | null };
 }
 
 export interface TowerLook {
+  /** True while the size or the wall is unknown. */
   readonly fog: boolean;
+  /** Each unknown is drawn on its own part (S313): mist round the top for the size, a scaffold for the wall. */
+  readonly sizeKnown: boolean;
+  readonly wallKnown: boolean;
   readonly look: TowerLookToken;
   readonly height: number;
   /** The answer's reason for the fog; null for a known tower. */
@@ -43,11 +48,17 @@ const isWall = (v: string | null): v is WallWord => v !== null && Object.prototy
 export function towerLook(t: TowerFacts): TowerLook {
   const size = t.size.value;
   const wall = t.wall.value;
-  if (isSize(size) && isWall(wall)) {
-    return { fog: false, look: WALL_LOOKS[wall], height: SIZE_HEIGHTS[size], reason: null };
-  }
+  const sizeKnown = isSize(size);
+  const wallKnown = isWall(wall);
   const reasons = [isSize(size) ? null : t.size.reason, isWall(wall) ? null : t.wall.reason].filter(
     (r): r is string => typeof r === "string" && r !== "",
   );
-  return { fog: true, look: "fog", height: FOG_HEIGHT, reason: reasons.length ? reasons.join("; ") : null };
+  return {
+    fog: !sizeKnown || !wallKnown,
+    sizeKnown,
+    wallKnown,
+    look: isWall(wall) ? WALL_LOOKS[wall] : "wallUnsurveyed",
+    height: isSize(size) ? SIZE_HEIGHTS[size] : FOG_HEIGHT,
+    reason: reasons.length ? reasons.join("; ") : null,
+  };
 }

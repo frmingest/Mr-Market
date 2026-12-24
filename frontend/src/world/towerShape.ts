@@ -1,8 +1,9 @@
-// The keep a known tower is drawn as (S307-AC1 to AC4, plan decisions 1 to 4). Pure, no three. Metres.
+// The keep every tower is drawn as (S307-AC1, AC2; S313-AC1 to AC7). Pure, no three. Metres.
 // A keep is a stone plinth, a shaft, a crown band and battlements, with a door on its south face (+z, toward the
 // spawn). Its top is the size height exactly, and it fits inside the tower's 1.6 m collider. The battlements say the
 // wall word a second way, by shape (3d-world rule 20): whole for the three strong words, gaps for timber, broken
-// for rotted, none for a company with no walls to judge. A fog tower is never a keep: it stays the plain haze.
+// for rotted, none for a company with no walls to judge. S313: a tower with an unknown is a keep too, and each unknown
+// shows on its own part: a scaffold and mist at the foot for an unread wall, a cloud for an unknown size.
 import type { PlacedTower } from "./towerLayout";
 import { FOOTPRINT } from "./towerLayout";
 import type { TowerLookToken } from "./towerLooks";
@@ -14,19 +15,20 @@ export const MERLON = { side: 0.3, height: 0.3 } as const;
 export const DOOR = { width: 0.46, height: 0.7, depth: 0.04 } as const;
 
 /** How whole the battlements are. */
-export type CrownKind = "whole" | "gapped" | "broken" | "flat";
+export type CrownKind = "whole" | "gapped" | "broken" | "flat" | "scaffold";
 
-const CROWN_OF: Record<Exclude<TowerLookToken, "fog">, CrownKind> = {
+const CROWN_OF: Record<TowerLookToken, CrownKind> = {
   wallBasalt: "whole",
   wallGranite: "whole",
   wallBrick: "whole",
   wallTimber: "gapped",
   wallRotted: "broken",
   wallNotApplicable: "flat",
+  wallUnsurveyed: "scaffold",
 };
 
-export function crownKind(look: TowerLookToken): CrownKind | null {
-  return look === "fog" ? null : CROWN_OF[look];
+export function crownKind(look: TowerLookToken): CrownKind {
+  return CROWN_OF[look];
 }
 
 /**
@@ -49,6 +51,7 @@ const KEEP: Record<CrownKind, readonly number[]> = {
   gapped: [0, 1, 2, 3, 4, 6],
   broken: [0, 2, 3],
   flat: [],
+  scaffold: [],
 };
 
 export function merlons(kind: CrownKind): ReadonlyArray<readonly [number, number]> {
@@ -59,7 +62,7 @@ export function merlons(kind: CrownKind): ReadonlyArray<readonly [number, number
  * How far each crown leans (S308-AC3, plan decision 4), in degrees about the north-south line, the west side high, so
  * the tilt shows from the south. Only a broken crown leans: from far off a tilt reads as broken where a gap may not.
  */
-export const CROWN_LEAN_DEG: Readonly<Record<CrownKind, number>> = { whole: 0, gapped: 0, broken: 8, flat: 0 };
+export const CROWN_LEAN_DEG: Readonly<Record<CrownKind, number>> = { whole: 0, gapped: 0, broken: 8, flat: 0, scaffold: 0 };
 
 /** A crown's corner points across (x) and up (y), band bottom at y = 0, before any lean: the band and each battlement. */
 export function crownCorners(kind: CrownKind): ReadonlyArray<readonly [number, number]> {
@@ -99,7 +102,7 @@ export function crownLean(kind: CrownKind): CrownLean {
   const turned = crownCorners(kind).map(([x, y]) => [x * c + y * sn, y * c - x * sn] as const);
   const xs = turned.map((p) => p[0]);
   const ys = turned.map((p) => p[1]);
-  const level = kind === "flat" ? BAND.height : BAND.height + MERLON.height;
+  const level = merlons(kind).length === 0 ? BAND.height : BAND.height + MERLON.height;
   const dx = -(Math.max(...xs) + Math.min(...xs)) / 2;
   const dy = level - Math.max(...ys);
   const top = turned.reduce((best, p) => (p[1] > best[1] ? p : best));
@@ -126,10 +129,9 @@ export interface KeepParts {
   readonly door: { readonly bottom: number; readonly height: number };
 }
 
-export function keepParts(t: Pick<PlacedTower, "look" | "height">): KeepParts | null {
+export function keepParts(t: Pick<PlacedTower, "look" | "height">): KeepParts {
   const crown = crownKind(t.look);
-  if (crown === null) return null;
-  const merlonH = crown === "flat" ? 0 : MERLON.height;
+  const merlonH = merlons(crown).length === 0 ? 0 : MERLON.height;
   const bandBottom = t.height - merlonH - BAND.height;
   const shaftBottom = PLINTH.height;
   const shaftHeight = bandBottom - shaftBottom;
@@ -144,44 +146,70 @@ export function keepParts(t: Pick<PlacedTower, "look" | "height">): KeepParts | 
   };
 }
 
-/** Which instanced batch each part of each tower goes in (plan decision 4). At most seven batches for any town. */
+/** Which instanced batch each part of each tower goes in (plan decision 4). At most nine batches for any town: a scaffolded
+ * tower's crown is the flat one's shape, so both share a batch. */
 export interface KeepBatches {
   readonly shafts: readonly PlacedTower[];
-  readonly crowns: Readonly<Record<CrownKind, readonly PlacedTower[]>>;
-  readonly haze: readonly PlacedTower[];
+  readonly crowns: Readonly<Record<CrownBatch, readonly PlacedTower[]>>;
+  /** Towers whose wall is unread: a scaffold, and mist at the foot. */
+  readonly unread: readonly PlacedTower[];
+  /** Towers whose size is unknown: a cloud. */
+  readonly unsized: readonly PlacedTower[];
 }
 
-export const CROWN_KINDS: readonly CrownKind[] = ["whole", "gapped", "broken", "flat"];
+export type CrownBatch = Exclude<CrownKind, "scaffold">;
+export const CROWN_KINDS: readonly CrownBatch[] = ["whole", "gapped", "broken", "flat"];
+
+export function crownBatch(look: TowerLookToken): CrownBatch {
+  const kind = crownKind(look);
+  return kind === "scaffold" ? "flat" : kind;
+}
 
 export function keepBatches(placed: readonly PlacedTower[]): KeepBatches {
-  const shafts: PlacedTower[] = [];
-  const haze: PlacedTower[] = [];
-  const crowns: Record<CrownKind, PlacedTower[]> = { whole: [], gapped: [], broken: [], flat: [] };
-  for (const t of placed) {
-    const kind = crownKind(t.look);
-    if (kind === null) haze.push(t);
-    else {
-      shafts.push(t);
-      crowns[kind].push(t);
-    }
-  }
-  return { shafts, crowns, haze };
+  const crowns: Record<CrownBatch, PlacedTower[]> = { whole: [], gapped: [], broken: [], flat: [] };
+  for (const t of placed) crowns[crownBatch(t.look)].push(t);
+  return { shafts: [...placed], crowns, unread: placed.filter((t) => !t.wallKnown), unsized: placed.filter((t) => !t.sizeKnown) };
 }
 
-/** How many draws the towers take: shafts and bases (one each, when any keep stands), crowns in use, haze. */
+/** How many draws the towers take: shafts and bases (one each, when any keep stands), crowns in use, scaffolds with their foot mist, clouds. */
 export function batchCount(b: KeepBatches): number {
   const keeps = b.shafts.length > 0 ? 2 : 0;
-  return keeps + CROWN_KINDS.filter((k) => b.crowns[k].length > 0).length + (b.haze.length > 0 ? 1 : 0);
+  return keeps + CROWN_KINDS.filter((k) => b.crowns[k].length > 0).length + (b.unread.length > 0 ? 2 : 0) + (b.unsized.length > 0 ? 1 : 0);
 }
 
 const round = (n: number): number => Math.round(n * 1000) / 1000;
 
-/** Fog haze shade (S308-AC2, plan decision 3): opaque enough at the ground to read as fog, thin at the top. */
-export const HAZE_FOOT_ALPHA = 0.55;
-export const HAZE_TOP_ALPHA = 0.15;
+/** The scaffold round an unread wall (S313-AC1): poles at the corners, two rings of rails, braces, loose planks on top. */
+export const SCAFFOLD = { half: 0.84, pole: 0.09, rails: [0.36, 0.72] as const, over: [0.35, 0.15, 0.25, 0.45] as const, planks: [-0.5, -0.16, 0.42] as const } as const;
 
-/** The haze's opacity at a share of its height, 0 the ground and 1 its top; evenly between, clamped outside. */
-export function hazeAlpha(share: number): number {
-  const t = Number.isFinite(share) ? Math.min(1, Math.max(0, share)) : 0;
-  return round(HAZE_FOOT_ALPHA + (HAZE_TOP_ALPHA - HAZE_FOOT_ALPHA) * t);
+/** One puff of mist: centre and radius, metres; `y` is from the ground for foot mist, from the tower's top for the cloud. */
+export interface Puff {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly r: number;
 }
+/** Low mist round the foot of an unread wall. Fixed, no seed. */
+export const FOOT_MIST: readonly Puff[] = [
+  { x: -0.42, y: 0.34, z: 0.42, r: 0.48 },
+  { x: 0.42, y: 0.28, z: 0.44, r: 0.46 },
+  { x: 0.42, y: 0.36, z: -0.42, r: 0.48 },
+  { x: -0.44, y: 0.3, z: -0.42, r: 0.46 },
+];
+/** The cloud round the upper shaft of a tower of unknown size: it ends below the crown band (S313-AC2). */
+export const CLOUD: readonly Puff[] = [
+  { x: -0.62, y: -1.06, z: 0.6, r: 0.42 },
+  { x: 0, y: -1.12, z: 0.78, r: 0.46 },
+  { x: 0.62, y: -1.06, z: 0.6, r: 0.42 },
+  { x: 0.76, y: -1.12, z: -0.05, r: 0.44 },
+  { x: 0.6, y: -1.06, z: -0.64, r: 0.42 },
+  { x: -0.05, y: -1.12, z: -0.78, r: 0.44 },
+  { x: -0.62, y: -1.06, z: -0.58, r: 0.42 },
+  { x: -0.76, y: -1.14, z: 0.02, r: 0.44 },
+];
+/** Puffs are flattened to this share of their radius. */
+export const PUFF_FLAT = 0.7;
+/** How finely a puff is cut: 42 triangles each, so 32 towers with nothing known stay under the triangle cap (S313-AC7). */
+export const PUFF_SIDES = { round: 7, up: 4 } as const;
+/** Mist is see-through: thinner at the foot, so the door shows through it, thicker in the cloud. */
+export const MIST_ALPHA = { foot: 0.7, cloud: 0.8 } as const;

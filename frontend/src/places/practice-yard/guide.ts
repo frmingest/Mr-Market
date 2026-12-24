@@ -13,7 +13,7 @@ export interface GuideProgress {
 
 export const FRESH: GuideProgress = Object.freeze({ done: Object.freeze([]) as readonly Step[], skipped: false });
 
-/** What the figure stands next to (within reach of a tower's edge, S302-AC4). */
+/** What the figure stands next to (within reach of a tower's edge, S313-AC6). */
 export type Near = "none" | "clear" | "fog";
 
 export interface Seen {

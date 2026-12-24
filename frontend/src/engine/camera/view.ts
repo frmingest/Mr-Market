@@ -68,10 +68,13 @@ export function newView(aspect = 1): View {
   return { yaw: START_YAW, pitch: START_PITCH, distance: startDistance(aspect) };
 }
 
-/** Back to the start view for a screen of this aspect (S310-AC7). */
-export function resetView(v: View, aspect = 1): View {
+/**
+ * Back to the start view for a screen of this aspect (S310-AC7). A place may name its own start tilt (S103 plan
+ * decision 5), kept in the pitch range; an unknown one is the yard's.
+ */
+export function resetView(v: View, aspect = 1, pitch = START_PITCH): View {
   v.yaw = START_YAW;
-  v.pitch = START_PITCH;
+  v.pitch = Number.isFinite(pitch) ? clamp(pitch, PITCH_MIN, PITCH_MAX) : START_PITCH;
   v.distance = startDistance(aspect);
   return v;
 }

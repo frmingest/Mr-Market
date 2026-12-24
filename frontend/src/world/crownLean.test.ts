@@ -9,7 +9,7 @@ const SIZES = Object.keys(SIZE_HEIGHTS) as SizeWord[];
 
 describe("crown lean", () => {
   it("S308-AC3: a broken crown leans 8 degrees, west high; whole, gapped and flat are level", () => {
-    expect(CROWN_LEAN_DEG).toEqual({ whole: 0, gapped: 0, broken: 8, flat: 0 });
+    expect(CROWN_LEAN_DEG).toEqual({ whole: 0, gapped: 0, broken: 8, flat: 0, scaffold: 0 });
     const broken = crownLean("broken");
     expect(broken.angle).toBeCloseTo((8 * Math.PI) / 180, 12);
     expect(broken.topX).toBeLessThan(0); // the highest corner is on the west side

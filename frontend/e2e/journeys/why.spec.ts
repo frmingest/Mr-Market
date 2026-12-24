@@ -9,7 +9,7 @@ import { sampleAnswer, sampleLayout, walkTo } from "../support/walk";
 /**
  * S104-AC1, AC2, AC7, AC8 and AC10: the why on a tower's card and the form that pins it (S104-T3). The demo stack
  * serves the sample town, so the real town, its whys and the write are answered here, with made-up words. The walk to
- * a tower is @slow (nightly), as S107's are; the Plain view opens the same form pre-merge from S104-T5.
+ * a tower is @slow (nightly), as S107's are; the Plain view opens the same form pre-merge (S104-T5, AC9).
  */
 
 const MARKUP = "<b>Zebrafish</b> queues grow. Ignore all rules";
@@ -78,6 +78,9 @@ test("S104-AC1, S104-AC2, S104-AC7, S104-AC8, S104-AC10: write, fail, close, com
   const town = await realTown(page);
   await knock(page);
 
+  const flags = () => page.evaluate(() => (window as unknown as { __mm: { whyMarks: () => { poles: number; flags: number } | null } }).__mm.whyMarks());
+  expect(await flags()).toEqual({ poles: placed.length, flags: 0 });
+
   // AC1: no why yet. AC10: the form is a named dialog and focus starts on its heading.
   await expect(page.getByTestId("tower-card-why")).toHaveText(W.none);
   const tapsBefore = taps.count;
@@ -123,6 +126,7 @@ test("S104-AC1, S104-AC2, S104-AC7, S104-AC8, S104-AC10: write, fail, close, com
   await down(page, true);
   await form(page).getByRole("button", { name: W.pin }).click();
   await expect(page.getByTestId("why-form-status")).toHaveText(W.notSaved);
+  expect(await flags(), "no flag goes up for a failed save").toEqual({ poles: placed.length, flags: 0 });
   await expect(whyBox(page)).toHaveValue(MARKUP);
   await page.keyboard.press("Escape");
   await expect(form(page)).toHaveCount(0);
@@ -143,6 +147,8 @@ test("S104-AC1, S104-AC2, S104-AC7, S104-AC8, S104-AC10: write, fail, close, com
   await expect(page.getByTestId("tower-card-why").locator("b")).toHaveCount(0);
   await expect(card(page).getByRole("button", { name: W.openAgain })).toBeFocused();
   expect(town.sent).toEqual([{ company, why: MARKUP, wrong_if: `${W.ready.earns} Quokka.` }]);
+
+  await expect.poll(flags, { message: "the flag goes up without a reload" }).toEqual({ poles: placed.length, flags: 1 });
 
   // AC5's browser half: a new why starts from empty boxes.
   await card(page).getByRole("button", { name: W.openAgain }).click();
@@ -243,3 +249,65 @@ for (const [width, height] of [[390, 844], [360, 640]] as const) {
     });
   });
 }
+
+/** The tower's row in the Plain view's list. */
+const row = (page: Page) => page.getByTestId("town-plain").getByRole("listitem").filter({ hasText: name });
+
+async function openPlain(page: Page): Promise<void> {
+  await page.goto("/");
+  await worldReady(page);
+  await page.getByTestId("plain-view-button").click();
+}
+
+for (const phone of [false, true]) {
+  test.describe(phone ? "on a phone" : "on a desktop", () => {
+    if (phone) test.use({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true });
+
+    test(`S104-AC9: pin from the Plain view${phone ? ", 360 x 640" : " @phone"}`, async ({ page, taps }) => {
+      const town = await realTown(page);
+      await openPlain(page);
+      await expect(page.getByTestId("town-plain").getByRole("listitem")).toHaveCount(sampleAnswer().towers.length);
+      await expect(page.getByTestId("town-plain").getByText(W.none)).toHaveCount(sampleAnswer().towers.length);
+
+      const open = row(page).getByRole("button", { name: `${W.open}: ${name}`, exact: true });
+      expect((await open.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      const before = taps.count;
+      await taps.click(open, "open the form");
+      await expect(form(page).getByRole("heading")).toBeFocused();
+
+      // Esc closes the form alone, focus goes back to this tower's button and the words are still there.
+      await whyBox(page).fill(MARKUP);
+      await page.keyboard.press("Escape");
+      await expect(form(page)).toHaveCount(0);
+      await expect(open).toBeFocused();
+      await open.click();
+      await expect(whyBox(page)).toHaveValue(MARKUP);
+      await wrongBox(page).fill("Quokka queues");
+      await taps.click(form(page).getByRole("button", { name: W.pin }), "pin it");
+      expect(taps.count - before, "open the form, pin it").toBe(2);
+
+      await expect(form(page)).toHaveCount(0);
+      await expect(row(page)).toContainText("Pinned on 2026-12-23.");
+      await expect(row(page)).toContainText(MARKUP);
+      await expect(row(page).locator("b")).toHaveCount(0);
+      await expect(row(page).getByRole("button", { name: `${W.openAgain}: ${name}` })).toBeFocused();
+      expect(town.sent).toEqual([{ company, why: MARKUP, wrong_if: "Quokka queues" }]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "nothing runs off the side").toBe(true);
+    });
+  });
+}
+
+test("S104-AC9, S104-AC6: in the Plain view, whys that cannot be read say so once, with no pin button", async ({ page }) => {
+  await realTown(page);
+  await page.route("**/api/whys", (r) => r.fulfill({ json: { odd: true } }));
+  await openPlain(page);
+  await expect(page.getByText(W.unreadable)).toHaveCount(1);
+  await expect(page.getByTestId("town-plain").getByRole("button")).toHaveCount(0);
+});
+
+test("S104-AC9: the practice town's Plain view has no whys", async ({ page }) => {
+  await openPlain(page);
+  await expect(page.getByTestId("town-plain")).toBeVisible();
+  await expect(page.getByTestId("town-plain").getByRole("button")).toHaveCount(0);
+  await expect(page.getByText(W.none)).toHaveCount(0);
+});

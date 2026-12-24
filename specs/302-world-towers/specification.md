@@ -27,7 +27,7 @@ mistakes the sample town for his holdings.
 | Tower | One simple shape per company in the yard |
 | Size step | S401's size class: great, medium, small, tiny, or unknown |
 | Wall look | One plain look per S401 wall state: basalt, granite, brick, timber, rotted, unsurveyed, not applicable |
-| Fog | The look of an unknown: a grey haze over the tower, never a guessed height or wall |
+| Fog | The look of an unknown: mist, scaffold or cloud on a keep (S313), never a guessed height or wall |
 
 ## Acceptance criteria
 
@@ -49,22 +49,9 @@ mistakes the sample town for his holdings.
   height is computed from an amount in the browser (S401-AC4's lint, from S401-T7)
 - Test level: unit
 
-### S302-AC3 (US1): wall looks are told apart
+### S302-AC3 (US1): retired in rev 3, replaced by S313-AC4
 
-- **Given** one tower per wall state
-- **When** they are drawn
-- **Then** unsurveyed looks like fog (AC4); every other state has its own look, no two alike; colours come from the
-  game's tokens
-- Test level: unit
-
-### S302-AC4 (US1): unknown is fog, never a default
-
-- **Given** a tower whose size is unknown, or whose wall is unsurveyed
-- **When** it is drawn
-- **Then** it stands in fog at 3 m, a fixed height that is neither tiny nor the shortest step; its reason shows when
-  the figure is within 2 m of the tower's edge. A stale price reaches the browser as an unknown size with its reason
-  (S401-AC3), so it is fog too
-- Test level: unit
+### S302-AC4 (US1): retired in rev 3, replaced by S313-AC1 to S313-AC3 and S313-AC6
 
 ### S302-AC5 (US2): Practice while made up
 
@@ -104,7 +91,7 @@ mistakes the sample town for his holdings.
 
 - **Given** the sample town drawn on the deployed app
 - **When** Faiz walks it on his phone
-- **Then** he can tell sizes apart, wall states apart and fog from a tower, and "Practice" never leaves the screen
+- **Then** he can tell sizes apart, wall states apart and an unknown from a known tower, and "Practice" never leaves the screen
   (S402-AC8)
 - Who looks: Faiz at look-and-judge
 
@@ -113,7 +100,7 @@ mistakes the sample town for his holdings.
 | State | Covered by |
 |---|---|
 | Empty | AC7 |
-| Unknown data | AC4, AC8 |
+| Unknown data | S313-AC1 to AC4; AC8 |
 | Error or offline; signed out | AC6 |
 | First visit and return visit | AC1 (S401-AC6's 304 draws the same towers) |
 | Phone, portrait | AC5, AC10 |
@@ -173,3 +160,4 @@ mistakes the sample town for his holdings.
 |---|---|---|---|---|
 | 1 | 2026-12-09 | First version | AC1 to AC10 added | the spec PR |
 | 2 | 2026-12-11 | Models raise the draw count (S303) | AC9 retired | S303-T2's |
+| 3 | 2026-12-23 | An unknown shows on its own part of a tower, no more haze box (S313) | AC3, AC4 retired | S313-T1's |
