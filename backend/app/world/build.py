@@ -14,6 +14,8 @@ from decimal import Decimal
 from app.engine.instrument_types import INSTRUMENT_TYPES, STOCK
 from app.engine.tables import mood_v1 as mood_table
 from app.engine.tables import world_rules_v2
+from app.engine.tables.worth_reasons_v1 import TOO_FAR
+from app.engine.world_rules.compare_worth_v1 import Compared, Rate, compare_worth
 from app.engine.world_rules.mood_v1 import MoodInputs, PriceInput, RangeInput, mood_for
 from app.engine.world_rules.size_v2 import (
     CompanyInput,
@@ -24,7 +26,7 @@ from app.engine.world_rules.size_v2 import (
 )
 from app.engine.world_rules.wall_lines_v1 import too_old
 from app.engine.world_rules.wall_v1 import Figure, WallInputs, WallResult, wall_for
-from app.facts.market.fx_pick import pick_rate
+from app.facts.market.fx_pick import pick_dated_rate, pick_rate
 from app.schemas.world_v1 import (
     Fact,
     MoneyFact,
@@ -167,42 +169,78 @@ def _price_fact(
     )
 
 
-def _range_fact(company: CompanyIn, source: str) -> RangeFact:
-    worth = company.worth_range
+def _compared(company: CompanyIn, inputs: WorldInputs) -> Compared | None:
+    """The range beside the newest stored price, whatever its age. None: no range is stored."""
+    worth, pos = company.worth_range, company.position
     if worth is None:
-        return RangeFact(
-            low=None, middle=None, high=None, reason="no worth range stored"
-        )
+        return None
+
+    def rate_for(code: str) -> Rate | None:
+        owner = world_rules_v2.OWNER_CURRENCY
+        if code == owner:
+            return Rate(Decimal(1), None)
+        found = pick_dated_rate(inputs.fx_rates, (code, owner), inputs.judged_on)
+        return None if found is None else Rate(found.rate, found.as_of)
+
+    return compare_worth(
+        (worth.low, worth.middle, worth.high),
+        worth.currency,
+        None if _price_after(company, inputs.judged_on) else pos.price,
+        pos.currency,
+        owner_currency=world_rules_v2.OWNER_CURRENCY,
+        rate_for=rate_for,
+    )
+
+
+def _range_fact(
+    company: CompanyIn, compared: Compared | None, source: str
+) -> RangeFact:
+    worth = company.worth_range
+    if worth is None or compared is None or compared.withheld:
+        reason = company.no_worth_reason or "no worth range stored"
+        if worth is not None:
+            reason = TOO_FAR
+        return RangeFact(low=None, middle=None, high=None, reason=reason)
+    rule = f", {worth.rule_version}" if worth.rule_version else ""
     return RangeFact(
         low=_text(worth.low),
         middle=_text(worth.middle),
         high=_text(worth.high),
         currency=worth.currency,
-        source=f"{source}: worth range",
+        source=f"{source}: worth range{rule}",
         as_of=worth.as_of,
     )
 
 
-def _mood_fact(company: CompanyIn, source: str, judged_on: date) -> MoodFact:
-    """S501's rule on the stored range and price. Masked and Asleep are fog with the rule's reason."""
+def _mood_fact(
+    company: CompanyIn, compared: Compared | None, source: str, judged_on: date
+) -> MoodFact:
+    """S501's rule on the range and price as compared. Masked and Asleep are fog with the rule's reason."""
     worth, pos = company.worth_range, company.position
-    rng = (
-        None
-        if worth is None
-        else RangeInput(
-            worth.low, worth.middle, worth.high, worth.currency, worth.as_of
-        )
-    )
+    rng = None
     price = PriceInput(pos.price, pos.currency, pos.price_date)
+    if worth is not None and compared is not None:
+        c = compared
+        rng = RangeInput(
+            c.low, c.middle, c.high, c.worth_currency, worth.as_of, c.withheld
+        )
+        if _price_after(company, judged_on):
+            # Never compared, so its currency is no reason: the mood rule is to name its date.
+            price = PriceInput(pos.price, c.worth_currency, pos.price_date)
+        elif c.price is not None:
+            price = PriceInput(c.price, c.price_currency, pos.price_date)
     result = mood_for(MoodInputs(rng, price), judged_on)
     fact: dict[str, object]
     if result.reason is not None:  # Masked and Asleep only
         fact = {"value": result.mood, "reason": result.reason}
     else:
+        rate_date = compared.rate_date if compared else None
+        dates = [d for d in (result.as_of, rate_date) if d is not None]
         fact = {
             "value": result.mood,
-            "source": f"{source}: worth range and price",
-            "as_of": result.as_of,
+            "source": f"{source}: worth range"
+            + (", price and exchange rate" if rate_date else " and price"),
+            "as_of": min(dates),  # the oldest of what it was judged on
         }
     return MoodFact.model_validate(fact)  # refuses a value outside the six
 
@@ -210,10 +248,11 @@ def _mood_fact(company: CompanyIn, source: str, judged_on: date) -> MoodFact:
 def _tower(
     company: CompanyIn,
     sizes: SizingResult,
-    source: str,
-    judged_on: date,
+    inputs: WorldInputs,
     max_age_days: int,
 ) -> Tower:
+    source, judged_on = inputs.source, inputs.judged_on
+    compared = _compared(company, inputs)
     future = _price_after(company, judged_on)
     stale_reason = (
         f"price is older than {max_age_days} days"
@@ -225,8 +264,8 @@ def _tower(
         name=company.name,
         size=_size_fact(company, sizes.sizes[company.id], source, future),
         wall=_wall_fact(company, _wall(company, judged_on), source),
-        mood=_mood_fact(company, source, judged_on),
-        worth_range=_range_fact(company, source),
+        mood=_mood_fact(company, compared, source, judged_on),
+        worth_range=_range_fact(company, compared, source),
         price=_price_fact(company, source, future, stale_reason),
     )
 
@@ -287,10 +326,7 @@ def build_world(
         max_age_days,
         _rates(inputs, companies),
     )
-    towers = [
-        _tower(c, sizes, inputs.source, inputs.judged_on, max_age_days)
-        for c in companies
-    ]
+    towers = [_tower(c, sizes, inputs, max_age_days) for c in companies]
     return WorldStateV1(
         rules_version=RulesVersion(
             world_rules=WORLD_RULES, mood=mood_table.MOOD_RULES_VERSION
