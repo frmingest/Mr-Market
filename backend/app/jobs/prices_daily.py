@@ -3,7 +3,7 @@
 Order (S405 plan): sample mode ends it first; then the Oslo slot and the retry memory; then, in the
 18:30 slot only, a symbol lookup by ISIN (S406, `symbol_lookup.py`, its own commit); then the held
 companies and currency pairs; one provider pass; judge; store; one `job_runs` row. Exit 1 on an outage
-or a failure, else 0. This is the only code that calls outside (S405-AC9), and a provider is imported
+or a failure, else 0. Beside a press of Find or Follow (S109), nothing else calls outside (S405-AC17); a provider is imported
 only when a real run needs it.
 
 Log lines and `job_runs.counts` hold the day, the slot, the outcome, counts and error type names only:

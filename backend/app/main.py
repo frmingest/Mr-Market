@@ -22,6 +22,7 @@ from app.api import book as book_api
 from app.api import frames as frames_api
 from app.api import holdings as holdings_api
 from app.api import market as market_api
+from app.api import market_out as market_out_api
 from app.api import my_data as my_data_api
 from app.api import what_changed as what_changed_api
 from app.api import whys as whys_api
@@ -96,6 +97,7 @@ def create_app(
     application.include_router(whys_api.router)
     application.include_router(book_api.router)
     application.include_router(market_api.router)
+    application.include_router(market_out_api.build_router())
     application.include_router(pages.build_router(dist))
     application.add_exception_handler(404, pages.not_found_handler(dist))
     application.add_middleware(SampleWriteGuard, enabled=cfg.sample_mode)

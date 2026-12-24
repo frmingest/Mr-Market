@@ -126,10 +126,10 @@ def test_s405_ac2_july_run_is_1630_utc(factory: sessionmaker[Session]) -> None:
         assert s.scalars(select(JobRun.day)).one() == date(2027, 7, 9)
 
 
-# S405-AC9 ---------------------------------------------------------------------------------
+# S405-AC17 ---------------------------------------------------------------------------------
 
 
-def test_s405_ac9_sample_mode_job_calls_nothing(
+def test_s405_ac17_sample_mode_job_calls_nothing(
     factory: sessionmaker[Session], caplog: pytest.LogCaptureFixture
 ) -> None:
     opened: list[int] = []
@@ -165,15 +165,20 @@ def _imports_provider(path: Path) -> bool:
     return False
 
 
-def test_s405_ac9_read_and_upload_never_call_out() -> None:
-    """Sockets are blocked above. Only a job may import a provider, and the app loads none."""
+def test_s405_ac17_read_and_upload_never_call_out() -> None:
+    """Sockets are blocked above. Only a job, or S109's two presses, may import a provider; the app loads none."""
     app = BACKEND / "app"
     users = {
         p.relative_to(app).as_posix()
         for p in app.rglob("*.py")
         if "providers" not in p.relative_to(app).parts and _imports_provider(p)
     }
-    assert users == {"jobs/prices_daily.py", "jobs/reports_weekly.py"}
+    # S109: Find and Follow, and nothing else that answers a request
+    assert users == {
+        "jobs/prices_daily.py",
+        "jobs/reports_weekly.py",
+        "api/market_out.py",
+    }
     code = (
         "import sys, app.main, app.records.imports.positions, app.records.imports.csv_parser;"
         "from tests.auth_helpers import make_settings;"
@@ -191,7 +196,7 @@ def test_s405_ac9_read_and_upload_never_call_out() -> None:
     assert done.returncode == 0, done.stdout + done.stderr
 
 
-def test_s405_ac9_upload_and_read_succeed_with_calls_refused(
+def test_s405_ac17_upload_and_read_succeed_with_calls_refused(
     factory: sessionmaker[Session],
 ) -> None:
     hold(factory, PIP, DEMO3)  # the upload's store
