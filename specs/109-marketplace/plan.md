@@ -31,7 +31,7 @@ Undo: revert the pull requests; the table can stay, unread.
 | 12 | `world/knockables.ts`: nearest of towers and buildings by S302's reach. The plate takes a verb. S110 uses it too | Two plates | One plate, one key (player rule 13) | 8 |
 | 13 | State in `world/useMarket.ts`; panel `hud/MarketPanel.tsx`, used by the yard and the Plain view | In `WorldPage.tsx` | It must stay under 300 lines | 8 |
 
-| 14 | The panel shows prices through `frontend/src/data/format.ts`, made in T5: decimal string in, two decimals, half away from zero, thousands parted by a no-break space. S110 adds its figures there | Round on the server | ET-11: one formatter; Yahoo's closes carry float tails | 1 |
+| 14 | The panel shows prices through `frontend/src/data/format.ts`, made in T5: decimal string in, two decimals, half away from zero, no-break thousands; under half a cent keeps its digits. S110's figures too | Round on the server | ET-11: one formatter; Yahoo's closes carry float tails | 1 |
 | 15 | A held company whose symbol is not found yet (S406) cannot be matched, so it can be followed; its stall goes once the symbol is known. A followed company that becomes held keeps "Stop following" and counts toward twelve | Match by name | A name match can be wrong | 2 |
 
 ## Data

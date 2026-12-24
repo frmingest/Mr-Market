@@ -30,3 +30,22 @@ export function stallsOf(market: MarketLoad): readonly Stall[] {
   if (market.kind !== "ready") return [];
   return market.followed.filter((f) => !f.held).map((f) => ({ id: f.id, board: hasFreshPrice(f) }));
 }
+
+/** The list as the panel shows it: a list not read is never an empty one. */
+export function listOf(market: MarketLoad): readonly Followed[] | "loading" | "failed" {
+  return market.kind === "ready" ? market.followed : market.kind === "failed" ? "failed" : "loading";
+}
+
+/** The list with a company just stored, in its place by name. A list not read stays not read. */
+export function withFollowed(market: MarketLoad, item: Followed): MarketLoad {
+  if (market.kind !== "ready") return market;
+  const rest = market.followed.filter((f) => f.id !== item.id);
+  const name = item.name.toLowerCase();
+  const at = rest.findIndex((f) => f.name.toLowerCase() > name);
+  return { kind: "ready", followed: at < 0 ? [...rest, item] : [...rest.slice(0, at), item, ...rest.slice(at)] };
+}
+
+/** The list without the one just stopped. */
+export function withoutFollowed(market: MarketLoad, id: string): MarketLoad {
+  return market.kind === "ready" ? { kind: "ready", followed: market.followed.filter((f) => f.id !== id) } : market;
+}

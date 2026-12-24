@@ -6,10 +6,11 @@ import { dressingBoxes, GROUND_SCATTER, PATH_CLEAR, SPAWN_CLEAR } from "../place
 import { yardPlan } from "../places/practice-yard/plan";
 import { yardBoxes } from "./colliders";
 import { knockables, MARKET, nearestKnockable } from "./knockables";
-import { FAILED, hasMarket, OFF, stallsOf, UNREAD, type MarketLoad } from "./marketLogic";
+import { FAILED, hasMarket, listOf, OFF, stallsOf, UNREAD, withFollowed, withoutFollowed, type MarketLoad } from "./marketLogic";
 import { marketShape, STALL_PLACES, stallParts, placeStalls } from "./marketParts";
 import { REACH } from "./nearestTower";
 import { towerLayout } from "./towerLayout";
+import { looksIn } from "./useNear";
 import type { WorldLoad } from "./worldLoad";
 import { solidGeometry } from "./YardBuildings";
 
@@ -55,6 +56,20 @@ describe("the marketplace's stalls", () => {
     const at = (amount: string | null) => stallParts(placeStalls(stallsOf(ready(followed("a", amount))))[0]!);
     expect(at("0.01")).toEqual(at("98765.4"));
     expect(at(null)).not.toEqual(at("40"));
+  });
+  it("S109-AC4, S109-AC6: a follow adds its stall in name order and a stop takes it away, without a reload", () => {
+    const named = (id: string, name: string) => ({ ...followed(id, "40"), name });
+    const two = ready(named("a", "Acorn"), named("c", "Cobble"));
+    const three = withFollowed(two, named("b", "bramble"));
+    expect(stallsOf(three).map((s) => s.id)).toEqual(["a", "b", "c"]);
+    expect(stallsOf(withFollowed(three, named("d", "Dandy"))).map((s) => s.id)).toEqual(["a", "b", "c", "d"]);
+    expect(stallsOf(withFollowed(three, named("b", "bramble")))).toHaveLength(3); // twice is once
+    expect(stallsOf(withoutFollowed(three, "a")).map((s) => s.id)).toEqual(["b", "c"]);
+    for (const m of [UNREAD, FAILED]) {
+      expect(withFollowed(m, named("b", "b"))).toBe(m); // a list not read is never made up from one row
+      expect(withoutFollowed(m, "b")).toBe(m);
+    }
+    expect([listOf(UNREAD), listOf(FAILED), listOf(ready())]).toEqual(["loading", "failed", []]);
   });
   it("S109-AC10: no stall for a held one", () => {
     const s = stallsOf(ready(followed("a", "40"), followed("b", "41", true), followed("c", null, true)));
@@ -117,6 +132,12 @@ describe("the marketplace's place", () => {
       expect(nearestKnockable({ x: px + ux * 2.01, z: pz + uz * 2.01 }, real)).toBeNull();
       expect(nearestKnockable({ x: px + ux, z: pz + uz }, knockables([], false))).toBeNull();
     }
+  });
+  it("S109-AC1: the panel is open only after a press, and walking away or up to a tower closes it", () => {
+    expect(looksIn(true, MARKET)).toBe(true);
+    expect(looksIn(false, MARKET)).toBe(false);
+    expect(looksIn(true, null)).toBe(false);
+    expect(looksIn(true, { ...MARKET, kind: "tower" })).toBe(false);
   });
   it("S109-AC7: the plate names the nearest tower or building within reach, a tie to the tower", () => {
     const hallEdge = yardPlan.market.x + yardPlan.market.w / 2;
