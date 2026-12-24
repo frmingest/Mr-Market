@@ -3,6 +3,7 @@ New models are added by their spec; the rest of Aladdin's models wait in reuse-p
 
 from app.models import (  # noqa: F401
     filings,
+    followed,
     owner_auth,
     prices,
     storm_drill,
