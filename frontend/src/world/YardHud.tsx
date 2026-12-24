@@ -19,8 +19,10 @@ interface YardHudProps {
   onLand: boolean;
   /** A move is under way: no plate, card or stick. */
   busy: boolean;
-  /** The gate's plate, on a land. */
-  gate: ReactNode;
+  /** A land's own plates and cards (S103). */
+  spots: ReactNode;
+  /** One of those cards is open: the phone's stick steps aside. */
+  spotOpen: boolean;
   /** Focus the Knock button, back from a land. */
   takeFocus: boolean;
   onFocused: () => void;
@@ -47,7 +49,7 @@ interface YardHudProps {
   modal: boolean;
 }
 
-export function YardHud({ onLand, busy, gate, takeFocus, onFocused, placed, where, slate, whatChanged, onCardState, nearName, phone, onKnock, card, onCloseCard, cardExtra, cardWhy, onWhy, fourDays, onCloseFourDays, formOpen, modal }: YardHudProps) {
+export function YardHud({ onLand, busy, spots, spotOpen, takeFocus, onFocused, placed, where, slate, whatChanged, onCardState, nearName, phone, onKnock, card, onCloseCard, cardExtra, cardWhy, onWhy, fourDays, onCloseFourDays, formOpen, modal }: YardHudProps) {
   // The day's card is put away on a land, so it is not "open" there.
   useEffect(() => {
     if (onLand) onCardState("none");
@@ -62,10 +64,10 @@ export function YardHud({ onLand, busy, gate, takeFocus, onFocused, placed, wher
         </>
       )}
       <KnockPlate name={busy ? null : nearName} phone={phone} cardOpen={card !== null} onKnock={onKnock} keysOff={modal} takeFocus={takeFocus} onFocused={onFocused} />
-      {busy ? null : gate}
+      {busy ? null : spots}
       <TowerCard card={card} onClose={onCloseCard} extra={cardExtra} why={cardWhy} onWhy={onWhy} covered={fourDays || formOpen} />
       {fourDays ? <FourDaysPanel onClose={onCloseFourDays} /> : null}
-      {phone && card === null && !busy && !fourDays && !modal ? <TouchStick wish={shared.stick} /> : null}
+      {phone && card === null && !busy && !fourDays && !spotOpen && !modal ? <TouchStick wish={shared.stick} /> : null}
     </>
   );
 }

@@ -1,13 +1,29 @@
 // Mr Market's slate and the worth panel (S101-AC5, AC27, AC28; plan decisions 7 and 8). HTML over the canvas, no 3D.
 // It only draws the words it is handed: the world page builds them from plain/cartLines.ts. No live region: the slate
 // changes only when the page loads a new world answer (AC18).
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { cartWords } from "../data/words/cart";
+import { landWords } from "../places/holding-land/words";
 import type { SlateWords } from "../plain/cartLines";
+import { useKnockKey } from "./useKnockKey";
 import "./hud.css";
 
-export function CartSlate({ slate }: { slate: SlateWords | null }) {
+export function CartSlate({
+  slate,
+  keyed = false,
+  keysOff = false,
+  onOpen,
+}: {
+  slate: SlateWords | null;
+  /** On a company's land by keyboard: K opens the panel, and the button says so (S103 plan decision 9). */
+  keyed?: boolean;
+  keysOff?: boolean;
+  onOpen?: (open: boolean) => void;
+}) {
   const [open, setOpen] = useState(false);
+  const weigh = useCallback(() => setOpen(true), []);
+  useKnockKey(keyed && !open && !keysOff && slate !== null && slate.weigh !== null, weigh);
+  useEffect(() => onOpen?.(open), [open, onOpen]);
   const button = useRef<HTMLButtonElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const wasOpen = useRef(false);
@@ -35,8 +51,8 @@ export function CartSlate({ slate }: { slate: SlateWords | null }) {
         {slate.name !== null ? <p className="cart-slate-name">{slate.name}</p> : null}
         <p className="cart-slate-line">{slate.line}</p>
         {slate.weigh !== null ? (
-          <button ref={button} type="button" className="cart-weigh" aria-expanded={open} onClick={() => setOpen(true)}>
-            {cartWords.weighIt}
+          <button ref={button} type="button" className="cart-weigh" aria-expanded={open} onClick={weigh}>
+            {keyed ? landWords.keyed.replace("{act}", cartWords.weighIt) : cartWords.weighIt}
           </button>
         ) : null}
       </section>

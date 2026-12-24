@@ -5,7 +5,7 @@ import { startDistance, resetView, type View } from "../../engine/camera/view";
 import { placeMover, type MoverState } from "../../engine/move/mover";
 import type { DressingPiece } from "../../engine/assets/modelFiles";
 import { landDressing } from "../../places/holding-land/dressing";
-import { landColliders, landPlan, landSpots, type LandBox, type LandSpot } from "../../places/holding-land/plan";
+import { landColliders, landPlan, type LandBox } from "../../places/holding-land/plan";
 import { landWords } from "../../places/holding-land/words";
 import { HORIZON } from "../../places/practice-yard/dressing";
 import { besideCart } from "../cartParts";
@@ -91,11 +91,6 @@ export function landWalk({ keep, stone, look, pieces }: Pick<LandFacts, "keep" |
   const by = besideCart(look, cart.w / 2);
   const him = by ? [{ x: cart.x + (by.minX + by.maxX) / 2, z: cart.z + (by.minZ + by.maxZ) / 2, w: by.maxX - by.minX, d: by.maxZ - by.minZ }] : [];
   return [...landColliders(keep.side), ...plankBoxes(stone), ...him, ...solid];
-}
-
-/** The spots with a plate of their own here: the gate (the keep's door is the yard's knock). */
-export function gateSpots(keepSide: number): readonly LandSpot[] {
-  return landSpots(keepSide).filter((s) => s.id === "gate");
 }
 
 /** "Mr Market is on this tower's step today" is the yard's news: on a land the keep's card never says it (S103-AC14). */

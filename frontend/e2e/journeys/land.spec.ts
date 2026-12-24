@@ -205,9 +205,9 @@ test("S103-AC1: Esc skips the fade and does nothing else; a tap on the cover ski
   await expect(card(page)).toHaveCount(0);
   await expect(page.getByTestId("plain-view")).toHaveCount(0);
 
-  // The Plain view on a land shows the town; closing it comes back to the same land.
+  // The Plain view on a land shows that land; closing it comes back to the same one.
   await page.getByTestId("plain-view-button").click();
-  await expect(page.getByTestId("town-plain")).toBeVisible();
+  await expect(page.getByTestId("land-plain")).toBeVisible();
   await page.getByTestId("plain-view-button").click();
   await arrived(page);
   // The canvas is new: keys pressed before it draws are not heard.
@@ -343,4 +343,196 @@ test("S103-AC8: ten visits leave as much in memory as one", { tag: "@slow" }, as
   expect(visits[9], JSON.stringify(visits)).toEqual(visits[1]);
   expect(visits[9]!.geometries, JSON.stringify(visits)).toBeLessThanOrEqual(visits[0]!.geometries);
   expect(visits[9]!.textures, JSON.stringify(visits)).toBeLessThanOrEqual(visits[0]!.textures);
+});
+
+/** From a land's spawn to the stone (west) or Mr Market (east): slantwise to his side of the path, then north until it shows. */
+async function walkTo(page: Page, side: "west" | "east", there: ReturnType<typeof plate>): Promise<void> {
+  const key = side === "west" ? "ArrowLeft" : "ArrowRight";
+  await page.keyboard.down("Shift");
+  await page.keyboard.down("ArrowUp");
+  await page.keyboard.down(key);
+  try {
+    await expect.poll(async () => Math.abs((await figureAt(page))!.x), { timeout: 60_000, intervals: [30] }).toBeGreaterThan(2.6);
+    await page.keyboard.up(key);
+    await expect(there).toBeVisible({ timeout: 60_000 });
+  } finally {
+    for (const k of [key, "ArrowUp", "Shift"]) await page.keyboard.up(k);
+  }
+}
+const slate = (page: Page) => page.getByTestId("cart-slate");
+const panel = (page: Page) => page.getByTestId("weigh-panel");
+const storage = (page: Page) => page.evaluate(() => JSON.stringify([Object.entries(localStorage).sort(), Object.entries(sessionStorage).sort(), document.cookie]));
+
+test("S103-AC5, S103-AC7, S103-AC15: read the wall stone by K; Esc gives the plate its focus back; walking away closes it", async ({ page }) => {
+  await atCard(page, "pip");
+  const kept = await storage(page);
+  const asked: string[] = [];
+  page.on("request", (r) => asked.push(new URL(r.url()).pathname));
+  await card(page).getByRole("button", { name: landWords.goIn }).click();
+  await arrived(page);
+  await walkTo(page, "west", gatePlate(page));
+  await expect(gatePlate(page)).toContainText(landWords.stone);
+  const read = gatePlate(page).getByRole("button");
+  await expect(read).toHaveText("Read it (K)");
+  await expect(plate(page)).toHaveCount(0);
+  await expect(slate(page)).toHaveCount(0);
+  await page.keyboard.press("k");
+  const stone = page.getByTestId("stone-card");
+  await expect(stone).toHaveAccessibleName(landWords.stone);
+  await expect(stone.getByRole("heading")).toBeFocused();
+  await expect(stone).toContainText("Granite walls, strong. Second strongest of five wall kinds.");
+  await expect(stone).toContainText(/Figures dated \d{4}-\d\d-\d\d/);
+  await expect(gatePlate(page)).toBeHidden();
+  await page.keyboard.press("Escape");
+  await expect(stone).toHaveCount(0);
+  await expect(read).toBeFocused();
+  await read.click();
+  await expect(stone).toBeVisible();
+  await runUntil(page, "ArrowDown", gatePlate(page).filter({ hasText: landWords.gate }));
+  await expect(stone).toHaveCount(0);
+  expect(asked.filter((p) => !p.startsWith("/assets/")), "only the game's own files").toEqual([]);
+  expect(await storage(page), "nothing stored").toBe(kept);
+});
+
+test("S103-AC6, S103-AC15: no price until next to Mr Market; K weighs it; walking away closes his slate and panel", async ({ page }) => {
+  await atCard(page, "pip");
+  await card(page).getByRole("button", { name: landWords.goIn }).click();
+  await arrived(page);
+  const pip = sampleAnswer().towers.find((t) => t.id === "pip") as unknown as { price: { amount: string; currency: string } };
+  const price = `${pip.price.amount} ${pip.price.currency}`;
+  expect((await screenWords(page)).join(" ")).not.toContain(pip.price.currency);
+  await walkTo(page, "east", slate(page));
+  await expect(slate(page)).toContainText(price);
+  await expect(gatePlate(page)).toHaveCount(0);
+  await expect(slate(page).getByRole("button")).toHaveText("Weigh it (K)");
+  await page.keyboard.press("k");
+  await expect(panel(page).getByRole("heading")).toBeFocused();
+  await expect(panel(page)).toContainText(price);
+  await page.keyboard.press("Escape");
+  await expect(panel(page)).toHaveCount(0);
+  await expect(slate(page).getByRole("button")).toBeFocused();
+  await page.keyboard.press("k");
+  await expect(panel(page)).toBeVisible();
+  await runUntil(page, "ArrowDown", gatePlate(page));
+  await expect(panel(page)).toHaveCount(0);
+  await expect(slate(page)).toHaveCount(0);
+});
+
+test("S103-AC5, S103-AC6, S103-AC15: by touch the stone and the slate open by tap, without a key named, and the stick steps aside @phone", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "the phone project's test");
+  await atCard(page, "pip");
+  await card(page).getByRole("button", { name: landWords.goIn }).tap();
+  await arrived(page);
+  const stick = page.getByTestId("touch-stick");
+  await walkTo(page, "west", gatePlate(page));
+  await expect(gatePlate(page).getByRole("button")).toHaveText(landWords.readIt);
+  await gatePlate(page).getByRole("button").tap();
+  await expect(page.getByTestId("stone-card")).toBeInViewport({ ratio: 1 });
+  await expect(stick).toHaveCount(0);
+  await page.getByTestId("stone-card").getByRole("button").tap();
+  await expect(stick).toBeVisible();
+  // East past the path to Mr Market's front.
+  await page.keyboard.down("ArrowDown");
+  await expect.poll(async () => (await figureAt(page))!.z, { intervals: [30] }).toBeGreaterThan(3);
+  await page.keyboard.up("ArrowDown");
+  await walkEast(page);
+  await expect(slate(page).getByRole("button")).toHaveText("Weigh it");
+  await slate(page).getByRole("button").tap();
+  await expect(panel(page)).toBeInViewport({ ratio: 1 });
+  await expect(stick).toHaveCount(0);
+});
+
+async function walkEast(page: Page): Promise<void> {
+  await page.keyboard.down("Shift");
+  await page.keyboard.down("ArrowRight");
+  await expect(slate(page)).toBeVisible({ timeout: 60_000 });
+  await page.keyboard.up("ArrowRight");
+  await page.keyboard.up("Shift");
+}
+
+test("S103-AC9: a land's scene that cannot be fetched leads back to where he stood, with the line; the next try works", async ({ page, problems }) => {
+  const blocked = /\/assets\/LandScene-[^/]+\.js$/;
+  await page.route(blocked, (r) => r.abort("blockedbyclient"));
+  await atCard(page, "pip");
+  const was = { at: await figureAt(page), view: await viewOf(page) };
+  await card(page).getByRole("button", { name: landWords.goIn }).click();
+  const line = page.getByTestId("picture-lost");
+  await expect(line).toHaveText(landWords.failed);
+  await expect(line).toHaveAttribute("role", "status");
+  await home(page);
+  expect({ at: await figureAt(page), view: await viewOf(page) }).toEqual(was);
+  await expect(page.getByTestId("land-plain")).toHaveCount(0);
+  // The browser and React each say why on the console; nothing else may be there.
+  expect(problems.filter((p) => !/dynamically imported module|LandScene/.test(p))).toEqual([]);
+  problems.splice(0);
+  await page.unroute(blocked);
+  await plate(page).getByRole("button").click();
+  await card(page).getByRole("button", { name: landWords.goIn }).click();
+  await arrived(page);
+  await expect(line).toBeEmpty();
+});
+
+test("S103-AC9: a lost picture comes back as the same land", async ({ page }) => {
+  await atCard(page, "pip");
+  await card(page).getByRole("button", { name: landWords.goIn }).click();
+  await arrived(page);
+  await page.keyboard.press("ArrowRight", { delay: 400 });
+  await page.waitForTimeout(400);
+  const was = await figureAt(page);
+  await page.evaluate(() => {
+    const canvas = document.querySelector("canvas")!;
+    canvas.setAttribute("data-old", "yes");
+    canvas.getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext();
+  });
+  await expect(page.getByTestId("picture-lost")).not.toBeEmpty();
+  await expect(page.locator("canvas:not([data-old])")).toHaveCount(1);
+  await expect(page.getByTestId("picture-lost")).toBeEmpty();
+  await worldReady(page);
+  expect(await place(page)).toBe("holding-land");
+  expect(await figureAt(page)).toEqual(was);
+  await expect(page.getByTestId("world-label")).toHaveText("Pip's Lemonade");
+});
+
+test("S103-AC10, S103-AC7: Its land in the Plain view, and both views always show the same place @phone", async ({ page }) => {
+  await page.route(/\/assets\/[^/]+\.glb$/, () => {});
+  await page.goto("/");
+  await worldReady(page);
+  const spot = await figureAt(page);
+  const toggle = page.getByTestId("plain-view-button");
+  const asked: string[] = [];
+  page.on("request", (r) => asked.push(new URL(r.url()).pathname));
+  await toggle.click();
+  const land = page.getByTestId("land-plain");
+  await expect(page.getByTestId("town-plain")).toBeVisible();
+  const kept = await storage(page); // the guide has noted the Plain view by now; a land adds nothing
+  for (const [id, name] of [["pip", "Pip's Lemonade"], ["ambc", "Almondsbury Candles"], ["hgrl", "Harrowgate Rail"]] as const) {
+    await page.getByRole("button", { name: `${landWords.itsLand}: ${name}` }).click();
+    await expect(land.getByRole("heading", { name })).toBeFocused();
+    await expect(page.getByTestId("town-plain")).toHaveCount(0);
+    await expect(page.getByTestId("land-plain-weighed")).toHaveCount(0);
+    await land.getByRole("button", { name: "Weigh it" }).click();
+    await expect(page.getByTestId("land-plain-weighed").getByRole("listitem").first()).toHaveText(name);
+    await land.getByRole("button", { name: landWords.allTowers }).click();
+    await expect(page.getByRole("button", { name: `${landWords.itsLand}: ${name}` })).toBeFocused();
+    expect(await page.evaluate(() => document.querySelectorAll("[data-land]").length), id).toBe(30);
+  }
+  // In by the list, seen in 3D, back by the list, and the yard is as it was.
+  await page.getByRole("button", { name: `${landWords.itsLand}: Pip's Lemonade` }).click();
+  await toggle.click();
+  await arrived(page);
+  await worldReady(page);
+  expect(await figureAt(page)).toEqual(landPlan.spawn);
+  await expect(page.getByTestId("world-label")).toHaveText("Pip's Lemonade");
+  await toggle.click();
+  await expect(land.getByRole("heading", { name: "Pip's Lemonade" })).toBeVisible();
+  await land.getByRole("button", { name: landWords.allTowers }).click();
+  // Another company straight after: the yard's spot is still the one to come home to.
+  await page.getByRole("button", { name: `${landWords.itsLand}: Harrowgate Rail` }).click();
+  await land.getByRole("button", { name: landWords.allTowers }).click();
+  await toggle.click();
+  await home(page);
+  await worldReady(page);
+  expect(await figureAt(page)).toEqual(spot);
+  expect(asked.filter((p) => !p.startsWith("/assets/")), "only the game's own files").toEqual([]);
+  expect(await storage(page), "nothing stored").toBe(kept);
 });

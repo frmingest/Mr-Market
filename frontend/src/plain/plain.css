@@ -8,3 +8,13 @@
 .plain-why button { min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; }
 /* S108: on a narrow screen the page starts below the Menu and Sign out, so no button covers its heading. */
 @media (max-width: 40rem) { body:has(.upload-menu) .plain { padding-top: calc(4.25rem + env(safe-area-inset-top, 0px)); } }
+/* S103: into a company's land from its line, and the land's own buttons. 44 px or more. */
+.plain-its-land, .plain-land button { display: block; min-width: 2.75rem; min-height: 2.75rem; margin: 0.25rem 0 0.75rem; padding: 0.5rem 0.75rem; font: inherit; }
+.plain-land { overflow-wrap: anywhere; }
+.plain-land h1:focus { outline: none; }
+.plain-land h1:focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
+
+/* Stored reasons start in lower case; as rows of their own they read as sentences. */
+.plain-land li::first-letter {
+  text-transform: uppercase;
+}

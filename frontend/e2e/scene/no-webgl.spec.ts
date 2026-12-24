@@ -50,3 +50,14 @@ test("S301-AC7: /plain opens the Plain page directly", async ({ page }) => {
   await page.goto("/plain");
   await expectPlainPage(page, false);
 });
+
+test("S103-AC10: Its land and back, with WebGL off", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Its land: Pip's Lemonade" }).click();
+  const land = page.getByTestId("land-plain");
+  await expect(land.getByRole("heading", { name: "Pip's Lemonade" })).toBeFocused();
+  await expect(land).toContainText("Granite walls, strong.");
+  await land.getByRole("button", { name: "Back to all towers" }).click();
+  await expect(page.getByRole("button", { name: "Its land: Pip's Lemonade" })).toBeFocused();
+  await expect(page.locator("canvas")).toHaveCount(0);
+});

@@ -48,8 +48,8 @@ import { markCounts, whyMarks } from "./whyMarks";
 import { whyCard } from "./whysLogic";
 import { WorldHint } from "./WorldHint";
 import { WorldLabel } from "./WorldLabel";
-import { SpotPlate } from "../hud/SpotPlate";
-import { spotPlate } from "./land/landLogic";
+import { LandHud } from "./land/LandHud";
+import { landPage } from "./land/landLogic";
 import { YardHud } from "./YardHud";
 import { cardButtons, onHisStep } from "./land/goLogic";
 import { useLand } from "./land/useLand";
@@ -110,8 +110,9 @@ export default function WorldPage() {
   const [knockedId, setKnockedId] = useState<string | null>(null);
   const towers = load.kind === "ready" ? load.world.towers : null;
   // S103: the yard or one company's land; on a land the keep is the only tower to knock on.
-  const land = useLand({ towers, practice: town.practice, failed: load.kind === "failed", plain: open === "plain", cardId: knockedId });
+  const land = useLand({ towers, practice: town.practice, failed: load.kind === "failed", plain: view === "plain" || open === "plain", cardId: knockedId });
   const onLand = land.id !== null;
+  const [spotOpen, setSpotOpen] = useState(false); // the stone's card or a land's worth panel
   useEffect(() => void (shared.cart = land.facts?.look ?? cart.look ?? "none"), [cart, land.facts]);
   const viewHint = tier === "phone" ? (onLand ? landWords : shellWords).viewHintPhone : shellWords.viewHintDesktop;
   // S311-AC6: the run and the jump are named for screen readers on desktop only; the visible hints add no word.
@@ -159,11 +160,11 @@ export default function WorldPage() {
     shared.knocked = card?.id ?? null;
     shared.formOpen = modal;
     // A phone's stick hides under the card; its wish is let go so the hero stops (plan decision 7).
-    if (card !== null || fourDays || modal) {
+    if (card !== null || fourDays || spotOpen || modal) {
       shared.stick.x = 0;
       shared.stick.z = 0;
     }
-  }, [card, fourDays, modal]);
+  }, [card, fourDays, spotOpen, modal]);
   const plainCart = useMemo(() => cartPlain(slate), [slate]);
 
   useEffect(() => {
@@ -200,7 +201,7 @@ export default function WorldPage() {
     <main className={`world${onLand ? " world-land" : ""}${land.busy ? " world-moving" : ""}`}>
       <WorldLabel name={land.name ?? yardWords.name} />
       {/* The picture-lost line stands where the hints are, and they say nothing useful without a picture. */}
-      {picture.lost ? null : <WorldHint view={near === null && !land.atGate ? viewHint : null} />}
+      {picture.lost || land.failed ? null : <WorldHint view={near === null && land.spot === null ? viewHint : null} />}
       {town.line && !onLand ? (
         <p className="world-town-line" data-testid="town-line">
           {town.line}
@@ -233,6 +234,7 @@ export default function WorldPage() {
               move={land.move}
               onDrawn={land.sceneDrawn}
               onPlace={land.placeHero}
+              onFail={land.cannotShow}
               near={town.layout.placed}
               onNear={nearChanged}
             />
@@ -248,7 +250,8 @@ export default function WorldPage() {
       <YardHud
         onLand={onLand}
         busy={land.busy}
-        gate={<SpotPlate plate={land.atGate && !card ? spotPlate("gate", tier === "phone", undefined) : null} onAct={land.goOut} />}
+        spots={land.tower ? <LandHud tower={land.tower} spot={land.spot} phone={tier === "phone"} keysOff={modal} onGoOut={land.goOut} onPanel={setSpotOpen} /> : null}
+        spotOpen={spotOpen}
         takeFocus={land.focusKnock}
         onFocused={land.knockFocused}
         placed={town.layout.placed}
@@ -275,7 +278,7 @@ export default function WorldPage() {
   // One tree shape for every view, so the control keeps focus and the live region keeps its one announcement.
   return (
     <>
-      {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} fourDays={town.practice} onWhy={openWhy} /> : yard}
+      {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} fourDays={town.practice} onWhy={openWhy} land={land.tower ? landPage(land.tower) : null} onLand={LANDS_OPEN ? land.goIn : undefined} onBack={land.goOut} /> : yard}
       {view === "world" && !onLand ? <GuideLine town={guideSees} nearNow={nearNow} watchNear={watchNear} plainOpen={open === "plain"} /> : null}
       {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} keysOff={modal} /> : null}
       {/* The Menu stays in the yard (S103); it is there without 3D too (S108-AC5). */}
@@ -286,7 +289,7 @@ export default function WorldPage() {
       ) : null}
       {/* One live region for both views, so a screen reader hears why the Plain view opened by itself. */}
       <p className="world-lost" role="status" data-testid="picture-lost">
-        {gaveUp ? shellWords.pictureGone : picture.lost ? shellWords.pictureLost : null}
+        {gaveUp ? shellWords.pictureGone : picture.lost ? shellWords.pictureLost : land.failed ? landWords.failed : null}
       </p>
       <PracticeBadge show={town.practice} />
       <DevTools check={check} plain={view === "plain" || open === "plain"} />

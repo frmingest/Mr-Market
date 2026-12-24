@@ -1,19 +1,20 @@
 // The move between the yard and a company's land, held for the page (S103-AC1, AC2; plan decisions 2, 3 and 13). The
-// rules are placeMove.ts and goLogic.ts; this keeps the timers, puts the hero where he should stand, and says what is
-// near the gate. The move lives outside the canvas, so a redrawn picture (S312) comes back as the same place.
+// rules are placeMove.ts and goLogic.ts; this keeps the timers, puts the hero where he should stand, and says which
+// spot he stands next to. The move lives outside the canvas, so a redrawn picture (S312) comes back as the same place.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from "react";
+import { landSpots } from "../../places/holding-land/plan";
 import { releaseViewKeys } from "../../engine/camera/view";
 import { drawnPose } from "../../engine/move/mover";
 import { shellWords } from "../../data/words/shell";
 import { PLACE_ID, reducedMotion, screenAspect, shared } from "../hookBridge";
 import { towerById } from "../knockLogic";
 import { LANDS_OPEN } from "../landsOpen";
-import { arrive, gateSpots, isDark, LAND_PLACE_ID, landFacts, leftSpot, putBack, type Drawn, type LandTower, type LeftSpot } from "./goLogic";
-import { nearestSpot } from "./landLogic";
+import { arrive, isDark, LAND_PLACE_ID, landFacts, leftSpot, putBack, type Drawn, type LandTower, type LeftSpot } from "./goLogic";
+import { nearestSpot, type SpotId } from "./landLogic";
 import { loadLandScene } from "./loadLandScene";
 import { fadeTime, IN_THE_YARD, instantFor, placeMove } from "./placeMove";
 
-export function useLand({
+export function useLand<T extends LandTower>({
   towers,
   practice,
   failed,
@@ -21,7 +22,7 @@ export function useLand({
   cardId,
 }: {
   /** The answer's towers; null while there is no answer. */
-  towers: readonly LandTower[] | null;
+  towers: readonly T[] | null;
   /** The practice town: Pip's land has his stall (D-028). */
   practice: boolean;
   /** The world answer failed. */
@@ -33,13 +34,15 @@ export function useLand({
 }) {
   const [state, dispatch] = useReducer(placeMove, IN_THE_YARD);
   const [drawn, setDrawn] = useState<Drawn>({ move: 0, land: null });
-  const dark = isDark(state, drawn);
+  const dark = !plain && isDark(state, drawn); // the Plain view draws no scene to wait for
   const busy = state.phase !== "idle" || dark;
   const tower = useMemo(() => (towers ? towerById(towers, state.land) : null), [towers, state.land]);
   const facts = useMemo(() => (tower ? landFacts(tower, practice) : null), [tower, practice]);
   const keep = facts?.keep ?? null;
   const keepList = useMemo(() => (keep ? [keep] : null), [keep]);
   const left = useRef<LeftSpot | null>(null);
+  /** The place last drawn; null is the yard. */
+  const was = useRef<string | null>(null);
   const cut = () => plain || instantFor(reducedMotion());
 
   useEffect(() => {
@@ -48,7 +51,7 @@ export function useLand({
 
   const goIn = (id: string) => {
     if (!LANDS_OPEN || busy || state.land !== null) return;
-    left.current = leftSpot(shared.mover, shared.view);
+    if (was.current === null) left.current = leftSpot(shared.mover, shared.view); // still on a land in 3D: the yard's spot is kept
     shared.stick.x = shared.stick.z = 0;
     dispatch({ type: "enter", land: id, instant: cut() });
   };
@@ -57,7 +60,7 @@ export function useLand({
   const goOut = () => {
     if (busy || state.land === null) return;
     shared.stick.x = shared.stick.z = 0;
-    setFocusKnock(true);
+    if (!plain) setFocusKnock(true);
     dispatch({ type: "leave", instant: cut() });
   };
   const knockFocused = useCallback(() => setFocusKnock(false), []);
@@ -67,7 +70,10 @@ export function useLand({
     dispatch({ type: "ready", move, land });
   }, []);
 
-  // A land whose company the answer no longer has, or whose answer failed, leads home (S103-AC9; the line is T9).
+  /** The scene could not be fetched or drawn (S103-AC9). */
+  const cannotShow = useCallback(() => dispatch({ type: "fail", instant: instantFor(reducedMotion()) }), []);
+
+  // A land whose company the answer no longer has, or whose answer failed, leads home (S103-AC9).
   const target = state.next ?? state.land;
   const lost = target !== null && (failed || (towers !== null && towerById(towers, target) === null));
   useLayoutEffect(() => {
@@ -76,7 +82,6 @@ export function useLand({
 
   // The hero is put on his spot by the new scene as it mounts, when the old one is gone: a last frame of the old
   // place must not walk him into its walls or keep. A redrawn picture mounts the same place again and moves nobody.
-  const was = useRef<string | null>(null);
   const placeHero = useCallback((land: string | null) => {
     if (land === was.current) return;
     was.current = land;
@@ -113,11 +118,11 @@ export function useLand({
     return () => window.removeEventListener("keydown", down, true);
   }, [fading, skip]);
 
-  const [atGate, setAtGate] = useState(false);
+  const [spot, setSpot] = useState<SpotId | null>(null);
   useEffect(() => {
-    if (!keep) return setAtGate(false);
-    const spots = gateSpots(keep.side);
-    const look = () => setAtGate(nearestSpot(shared.mover, spots) === "gate");
+    if (!keep) return setSpot(null);
+    const spots = landSpots(keep.side);
+    const look = () => setSpot(nearestSpot(shared.mover, spots));
     look();
     const id = window.setInterval(look, 100);
     return () => window.clearInterval(id);
@@ -133,12 +138,18 @@ export function useLand({
     phase: dark ? ("loading" as const) : state.phase,
     move: state.move,
     busy,
-    atGate: atGate && !busy && keep !== null,
+    /** The company you stand on the land of; null in the yard. */
+    tower,
+    /** The last land could not be shown; the next move clears it. */
+    failed: state.failed,
+    /** The spot next to the hero; the door's plate is the yard's Knock. */
+    spot: busy || keep === null || spot === "door" ? null : spot,
     focusKnock,
     knockFocused,
     goIn,
     goOut,
     skip,
+    cannotShow,
     sceneDrawn,
     placeHero,
   };

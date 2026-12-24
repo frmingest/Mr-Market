@@ -2,6 +2,7 @@
 // tower is listed. In the real town each tower's why follows, with the button that opens the one form (S104-AC9). It
 // only draws what world/townPlainLogic returns, handed in by the world page (plain/ imports no world/ file).
 // "Practice" is the one PracticeBadge on the page.
+import { landWords } from "../places/holding-land/words";
 import type { CardWhy } from "../hud/whyFormLogic";
 import { WhyLines } from "../hud/WhyLines";
 
@@ -12,7 +13,7 @@ export interface TownPlainProps {
   readonly showEmpty: boolean;
 }
 
-export function TownPlain({ town, emptyLine, onWhy }: { town: TownPlainProps | null; emptyLine: string | null; onWhy?: (id: string, name: string) => void }) {
+export function TownPlain({ town, emptyLine, onWhy, onLand }: { town: TownPlainProps | null; emptyLine: string | null; onWhy?: (id: string, name: string) => void; /** Opens a company's land; absent while lands are closed (S103-AC10, AC12). */ onLand?: ((id: string) => void) | undefined }) {
   const v = town ?? { rows: [], line: null, whysLine: null, showEmpty: true };
   return (
     <>
@@ -31,6 +32,11 @@ export function TownPlain({ town, emptyLine, onWhy }: { town: TownPlainProps | n
                     </button>
                   ) : null}
                 </div>
+              ) : null}
+              {onLand ? (
+                <button type="button" className="plain-its-land" data-land={r.id} aria-label={`${landWords.itsLand}: ${r.name}`} onClick={() => onLand(r.id)}>
+                  {landWords.itsLand}
+                </button>
               ) : null}
             </li>
           ))}

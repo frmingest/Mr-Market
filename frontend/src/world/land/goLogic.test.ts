@@ -7,7 +7,7 @@ import { newView } from "../../engine/camera/view";
 import { advanceMover, newMover } from "../../engine/move/mover";
 import { TowerCard } from "../../hud/TowerCard";
 import { LAND_PLANTS, LAND_STALL, STALL_TOWER } from "../../places/holding-land/dressing";
-import { landPlan } from "../../places/holding-land/plan";
+import { landPlan, landSpots } from "../../places/holding-land/plan";
 import { HORIZON } from "../../places/practice-yard/dressing";
 import { yardWords } from "../../places/practice-yard/words";
 import { yardBoxes } from "../colliders";
@@ -15,7 +15,7 @@ import { knockCard, knockTarget } from "../knockLogic";
 import { towerLayout } from "../towerLayout";
 import type { TowerFacts } from "../towerLooks";
 import { UNREAD } from "../whysLogic";
-import { arrive, cardButtons, gateSpots, isDark, keepMarks, keepTower, landFacts, landWalk, leftSpot, onHisStep, putBack, type LandTower } from "./goLogic";
+import { arrive, cardButtons, isDark, keepMarks, keepTower, landFacts, landWalk, leftSpot, onHisStep, putBack, type LandTower } from "./goLogic";
 import { nearestSpot } from "./landLogic";
 import { IN_THE_YARD, placeMove } from "./placeMove";
 
@@ -61,8 +61,7 @@ describe("S103 going in and coming back", () => {
   });
 
   it("S103-AC2: the gate's plate shows next to the gate and not at arrival", () => {
-    const spots = gateSpots(2.4);
-    expect(spots.map((s) => s.id)).toEqual(["gate"]);
+    const spots = landSpots(2.4);
     expect(nearestSpot(landPlan.spawn, spots)).toBeNull();
     expect(nearestSpot({ x: 0, z: 14 }, spots)).toBe("gate");
   });

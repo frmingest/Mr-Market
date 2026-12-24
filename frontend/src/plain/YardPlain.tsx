@@ -16,6 +16,7 @@ export function YardPlain({
   cart = null,
   fourDays = false,
   onWhy,
+  onLand,
 }: {
   placeId?: string;
   town?: TownPlainProps | null;
@@ -25,6 +26,8 @@ export function YardPlain({
   fourDays?: boolean;
   /** Opens the why form for a tower (S104-AC9). */
   onWhy?: (id: string, name: string) => void;
+  /** Opens a company's land; absent while lands are closed (S103-AC10). */
+  onLand?: ((id: string) => void) | undefined;
 }) {
   const v = plainRowsFor(placeId);
   const [playing, setPlaying] = useState(false);
@@ -38,7 +41,7 @@ export function YardPlain({
           ))}
         </ul>
       ) : null}
-      <TownPlain town={town} emptyLine={v.emptyLine} onWhy={onWhy} />
+      <TownPlain town={town} emptyLine={v.emptyLine} onWhy={onWhy} onLand={onLand} />
       {cart !== null ? (
         <section aria-labelledby="cart-plain-title" data-testid="cart-plain">
           <h2 id="cart-plain-title">{cart.title}</h2>
