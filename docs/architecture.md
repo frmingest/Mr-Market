@@ -37,9 +37,10 @@ flowchart LR
   J --> P
   J --> YF & NW & FR
   J -. "M2" .-> LLM
+  A -- "Find or Follow pressed" --> YF
 ```
 
-The api never calls an outside service while answering a request. Only the jobs service does.
+Reads and uploads never call out. Only the jobs service does, and one press in the marketplace: Find or Follow (S109).
 
 ## 3. One world state
 

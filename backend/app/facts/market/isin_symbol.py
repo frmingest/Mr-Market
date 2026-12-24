@@ -63,7 +63,8 @@ def clean_symbol(raw: object) -> str | None:
     return symbol if _SYMBOL.fullmatch(symbol) else None
 
 
-def _on_market(symbol: str, exchange: object, market: Market | None) -> bool:
+def on_market(symbol: str, exchange: object, market: Market | None) -> bool:
+    """Is a cleaned symbol, with the exchange code it came with, a listing on this market?"""
     if market == "Oslo":
         return symbol.endswith(OSLO_SUFFIX) and len(symbol) > len(OSLO_SUFFIX)
     if market == "US":
@@ -85,7 +86,7 @@ def pick_symbol(
         symbol = clean_symbol(listing.symbol)
         if symbol is None:
             refused += 1
-        elif _on_market(symbol, listing.exchange, market):
+        elif on_market(symbol, listing.exchange, market):
             matches.add(symbol)
     if not matches:
         return NoMatch(refused)
