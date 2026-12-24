@@ -2,7 +2,7 @@
 // It wires; the rules sit in engine/ and the drawing in the other files here. No file in world/ holds a number
 // that is a fact. Under 300 lines (3D standard rule 40).
 import { Canvas } from "@react-three/fiber";
-import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { readFrameStats } from "../engine/perf/frameStats";
 import { newStartPolicy, type StartPolicy } from "../engine/start/startPolicy";
 import { chooseTier, tierSettings } from "../engine/tier/tier";
@@ -19,13 +19,12 @@ import { UploadHoldings } from "../hud/UploadHoldings";
 import { showUpload } from "../hud/uploadLogic";
 import { WhyForm } from "../hud/WhyForm";
 import { opensFourDays } from "../places/practice-yard/fourDays";
+import { landWords } from "../places/holding-land/words";
 import { yardWords } from "../places/practice-yard/words";
 import { CanvasName } from "./CanvasName";
 import { nearKind } from "./nearestTower";
-import { NearWatch } from "./NearWatch";
 import type { NearKind } from "./nearWatch";
 import { FOV } from "../engine/camera/cameraFit";
-import { CameraRig } from "./CameraRig";
 import { ViewControls } from "./ViewControls";
 import { canvasName } from "./accessLogic";
 import { installTestHook, resetShared, shared } from "./hookBridge";
@@ -42,35 +41,21 @@ import { useWhys } from "./useWhys";
 import { useWorld } from "./useWorld";
 import { markCounts, whyMarks } from "./whyMarks";
 import { whyCard } from "./whysLogic";
+import { WorldHint } from "./WorldHint";
 import { WorldLabel } from "./WorldLabel";
+import { SpotPlate } from "../hud/SpotPlate";
+import { spotPlate } from "./land/landLogic";
 import { YardHud } from "./YardHud";
-import { YardScene } from "./YardScene";
+import { cardButtons, onHisStep } from "./land/goLogic";
+import { useLand } from "./land/useLand";
+import { LANDS_OPEN } from "./landsOpen";
+import { PlaceCover } from "./PlaceCover";
+import { PlaceScene } from "./PlaceScene";
+import { StartGuard, webglSupported } from "./StartGuard";
 import "./world.css";
 
 const readStats = () => readFrameStats(shared.frameStats);
 const figureSpot = () => ({ x: shared.mover.x, z: shared.mover.z });
-
-function webglSupported(): boolean {
-  try {
-    const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") ?? c.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
-
-class StartGuard extends Component<{ onFail: () => void; children: ReactNode }, { failed: boolean }> {
-  override state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  override componentDidCatch() {
-    this.props.onFail();
-  }
-  override render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
 
 export default function WorldPage() {
   const policy = useRef<StartPolicy | null>(null);
@@ -80,9 +65,6 @@ export default function WorldPage() {
   const [step, setStep] = useState(0);
   const tier = useMemo(() => chooseTier({ coarsePointer: window.matchMedia("(pointer: coarse)").matches }), []);
   const settings = tierSettings(tier, step, window.devicePixelRatio);
-  const viewHint = tier === "phone" ? shellWords.viewHintPhone : shellWords.viewHintDesktop;
-  // S311-AC6: the run and the jump are named for screen readers on desktop only; the visible hints add no word.
-  const nameHint = tier === "phone" ? `${shellWords.walkHint} ${viewHint}` : `${shellWords.walkHint} ${viewHint} ${shellWords.runHintDesktop} ${shellWords.jumpHintDesktop}`;
 
   const [armed, setArmed] = useState(false);
   const [open, setOpen] = useState<View>("yard");
@@ -122,18 +104,25 @@ export default function WorldPage() {
   // Knock on a tower (S107, plan decisions 6 to 9): the tower next to the hero, and the one whose card is open.
   const [nearId, setNearId] = useState<string | null>(null);
   const [knockedId, setKnockedId] = useState<string | null>(null);
+  const towers = load.kind === "ready" ? load.world.towers : null;
+  // S103: the yard or one company's land; on a land the keep is the only tower to knock on.
+  const land = useLand({ towers, failed: load.kind === "failed", plain: open === "plain", cardId: knockedId });
+  const onLand = land.id !== null;
+  const viewHint = tier === "phone" ? (onLand ? landWords : shellWords).viewHintPhone : shellWords.viewHintDesktop;
+  // S311-AC6: the run and the jump are named for screen readers on desktop only; the visible hints add no word.
+  const nameHint = tier === "phone" ? `${shellWords.walkHint} ${viewHint}` : `${shellWords.walkHint} ${viewHint} ${shellWords.runHintDesktop} ${shellWords.jumpHintDesktop}`;
+  const placed = land.keepList ?? town.layout.placed;
   useEffect(() => {
-    const look = () => setNearId(knockTarget(figureSpot(), town.layout.placed)?.id ?? null);
+    const look = () => setNearId(knockTarget(figureSpot(), placed)?.id ?? null);
     look();
     const id = window.setInterval(look, 100);
     return () => window.clearInterval(id);
-  }, [town]);
-  const towers = load.kind === "ready" ? load.world.towers : null;
+  }, [placed]);
   const nearTower = useMemo(() => (towers ? towerById(towers, nearId) : null), [towers, nearId]);
   const card = useMemo(() => {
     const t = towers ? towerById(towers, knockedId) : null;
-    return t ? knockCard(t, cart.tower !== null && cart.tower.id === t.id) : null;
-  }, [towers, knockedId, cart]);
+    return t ? knockCard(t, onHisStep(onLand, cart.tower?.id ?? null, t.id)) : null;
+  }, [towers, knockedId, cart, onLand]);
   // Walking out of reach, or next to another tower, closes the card (S107-AC4).
   useEffect(() => {
     if (knockedId !== null && knockedId !== nearId) setKnockedId(null);
@@ -144,10 +133,20 @@ export default function WorldPage() {
   const [fourDays, setFourDays] = useState(false);
   const openFourDays = useCallback(() => setFourDays(true), []);
   const closeFourDays = useCallback(() => setFourDays(false), []);
-  const cardExtra = useMemo(
-    () => (opensFourDays(card?.id, town.practice) ? { label: yardWords.fourDays.open, onClick: openFourDays } : null),
-    [card?.id, town.practice, openFourDays],
-  );
+  const cardExtra = cardButtons({
+    open: LANDS_OPEN,
+    onLand,
+    goIn: () => {
+      if (card) land.goIn(card.id);
+      closeCard();
+    },
+    goOut: () => {
+      closeCard();
+      land.goOut();
+    },
+    other: opensFourDays(card?.id, town.practice) ? { label: yardWords.fourDays.open, onClick: openFourDays } : null,
+  });
+  useEffect(() => (setKnockedId(null), setFourDays(false)), [land.id]); // a place left leaves no card or panel behind
   // S104: the owner's why on the card, and the one form that pins it, over the card in the yard.
   const cardWhy = useMemo(() => (card ? whyCard(whys, card.id) : null), [whys, card]);
   const marks = useMemo(() => whyMarks(town.layout.placed, whys), [town, whys]);
@@ -204,22 +203,11 @@ export default function WorldPage() {
   }, [forced, attempt, failed]);
 
   const yard = (
-    <main className="world">
-      <WorldLabel name={yardWords.name} />
+    <main className={`world${onLand ? " world-land" : ""}${land.busy ? " world-moving" : ""}`}>
+      <WorldLabel name={land.name ?? yardWords.name} />
       {/* The picture-lost line stands where the hints are, and they say nothing useful without a picture. */}
-      {picture.lost ? null : (
-        <p className="world-hint">
-          {shellWords.walkHint}
-          {/* S107-AC1: the view hint steps aside while a plate shows, so the screen gains no words. */}
-          {nearTower === null ? (
-            <>
-              <br />
-              {viewHint}
-            </>
-          ) : null}
-        </p>
-      )}
-      {town.line ? (
+      {picture.lost ? null : <WorldHint view={nearTower === null && !land.atGate ? viewHint : null} />}
+      {town.line && !onLand ? (
         <p className="world-town-line" data-testid="town-line">
           {town.line}
         </p>
@@ -238,17 +226,35 @@ export default function WorldPage() {
             }}
             camera={{ fov: FOV, near: 0.1, far: 200, position: [0, 15, 12] }}
           >
-            <YardScene tier={tier} shadowMapSize={settings.shadowMapSize} towers={town.layout} cart={cart.look} whyMarks={marks} />
-            <NearWatch placed={town.layout.placed} onChange={nearChanged} />
-            <CameraRig />
+            <PlaceScene
+              tier={tier}
+              shadowMapSize={settings.shadowMapSize}
+              towers={town.layout}
+              cart={cart.look}
+              whyMarks={marks}
+              land={land.id}
+              keep={land.keepList?.[0] ?? null}
+              whys={whys}
+              move={land.move}
+              onDrawn={land.sceneDrawn}
+              onPlace={land.placeHero}
+              near={town.layout.placed}
+              onNear={nearChanged}
+            />
             {tier === "phone" ? <Pace /> : null}
             <ViewControls />
-            <CanvasName name={canvasName(yardWords.name, nameHint, town.practice ? shellWords.practice : undefined)} />
+            <CanvasName name={canvasName(land.name ?? yardWords.name, nameHint, town.practice ? shellWords.practice : undefined)} />
             <PerfProbe tier={tier} onStep={setStep} onReady={() => policy.current?.ready()} />
           </Canvas>
         </StartGuard>
       ) : null}
+      <PlaceCover phase={land.phase} onSkip={land.skip} />
       <YardHud
+        onLand={onLand}
+        busy={land.busy}
+        gate={<SpotPlate plate={land.atGate && !card ? spotPlate("gate", tier === "phone", undefined) : null} onAct={land.goOut} />}
+        takeFocus={land.focusKnock}
+        onFocused={land.knockFocused}
         placed={town.layout.placed}
         where={figureSpot}
         slate={slate}
@@ -274,9 +280,9 @@ export default function WorldPage() {
   return (
     <>
       {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} fourDays={town.practice} onWhy={openWhy} /> : yard}
-      {view === "world" ? <GuideLine town={guideSees} nearNow={nearNow} watchNear={watchNear} plainOpen={open === "plain"} /> : null}
+      {view === "world" && !onLand ? <GuideLine town={guideSees} nearNow={nearNow} watchNear={watchNear} plainOpen={open === "plain"} /> : null}
       {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} keysOff={formFor !== null} /> : null}
-      {view === "world" ? <UploadHoldings show={showUpload({ kind: load.kind, mode: load.kind === "ready" ? load.world.mode : undefined })} onStored={refetch} onCover={setCovered} /> : null}
+      {view === "world" && !onLand ? <UploadHoldings show={showUpload({ kind: load.kind, mode: load.kind === "ready" ? load.world.mode : undefined })} onStored={refetch} onCover={setCovered} /> : null}
       {formFor !== null ? (
         <WhyForm key={formFor.id} name={formFor.name} draft={draftOf(formFor.id)} onDraft={(d) => keepDraft(formFor.id, d)} save={save} onPin={(d) => void pin(formFor.id, d)} onClose={closeWhy} />
       ) : null}
@@ -286,7 +292,7 @@ export default function WorldPage() {
       </p>
       <PracticeBadge show={town.practice} />
       <DevOverlay read={readStats} plain={view === "plain" || open === "plain"} keysOff={formFor !== null} />
-      <LiveName name={yardWords.name} />
+      <LiveName name={land.name ?? yardWords.name} place={land.id ?? ""} />
     </>
   );
 }

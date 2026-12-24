@@ -7,7 +7,7 @@ import type { CardWhy } from "./whyFormLogic";
 import { WhyLines } from "./WhyLines";
 import "./hud.css";
 
-/** A second button on the card, e.g. "Watch his four days" on Pip's card in practice (S102 plan decision 5). */
+/** A further button on the card: "Go in" or "Go out" (S103), "Watch his four days" on Pip's in practice (S102). */
 export interface CardExtra {
   readonly label: string;
   readonly onClick: () => void;
@@ -16,14 +16,14 @@ export interface CardExtra {
 export function TowerCard({
   card,
   onClose,
-  extra = null,
+  extra = [],
   why = null,
   onWhy,
   covered = false,
 }: {
   card: KnockCard | null;
   onClose: () => void;
-  extra?: CardExtra | null;
+  extra?: readonly CardExtra[];
   /** The owner's why on this tower (S104-AC1); null in the practice town and until the whys are read. */
   why?: CardWhy | null;
   onWhy?: () => void;
@@ -81,14 +81,14 @@ export function TowerCard({
           {why.button}
         </button>
       ) : null}
-      {extra !== null ? (
-        <button type="button" className="knock-button" onClick={(e) => {
+      {extra.map((x) => (
+        <button key={x.label} type="button" className="knock-button" onClick={(e) => {
             opener.current = e.currentTarget;
-            extra.onClick();
+            x.onClick();
           }}>
-          {extra.label}
+          {x.label}
         </button>
-      ) : null}
+      ))}
       <button type="button" className="knock-button" onClick={onClose}>
         {knockWords.walkOn}
       </button>

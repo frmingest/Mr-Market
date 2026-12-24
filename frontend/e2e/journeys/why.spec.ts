@@ -172,7 +172,8 @@ test("S104-AC6: whys that cannot be read say so, with no pin button", { tag: "@s
   await page.route("**/api/whys", (r) => r.fulfill({ json: { odd: true } }));
   await knock(page);
   await expect(page.getByTestId("tower-card-why")).toHaveText(W.unreadable);
-  await expect(card(page).getByRole("button")).toHaveText(["Walk on"]);
+  // No pin button: only the door (S103) and Walk on.
+  await expect(card(page).getByRole("button")).toHaveText(["Go in", "Walk on"]);
 });
 
 test("S104-AC8, S104-AC10: a slow save survives closing and opening again; Tab and a press reach nothing behind the form", { tag: "@slow" }, async ({ page }) => {

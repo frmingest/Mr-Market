@@ -1,5 +1,5 @@
 // The land's plants, props and Pip's stall as data (S103 plan, "Frontend and 3D"): pieces of files the yard already
-// loads, so a land fetches no new model. Pure, no three. Fixed positions, the same for every company (S103-AC3).
+// loads, so a land fetches no new model. Pure, no three. Fixed positions, the same for every company (S103-AC14).
 import type { DressingGroup, DressingPiece } from "../../engine/assets/modelFiles";
 
 /** The one practice company whose land has the stall (D-028). A test holds it to the yard's own Pip. */
