@@ -14,7 +14,7 @@ export const landWords = {
   stone: "Wall stone",
   gate: "Gate",
   /** A wall's place among five, strongest first, in the server's order. */
-  places: ["Strongest of five.", "Second strongest of five.", "Middle of five.", "Second weakest of five.", "Weakest of five."],
+  places: ["Strongest of five wall kinds.", "Second strongest of five wall kinds.", "Middle of five wall kinds.", "Second weakest of five wall kinds.", "Weakest of five wall kinds."],
   /** "{date}" is the wall fact's date as stored, or "not known". */
   dated: "Figures dated {date}",
   /** In the Plain view only. "{source}" is the wall fact's source as stored, or "not known". */

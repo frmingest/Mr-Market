@@ -33,11 +33,11 @@ describe("land words", () => {
   it("S103-AC5: Read it, and the five places", () => {
     expect(landWords.readIt).toBe("Read it");
     expect(landWords.places).toEqual([
-      "Strongest of five.",
-      "Second strongest of five.",
-      "Middle of five.",
-      "Second weakest of five.",
-      "Weakest of five.",
+      "Strongest of five wall kinds.",
+      "Second strongest of five wall kinds.",
+      "Middle of five wall kinds.",
+      "Second weakest of five wall kinds.",
+      "Weakest of five wall kinds.",
     ]);
     expect(landWords.dated).toBe("Figures dated {date}");
   });

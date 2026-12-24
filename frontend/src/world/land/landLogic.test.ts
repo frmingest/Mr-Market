@@ -12,11 +12,11 @@ const sample: WorldState = JSON.parse(
 
 /** Each wall word's card head and place, as the spec words them. */
 const LADDER = [
-  ["basalt", "Basalt walls, the strongest.", "Strongest of five."],
-  ["granite", "Granite walls, strong.", "Second strongest of five."],
-  ["brick", "Brick walls, middling.", "Middle of five."],
-  ["timber", "Timber walls, weak.", "Second weakest of five."],
-  ["rotted", "Rotted walls, the weakest.", "Weakest of five."],
+  ["basalt", "Basalt walls, the strongest.", "Strongest of five wall kinds."],
+  ["granite", "Granite walls, strong.", "Second strongest of five wall kinds."],
+  ["brick", "Brick walls, middling.", "Middle of five wall kinds."],
+  ["timber", "Timber walls, weak.", "Second weakest of five wall kinds."],
+  ["rotted", "Rotted walls, the weakest.", "Weakest of five wall kinds."],
 ] as const;
 
 const tower = (wall: LandTower["wall"], name = "Pip's Lemonade"): LandTower => ({
@@ -101,7 +101,7 @@ describe("landLogic: the stone card", () => {
     for (const gone of [undefined, null, "", "   "]) {
       expect(stoneCard(tower({ value: "brick", reason: gone, as_of: gone }))).toEqual({
         walls: "Brick walls, middling.",
-        place: "Middle of five.",
+        place: "Middle of five wall kinds.",
         reason: "not known",
         dated: "Figures dated not known",
       });
@@ -142,7 +142,7 @@ describe("landLogic: the Plain view", () => {
       name: "Pip's Lemonade",
       rows: [
         { id: "walls", text: "Granite walls, strong." },
-        { id: "place", text: "Second strongest of five." },
+        { id: "place", text: "Second strongest of five wall kinds." },
         { id: "wallReason", text: "why" },
         { id: "source", text: "Source: a report" },
         { id: "dated", text: "Figures dated 2026-11-20" },
