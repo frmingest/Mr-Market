@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { expect, figureAt, test, towerCount } from "../support/fixtures";
 
 /**
- * S905-AC13 and AC15 to AC17 on the screen. The world answer and `/api/my-data` are answered here: the demo stack
+ * S905-AC13 to AC17 on the screen. The world answer and `/api/my-data` are answered here: the demo stack
  * serves the sample town, which has no Menu. No server is asked for anything, so this runs with MM_FAKE_API=1 too.
  * Every company is the made-up sample town's.
  */
@@ -22,7 +22,7 @@ async function town(page: Page, answer: () => ReturnType<typeof real> = () => re
   await page.route("**/api/my-data**", (r) =>
     r.request().method() === "GET"
       ? r.fulfill({ body: COPY, contentType: "application/json", headers: { "Content-Disposition": `attachment; filename="${NAME}"` } })
-      : r.fulfill({ json: { outcome: "restored", made_at: "2026-12-23T10:00:00+00:00" } }),
+      : r.fulfill({ json: r.request().method() === "DELETE" ? { outcome: "deleted" } : { outcome: "restored", made_at: "2026-12-23T10:00:00+00:00" } }),
   );
 }
 
@@ -45,6 +45,12 @@ async function openPanel(page: Page) {
   await page.getByRole("button", { name: "Your data" }).click();
   await expect(page.getByRole("heading", { name: "Your data" })).toBeFocused();
 }
+
+// Every pixel is drawn in software in CI, and nothing here is about a big screen: at 1440 x 900 a slow runner drew one
+// frame a second and tests ran into the 90 s limit. 720 x 450 as in towers.spec.ts; the phone project keeps its own size.
+test.beforeEach(async ({ page, isMobile }) => {
+  if (!isMobile) await page.setViewportSize({ width: 720, height: 450 });
+});
 
 const panel = (page: Page) => page.getByRole("dialog", { name: "Your data" });
 const line = (page: Page) => page.getByTestId("your-data-line");
@@ -144,8 +150,8 @@ test("S905-AC17: focus and Esc; typing walks no hero", async ({ page }) => {
   const before = await figureAt(page);
   for (const key of ["ArrowUp", "ArrowLeft", "w"]) {
     await page.keyboard.down(key);
-    // The frames that would walk him: wait for twenty of them, not for the clock.
-    await page.evaluate(() => new Promise<void>((done) => { let n = 0; const f = () => (++n < 20 ? requestAnimationFrame(f) : done()); requestAnimationFrame(f); }));
+    // The frames that would walk him: wait for ten of them, not for the clock.
+    await page.evaluate(() => new Promise<void>((done) => { let n = 0; const f = () => (++n < 10 ? requestAnimationFrame(f) : done()); requestAnimationFrame(f); }));
     await page.keyboard.up(key);
   }
   expect(await figureAt(page)).toEqual(before);
@@ -178,4 +184,83 @@ test("S905-AC17: phone fit, 44 px, no stick, at most 35 words", { tag: "@phone" 
     await fits(page);
   }
   expect(await words(page)).toBeLessThanOrEqual(35);
+});
+
+const marks = (page: Page) => page.evaluate(() => [Object.keys(localStorage).sort(), Object.keys(sessionStorage).sort()]);
+
+async function openDelete(page: Page) {
+  await openPanel(page);
+  await panel(page).getByRole("button", { name: "Delete everything" }).click();
+  await expect(page.getByRole("heading", { name: "Your data" })).toBeFocused();
+}
+
+test("S905-AC14: deleted, marks cleared, empty town", { tag: "@phone" }, async ({ page }) => {
+  let deleted = false;
+  await town(page, () => real(deleted ? [] : sample.towers));
+  await page.goto("/");
+  await expect.poll(() => towerCount(page)).toBe(sample.towers.length);
+  await page.evaluate(() => {
+    for (const store of [localStorage, sessionStorage]) {
+      store.setItem("mm.made-up", "1");
+      store.setItem("kept", "1");
+    }
+  });
+  await openDelete(page);
+  await expect(panel(page)).toContainText("All your companies and records go.");
+  await expect(panel(page)).toContainText("Only a copy undoes this.");
+  await expect(panel(page)).toContainText("Host backups may last longer.");
+  // A way back first: the copy can be saved from here.
+  const file = page.waitForEvent("download");
+  await panel(page).getByRole("button", { name: "Save a copy" }).click();
+  expect((await file).suggestedFilename()).toBe(NAME);
+  const last = panel(page).getByRole("button", { name: "Delete for good" });
+  await expect(last).toBeDisabled();
+  const box = panel(page).getByLabel("Type DELETE");
+  await box.fill("delet");
+  await expect(last).toBeDisabled();
+  await box.fill(" delete ");
+  await expect(last).toBeEnabled();
+  deleted = true;
+  await last.click();
+  await expect(line(page)).toHaveText("Everything is deleted.");
+  for (const keys of await marks(page)) {
+    expect(keys).toContain("kept");
+    expect(keys.filter((k) => k.startsWith("mm."))).toEqual([]);
+  }
+  await test.info().attach("your-data-deleted.png", { body: await page.screenshot(), contentType: "image/png" });
+  // A mark written while the result is up goes too, before the page loads again.
+  await page.evaluate(() => sessionStorage.setItem("mm.late", "1"));
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect.poll(() => towerCount(page)).toBe(0);
+  await expect(panel(page)).toHaveCount(0);
+  expect((await marks(page))[1]).not.toContain("mm.late");
+});
+
+test("S905-AC16: a lost delete reads not known and keeps the marks", async ({ page }) => {
+  await town(page);
+  await answerItself(page, "lost");
+  await page.goto("/");
+  await page.evaluate(() => localStorage.setItem("mm.made-up", "1"));
+  await openDelete(page);
+  await panel(page).getByLabel("Type DELETE").fill("DELETE");
+  await panel(page).getByRole("button", { name: "Delete for good" }).click();
+  await expect(line(page)).toHaveText("Not known if deleted. Close to reload.");
+  expect((await marks(page))[0]).toContain("mm.made-up");
+});
+
+test("S905-AC17: the delete step fits a phone, in at most 35 words", { tag: "@phone" }, async ({ page }) => {
+  await town(page);
+  await page.goto("/");
+  await openDelete(page);
+  await panel(page).getByRole("button", { name: "Save a copy" }).click();
+  await expect(line(page)).toHaveText("Copy saved. Keep it private.");
+  for (const size of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
+    await page.setViewportSize(size);
+    await fits(page);
+  }
+  expect(await words(page)).toBeLessThanOrEqual(35);
+  await test.info().attach("your-data-delete.png", { body: await page.screenshot(), contentType: "image/png" });
+  await page.keyboard.press("Escape");
+  await expect(panel(page)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Your data" })).toBeFocused();
 });
