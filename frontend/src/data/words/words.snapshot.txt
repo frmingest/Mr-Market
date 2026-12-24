@@ -235,3 +235,4 @@ data/words/yourData.ts refused.not_a_file: I cannot read this file.
 data/words/yourData.ts refused.empty: The file is empty. Nothing changed.
 data/words/yourData.ts refused.not_a_copy: This is not a Mr Market copy.
 data/words/yourData.ts refused.broken_copy: This copy is broken. Nothing changed.
+data/words/market.ts name: Marketplace

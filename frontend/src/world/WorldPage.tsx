@@ -37,7 +37,9 @@ import { guideTown, townView } from "./townView";
 import { cartLook, cartTower } from "./cartLogic";
 import { useLostPicture } from "./useLostPicture";
 import { useWhatChanged } from "./useWhatChanged";
-import { knockCard, knockTarget, towerById } from "./knockLogic";
+import { knockCard, towerById } from "./knockLogic";
+import { useMarket } from "./useMarket";
+import { useNear } from "./useNear";
 import { useWhys } from "./useWhys";
 import { useWorld } from "./useWorld";
 import { markCounts, whyMarks } from "./whyMarks";
@@ -119,17 +121,12 @@ export default function WorldPage() {
   // S105: one card for the cart's tower when its mood change counts since the last look; the server judges.
   const whatChanged = useWhatChanged(load, cart.tower?.id ?? null);
   const cardShown = useCallback((s: CardState) => void (shared.card = s), []);
-  // Knock on a tower (S107, plan decisions 6 to 9): the tower next to the hero, and the one whose card is open.
-  const [nearId, setNearId] = useState<string | null>(null);
+  const { hall } = useMarket(load); // S109: the marketplace and its stalls, in the real town only
+  // Knock on a tower (S107, plan decisions 6 to 9): what stands next to the hero, and the tower whose card is open.
+  const near = useNear(figureSpot, town.layout.placed, hall !== null);
+  const nearId = near?.kind === "tower" ? near.id : null;
   const [knockedId, setKnockedId] = useState<string | null>(null);
-  useEffect(() => {
-    const look = () => setNearId(knockTarget(figureSpot(), town.layout.placed)?.id ?? null);
-    look();
-    const id = window.setInterval(look, 100);
-    return () => window.clearInterval(id);
-  }, [town]);
   const towers = load.kind === "ready" ? load.world.towers : null;
-  const nearTower = useMemo(() => (towers ? towerById(towers, nearId) : null), [towers, nearId]);
   const card = useMemo(() => {
     const t = towers ? towerById(towers, knockedId) : null;
     return t ? knockCard(t, cart.tower !== null && cart.tower.id === t.id) : null;
@@ -211,7 +208,7 @@ export default function WorldPage() {
         <p className="world-hint">
           {shellWords.walkHint}
           {/* S107-AC1: the view hint steps aside while a plate shows, so the screen gains no words. */}
-          {nearTower === null ? (
+          {near === null ? (
             <>
               <br />
               {viewHint}
@@ -238,7 +235,7 @@ export default function WorldPage() {
             }}
             camera={{ fov: FOV, near: 0.1, far: 200, position: [0, 15, 12] }}
           >
-            <YardScene tier={tier} shadowMapSize={settings.shadowMapSize} towers={town.layout} cart={cart.look} whyMarks={marks} />
+            <YardScene tier={tier} shadowMapSize={settings.shadowMapSize} towers={town.layout} cart={cart.look} whyMarks={marks} market={hall} />
             <NearWatch placed={town.layout.placed} onChange={nearChanged} />
             <CameraRig />
             {tier === "phone" ? <Pace /> : null}
@@ -254,9 +251,9 @@ export default function WorldPage() {
         slate={slate}
         whatChanged={whatChanged}
         onCardState={cardShown}
-        nearName={nearTower ? nearTower.name : null}
+        nearName={near?.name ?? null}
         phone={tier === "phone"}
-        onKnock={knock}
+        onKnock={nearId === null ? null : knock}
         card={card}
         onCloseCard={closeCard}
         cardExtra={cardExtra}
