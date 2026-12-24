@@ -6,6 +6,7 @@ import type { Why } from "../../api/whys";
 import { newView } from "../../engine/camera/view";
 import { advanceMover, newMover } from "../../engine/move/mover";
 import { TowerCard } from "../../hud/TowerCard";
+import { PLINTH } from "../towerShape";
 import { landPlan } from "../../places/holding-land/plan";
 import { yardWords } from "../../places/practice-yard/words";
 import { yardBoxes } from "../colliders";
@@ -90,9 +91,12 @@ describe("S103 going in and coming back", () => {
     const keep = keepTower(tower("brick", "small"));
     const why = { company: "t" } as Why;
     const on = { x: 0, z: 0, y: keep.height, id: "t" };
-    expect(keepMarks(keep, { kind: "ready", whys: new Map([["t", why]]) })).toEqual([{ ...on, kind: "flag" }]);
-    expect(keepMarks(keep, { kind: "ready", whys: new Map([["other", why]]) })).toEqual([{ ...on, kind: "bare" }]);
+    expect(keepMarks(keep, { kind: "ready", whys: new Map([["t", why]]) })).toMatchObject([{ ...on, kind: "flag" }]);
+    expect(keepMarks(keep, { kind: "ready", whys: new Map([["other", why]]) })).toMatchObject([{ ...on, kind: "bare" }]);
     expect(keepMarks(keep, UNREAD)).toEqual([]);
+    // S108-AC2: the seal of a why that is due hangs on the keep's face, at the group's own origin, so the scale fits it.
+    const due = { ...why, due: "six" } as Why;
+    expect(keepMarks(keep, { kind: "ready", whys: new Map([["t", due]]) })).toMatchObject([{ seal: true, front: PLINTH.side / 2 }]);
   });
 
   it("S103-AC14: the hero walks round the keep and the gate's posts only: nothing undrawn blocks him", () => {
