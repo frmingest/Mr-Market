@@ -29,10 +29,11 @@ interface YardHudProps {
   slate: ComponentProps<typeof CartSlate>["slate"];
   whatChanged: ReturnType<typeof useWhatChanged>;
   onCardState: ComponentProps<typeof WhatChangedCard>["onState"];
-  /** The tower the figure stands next to, or null. */
+  /** The tower or building the figure stands next to, or null. */
   nearName: string | null;
   phone: boolean;
-  onKnock: () => void;
+  /** Null where a press opens nothing. */
+  onKnock: (() => void) | null;
   card: TowerCardProps["card"];
   onCloseCard: () => void;
   cardExtra: TowerCardProps["extra"];
