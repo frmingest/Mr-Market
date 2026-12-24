@@ -8,10 +8,11 @@ it as never filed. Price is not read here (S503-AC5). The caller commits.
 from __future__ import annotations
 
 import uuid
+from collections.abc import Collection
 from datetime import UTC, date
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.engine.tables import worth_v1
@@ -66,6 +67,24 @@ def filed_years(db: Session, company_id: uuid.UUID) -> list[ReportedYear]:
 
 def _yes_or_no(value: Decimal | None) -> bool | None:
     return bool(value) if value in (Decimal(0), Decimal(1)) else None
+
+
+def worth_currencies(db: Session, company_ids: Collection[uuid.UUID]) -> set[str]:
+    """The currencies of these companies' newest worth ranges. A newest row with a reason has none."""
+    newest = (
+        select(WorthRange.company_id, func.max(WorthRange.as_of).label("as_of"))
+        .where(WorthRange.company_id.in_(company_ids))
+        .group_by(WorthRange.company_id)
+        .subquery()
+    )
+    rows = db.scalars(
+        select(WorthRange.currency).join(
+            newest,
+            (WorthRange.company_id == newest.c.company_id)
+            & (WorthRange.as_of == newest.c.as_of),
+        )
+    )
+    return {currency for currency in rows if currency}
 
 
 def store_worth(

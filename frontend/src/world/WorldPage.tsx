@@ -78,7 +78,7 @@ export default function WorldPage() {
   const { load, refetch } = useWorld();
   const town = useMemo(() => townView(load), [load]);
   const { whys, formFor, save, open: openWhy, close: closeWhy, draftOf, keepDraft, pin } = useWhys(load); // S104
-  const { isOpen: bookOpen, book, open: openBook, close: closeBook } = useBook(); // S108
+  const { isOpen: bookOpen, book, save: pageSave, open: openBook, close: closeBook, openMoods, seen: pageSeen } = useBook(); // S108
   const [covered, setCovered] = useState(false); // S905: a panel from the Menu covers the page
   const plainTown = useMemo(() => townPlain(load, whys), [load, whys]);
   // The newcomer's guide (S201): the town's state and what the figure stands next to, by S302's one reach.
@@ -283,7 +283,7 @@ export default function WorldPage() {
       {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} keysOff={modal} /> : null}
       {/* The Menu stays in the yard (S103); it is there without 3D too (S108-AC5). */}
       {onLand ? null : <UploadHoldings show={showUpload({ kind: load.kind, mode: load.kind === "ready" ? load.world.mode : undefined })} onStored={refetch} onCover={setCovered} onBook={openBook} />}
-      {bookOpen ? <BookPanel book={book} onClose={closeBook} /> : null}
+      {bookOpen ? <BookPanel book={book} save={pageSave} onClean={openMoods} onSeen={pageSeen} onClose={closeBook} /> : null}
       {formFor !== null ? (
         <WhyForm key={formFor.id} name={formFor.name} draft={draftOf(formFor.id)} onDraft={(d) => keepDraft(formFor.id, d)} save={save} onPin={(d) => void pin(formFor.id, d)} onClose={closeWhy} />
       ) : null}
