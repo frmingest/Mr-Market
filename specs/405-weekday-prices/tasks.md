@@ -1,6 +1,6 @@
 # S405 tasks: Real prices each weekday
 
-Spec: `specs/405-weekday-prices/specification.md`, rev 2. Plan: `specs/405-weekday-prices/plan.md`.
+Spec: `specs/405-weekday-prices/specification.md`, rev 3. Plan: `specs/405-weekday-prices/plan.md`.
 
 ## Tasks
 
