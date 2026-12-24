@@ -164,7 +164,7 @@ export async function seedSave(page: Page, key: string, save: unknown): Promise<
  */
 const WORLD_FILE = new URL(`../../../fixtures/worlds/${process.env.MM_WORLD ?? "sample-town"}.json`, import.meta.url);
 
-export const test = base.extend<{ problems: string[]; taps: Taps; fakeApi: void; noNights: void; noWhys: void }>({
+export const test = base.extend<{ problems: string[]; taps: Taps; fakeApi: void; noNights: void; noWhys: void; noStalls: void }>({
   fakeApi: [
     async ({ page }, use) => {
       if (process.env.MM_FAKE_API) {
@@ -201,6 +201,15 @@ export const test = base.extend<{ problems: string[]; taps: Taps; fakeApi: void;
     async ({ page, fakeApi }, use) => {
       void fakeApi;
       await page.route("**/api/whys", (route) => route.fulfill({ json: { whys: [] } }));
+      await use();
+    },
+    { auto: true },
+  ],
+  /** S109: the same for /api/market, which a "real" world asks for: nothing is followed yet. A test's own route wins. */
+  noStalls: [
+    async ({ page, fakeApi }, use) => {
+      void fakeApi;
+      await page.route("**/api/market", (route) => route.fulfill({ json: { rules_version: "made up", as_of: null, followed: [] } }));
       await use();
     },
     { auto: true },

@@ -140,8 +140,10 @@ async function countEverySide(page: Page, info: import("@playwright/test").TestI
 }
 
 /** S104-AC6: the same 30 towers served as the real town, each with a why, so both of its batches are drawn. */
-async function flagEveryTower(page: Page) {
-  const town = sampleAnswer();
+async function flagEveryTower(page: Page, count = 30, mixed = false) {
+  const sample = sampleAnswer();
+  const town = { ...sample, towers: Array.from({ length: count }, (_, i) => ({ ...sample.towers[i % sample.towers.length]!, id: `t${i}` })) };
+  if (mixed) mix(town.towers as unknown as Array<{ size: Fact; wall: Fact }>);
   await page.route("**/api/world", (r) => r.fulfill({ json: { ...town, mode: "real" } }));
   await page.route("**/api/whys", (r) =>
     r.fulfill({
@@ -153,21 +155,62 @@ async function flagEveryTower(page: Page) {
 }
 const marks = (page: Page) => page.evaluate(() => (window as unknown as { __mm: { whyMarks: () => unknown } }).__mm.whyMarks());
 
-async function countTown(page: Page, info: import("@playwright/test").TestInfo, tier: Tier) {
+/** S109: `n` made-up followed companies, every other one with no fresh price, so boards and mist both stand. */
+const marketOf = (n: number) => ({
+  rules_version: "made up",
+  as_of: "2026-12-02",
+  followed: Array.from({ length: n }, (_, i) => ({
+    id: `f${i}`,
+    name: `Made Up ${i}`,
+    symbol: `F${i}`,
+    market: "Oslo",
+    held: false,
+    price: i % 2 === 0 ? { amount: "40", currency: "NOK", as_of: "2026-12-01", source: "made up", reason: null } : { amount: null, currency: null, as_of: null, source: null, reason: "no price stored" },
+  })),
+});
+const stalls = (page: Page) => page.evaluate(() => (window as unknown as { __mm: { market: () => unknown } }).__mm.market());
+
+/** S109-AC7: 32 towers with nothing known and twelve stalls in mist: the most triangles the yard ever draws. */
+async function mistyYard(page: Page) {
+  const sample = sampleAnswer();
+  const nothing = { value: null, reason: "made up" };
+  const towers = Array.from({ length: 32 }, (_, i) => ({ ...sample.towers[i % sample.towers.length]!, id: `t${i}`, size: nothing, wall: { ...nothing, value: "unsurveyed" } }));
+  await page.route("**/api/world", (r) => r.fulfill({ json: { ...sample, mode: "real", towers } }));
+  const market = marketOf(12);
+  await page.route("**/api/market", (r) => r.fulfill({ json: { ...market, followed: market.followed.map((f) => ({ ...f, price: market.followed[1]!.price })) } }));
+}
+
+/** S109-AC7: 32 mixed towers served as the real town, each with a flag, and twelve stalls: the most the yard ever draws. */
+async function fullYard(page: Page) {
+  await flagEveryTower(page, 32, true);
+  await page.route("**/api/market", (r) => r.fulfill({ json: marketOf(12) }));
+}
+
+async function countTown(page: Page, info: import("@playwright/test").TestInfo, tier: Tier, towers = 30) {
   await page.goto("/");
   await worldReady(page);
   await expect(page.locator("canvas")).toHaveAttribute("data-tier", tier);
   // S313-AC7: counted at the start view (S310-AC7: 0.45 rad; 7 m wide, 11 m on the tall phone).
   expect(await viewOf(page), "the start view").toEqual({ yaw: 0, pitch: 0.45, distance: tier === "desktop" ? 7 : 11 });
-  await expect.poll(() => towerCount(page), { message: "the sample town stands" }).toBe(30);
+  await expect.poll(() => towerCount(page), { message: "the sample town stands" }).toBe(towers);
   await expect.poll(() => modelsState(page), { message: "the models are drawn", timeout: 30_000 }).toBe("drawn");
   // The towers draw on the frame after the answer: wait until the count includes them and holds.
   const stats = await settledStats(page);
   info.annotations.push({ type: "draw-calls", description: `${PLACE} ${tier} with models and the sample town: ${stats.draws} of ${DRAW_CAP[tier]} (headless count)` });
   info.annotations.push({ type: "triangles", description: `${PLACE} ${tier} with models and the sample town: ${stats.triangles} of ${TRIANGLE_CAP} (headless count)` });
-  expect(stats.draws, `${tier} draws with 30 towers`).toBeLessThanOrEqual(DRAW_CAP[tier]);
+  expect(stats.draws, `${tier} draws with ${towers} towers`).toBeLessThanOrEqual(DRAW_CAP[tier]);
   expect(budgetVerdict(stats.triangles, budget.triangles[tier], 1), `${tier} triangles inside the budget`).toBe("ok");
   expect(stats.triangles, `${tier} triangles with the models`).toBeLessThanOrEqual(TRIANGLE_CAP);
+}
+
+type Fact = { value: string | null; reason?: string | null };
+/** Every pair of known and unknown facts, in place. */
+function mix(towers: Array<{ size: Fact; wall: Fact }>) {
+  const walls = ["basalt", "timber", "rotted", "not_applicable", "unsurveyed"];
+  towers.forEach((t, i) => {
+    t.wall = { ...t.wall, value: walls[i % walls.length]!, reason: "made up" };
+    t.size = { ...t.size, value: i % 3 === 0 ? null : "medium", reason: "made up" };
+  });
 }
 
 /** The sample town with every pair of known and unknown facts in it: the town that takes the most tower draws. */
@@ -176,11 +219,7 @@ async function mixTheFacts(page: Page) {
     const res = await route.fetch();
     if (!res.ok()) return route.fulfill({ response: res });
     const world = (await res.json()) as { towers: Array<Record<"size" | "wall", { value: string | null; reason: string | null }>> };
-    const walls = ["basalt", "timber", "rotted", "not_applicable", "unsurveyed"];
-    world.towers.forEach((t, i) => {
-      t.wall = { ...t.wall, value: walls[i % walls.length]!, reason: "made up" };
-      t.size = { ...t.size, value: i % 3 === 0 ? null : "medium", reason: "made up" };
-    });
+    mix(world.towers);
     return route.fulfill({ response: res, json: world });
   });
 }
@@ -217,17 +256,29 @@ test("S104-AC6: the poles and the flags are two draws; the practice town, and wh
     await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");
     return (await settledStats(page)).draws;
   };
-  const practice = await drawn();
-  expect(await marks(page)).toBeNull();
+  await drawn();
+  expect(await marks(page), "the practice town").toBeNull();
 
   await flagEveryTower(page);
-  expect(await drawn(), "one draw for the poles, one for the flags").toBe(practice + 2);
+  await page.route("**/api/market", (r) => r.fulfill({ json: marketOf(0) })); // S109: the real town has a marketplace too
+  const flagged = await drawn();
 
   await page.route("**/api/whys", (r) => r.fulfill({ json: {} }));
   const read = page.waitForResponse("**/api/whys");
-  expect(await drawn(), "whys that fail").toBe(practice);
+  expect(flagged - (await drawn()), "one draw for the poles, one for the flags, none for whys that fail").toBe(2);
   await read;
   expect(await marks(page)).toBeNull();
+});
+
+test("S109-AC12: no marketplace in practice: none stands and nothing is asked", async ({ page }) => {
+  const urls: string[] = [];
+  page.on("request", (r) => urls.push(new URL(r.url()).pathname));
+  await page.goto("/");
+  await worldReady(page);
+  await expect.poll(() => towerCount(page)).toBe(30);
+  expect(await stalls(page)).toBeNull();
+  expect(urls).toContain("/api/world");
+  expect(urls.filter((u) => u.startsWith("/api/market"))).toEqual([]);
 });
 
 test.describe("desktop at 720 x 450", () => {
@@ -244,6 +295,16 @@ test.describe("desktop at 720 x 450", () => {
     await mixTheFacts(page);
     await countTown(page, info, "desktop");
   });
+  test("S109-AC7: under the caps with 32 mixed towers, flags and twelve stalls, desktop", async ({ page }, info) => {
+    await fullYard(page);
+    await countTown(page, info, "desktop", 32);
+    expect(await stalls(page)).toEqual({ stalls: 12, boards: 6 });
+  });
+  test("S109-AC7: under the caps with 32 towers and twelve stalls all in mist, desktop", async ({ page }, info) => {
+    await mistyYard(page);
+    await countTown(page, info, "desktop", 32);
+    expect(await stalls(page)).toEqual({ stalls: 12, boards: 0 });
+  });
   test("S313-AC7: under the caps with nothing known, desktop", async ({ page }, info) => {
     await knowNothing(page);
     await countTown(page, info, "desktop");
@@ -258,6 +319,16 @@ test.describe("phone at 390 px", () => {
   test("S313-AC7: under the caps with mixed facts, phone", async ({ page }, info) => {
     await mixTheFacts(page);
     await countTown(page, info, "phone");
+  });
+  test("S109-AC7: under the caps with 32 mixed towers, flags and twelve stalls, phone", async ({ page }, info) => {
+    await fullYard(page);
+    await countTown(page, info, "phone", 32);
+    expect(await stalls(page)).toEqual({ stalls: 12, boards: 6 });
+  });
+  test("S109-AC7: under the caps with 32 towers and twelve stalls all in mist, phone", async ({ page }, info) => {
+    await mistyYard(page);
+    await countTown(page, info, "phone", 32);
+    expect(await stalls(page)).toEqual({ stalls: 12, boards: 0 });
   });
   test("S313-AC7: under the caps with nothing known, phone", async ({ page }, info) => {
     await knowNothing(page);

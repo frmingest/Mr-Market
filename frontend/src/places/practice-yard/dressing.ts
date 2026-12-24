@@ -143,6 +143,12 @@ export const TOWER_ROWS_CLEAR = { minX: -12.1, maxX: 12.1, minZ: -19.3, maxZ: -6
 export const PATH_CLEAR = { halfWidth: 1.6, north: -8.4, south: yardPlan.spawn.z + 3 } as const;
 export const SPAWN_CLEAR = 3.5;
 export const PIECE_CLEAR = 0.8;
+/** The marketplace's ground, hall and all twelve stall places (S109): bare in every town, so the grass never changes. */
+const S = yardPlan.marketStalls;
+export const MARKET_CLEAR = [
+  rectOf(yardPlan.market),
+  { minX: S.first + S.step * (S.perRow - 1) - S.w / 2, maxX: S.first + S.w / 2, minZ: Math.min(...S.rows) - S.d / 2, maxZ: Math.max(...S.rows) + S.d / 2 },
+];
 const TUFT_NODES = ["grass_1_a", "grass_1_a", "grass_2_a", "grass_1_a", "grass_2_a", "rock_2_a"] as const;
 const TUFT_SCALE: Record<(typeof TUFT_NODES)[number], number> = { grass_1_a: 1.6, grass_2_a: 1.2, rock_2_a: 1.4 };
 
@@ -155,8 +161,10 @@ function cellHash(ix: number, iz: number, salt: number): number {
 }
 
 type Rect = { minX: number; maxX: number; minZ: number; maxZ: number };
+function rectOf(c: { x: number; z: number; w: number; d: number }): Rect {
+  return { minX: c.x - c.w / 2, maxX: c.x + c.w / 2, minZ: c.z - c.d / 2, maxZ: c.z + c.d / 2 };
+}
 const gap = (x: number, z: number, r: Rect) => Math.hypot(Math.max(r.minX - x, 0, x - r.maxX), Math.max(r.minZ - z, 0, z - r.maxZ));
-const rectOf = (c: { x: number; z: number; w: number; d: number }): Rect => ({ minX: c.x - c.w / 2, maxX: c.x + c.w / 2, minZ: c.z - c.d / 2, maxZ: c.z + c.d / 2 });
 
 /** True where a scatter piece may stand. Exported for the tests. */
 export function scatterClear(x: number, z: number): boolean {
@@ -164,6 +172,7 @@ export function scatterClear(x: number, z: number): boolean {
   if (Math.hypot(x - yardPlan.spawn.x, z - yardPlan.spawn.z) < SPAWN_CLEAR) return false;
   if (Math.abs(x - yardPlan.spawn.x) < PATH_CLEAR.halfWidth && z > PATH_CLEAR.north && z < PATH_CLEAR.south) return false;
   if (gap(x, z, TOWER_ROWS_CLEAR) === 0) return false;
+  for (const r of MARKET_CLEAR) if (gap(x, z, r) < 0.4) return false;
   for (const c of [...yardPlan.colliders, yardPlan.cart]) if (gap(x, z, rectOf(c)) < PIECE_CLEAR) return false;
   for (const p of [...PLANTS_AND_PROPS, ...STALL]) {
     const half = p.solid ? Math.max(p.solid.w, p.solid.d) / 2 : 0.3;

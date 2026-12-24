@@ -29,6 +29,8 @@ export interface HookSource {
   knocked?(): string | null;
   /** Poles and flags on the towers (S104-AC6): two counts, never a word of a why. Optional for older sources. */
   whyMarks?(): { poles: number; flags: number } | null;
+  /** The marketplace (S109-AC7): stalls standing and boards among them; null when none is drawn. Optional for older sources. */
+  market?(): { stalls: number; boards: number } | null;
   /** The phone draws at half rate (S312 plan decision 5): a yes or no, never a fact. Optional for older sources. */
   resting?(): boolean;
 }
@@ -57,6 +59,8 @@ export interface Hook {
   knocked(): string | null;
   /** Null before the whys are read or when the source gives no usable counts. */
   whyMarks(): Readonly<{ poles: number; flags: number }> | null;
+  /** Null where no marketplace stands or when the source gives no usable counts. */
+  market(): Readonly<{ stalls: number; boards: number }> | null;
   /** True while a phone rests; false on desktop, and when the source gives no usable answer. */
   resting(): boolean;
 }
@@ -121,6 +125,10 @@ export function buildHook(src: HookSource): Hook {
     whyMarks() {
       const m = src.whyMarks?.();
       return m && num(m.poles) && num(m.flags) ? Object.freeze({ poles: m.poles, flags: m.flags }) : null;
+    },
+    market() {
+      const m = src.market?.();
+      return m && num(m.stalls) && num(m.boards) ? Object.freeze({ stalls: m.stalls, boards: m.boards }) : null;
     },
     resting() {
       return src.resting?.() === true;
