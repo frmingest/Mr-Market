@@ -33,9 +33,11 @@ interface YardHudProps {
   onCloseFourDays: () => void;
   /** The why form is open over the card. */
   formOpen: boolean;
+  /** A panel from the Menu covers the yard (S905). */
+  menuPanelOpen: boolean;
 }
 
-export function YardHud({ placed, where, slate, whatChanged, onCardState, nearName, phone, onKnock, card, onCloseCard, cardExtra, cardWhy, onWhy, fourDays, onCloseFourDays, formOpen }: YardHudProps) {
+export function YardHud({ placed, where, slate, whatChanged, onCardState, nearName, phone, onKnock, card, onCloseCard, cardExtra, cardWhy, onWhy, fourDays, onCloseFourDays, formOpen, menuPanelOpen }: YardHudProps) {
   return (
     <>
       <TowerReason placed={placed} where={where} />
@@ -44,7 +46,7 @@ export function YardHud({ placed, where, slate, whatChanged, onCardState, nearNa
       <KnockPlate name={nearName} phone={phone} cardOpen={card !== null} onKnock={onKnock} />
       <TowerCard card={card} onClose={onCloseCard} extra={cardExtra} why={cardWhy} onWhy={onWhy} covered={fourDays || formOpen} />
       {fourDays ? <FourDaysPanel onClose={onCloseFourDays} /> : null}
-      {phone && card === null && !fourDays && !formOpen ? <TouchStick wish={shared.stick} /> : null}
+      {phone && card === null && !fourDays && !formOpen && !menuPanelOpen ? <TouchStick wish={shared.stick} /> : null}
     </>
   );
 }
