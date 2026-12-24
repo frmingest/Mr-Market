@@ -7,6 +7,7 @@ Nothing here has been tried on Railway yet. Button names may differ a little.
 ## What it sends out
 
 It sends Yahoo the ticker symbols of your companies and the currency pairs, such as `USDNOK=X`.
+At 18:30 it also sends the ISIN of each held company that has no price symbol yet, to look one up.
 Yahoo also sees the server's address. It never sends quantities, cash, account names or your name.
 
 ## When it runs
