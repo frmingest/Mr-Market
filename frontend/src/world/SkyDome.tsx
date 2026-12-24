@@ -2,7 +2,7 @@
 // depth and takes no fog or shadow, so everything in the yard draws in front of it. One draw. Shows no fact.
 // It stands on the camera each frame (a copy, no allocation), so a far zoom on a tall phone never reaches its edge.
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { BackSide, BufferAttribute, Color, type Mesh, SphereGeometry } from "three";
 import { colours } from "../engine/look/gameTokens";
 import { SKY, skyShade } from "./skyLook";
@@ -22,6 +22,7 @@ export function SkyDome() {
     g.setAttribute("color", new BufferAttribute(rgb, 3));
     return g;
   }, []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
   const mesh = useRef<Mesh>(null);
   useFrame(({ camera }) => {
     mesh.current?.position.copy(camera.position);

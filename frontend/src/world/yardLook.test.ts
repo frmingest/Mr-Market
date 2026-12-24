@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { yardPlan } from "../places/practice-yard/plan";
-import { grassShade, hash01, PATCH, PATH, pathShade, WALL_STONE, wallStones } from "./yardLook";
+import { landPlan } from "../places/holding-land/plan";
+import { grassShade, hash01, PATCH, PATH, pathShade, southWall, WALL_STONE, wallStones } from "./yardLook";
 
 const mid = yardPlan.size / 2 + yardPlan.wall.thickness / 2;
 
@@ -69,5 +70,29 @@ describe("S307 yard ground and wall top", () => {
     }
     expect(yardPlan.wall.height).toBe(1.2);
     expect(WALL_STONE.side).toBeLessThanOrEqual(yardPlan.wall.thickness);
+  });
+});
+
+describe("S103 the way out of a land shows", () => {
+  const { gate, size, wall } = landPlan;
+  const south = size / 2 + wall.thickness / 2;
+
+  it("S103-AC1: the south wall is open between the gate's posts and closed beside them, up to the corners", () => {
+    const [west, east] = southWall(landPlan);
+    expect(west).toEqual([-(size / 2 + wall.thickness), gate.x - gate.apart / 2]);
+    expect(east).toEqual([gate.x + gate.apart / 2, size / 2 + wall.thickness]);
+    // Each end is inside a post, so no crack shows beside it.
+    expect(Math.abs(west[1] - (gate.x - gate.apart / 2))).toBeLessThan(gate.post / 2);
+  });
+
+  it("S103-AC1: no wall stone hangs in the gate, and the path reaches it", () => {
+    const row = wallStones(landPlan).filter(([, z]) => z === south).map(([x]) => x);
+    expect(row.length).toBeGreaterThan(10);
+    for (const x of row) expect(Math.abs(x - gate.x) - WALL_STONE.side / 2).toBeGreaterThanOrEqual(gate.apart / 2);
+    expect(pathShade(gate.x, gate.z, landPlan)).toBe(1);
+  });
+
+  it("S103-AC1: the yard's own wall has no gate and stays whole", () => {
+    expect(southWall(yardPlan)).toEqual([[-(yardPlan.size / 2 + yardPlan.wall.thickness), yardPlan.size / 2 + yardPlan.wall.thickness]]);
   });
 });
