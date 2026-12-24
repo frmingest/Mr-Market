@@ -13,6 +13,8 @@ export function KnockPlate({
   phone,
   cardOpen,
   onKnock,
+  takeFocus = false,
+  onFocused,
 }: {
   name: string | null;
   /** A building is looked into; a tower is knocked on (S109 plan decision 12). */
@@ -20,6 +22,9 @@ export function KnockPlate({
   phone: boolean;
   cardOpen: boolean;
   onKnock: () => void;
+  /** Back from a company's land: focus the button as after a closed card (S103-AC2). */
+  takeFocus?: boolean;
+  onFocused?: () => void;
 }) {
   const button = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
@@ -28,6 +33,12 @@ export function KnockPlate({
     if (wasOpen.current && !cardOpen) button.current?.focus();
     wasOpen.current = cardOpen;
   }, [cardOpen]);
+
+  useEffect(() => {
+    if (!takeFocus || name === null || cardOpen) return;
+    button.current?.focus();
+    onFocused?.();
+  }, [takeFocus, name, cardOpen, onFocused]);
 
   useEffect(() => {
     if (name === null) return;

@@ -1,7 +1,7 @@
-// The yard's ground and the stones along its wall top (S307-AC5, AC6; plan decisions 5 and 7), drawn from yardLook.ts.
+// The ground and the stones along its wall top (S307-AC5, AC6; plan decisions 5 and 7), drawn from yardLook.ts.
 // Ground: one plane, coloured per vertex (two grass tones and the path), one draw. Wall stones: one instanced draw.
-// Built once; nothing here changes with the town.
-import { useLayoutEffect, useMemo, useRef } from "react";
+// Built once; nothing here changes with the town. The yard and a company's land draw it from their own plans.
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { BufferAttribute, Color, type InstancedMesh, Matrix4, PlaneGeometry } from "three";
 import { colours } from "../engine/look/gameTokens";
 import { grassShade, pathShade, WALL_STONE, wallStones, type YardShape } from "./yardLook";
@@ -29,6 +29,7 @@ export function YardGround({ plan, shadows }: { plan: YardShape; shadows: boolea
     g.setAttribute("color", new BufferAttribute(rgb, 3));
     return g;
   }, [plan]);
+  useEffect(() => () => ground.dispose(), [ground]);
   const stones = useMemo(() => wallStones(plan), [plan]);
   const mesh = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {

@@ -1,6 +1,6 @@
 // The yard's HUD over the canvas (S103 plan decision 17). It only draws: the hooks and the state stay in
 // WorldPage, which passes them down. A fragment, so the elements sit in <main> in this order.
-import type { ComponentProps, ReactNode } from "react";
+import { useEffect, type ComponentProps, type ReactNode } from "react";
 import { CartSlate } from "../hud/CartSlate";
 import { FourDaysPanel } from "../hud/FourDaysPanel";
 import { KnockPlate } from "../hud/KnockPlate";
@@ -15,6 +15,15 @@ type TowerReasonProps = ComponentProps<typeof TowerReason>;
 type TowerCardProps = ComponentProps<typeof TowerCard>;
 
 interface YardHudProps {
+  /** On a company's land the yard's watchers, slate and day's card are not mounted (S103 plan decision 17). */
+  onLand: boolean;
+  /** A move is under way: no plate, card or stick. */
+  busy: boolean;
+  /** The gate's plate, on a land. */
+  gate: ReactNode;
+  /** Focus the Knock button, back from a land. */
+  takeFocus: boolean;
+  onFocused: () => void;
   placed: TowerReasonProps["placed"];
   where: TowerReasonProps["where"];
   slate: ComponentProps<typeof CartSlate>["slate"];
@@ -41,17 +50,26 @@ interface YardHudProps {
   market: ReactNode;
 }
 
-export function YardHud({ placed, where, slate, whatChanged, onCardState, nearName, nearBuilding, phone, onKnock, card, onCloseCard, cardExtra, cardWhy, onWhy, fourDays, onCloseFourDays, formOpen, menuPanelOpen, market }: YardHudProps) {
+export function YardHud({ onLand, busy, gate, takeFocus, onFocused, placed, where, slate, whatChanged, onCardState, nearName, nearBuilding, phone, onKnock, card, onCloseCard, cardExtra, cardWhy, onWhy, fourDays, onCloseFourDays, formOpen, menuPanelOpen, market }: YardHudProps) {
+  // The day's card is put away on a land, so it is not "open" there.
+  useEffect(() => {
+    if (onLand) onCardState("none");
+  }, [onLand, onCardState]);
   return (
     <>
-      <TowerReason placed={placed} where={where} />
-      <CartSlate slate={slate} />
-      <WhatChangedCard words={whatChanged.words} onPick={whatChanged.pick} onClose={whatChanged.close} onState={onCardState} />
-      <KnockPlate name={nearName} building={nearBuilding} phone={phone} cardOpen={card !== null || market !== null} onKnock={onKnock} />
+      {onLand ? null : (
+        <>
+          <TowerReason placed={placed} where={where} />
+          <CartSlate slate={slate} />
+          <WhatChangedCard words={whatChanged.words} onPick={whatChanged.pick} onClose={whatChanged.close} onState={onCardState} />
+        </>
+      )}
+      <KnockPlate name={busy ? null : nearName} building={nearBuilding} phone={phone} cardOpen={card !== null || market !== null} onKnock={onKnock} takeFocus={takeFocus} onFocused={onFocused} />
+      {busy ? null : gate}
       <TowerCard card={card} onClose={onCloseCard} extra={cardExtra} why={cardWhy} onWhy={onWhy} covered={fourDays || formOpen} />
       {fourDays ? <FourDaysPanel onClose={onCloseFourDays} /> : null}
       {market}
-      {phone && card === null && !fourDays && !formOpen && !menuPanelOpen && market === null ? <TouchStick wish={shared.stick} /> : null}
+      {phone && card === null && !busy && !fourDays && !formOpen && !menuPanelOpen && market === null ? <TouchStick wish={shared.stick} /> : null}
     </>
   );
 }

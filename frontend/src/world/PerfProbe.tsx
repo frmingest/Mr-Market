@@ -15,6 +15,8 @@ export function PerfProbe({ tier, onStep, onReady }: { tier: Tier; onStep: (step
   const cause = useMemo<FrameCause>(() => ({ drawnOnce: false, modelsLoading: true, resting: false, pictureLost: false }), []);
   useFrame(({ gl }, delta) => {
     const info = gl.info.render;
+    shared.memory.geometries = gl.info.memory.geometries;
+    shared.memory.textures = gl.info.memory.textures;
     if (info.calls > 0) {
       recordFrame(shared.frameStats, { draws: info.calls, triangles: info.triangles, frameMs: delta * 1000 });
       if (!told.current && shared.frameStats.last) {

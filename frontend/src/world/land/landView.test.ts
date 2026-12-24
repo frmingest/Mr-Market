@@ -1,4 +1,4 @@
-// S103-AC3: at arrival the whole keep, the stone and the cart are in view at the three screens (S103 plan decision 5).
+// S103-AC14: at arrival the whole keep, the stone and the cart are in view at the three screens (S103 plan decision 5).
 import { describe, expect, it } from "vitest";
 import { inView } from "../../engine/camera/inView";
 import { newView, resetView } from "../../engine/camera/view";
@@ -17,7 +17,7 @@ const SCREENS = [
   [390, 844],
   [360, 640],
 ] as const;
-/** S104's pole on a tower's top, metres before the keep's scale (S104 plan decision 10; not on main yet). */
+/** S104's pole on a tower's top, metres before the keep's scale (S104 plan decision 10). */
 const POLE = 0.9;
 
 function box(x: number, z: number, hx: number, hz: number, y0: number, y1: number): Vec3[] {
@@ -56,7 +56,7 @@ const cart: Vec3[] = (["gloomy", "glum", "cheery", "giddy", "masked", "asleep", 
 const arrival = (aspect: number) => resetView(newView(), aspect, landPlan.startPitch);
 
 describe("S103 arrival view", () => {
-  it("S103-AC3: all in view at three screens, for every size", () => {
+  it("S103-AC14: all in view at three screens, for every size", () => {
     for (const [w, h] of SCREENS) {
       const aspect = w / h;
       const sees = (points: readonly Vec3[]) => inView(points, landPlan.spawn, arrival(aspect), aspect);
@@ -67,12 +67,12 @@ describe("S103 arrival view", () => {
     }
   });
 
-  it("S103-AC3: the yard's 0.45 rad tilt would cut a great keep's top off on a desktop", () => {
+  it("S103-AC14: the yard's 0.45 rad tilt would cut a great keep's top off on a desktop", () => {
     const aspect = 1440 / 900;
     expect(inView(keep(SIZE_HEIGHTS.great, FOOTPRINT), landPlan.spawn, resetView(newView(), aspect), aspect)).toBe(false);
   });
 
-  it("S103-AC3: stall only on Pip's, the same Pip as the yard's, with goods and no money", () => {
+  it("S103-AC14: stall only on Pip's, the same Pip as the yard's, with goods and no money", () => {
     expect(STALL_TOWER).toBe(PIP_ID);
     for (const p of LAND_STALL) expect(STALL_GOODS, p.node).toContain(p.node);
   });

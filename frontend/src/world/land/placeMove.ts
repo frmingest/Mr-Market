@@ -32,8 +32,8 @@ export type MoveAction =
   | { type: "leave"; instant?: boolean | undefined }
   /** A fade's timer ran out. */
   | { type: "fadeDone"; move: number; phase: "fadingOut" | "fadingIn" }
-  /** The new scene has drawn. */
-  | { type: "ready"; move: number }
+  /** A scene has drawn. `land` says which one (null the yard), so the old scene's last frame is not the new one's. */
+  | { type: "ready"; move: number; land?: string | null }
   /** Esc or a tap. */
   | { type: "skip" }
   /** The land failed to draw (`fail`), or the answer failed or lost its company (`gone`). */
@@ -101,7 +101,8 @@ export function placeMove(state: MoveState, action: MoveAction): MoveState {
     case "skip":
       return skip(state);
     case "ready":
-      return action.move === state.move && state.phase === "loading" ? show(state) : state;
+      if (action.move !== state.move || state.phase !== "loading") return state;
+      return action.land === undefined || action.land === state.land ? show(state) : state;
     case "fail":
     case "gone":
       return cannotShow(state, action.instant === true);
