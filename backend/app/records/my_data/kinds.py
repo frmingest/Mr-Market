@@ -31,6 +31,7 @@ KINDS: dict[str, Kind] = {
     "filing_lines": "mine",
     "whys": "mine",
     "book_pages": "mine",
+    "followed": "mine",
     "fx_rates": "game",
     "job_runs": "game",
     "world_frames": "game",
