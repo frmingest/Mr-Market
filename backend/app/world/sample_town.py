@@ -72,6 +72,7 @@ class WorthRangeIn(_Strict):
     high: Amount
     currency: str
     as_of: date
+    rule_version: str | None = None  # the worth rule that made it (S503)
 
 
 class CompanyIn(_Strict):
@@ -83,6 +84,7 @@ class CompanyIn(_Strict):
     statement: StatementIn | None = None  # None: no statement stored
     position: PositionIn
     worth_range: WorthRangeIn | None = None  # None: no worth range
+    no_worth_reason: str | None = None  # the stored reason for none (S503)
 
 
 class SampleTown(_Strict):

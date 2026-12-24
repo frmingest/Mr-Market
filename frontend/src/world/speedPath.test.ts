@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { rotateWish } from "../engine/move/input";
 import { advanceMover, newMover, topSpeed } from "../engine/move/mover";
 import { CHECK_MS, speedRoute } from "../engine/perf/speedCheck";
-import { dressingBoxes } from "../places/practice-yard/dressing";
+import { dressingBoxes, MARKET_CLEAR } from "../places/practice-yard/dressing";
 import { yardPlan } from "../places/practice-yard/plan";
 import { yardBoxes } from "./colliders";
 import { towerLayout } from "./towerLayout";
@@ -13,7 +13,7 @@ const sample = JSON.parse(readFileSync(new URL("../../../fixtures/worlds/sample-
 /** Walks the check as SpeedRunner and Walker do: the route, turned back by the view, then turned by the view again. */
 function walk(still: boolean) {
   const c = yardPlan.cart;
-  const boxes = [...yardBoxes(yardPlan), ...towerLayout(sample.towers).boxes, ...dressingBoxes(), { minX: c.x - c.w / 2, maxX: c.x + c.w / 2, minZ: c.z - c.d / 2, maxZ: c.z + c.d / 2 }];
+  const boxes = [...yardBoxes(yardPlan), ...towerLayout(sample.towers).boxes, ...dressingBoxes(), { minX: c.x - c.w / 2, maxX: c.x + c.w / 2, minZ: c.z - c.d / 2, maxZ: c.z + c.d / 2 }, ...MARKET_CLEAR];
   const m = newMover(yardPlan.spawn.x, yardPlan.spawn.z);
   const route = { x: 0, z: 0, yaw: 0 };
   let metres = 0;

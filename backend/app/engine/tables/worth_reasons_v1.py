@@ -22,6 +22,8 @@ RETURN_TOO_LOW = "its return on equity is too low to judge"
 PART_UNKNOWN = "its holders' part of the profit is not known"
 PART_TOO_SMALL = "its holders own under 5% of the profit"
 
+TOO_FAR = "worth guess is too far from the price to trust"
+
 
 def too_old(year_end: date) -> str:
     return f"last yearly report is for {year_end.isoformat()}, too old"
