@@ -100,6 +100,7 @@ describe("the card", () => {
   it("S108-AC2: the line and its button show while a look back is due, and only then", () => {
     const due = renderToStaticMarkup(<TowerCard card={card} onClose={() => {}} why={{ ...why, lookBack: { line: W.cracked, button: W.open } }} />);
     expect(due).toContain("Your seal cracked. Look back?");
+    expect(due.indexOf(W.cracked)).toBeLessThan(due.indexOf(why.line)); // above his lines, so the buttons never cover it
     expect(due).toContain(">Look back</button>");
     expect(renderToStaticMarkup(<TowerCard card={card} onClose={() => {}} why={why} />)).not.toContain("Look back");
   });
