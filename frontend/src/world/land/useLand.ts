@@ -9,7 +9,7 @@ import { shellWords } from "../../data/words/shell";
 import { PLACE_ID, reducedMotion, screenAspect, shared } from "../hookBridge";
 import { towerById } from "../knockLogic";
 import { LANDS_OPEN } from "../landsOpen";
-import { arrive, isDark, LAND_PLACE_ID, landFacts, leftSpot, putBack, type Drawn, type LandTower, type LeftSpot } from "./goLogic";
+import { arrive, isDark, LAND_PLACE_ID, landFacts, leftSpot, lostLand, putBack, type Drawn, type LandTower, type LeftSpot } from "./goLogic";
 import { nearestSpot, type SpotId } from "./landLogic";
 import { loadLandScene } from "./loadLandScene";
 import { fadeTime, IN_THE_YARD, instantFor, placeMove } from "./placeMove";
@@ -43,6 +43,8 @@ export function useLand<T extends LandTower>({
   const left = useRef<LeftSpot | null>(null);
   /** The place last drawn; null is the yard. */
   const was = useRef<string | null>(null);
+  /** Gone in anew since the hero was last put down: he starts at the gate, on the same land too. */
+  const fresh = useRef(false);
   const cut = () => plain || instantFor(reducedMotion());
 
   useEffect(() => {
@@ -52,6 +54,7 @@ export function useLand<T extends LandTower>({
   const goIn = (id: string) => {
     if (!LANDS_OPEN || busy || state.land !== null) return;
     if (was.current === null) left.current = leftSpot(shared.mover, shared.view); // still on a land in 3D: the yard's spot is kept
+    fresh.current = true;
     shared.stick.x = shared.stick.z = 0;
     dispatch({ type: "enter", land: id, instant: cut() });
   };
@@ -74,17 +77,21 @@ export function useLand<T extends LandTower>({
   const cannotShow = useCallback(() => dispatch({ type: "fail", instant: instantFor(reducedMotion()) }), []);
 
   // A land whose company the answer no longer has, or whose answer failed, leads home (S103-AC9).
-  const target = state.next ?? state.land;
-  const lost = target !== null && (failed || (towers !== null && towerById(towers, target) === null));
+  const lost = lostLand(state, failed, towers);
   useLayoutEffect(() => {
     if (lost) dispatch({ type: "gone", instant: plain || instantFor(reducedMotion()) });
   }, [lost, plain]);
+  // The Plain view draws no scene to end a fade with: opened in the middle of a move, the move ends there.
+  useLayoutEffect(() => {
+    if (plain) dispatch({ type: "settle" });
+  }, [plain]);
 
   // The hero is put on his spot by the new scene as it mounts, when the old one is gone: a last frame of the old
   // place must not walk him into its walls or keep. A redrawn picture mounts the same place again and moves nobody.
   const placeHero = useCallback((land: string | null) => {
-    if (land === was.current) return;
+    if (land === was.current && !(land !== null && fresh.current)) return;
     was.current = land;
+    fresh.current = false;
     if (land !== null) arrive(shared.mover, shared.view, screenAspect());
     else if (left.current) putBack(left.current, shared.mover, shared.view);
     drawnPose(shared.mover, shared.drawn);

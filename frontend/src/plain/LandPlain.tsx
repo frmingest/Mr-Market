@@ -21,7 +21,7 @@ export function LandPlain({ land, onBack }: { land: LandPlainProps; onBack: () =
       <h1 tabIndex={-1}>{land.name}</h1>
       <ul>
         {land.rows.map((r) => (
-          <li key={r.id}>{r.text}</li>
+          <li key={r.id} className={r.id.endsWith("Reason") ? "plain-land-reason" : undefined}>{r.text}</li>
         ))}
       </ul>
       <button type="button" aria-expanded={weighing} onClick={() => setWeighing((w) => !w)}>

@@ -15,7 +15,7 @@ import { knockCard, knockTarget } from "../knockLogic";
 import { towerLayout } from "../towerLayout";
 import type { TowerFacts } from "../towerLooks";
 import { UNREAD } from "../whysLogic";
-import { arrive, cardButtons, isDark, keepMarks, keepTower, landFacts, landWalk, leftSpot, onHisStep, putBack, type LandTower } from "./goLogic";
+import { arrive, cardButtons, isDark, keepMarks, keepTower, landFacts, landWalk, leftSpot, lostLand, onHisStep, putBack, type LandTower } from "./goLogic";
 import { nearestSpot } from "./landLogic";
 import { IN_THE_YARD, placeMove } from "./placeMove";
 
@@ -190,5 +190,19 @@ describe("S103 going in and coming back", () => {
     expect(isDark(at("loading", 1, "t"), { move: 1, land: "t" })).toBe(true);
     expect(isDark(at("fadingOut", 1, null), nothingYet)).toBe(false);
     expect(isDark(at("fadingIn", 1, "t"), { move: 1, land: "t" })).toBe(false);
+  });
+
+  it("S103-AC9: a land is lost when the answer fails or has no such company, and never while it is awaited", () => {
+    const here = { land: "t", next: null };
+    const goingThere = { land: null, next: "t" };
+    const others = [{ ...tower("brick", "small"), id: "other" }];
+    for (const s of [here, goingThere]) {
+      expect(lostLand(s, true, null)).toBe(true);
+      expect(lostLand(s, false, others)).toBe(true);
+      expect(lostLand(s, false, [])).toBe(true);
+      expect(lostLand(s, false, null)).toBe(false);
+      expect(lostLand(s, false, [tower("brick", "small")])).toBe(false);
+    }
+    for (const failed of [true, false]) expect(lostLand({ land: null, next: null }, failed, others)).toBe(false);
   });
 });

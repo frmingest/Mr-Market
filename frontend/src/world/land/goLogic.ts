@@ -10,6 +10,7 @@ import { landWords } from "../../places/holding-land/words";
 import { HORIZON } from "../../places/practice-yard/dressing";
 import { besideCart } from "../cartParts";
 import { knownMood, type CartLook } from "../cartLogic";
+import { towerById } from "../knockLogic";
 import { towerLayout, type PlacedTower } from "../towerLayout";
 import type { TowerFacts } from "../towerLooks";
 import { whyMarks, type WhyMark } from "../whyMarks";
@@ -125,6 +126,13 @@ export function cardButtons({
 }): readonly CardButton[] {
   const door: CardButton | null = onLand ? { label: landWords.goOut, onClick: goOut } : open ? { label: landWords.goIn, onClick: goIn } : null;
   return [door, other].filter((b) => b !== null);
+}
+
+/** The land you are on, or on the way to, can no longer be shown: the answer failed, or has no such company (S103-AC9).
+ * An answer still on its way (null) decides nothing. */
+export function lostLand(state: Pick<MoveState, "land" | "next">, failed: boolean, towers: readonly TowerFacts[] | null): boolean {
+  const target = state.next ?? state.land;
+  return target !== null && (failed || (towers !== null && towerById(towers, target) === null));
 }
 
 /** Which scene has drawn, and for which move. */

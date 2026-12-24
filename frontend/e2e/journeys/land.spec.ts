@@ -256,9 +256,12 @@ test("S103-AC1, S103-AC2, S103-AC6, S103-AC15: by touch at 390 x 844, tap in and
   expect(knock!.x + knock!.width).toBeLessThanOrEqual(box!.x + box!.width);
 });
 
-test("S103-AC1, S103-AC2, S103-AC14: with the models in, the keep's door opens the same card, and its Go out leads home", { tag: "@slow" }, async ({ page }) => {
+test("S103-AC1, S103-AC2, S103-AC7, S103-AC14: with the models in, the keep's door opens the same card, and its Go out leads home", { tag: "@slow" }, async ({ page }) => {
   const pip = await atCard(page, "pip", { models: true });
   const spot = await figureAt(page);
+  const kept = await storage(page);
+  const asked: string[] = [];
+  page.on("request", (r) => asked.push(new URL(r.url()).pathname));
   await card(page).getByRole("button", { name: landWords.goIn }).click();
   await arrived(page);
   await runUntil(page, "ArrowUp", plate(page));
@@ -272,6 +275,8 @@ test("S103-AC1, S103-AC2, S103-AC14: with the models in, the keep's door opens t
   await home(page);
   expect(await figureAt(page)).toEqual(spot);
   await expect(page.getByRole("button", { name: `Knock on ${pip.name}` })).toBeFocused();
+  expect(asked.filter((p) => !p.startsWith("/assets/")), "only the game's own files").toEqual([]);
+  expect(await storage(page), "nothing stored").toBe(kept);
 });
 
 type Hook = { cart: () => string; models: () => string; memory: () => { geometries: number; textures: number } | null };
@@ -394,8 +399,11 @@ test("S103-AC5, S103-AC7, S103-AC15: read the wall stone by K; Esc gives the pla
   expect(await storage(page), "nothing stored").toBe(kept);
 });
 
-test("S103-AC6, S103-AC15: no price until next to Mr Market; K weighs it; walking away closes his slate and panel", async ({ page }) => {
+test("S103-AC6, S103-AC7, S103-AC15: no price until next to Mr Market; K weighs it; walking away closes his slate and panel", async ({ page }) => {
   await atCard(page, "pip");
+  const kept = await storage(page);
+  const asked: string[] = [];
+  page.on("request", (r) => asked.push(new URL(r.url()).pathname));
   await card(page).getByRole("button", { name: landWords.goIn }).click();
   await arrived(page);
   const pip = sampleAnswer().towers.find((t) => t.id === "pip") as unknown as { price: { amount: string; currency: string } };
@@ -416,6 +424,41 @@ test("S103-AC6, S103-AC15: no price until next to Mr Market; K weighs it; walkin
   await runUntil(page, "ArrowDown", gatePlate(page));
   await expect(panel(page)).toHaveCount(0);
   await expect(slate(page)).toHaveCount(0);
+  expect(asked.filter((p) => !p.startsWith("/assets/")), "only the game's own files").toEqual([]);
+  expect(await storage(page), "nothing stored").toBe(kept);
+});
+
+test("S103-AC10: the Plain view opened in the middle of a fade is not stuck, and a second visit starts at the gate", async ({ page }) => {
+  await atCard(page, "pip");
+  // Pressed from inside the page the moment the fade starts: it is over sooner than a test can look.
+  await page.evaluate(() => {
+    const cover = document.querySelector("[data-testid=place-cover]")!;
+    new MutationObserver((_, seen) => {
+      if (cover.getAttribute("data-phase") !== "fadingOut") return;
+      seen.disconnect();
+      document.querySelector<HTMLElement>("[data-testid=plain-view-button]")!.click();
+    }).observe(cover, { attributes: true });
+  });
+  await card(page).getByRole("button", { name: landWords.goIn }).click();
+  const toggle = page.getByTestId("plain-view-button");
+  const land = page.getByTestId("land-plain");
+  await expect(land).toBeVisible();
+  await page.waitForTimeout(600); // longer than the fade
+  await land.getByRole("button", { name: landWords.allTowers }).click();
+  await expect(page.getByTestId("town-plain")).toBeVisible();
+  await page.getByRole("button", { name: `${landWords.itsLand}: Pip's Lemonade` }).click();
+  await toggle.click();
+  await arrived(page);
+  await worldReady(page);
+  await page.keyboard.press("ArrowUp", { delay: 500 });
+  await expect.poll(async () => (await figureAt(page))!.z).toBeLessThan(landPlan.spawn.z - 0.3);
+  await toggle.click();
+  await land.getByRole("button", { name: landWords.allTowers }).click();
+  await page.getByRole("button", { name: `${landWords.itsLand}: Pip's Lemonade` }).click();
+  await toggle.click();
+  await arrived(page);
+  await worldReady(page);
+  expect(await figureAt(page)).toEqual(landPlan.spawn);
 });
 
 test("S103-AC5, S103-AC6, S103-AC15: by touch the stone and the slate open by tap, without a key named, and the stick steps aside @phone", async ({ page, isMobile }) => {

@@ -43,11 +43,20 @@ describe("S103 what a land's words are drawn as", () => {
       const html = renderToStaticMarkup(<PlainPage town={town} land={land} onLand={nothing} onBack={nothing} />);
       expect(html, t.id).toContain("land-plain");
       expect(html, t.id).not.toContain("town-plain");
-      expect(html.match(/<li>/g), t.id).toHaveLength(land.rows.length);
+      expect(html.match(/<li[ >]/g), t.id).toHaveLength(land.rows.length);
       for (const s of ["Weigh it", "Back to all towers", 'aria-expanded="false"']) expect(html, t.id).toContain(s);
       expect(html, t.id).not.toContain("land-plain-weighed");
       expect(land.weighed, t.id).toEqual(weighLines(t));
     }
+  });
+
+  it("S103-AC6: the list never says which land has a new price or mood: every way in reads the same", () => {
+    const ways = renderToStaticMarkup(<PlainPage town={town} onLand={nothing} />).match(/<button[^>]*data-land.*?<\/button>/g)!;
+    ways.forEach((w, i) => {
+      const { id, name } = town.rows[i]!;
+      const label = renderToStaticMarkup(<i title={name} />).slice(10, -6);
+      expect(w).toBe(`<button type="button" class="plain-its-land" data-land="${id}" aria-label="Its land: ${label}">Its land</button>`);
+    });
   });
 
   it("S103-AC10, S103-AC12: every listed tower has Its land; closed, none has", () => {

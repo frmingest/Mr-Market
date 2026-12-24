@@ -15,6 +15,6 @@
 .plain-land h1:focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
 
 /* Stored reasons start in lower case; as rows of their own they read as sentences. */
-.plain-land li::first-letter {
+.plain-land-reason::first-letter {
   text-transform: uppercase;
 }

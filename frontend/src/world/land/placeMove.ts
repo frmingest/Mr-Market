@@ -36,6 +36,8 @@ export type MoveAction =
   | { type: "ready"; move: number; land?: string | null }
   /** Esc or a tap. */
   | { type: "skip" }
+  /** The Plain view opened: a move under way ends where it was going. */
+  | { type: "settle" }
   /** The land failed to draw (`fail`), or the answer failed or lost its company (`gone`). */
   | { type: "fail" | "gone"; instant?: boolean | undefined };
 
@@ -100,6 +102,9 @@ export function placeMove(state: MoveState, action: MoveAction): MoveState {
       return action.move === state.move && action.phase === state.phase ? endFade(state) : state;
     case "skip":
       return skip(state);
+    case "settle":
+      if (!busy) return state;
+      return { ...state, land: state.phase === "fadingOut" ? state.next : state.land, next: null, phase: "idle", skipped: false };
     case "ready":
       if (action.move !== state.move || state.phase !== "loading") return state;
       return action.land === undefined || action.land === state.land ? show(state) : state;
