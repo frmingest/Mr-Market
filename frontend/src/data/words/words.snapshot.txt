@@ -236,3 +236,31 @@ data/words/yourData.ts refused.empty: The file is empty. Nothing changed.
 data/words/yourData.ts refused.not_a_copy: This is not a Mr Market copy.
 data/words/yourData.ts refused.broken_copy: This copy is broken. Nothing changed.
 data/words/market.ts name: Marketplace
+data/words/market.ts lookInDesktop: Look in (K)
+data/words/market.ts lookInPhone: Look in
+data/words/market.ts lookIn: Look in: {name}
+data/words/market.ts label: Company name or symbol
+data/words/market.ts find: Find
+data/words/market.ts follow: Follow
+data/words/market.ts stop: Stop following
+data/words/market.ts walkOn: Walk on
+data/words/market.ts yours: You follow
+data/words/market.ts none: No company yet.
+data/words/market.ts loading: Reading your list.
+data/words/market.ts unread: Your list did not load.
+data/words/market.ts noPrice: No price: {reason}
+data/words/market.ts noReason: not known
+data/words/market.ts sending: One moment.
+data/words/market.ts followed: Its stall stands.
+data/words/market.ts stopped: Its stall is gone.
+data/words/market.ts noMatch: No match in Oslo or the US
+data/words/market.ts noAnswer: The search did not answer
+data/words/market.ts notFollowed: No answer. Try again.
+data/words/market.ts notStopped: Not stopped. Try again.
+data/words/market.ts refused.length: Type 2 to 40 letters
+data/words/market.ts refused.wait: Wait a little
+data/words/market.ts refused.held: One of your towers
+data/words/market.ts refused.followed: Already here
+data/words/market.ts refused.full: Twelve is the most
+data/words/market.ts refused.search_again: Search again
+data/words/market.ts refused.no_price: No price to be had. Nothing is kept.

@@ -1,4 +1,36 @@
 // The marketplace's words (S109, plan "Frontend and 3D"). Edited in place; git is the version. Standard 3d-world rule 38.
+// "{name}" and "{reason}" are the server's text. No word says a price moved or what to do about one (rule 6).
 export const marketWords = {
   name: "Marketplace",
+  lookInDesktop: "Look in (K)",
+  lookInPhone: "Look in",
+  /** The button's spoken name: this, then the place's name. */
+  lookIn: "Look in: {name}",
+  label: "Company name or symbol",
+  find: "Find",
+  follow: "Follow",
+  stop: "Stop following",
+  walkOn: "Walk on",
+  yours: "You follow",
+  none: "No company yet.",
+  loading: "Reading your list.",
+  unread: "Your list did not load.",
+  noPrice: "No price: {reason}",
+  noReason: "not known",
+  sending: "One moment.",
+  followed: "Its stall stands.",
+  stopped: "Its stall is gone.",
+  noMatch: "No match in Oslo or the US",
+  noAnswer: "The search did not answer",
+  notFollowed: "No answer. Try again.",
+  notStopped: "Not stopped. Try again.",
+  refused: {
+    length: "Type 2 to 40 letters",
+    wait: "Wait a little",
+    held: "One of your towers",
+    followed: "Already here",
+    full: "Twelve is the most",
+    search_again: "Search again",
+    no_price: "No price to be had. Nothing is kept.",
+  },
 } as const;

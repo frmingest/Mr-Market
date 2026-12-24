@@ -1,6 +1,6 @@
 // The yard's HUD over the canvas (S103 plan decision 17). It only draws: the hooks and the state stay in
 // WorldPage, which passes them down. A fragment, so the elements sit in <main> in this order.
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { CartSlate } from "../hud/CartSlate";
 import { FourDaysPanel } from "../hud/FourDaysPanel";
 import { KnockPlate } from "../hud/KnockPlate";
@@ -22,9 +22,10 @@ interface YardHudProps {
   onCardState: ComponentProps<typeof WhatChangedCard>["onState"];
   /** The tower or building the figure stands next to, or null. */
   nearName: string | null;
+  /** It is a building, not a tower. */
+  nearBuilding: boolean;
   phone: boolean;
-  /** Null where a press opens nothing. */
-  onKnock: (() => void) | null;
+  onKnock: () => void;
   card: TowerCardProps["card"];
   onCloseCard: () => void;
   cardExtra: TowerCardProps["extra"];
@@ -36,18 +37,21 @@ interface YardHudProps {
   formOpen: boolean;
   /** A panel from the Menu covers the yard (S905). */
   menuPanelOpen: boolean;
+  /** The marketplace's open panel, or null (S109). */
+  market: ReactNode;
 }
 
-export function YardHud({ placed, where, slate, whatChanged, onCardState, nearName, phone, onKnock, card, onCloseCard, cardExtra, cardWhy, onWhy, fourDays, onCloseFourDays, formOpen, menuPanelOpen }: YardHudProps) {
+export function YardHud({ placed, where, slate, whatChanged, onCardState, nearName, nearBuilding, phone, onKnock, card, onCloseCard, cardExtra, cardWhy, onWhy, fourDays, onCloseFourDays, formOpen, menuPanelOpen, market }: YardHudProps) {
   return (
     <>
       <TowerReason placed={placed} where={where} />
       <CartSlate slate={slate} />
       <WhatChangedCard words={whatChanged.words} onPick={whatChanged.pick} onClose={whatChanged.close} onState={onCardState} />
-      <KnockPlate name={nearName} phone={phone} cardOpen={card !== null} onKnock={onKnock} />
+      <KnockPlate name={nearName} building={nearBuilding} phone={phone} cardOpen={card !== null || market !== null} onKnock={onKnock} />
       <TowerCard card={card} onClose={onCloseCard} extra={cardExtra} why={cardWhy} onWhy={onWhy} covered={fourDays || formOpen} />
       {fourDays ? <FourDaysPanel onClose={onCloseFourDays} /> : null}
-      {phone && card === null && !fourDays && !formOpen && !menuPanelOpen ? <TouchStick wish={shared.stick} /> : null}
+      {market}
+      {phone && card === null && !fourDays && !formOpen && !menuPanelOpen && market === null ? <TouchStick wish={shared.stick} /> : null}
     </>
   );
 }

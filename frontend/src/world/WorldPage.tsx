@@ -18,6 +18,7 @@ import type { CardState } from "../hud/WhatChangedCard";
 import { UploadHoldings } from "../hud/UploadHoldings";
 import { showUpload } from "../hud/uploadLogic";
 import { WhyForm } from "../hud/WhyForm";
+import { MarketPanel } from "../hud/MarketPanel";
 import { opensFourDays } from "../places/practice-yard/fourDays";
 import { yardWords } from "../places/practice-yard/words";
 import { CanvasName } from "./CanvasName";
@@ -39,7 +40,7 @@ import { useLostPicture } from "./useLostPicture";
 import { useWhatChanged } from "./useWhatChanged";
 import { knockCard, towerById } from "./knockLogic";
 import { useMarket } from "./useMarket";
-import { useNear } from "./useNear";
+import { useLookIn, useNear } from "./useNear";
 import { useWhys } from "./useWhys";
 import { useWorld } from "./useWorld";
 import { markCounts, whyMarks } from "./whyMarks";
@@ -121,10 +122,11 @@ export default function WorldPage() {
   // S105: one card for the cart's tower when its mood change counts since the last look; the server judges.
   const whatChanged = useWhatChanged(load, cart.tower?.id ?? null);
   const cardShown = useCallback((s: CardState) => void (shared.card = s), []);
-  const { hall } = useMarket(load); // S109: the marketplace and its stalls, in the real town only
+  const { hall, panel } = useMarket(load); // S109: the marketplace and its stalls, in the real town only
   // Knock on a tower (S107, plan decisions 6 to 9): what stands next to the hero, and the tower whose card is open.
   const near = useNear(figureSpot, town.layout.placed, hall !== null);
   const nearId = near?.kind === "tower" ? near.id : null;
+  const market = useLookIn(near);
   const [knockedId, setKnockedId] = useState<string | null>(null);
   const towers = load.kind === "ready" ? load.world.towers : null;
   const card = useMemo(() => {
@@ -154,13 +156,13 @@ export default function WorldPage() {
   const writeWhy = useCallback(() => void (card && openWhy(card.id, card.title)), [card, openWhy]);
   useEffect(() => {
     shared.knocked = card?.id ?? null;
-    shared.formOpen = formFor !== null;
+    shared.formOpen = formFor !== null || market.open;
     // A phone's stick hides under the card; its wish is let go so the hero stops (plan decision 7).
-    if (card !== null || fourDays || formFor !== null) {
+    if (card !== null || fourDays || formFor !== null || market.open) {
       shared.stick.x = 0;
       shared.stick.z = 0;
     }
-  }, [card, fourDays, formFor]);
+  }, [card, fourDays, formFor, market.open]);
   // S905: a panel from the Menu covers the yard; the stick hides under it too.
   const [covered, setCovered] = useState(false);
   useEffect(() => {
@@ -253,7 +255,9 @@ export default function WorldPage() {
         onCardState={cardShown}
         nearName={near?.name ?? null}
         phone={tier === "phone"}
-        onKnock={nearId === null ? null : knock}
+        nearBuilding={near?.kind === "market"}
+        onKnock={near?.kind === "market" ? market.lookIn : knock}
+        market={market.open ? <MarketPanel {...panel} phone={tier === "phone"} onClose={market.close} /> : null}
         card={card}
         onCloseCard={closeCard}
         cardExtra={cardExtra}

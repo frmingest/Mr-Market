@@ -1,0 +1,133 @@
+import type { Page } from "@playwright/test";
+import { FAKE_API } from "../../playwright.auth";
+import { marketWords as W } from "../../src/data/words/market";
+import { yardPlan } from "../../src/places/practice-yard/plan";
+import { expect, figureAt, test, worldReady } from "../support/fixtures";
+import { sampleAnswer, walkTo } from "../support/walk";
+
+/**
+ * S109: walk up to the marketplace, look in, find a company, follow it, stop following. The stack serves the sample
+ * town, so the real town and the marketplace's answers are routed here; the server's own rules are pytest's. One walk
+ * serves every criterion, because CI's software renderer walks slowly.
+ */
+
+test.beforeEach(() => {
+  test.skip(FAKE_API, "no gated server, so no signed-in root");
+});
+
+// A quarter of the pixels: the walk is paced by the software renderer (as towers.spec.ts does).
+test.use({ viewport: { width: 720, height: 450 } });
+
+const HOSTILE = '<img src=x onerror="window.hit=1"> Kites';
+const panel = (page: Page) => page.getByTestId("market-panel");
+const line = (page: Page) => page.getByTestId("market-line");
+const stalls = (page: Page) => page.evaluate(() => (window as unknown as { __mm: { market: () => unknown } }).__mm.market());
+const price = { amount: "40", currency: "NOK", as_of: "2026-12-01", source: "made up", reason: null };
+
+/** A made-up marketplace that remembers what is followed; `failNext` makes the next press get no answer. */
+async function marketTown(page: Page) {
+  const sample = sampleAnswer();
+  const state = { sent: [] as string[], failNext: false, followed: [] as Array<{ id: string; name: string; symbol: string; market: string; held: boolean; price: typeof price }> };
+  const rows = [
+    { name: "Pip's Lemonade", symbol: "PIP.OL", market: "Oslo" },
+    { name: HOSTILE, symbol: "KITE", market: "US" },
+  ];
+  await page.route("**/api/world", (r) => r.fulfill({ json: { ...sample, mode: "real" } }));
+  await page.route("**/api/market", (r) => r.fulfill({ json: { rules_version: "made up", as_of: "2026-12-01", followed: state.followed } }));
+  await page.route("**/api/market/**", async (r) => {
+    const req = r.request();
+    const path = new URL(req.url()).pathname;
+    state.sent.push(`${req.method()} ${path} ${req.postData() ?? ""}`.trim());
+    if (state.failNext) {
+      state.failNext = false;
+      return r.abort();
+    }
+    if (req.method() === "DELETE") {
+      state.followed = state.followed.filter((f) => !path.endsWith(f.id));
+      return r.fulfill({ status: 204 });
+    }
+    if (path.endsWith("/search")) return r.fulfill({ json: { listings: (req.postDataJSON() as { text: string }).text === "pip" ? rows : [] } });
+    const row = rows.find((l) => l.symbol === (req.postDataJSON() as { symbol: string }).symbol)!;
+    const item = { id: `f-${row.symbol}`, ...row, held: false, price };
+    state.followed.push(item);
+    return r.fulfill({ status: 201, json: item });
+  });
+  return state;
+}
+
+test("S109-AC1, S109-AC2, S109-AC3, S109-AC4, S109-AC6, S109-AC11: walk up, look in, find, follow, stop following, walk on", async ({ page, problems }) => {
+  test.setTimeout(90_000); // one walk of about 9 m at the software renderer's pace
+  const town = await marketTown(page);
+  await page.goto("/");
+  await worldReady(page);
+  await expect.poll(() => stalls(page)).toEqual({ stalls: 0, boards: 0 });
+
+  // AC1: the plate, then the panel by K.
+  const hall = yardPlan.market;
+  await walkTo(page, hall.x + hall.w / 2 - 0.3, hall.z + hall.d / 2 + 1.2);
+  await expect(page.getByTestId("knock-plate")).toContainText("Marketplace");
+  await expect(page.getByTestId("knock-plate")).toContainText("Look in (K)");
+  await page.keyboard.press("k");
+  await expect(panel(page)).toHaveAccessibleName("Marketplace");
+  await expect(page.getByTestId("knock-plate")).toBeHidden();
+  await expect(page.getByTestId("market-none")).toHaveText(W.none);
+
+  // AC3: typing sends nothing and moves nothing; a bad length is refused with one line and sends nothing.
+  const box = page.getByLabel(W.label);
+  await expect(box).toBeFocused();
+  const at = await figureAt(page);
+  await page.keyboard.type("wasdkv p", { delay: 20 });
+  await expect(box).toHaveValue("wasdkv p");
+  expect(await figureAt(page)).toEqual(at);
+  await box.fill(" p ");
+  await box.press("Enter");
+  await expect(line(page)).toHaveText(W.refused.length);
+  expect(town.sent).toEqual([]);
+
+  // AC2: a failed search says so; nothing found says so; then the rows, with no price.
+  await box.fill("pip");
+  town.failNext = true;
+  await box.press("Enter");
+  await expect(line(page)).toHaveText("The search did not answer");
+  problems.length = 0; // the browser logs the request this test cut off
+  await box.fill("quokka");
+  await box.press("Enter");
+  await expect(line(page)).toHaveText("No match in Oslo or the US");
+  await box.fill("pip");
+  await page.getByRole("button", { name: W.find, exact: true }).click();
+  const found = page.getByTestId("market-found");
+  await expect(found.getByRole("listitem")).toHaveCount(2);
+  await expect(found.getByRole("listitem").first()).toContainText("Pip's Lemonade, PIP.OL, Oslo");
+  await expect(found).not.toContainText("40");
+  // AC11: markup is text.
+  await expect(found.getByRole("listitem").nth(1)).toContainText(HOSTILE);
+  expect(await page.evaluate(() => (window as unknown as { hit?: number }).hit)).toBeUndefined();
+
+  // AC4: a follow lists the company with its price and day, and its stall stands without a reload.
+  await page.evaluate(() => void ((window as unknown as { kept: number }).kept = 1));
+  await page.getByRole("button", { name: `${W.follow}: Pip's Lemonade` }).click();
+  const mine = page.getByTestId("market-followed");
+  await expect(mine).toContainText(/Pip's Lemonade, 40\.00\sNOK, 1\sDec\s2026/);
+  await expect(line(page)).toHaveText(W.followed);
+  await expect(found.getByRole("listitem").first()).toContainText("Already here");
+  await expect(panel(page).getByRole("heading", { name: "Marketplace" })).toBeFocused();
+  await expect.poll(() => stalls(page)).toEqual({ stalls: 1, boards: 1 });
+  expect(await page.evaluate(() => (window as unknown as { kept?: number }).kept)).toBe(1);
+
+  // AC6: stop following takes the row and the stall away.
+  await page.getByRole("button", { name: `${W.stop}: Pip's Lemonade` }).click();
+  await expect(page.getByTestId("market-none")).toHaveText(W.none);
+  await expect.poll(() => stalls(page)).toEqual({ stalls: 0, boards: 0 });
+  expect(town.sent.at(-1)).toBe("DELETE /api/market/followed/f-PIP.OL");
+
+  // AC1: Esc and "Walk on" close it; focus is back on the plate; walking away takes the plate with it.
+  await page.keyboard.press("Escape");
+  await expect(panel(page)).toHaveCount(0);
+  const lookIn = page.getByRole("button", { name: "Look in: Marketplace" });
+  await expect(lookIn).toBeFocused();
+  await lookIn.click();
+  await panel(page).getByRole("button", { name: W.walkOn }).click();
+  await expect(panel(page)).toHaveCount(0);
+  await walkTo(page, hall.x + hall.w / 2 + 2.6, hall.z + hall.d / 2 + 1.2);
+  await expect(page.getByTestId("knock-plate")).toHaveCount(0);
+});

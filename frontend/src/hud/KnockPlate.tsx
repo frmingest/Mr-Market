@@ -3,20 +3,23 @@
 // takes focus back when the card closes (S107-AC4).
 import { useEffect, useRef } from "react";
 import { knockWords } from "../data/words/knock";
+import { marketWords } from "../data/words/market";
 import { isKnockKey, knockLabel } from "./knockPlateLogic";
 import "./hud.css";
 
 export function KnockPlate({
   name,
+  building = false,
   phone,
   cardOpen,
   onKnock,
 }: {
   name: string | null;
+  /** A building is looked into; a tower is knocked on (S109 plan decision 12). */
+  building?: boolean;
   phone: boolean;
   cardOpen: boolean;
-  /** What a press does; null where there is nothing to open yet, and then the plate only names the place. */
-  onKnock: (() => void) | null;
+  onKnock: () => void;
 }) {
   const button = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
@@ -27,7 +30,7 @@ export function KnockPlate({
   }, [cardOpen]);
 
   useEffect(() => {
-    if (name === null || onKnock === null) return;
+    if (name === null) return;
     const down = (e: KeyboardEvent) => {
       const tag = e.target instanceof Element ? e.target.tagName : undefined;
       if (!isKnockKey(e.code, { alt: e.altKey, ctrl: e.ctrlKey, meta: e.metaKey, shift: e.shiftKey }, tag)) return;
@@ -42,11 +45,9 @@ export function KnockPlate({
   return (
     <section hidden={cardOpen} className="knock-plate" data-testid="knock-plate">
       <p className="knock-plate-name">{name}</p>
-      {onKnock ? (
-        <button ref={button} type="button" className="knock-button" aria-label={knockLabel(name)} onClick={onKnock}>
-          {phone ? knockWords.knockPhone : knockWords.knockDesktop}
-        </button>
-      ) : null}
+      <button ref={button} type="button" className="knock-button" aria-label={building ? marketWords.lookIn.replace("{name}", () => name) : knockLabel(name)} onClick={onKnock}>
+        {building ? (phone ? marketWords.lookInPhone : marketWords.lookInDesktop) : phone ? knockWords.knockPhone : knockWords.knockDesktop}
+      </button>
     </section>
   );
 }
