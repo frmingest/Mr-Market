@@ -139,6 +139,59 @@
         "title": "Fact",
         "type": "object"
       },
+      "FigureV1": {
+        "additionalProperties": false,
+        "properties": {
+          "line": {
+            "enum": [
+              "operating_profit",
+              "interest_paid",
+              "profit_to_ordinary",
+              "ordinary_equity",
+              "total_assets",
+              "cash",
+              "borrowings",
+              "capital_spending",
+              "shares"
+            ],
+            "title": "Line",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "const": "not_found",
+                "enum": [
+                  "not_found"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "line",
+          "value",
+          "reason"
+        ],
+        "title": "FigureV1",
+        "type": "object"
+      },
       "FollowedV1": {
         "additionalProperties": false,
         "properties": {
@@ -412,6 +465,73 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "LibraryBookV1": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "newer_refused": {
+            "title": "Newer Refused",
+            "type": "boolean"
+          },
+          "published_on": {
+            "format": "date",
+            "title": "Published On",
+            "type": "string"
+          },
+          "years": {
+            "items": {
+              "$ref": "#/components/schemas/YearV1"
+            },
+            "title": "Years",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "newer_refused",
+          "published_on",
+          "link",
+          "years"
+        ],
+        "title": "LibraryBookV1",
+        "type": "object"
+      },
+      "LibraryV1": {
+        "additionalProperties": false,
+        "properties": {
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceV1"
+            },
+            "title": "Companies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "companies"
+        ],
+        "title": "LibraryV1",
         "type": "object"
       },
       "ListingV1": {
@@ -707,6 +827,60 @@
           "state"
         ],
         "title": "Place",
+        "type": "object"
+      },
+      "PlaceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "newer_refused": {
+            "title": "Newer Refused",
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "read",
+              "not_read",
+              "refused",
+              "not_oslo",
+              "fund",
+              "exchange_unknown"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "too_old": {
+            "title": "Too Old",
+            "type": "boolean"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "state",
+          "year",
+          "too_old",
+          "newer_refused"
+        ],
+        "title": "PlaceV1",
         "type": "object"
       },
       "RangeFact": {
@@ -1137,6 +1311,46 @@
         ],
         "title": "WorldStateV1",
         "type": "object"
+      },
+      "YearV1": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "figures": {
+            "items": {
+              "$ref": "#/components/schemas/FigureV1"
+            },
+            "title": "Figures",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "year_end": {
+            "format": "date",
+            "title": "Year End",
+            "type": "string"
+          }
+        },
+        "required": [
+          "year_end",
+          "currency",
+          "source",
+          "figures"
+        ],
+        "title": "YearV1",
+        "type": "object"
       }
     }
   },
@@ -1247,6 +1461,69 @@
           }
         },
         "summary": "Get Frame"
+      }
+    },
+    "/api/library": {
+      "get": {
+        "operationId": "get_library_api_library_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No library in sample mode"
+          }
+        },
+        "summary": "Get Library"
+      }
+    },
+    "/api/library/{company_id}": {
+      "get": {
+        "operationId": "get_book_api_library__company_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company_id",
+            "required": true,
+            "schema": {
+              "title": "Company Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryBookV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such company here, or no report of it is read"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Book"
       }
     },
     "/api/market": {

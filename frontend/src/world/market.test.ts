@@ -134,10 +134,10 @@ describe("the marketplace's place", () => {
     }
   });
   it("S109-AC1: the panel is open only after a press, and walking away or up to a tower closes it", () => {
-    expect(looksIn(true, MARKET)).toBe(true);
-    expect(looksIn(false, MARKET)).toBe(false);
-    expect(looksIn(true, null)).toBe(false);
-    expect(looksIn(true, { ...MARKET, kind: "tower" })).toBe(false);
+    expect(looksIn("market", MARKET)).toBe("market");
+    expect(looksIn(null, MARKET)).toBeNull();
+    expect(looksIn("market", null)).toBeNull();
+    expect(looksIn("market", { ...MARKET, kind: "tower" })).toBeNull();
   });
   it("S109-AC7: the plate names the nearest tower or building within reach, a tie to the tower", () => {
     const hallEdge = yardPlan.market.x + yardPlan.market.w / 2;

@@ -65,6 +65,8 @@ export const shared = {
   whyMarks: null as { poles: number; flags: number } | null,
   /** The marketplace's stalls and boards (S109-AC7): counts; null where no marketplace stands. */
   market: null as { stalls: number; boards: number } | null,
+  /** The library's places and books (S110-AC2): counts; null where no library stands. */
+  library: null as { places: number; books: number } | null,
 };
 
 /** A fresh visit to the yard: the figure at the spawn, no frame known yet. */
@@ -88,6 +90,7 @@ export function resetShared(): void {
   shared.formOpen = false;
   shared.whyMarks = null;
   shared.market = null;
+  shared.library = null;
   shared.place = PLACE_ID;
   shared.moving = false;
   shared.memory.geometries = shared.memory.textures = -1;
@@ -120,6 +123,7 @@ export function installTestHook(): Promise<void> {
         knocked: () => shared.knocked,
         whyMarks: () => shared.whyMarks,
         market: () => shared.market,
+        library: () => shared.library,
         resting: () => shared.resting,
       }),
     );

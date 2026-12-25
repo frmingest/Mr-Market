@@ -149,6 +149,8 @@ export const MARKET_CLEAR = [
   rectOf(yardPlan.market),
   { minX: S.first + S.step * (S.perRow - 1) - S.w / 2, maxX: S.first + S.w / 2, minZ: Math.min(...S.rows) - S.d / 2, maxZ: Math.max(...S.rows) + S.d / 2 },
 ];
+/** The library's ground and the 2 m before its shelf (S110): bare in every town too, so no tuft hides a book. */
+export const LIBRARY_CLEAR = { ...rectOf(yardPlan.library), maxZ: yardPlan.library.z + yardPlan.library.d / 2 + 2 };
 const TUFT_NODES = ["grass_1_a", "grass_1_a", "grass_2_a", "grass_1_a", "grass_2_a", "rock_2_a"] as const;
 const TUFT_SCALE: Record<(typeof TUFT_NODES)[number], number> = { grass_1_a: 1.6, grass_2_a: 1.2, rock_2_a: 1.4 };
 
@@ -172,7 +174,7 @@ export function scatterClear(x: number, z: number): boolean {
   if (Math.hypot(x - yardPlan.spawn.x, z - yardPlan.spawn.z) < SPAWN_CLEAR) return false;
   if (Math.abs(x - yardPlan.spawn.x) < PATH_CLEAR.halfWidth && z > PATH_CLEAR.north && z < PATH_CLEAR.south) return false;
   if (gap(x, z, TOWER_ROWS_CLEAR) === 0) return false;
-  for (const r of MARKET_CLEAR) if (gap(x, z, r) < 0.4) return false;
+  for (const r of [...MARKET_CLEAR, LIBRARY_CLEAR]) if (gap(x, z, r) < 0.4) return false;
   for (const c of [...yardPlan.colliders, yardPlan.cart]) if (gap(x, z, rectOf(c)) < PIECE_CLEAR) return false;
   for (const p of [...PLANTS_AND_PROPS, ...STALL]) {
     const half = p.solid ? Math.max(p.solid.w, p.solid.d) / 2 : 0.3;

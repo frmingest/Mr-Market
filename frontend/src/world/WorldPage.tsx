@@ -17,7 +17,6 @@ import { UploadHoldings } from "../hud/UploadHoldings";
 import { showUpload } from "../hud/uploadLogic";
 import { BookPanel } from "../hud/BookPanel";
 import { WhyForm } from "../hud/WhyForm";
-import { MarketPanel } from "../hud/MarketPanel";
 import { opensFourDays } from "../places/practice-yard/fourDays";
 import { landWords } from "../places/holding-land/words";
 import { yardWords } from "../places/practice-yard/words";
@@ -41,8 +40,8 @@ import { useSpeedCheck } from "./useSpeedCheck";
 import { useWhatChanged } from "./useWhatChanged";
 import { knockCard, towerById } from "./knockLogic";
 import { useBook } from "./useBook";
-import { useMarket } from "./useMarket";
-import { useLookIn, useNear } from "./useNear";
+import { BuildingPanel } from "./BuildingPanel";
+import { useBuildings, useNearby } from "./useBuildings";
 import { useWhys } from "./useWhys";
 import { useWorld } from "./useWorld";
 import { markCounts, whyMarks } from "./whyMarks";
@@ -108,7 +107,7 @@ export default function WorldPage() {
   // S105: one card for the cart's tower when its mood change counts since the last look; the server judges.
   const whatChanged = useWhatChanged(load, cart.tower?.id ?? null);
   const cardShown = useCallback((s: CardState) => void (shared.card = s), []);
-  const { hall, panel } = useMarket(load); // S109: the marketplace and its stalls, in the real town only
+  const { shapes, panels, stands } = useBuildings(load); // S109, S110: the marketplace and the library, in the real town only
   // Knock on a tower (S107, plan decisions 6 to 9): the tower whose card is open.
   const [knockedId, setKnockedId] = useState<string | null>(null);
   const towers = load.kind === "ready" ? load.world.towers : null;
@@ -120,10 +119,9 @@ export default function WorldPage() {
   const nameHint = tier === "phone" ? `${shellWords.walkHint} ${viewHint}` : `${shellWords.walkHint} ${viewHint} ${shellWords.runHintDesktop} ${shellWords.jumpHintDesktop}`;
   const placed = land.keepList ?? town.layout.placed;
   // What stands next to the hero (S107, plan decision 6; S109): a tower, the keep on a land, or the marketplace.
-  const near = useNear(figureSpot, placed, hall !== null && !onLand);
+  const { near, inside } = useNearby(figureSpot, placed, stands, onLand, view === "plain" || open === "plain");
   const nearId = near?.kind === "tower" ? near.id : null;
-  const market = useLookIn(near);
-  const modal = formFor !== null || bookOpen || covered || market.open; // over the yard and the Plain view alike: no other key acts
+  const modal = formFor !== null || bookOpen || covered || inside.open !== null; // over the yard and the Plain view alike: no other key acts
   const card = useMemo(() => {
     const t = towers ? towerById(towers, knockedId) : null;
     return t ? knockCard(t, onHisStep(onLand, cart.tower?.id ?? null, t.id)) : null;
@@ -227,7 +225,7 @@ export default function WorldPage() {
               towers={town.layout}
               cart={cart.look}
               whyMarks={marks}
-              market={hall}
+              buildings={shapes}
               land={land.id}
               keep={land.keepList?.[0] ?? null}
               whys={whys}
@@ -259,9 +257,9 @@ export default function WorldPage() {
         onCardState={cardShown}
         nearName={near?.name ?? null}
         phone={tier === "phone"}
-        nearBuilding={near?.kind === "market"}
-        onKnock={near?.kind === "market" ? market.lookIn : knock}
-        market={market.open ? <MarketPanel {...panel} phone={tier === "phone"} onClose={market.close} /> : null}
+        nearBuilding={near !== null && near.kind !== "tower"}
+        onKnock={near !== null && near.kind !== "tower" ? inside.lookIn : knock}
+        lookingIn={inside.open !== null}
         card={card}
         onCloseCard={closeCard}
         cardExtra={cardExtra}
@@ -278,7 +276,8 @@ export default function WorldPage() {
   // One tree shape for every view, so the control keeps focus and the live region keeps its one announcement.
   return (
     <>
-      {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} fourDays={town.practice} onWhy={openWhy} /> : yard}
+      {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} fourDays={town.practice} onWhy={openWhy} buildings={stands} inside={inside} /> : yard}
+      {inside.open ? <BuildingPanel building={inside.open} panels={panels} phone={tier === "phone"} onClose={inside.close} /> : null}
       {view === "world" && !onLand ? <GuideLine town={guideSees} nearNow={nearNow} watchNear={watchNear} plainOpen={open === "plain"} /> : null}
       {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} keysOff={modal} /> : null}
       {/* The Menu stays in the yard (S103); it is there without 3D too (S108-AC5). */}

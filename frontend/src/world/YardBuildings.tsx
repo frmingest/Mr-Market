@@ -1,10 +1,10 @@
-// The yard's buildings, drawn from their part lists (S109 plan decision 10): one draw for everything solid and one for
-// mist, whatever the number of stalls. No shadow, so the triangles count once. Rebuilt only when a fact changes.
+// The yard's buildings, drawn from their part lists (S109 plan decision 10, S110 plan decision 7): one draw for everything solid and one for
+// mist, whatever the number of stalls and books. No shadow, so the triangles count once. Rebuilt only when a fact changes.
 import { useEffect, useMemo } from "react";
-import type { BufferGeometry } from "three";
+import { BufferAttribute, type BufferGeometry, CircleGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { colours } from "../engine/look/gameTokens";
-import type { BuildingShape, Part } from "./marketParts";
+import type { BuildingShape, Part, Veil } from "./marketParts";
 import { mistGeometry, part } from "./Towers";
 import { MIST_ALPHA } from "./towerShape";
 
@@ -21,6 +21,25 @@ export function solidGeometry(parts: readonly Part[]): BufferGeometry | null {
   return joined;
 }
 
+/** Mist's one geometry: the round puffs, and the flat veils, which fade to nothing at their rim. */
+export function mistPieces({ mist, veils = [] }: Pick<BuildingShape, "mist" | "veils">): BufferGeometry | null {
+  const pieces = [...(mist.length > 0 ? [mistGeometry(mist, MIST_ALPHA.cloud)] : []), ...veils.map(veilGeometry)];
+  if (pieces.length === 0) return null;
+  const joined = mergeGeometries(pieces);
+  for (const p of pieces) p.dispose();
+  return joined;
+}
+
+function veilGeometry({ x, y, z, w, h }: Veil): BufferGeometry {
+  const g = new CircleGeometry(0.5, 8);
+  g.scale(w, h, 1).translate(x, y, z);
+  const n = g.getAttribute("position").count;
+  const rgba = new Float32Array(n * 4);
+  for (let i = 0; i < n; i += 1) rgba.set([1, 1, 1, i === 0 ? 1 : 0], i * 4); // the first point is the middle
+  g.setAttribute("color", new BufferAttribute(rgba, 4));
+  return g;
+}
+
 function useOwned(make: () => BufferGeometry | null, shapes: unknown): BufferGeometry | null {
   const g = useMemo(make, [shapes]);
   useEffect(() => () => g?.dispose(), [g]);
@@ -29,7 +48,7 @@ function useOwned(make: () => BufferGeometry | null, shapes: unknown): BufferGeo
 
 export function YardBuildings({ shapes }: { shapes: BuildingShape | null }) {
   const solid = useOwned(() => solidGeometry(shapes?.solid ?? []), shapes);
-  const mist = useOwned(() => (shapes && shapes.mist.length > 0 ? mistGeometry(shapes.mist, MIST_ALPHA.cloud) : null), shapes);
+  const mist = useOwned(() => (shapes ? mistPieces(shapes) : null), shapes);
   return (
     <>
       {solid && (
