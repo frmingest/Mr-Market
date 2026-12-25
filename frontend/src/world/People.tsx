@@ -17,6 +17,7 @@ interface PeopleProps {
   onDrawn: (drawn: boolean) => void;
 }
 
+/** No outline, unlike the hero: the phone's fullest yard has no draw left for one (S314 spec, log 4). */
 function Figures({ shadows, onDrawn }: PeopleProps) {
   const gltf = useLoader(GLTFLoader, MODEL_FILES.people.url);
   useEffect(() => {

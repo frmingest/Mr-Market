@@ -1,6 +1,6 @@
 # S314 tasks: People in the yard
 
-Spec: `specs/314-people-in-the-yard/specification.md`, rev 1. Plan: `specs/314-people-in-the-yard/plan.md`.
+Spec: `specs/314-people-in-the-yard/specification.md`, rev 2. Plan: `specs/314-people-in-the-yard/plan.md`.
 
 ## Tasks
 

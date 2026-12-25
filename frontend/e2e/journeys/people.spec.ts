@@ -37,7 +37,8 @@ test("S314-AC5: no file, no person, no obstacle: the yard walks and draws as bef
   await worldReady(page);
   await refused;
   await expect.poll(() => modelsState(page), { message: "the people's group failed", timeout: 30_000 }).toBe("failed");
-  await walkTo(page, -3, 3.8); // straight through where the Oracle would stand
+  await walkTo(page, -3, 3.8); // straight through where the Oracle would stand, and end within his reach
+  await expect(plate(page), "nobody to talk to").toHaveCount(0);
   await expect(page.getByTestId("town-line")).toHaveCount(0);
   await expect(page.getByRole("alert")).toHaveCount(0);
   // The browser's 404 line and the loader's line are expected once each; anything else fails.

@@ -344,6 +344,13 @@ test.describe("desktop at 720 x 450", () => {
     expect(await stalls(page)).toEqual({ stalls: 12, boards: 0 });
     expect(await shelves(page)).toEqual({ places: 32, books: 32 });
   });
+  test("S314-AC6: under the caps with people: the yard all in mist from every side, desktop", async ({ page }, info) => {
+    test.setTimeout(90_000);
+    await refusePointerLock(page);
+    await mistyYard(page);
+    await countTown(page, info, "desktop", 32);
+    await countEverySide(page, info, "desktop");
+  });
   test("S314-AC6: under the caps with people: the full yard from every side, desktop", async ({ page }, info) => {
     test.setTimeout(90_000);
     await refusePointerLock(page);
@@ -377,6 +384,12 @@ test.describe("phone at 390 px", () => {
     await countTown(page, info, "phone", 32);
     expect(await stalls(page)).toEqual({ stalls: 12, boards: 0 });
     expect(await shelves(page)).toEqual({ places: 32, books: 32 });
+  });
+  test("S314-AC6: under the caps with people: the yard all in mist from every side, phone", async ({ page }, info) => {
+    test.setTimeout(90_000);
+    await mistyYard(page);
+    await countTown(page, info, "phone", 32);
+    await countEverySide(page, info, "phone");
   });
   test("S314-AC6: under the caps with people: the full yard from every side, phone", async ({ page }, info) => {
     test.setTimeout(90_000);
