@@ -85,7 +85,7 @@ its record of good returns: wide water for strong, narrow for mixed, a dry ditch
 ### S112-AC7 (US1, US2): it changes nothing else
 
 - **Given** any raven or ring
-- **When** size, walls, mood, worth, "What changed?" or a Book page is worked out
+- **When** size, walls, mood, worth, "What changed?" or the Book is worked out
 - **Then** none reads it, and nothing rewards seeing it
 - Test level: unit
 
@@ -111,11 +111,11 @@ its record of good returns: wide water for strong, narrow for mixed, a dry ditch
 - **Then** 70 draws on a desktop, 45 on a phone and 100,000 triangles still hold
 - Test level: e2e
 
-### S112-AC11 (US1, US2): card, phone and screen reader
+### S112-AC13 (US1, US2): card, phone and screen reader
 
 - **Given** a 390 x 844 phone or a screen reader
 - **When** a tower's card is open
-- **Then** two short lines and "How is this counted?" at most are added, read after the wall's; the card still fits and scrolls
+- **Then** at most the raven's line, the record's, its reason when not known and "How is this counted?" are added, after the wall's; opened, that also says what the ring shapes mean; the card still fits and scrolls
 - Test level: e2e
 
 ### S112-AC12 [manual] (US1, US2): Faiz checks one
@@ -129,13 +129,13 @@ its record of good returns: wide water for strong, narrow for mixed, a dry ditch
 
 | State | Covered by |
 |---|---|
-| Empty (nothing held) | No tower, so no mark |
+| Empty | No mark |
 | Unknown data | AC4 to AC6 |
 | Error or offline | AC9 |
-| First visit and return visit | AC1: by date |
-| Phone, portrait | AC10, AC11 |
+| First and return visit | AC1 |
+| Phone | AC10, AC13 |
 | Reduced motion | Nothing moves |
-| Screen reader | AC11 |
+| Screen reader | AC13 |
 
 ## Constraints
 
@@ -143,44 +143,46 @@ its record of good returns: wide water for strong, narrow for mixed, a dry ditch
 
 ## Dependencies
 
-- **S407**, **S503** (hurdle), **S107** (card), **S313** (towers), **S104** (flag).
-- Real marks need Railway's weekend report job; five years need four reports.
+- **S407**, **S503**, **S107**, **S313**, **S104**.
+- Real marks need Railway's weekend job.
 
 ## Checks every spec answers
 
 | Check | Answer |
 |---|---|
 | **Nudge check.** | No: filed facts; neither reads a price |
-| **Data check.** | Public report figures, two more lines stored. No new table or vendor |
-| **Truth check.** | Exact decimal code; leases and "proxy" are said |
-| **Name check.** | "Raven" and "Returns record" are the handbook's words |
+| **Data check.** | Two more public lines stored |
+| **Truth check.** | Exact decimal code; says "proxy" |
+| **Name check.** | The handbook's words |
 
 **Game page fields:**
 
 | Field | Answer |
 |---|---|
 | Visual verb + scene | See a raven, look at the ring |
-| Real fact shown visually | A new report; good years out of five |
+| Real fact shown visually | Good years out of five |
 | Identity score target (0 to 3) | 3 |
-| Main task and taps from a cold load | See: 0. Read: 1 tap |
-| Plain view | The same lines under each tower |
+| Main task and taps | Read: 1 |
+| Plain view | The same lines |
 | Key labels in game voice | None new |
 
 ## Out of scope
 
-- Ravens for other news; a "read it" mark; marks on a land, stalls or the library.
-- Leases printed apart from loans; US companies, not read yet.
+- Ravens for other news; a "read it" mark; marks on a land or its Plain view.
+- Leases printed apart; US companies.
 
 ## Clarifications log
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-25 | Tax is not among the stored lines. Assume one rate? | No: read it from the report; oil and fish farms pay far more | open: Faiz confirms at spec PR | AC3, AC4 |
-| 2 | 2026-12-25 | How long does a raven stay? | 30 days from its publishing day: no chore to clear | open: Faiz confirms at spec PR | AC1 |
-| 3 | 2026-12-25 | Banks have no such return. Use another? | No ring for banks yet | open: Faiz confirms at spec PR | AC4 |
+| 1 | 2026-12-25 | Tax is not stored. Assume one rate? | No: read it; oil and fish farms pay far more | open: Faiz confirms at spec PR | AC3, AC4 |
+| 2 | 2026-12-25 | How long does a raven stay? | 30 days from publishing: no chore | open: Faiz confirms at spec PR | AC1 |
+| 3 | 2026-12-25 | Use another return for banks? | No ring yet | open: Faiz confirms at spec PR | AC4 |
+| 4 | 2026-12-25 | One card can reach 38 fixed words, not 35. Accept? | Yes: Mr Market's own tower | open: Faiz confirms at code PR | AC13 |
 
 ## Revisions
 
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-25 | First version | AC1 to AC12 added | the spec PR |
+| 2 | 2026-12-25 | The reason counted; shapes explained | AC11 retired, AC13 added | the code PR |
