@@ -1,9 +1,10 @@
-// What the plate can name: the towers, the yard's buildings and its advisors, one plate and one key for all (S109 plan
+// What the plate can name: the towers, the yard's buildings, its advisors and the storm bell, one plate and one key for all (S109 plan
 // decision 12, S314 plan decision 5).
 // Pure, no three. The nearest by S302's reach; distance is to the footprint's edge, and a tie goes to the first listed.
 import { libraryWords } from "../data/words/library";
 import { marketWords } from "../data/words/market";
 import { peopleWords } from "../data/words/people";
+import { stormWords } from "../data/words/storm";
 import type { PlateKind } from "../hud/knockPlateLogic";
 import { ADVISORS, PEOPLE, PERSON_SIDE } from "../places/practice-yard/people";
 import { yardPlan } from "../places/practice-yard/plan";
@@ -23,6 +24,8 @@ export interface Knockable {
 export const MARKET: Knockable = Object.freeze({ kind: "market", id: "market", name: marketWords.name, ...yardPlan.market });
 export const LIBRARY: Knockable = Object.freeze({ kind: "library", id: "library", name: libraryWords.name, ...yardPlan.library });
 
+export const BELL: Knockable = Object.freeze({ kind: "bell", id: "bell", name: stormWords.name, ...yardPlan.bell });
+
 const ADVISOR_SPOTS: readonly Knockable[] = Object.freeze(
   PEOPLE.flatMap((p) => {
     const id = ADVISORS.find((a) => a === p.id);
@@ -34,8 +37,8 @@ const ADVISOR_SPOTS: readonly Knockable[] = Object.freeze(
 export const advisorSpots = (drawn: boolean): readonly Knockable[] => (drawn ? ADVISOR_SPOTS : []);
 
 /** What stands in the yard besides the towers. One more thing is one more line here. */
-export function standingThings(stands: { readonly market: boolean; readonly library: boolean; readonly people: boolean }): readonly Knockable[] {
-  return [...(stands.market ? [MARKET] : []), ...(stands.library ? [LIBRARY] : []), ...advisorSpots(stands.people)];
+export function standingThings(stands: { readonly market: boolean; readonly library: boolean; readonly people: boolean; readonly bell?: boolean }): readonly Knockable[] {
+  return [...(stands.market ? [MARKET] : []), ...(stands.library ? [LIBRARY] : []), ...advisorSpots(stands.people), ...(stands.bell ? [BELL] : [])];
 }
 
 /** Every tower, then the other things that stand. Made once per town, so the nearest one keeps its identity. */

@@ -155,6 +155,9 @@ export const LIBRARY_CLEAR = { ...rectOf(yardPlan.library), maxZ: yardPlan.libra
 const TUFT_NODES = ["grass_1_a", "grass_1_a", "grass_2_a", "grass_1_a", "grass_2_a", "rock_2_a"] as const;
 const TUFT_SCALE: Record<(typeof TUFT_NODES)[number], number> = { grass_1_a: 1.6, grass_2_a: 1.2, rock_2_a: 1.4 };
 
+/** The storm bell's ground (S111): bare, so no tuft stands in it. */
+const BELL_CLEAR = rectOf(yardPlan.bell);
+
 /** Where the four people stand (S314-AC2): bare, whether or not their file draws. */
 const PEOPLE_CLEAR = peopleBoxes(true);
 
@@ -178,7 +181,7 @@ export function scatterClear(x: number, z: number): boolean {
   if (Math.hypot(x - yardPlan.spawn.x, z - yardPlan.spawn.z) < SPAWN_CLEAR) return false;
   if (Math.abs(x - yardPlan.spawn.x) < PATH_CLEAR.halfWidth && z > PATH_CLEAR.north && z < PATH_CLEAR.south) return false;
   if (gap(x, z, TOWER_ROWS_CLEAR) === 0) return false;
-  for (const r of [...MARKET_CLEAR, LIBRARY_CLEAR, ...PEOPLE_CLEAR]) if (gap(x, z, r) < 0.4) return false;
+  for (const r of [...MARKET_CLEAR, LIBRARY_CLEAR, BELL_CLEAR, ...PEOPLE_CLEAR]) if (gap(x, z, r) < 0.4) return false;
   for (const c of [...yardPlan.colliders, yardPlan.cart]) if (gap(x, z, rectOf(c)) < PIECE_CLEAR) return false;
   for (const p of [...PLANTS_AND_PROPS, ...STALL]) {
     const half = p.solid ? Math.max(p.solid.w, p.solid.d) / 2 : 0.3;

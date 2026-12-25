@@ -371,3 +371,7 @@ data/words/people.ts lines.partner.1: Turn it round: how could this business fai
 data/words/people.ts lines.partner.2: Owing a lot makes small trouble big.
 data/words/people.ts lines.partner.3: If you can't explain it to a child, keep reading.
 data/words/people.ts lines.partner.4: Being busy is not the same as thinking.
+data/words/storm.ts name: Storm bell
+data/words/storm.ts ringDesktop: Ring it (K)
+data/words/storm.ts ringPhone: Ring it
+data/words/storm.ts ringSpoken: Ring the {name}

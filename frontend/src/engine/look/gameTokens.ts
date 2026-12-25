@@ -48,6 +48,8 @@ export const colours = {
   // S110: the library's roof, and the one cloth every book wears. No wall word and no mood wears them.
   libraryRoof: "#7462a3",
   bookCloth: "#a5478a",
+  // S111: the storm bell's bronze (3D rule 14: brown, not red or green). Not the why flag's yellow.
+  bellBronze: "#a9823f",
 } as const;
 
 export type ColourToken = keyof typeof colours;

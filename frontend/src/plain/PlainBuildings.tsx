@@ -8,7 +8,7 @@ import { ADVISORS, type AdvisorId } from "../places/practice-yard/people";
 
 type Building = "market" | "library";
 /** What the page can hold open: a building, or an advisor. */
-type Inside = Building | AdvisorId;
+type Inside = Building | AdvisorId | "bell";
 export interface PlainBuildingsProps {
   readonly buildings: { readonly market: boolean; readonly library: boolean };
   readonly inside: { readonly open: Inside | null; readonly ask: (b: Inside) => void };

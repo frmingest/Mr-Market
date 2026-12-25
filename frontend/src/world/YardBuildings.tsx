@@ -1,9 +1,9 @@
 // The yard's buildings, drawn from their part lists (S109 plan decision 10, S110 plan decision 7): one draw for everything solid and one for
 // mist, whatever the number of stalls and books. No shadow, so the triangles count once. Rebuilt only when a fact changes.
 import { useEffect, useMemo } from "react";
-import { BufferAttribute, type BufferGeometry, CircleGeometry } from "three";
+import { BufferAttribute, type BufferGeometry, CircleGeometry, Color, CylinderGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { colours } from "../engine/look/gameTokens";
+import { colours, type ColourToken } from "../engine/look/gameTokens";
 import type { BuildingShape, Part, Veil } from "./marketParts";
 import { mistGeometry, part } from "./Towers";
 import { MIST_ALPHA } from "./towerShape";
@@ -13,12 +13,23 @@ const STAYS_OUT = { noBatch: true };
 /** Every part in one geometry, its colour in the vertices; null when there is nothing to draw. */
 export function solidGeometry(parts: readonly Part[]): BufferGeometry | null {
   if (parts.length === 0) return null;
-  const pieces = parts.map(({ size: [w, h, d], at: [x, y, z], colour, tilt = 0 }) =>
-    part(w, h, d, 0, -h / 2, 0, colour).rotateX(tilt).translate(x, y + h / 2, z),
+  const pieces = parts.map(({ size: [w, h, d], at: [x, y, z], colour, tilt = 0, round }) =>
+    (round ? roundPart(w, h, round, colour) : part(w, h, d, 0, -h / 2, 0, colour)).rotateX(tilt).translate(x, y + h / 2, z),
   );
   const joined = mergeGeometries(pieces);
   for (const p of pieces) p.dispose();
   return joined;
+}
+
+/** A tapered drum about its own middle, with the same attributes as a box part, so they join. */
+function roundPart(w: number, h: number, round: { sides: number; top: number }, colour: ColourToken): BufferGeometry {
+  const g = new CylinderGeometry((w / 2) * round.top, w / 2, h, round.sides).toNonIndexed();
+  const c = new Color(colours[colour]);
+  const n = g.getAttribute("position").count;
+  const rgb = new Float32Array(n * 3);
+  for (let i = 0; i < n; i += 1) rgb.set([c.r, c.g, c.b], i * 3);
+  g.setAttribute("color", new BufferAttribute(rgb, 3));
+  return g;
 }
 
 /** Mist's one geometry: the round puffs, and the flat veils, which fade to nothing at their rim. */

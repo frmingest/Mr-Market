@@ -18,8 +18,8 @@ export function useNear(where: () => { x: number; z: number }, placed: readonly 
 }
 
 export type Building = "market" | "library";
-/** What opens a panel by being looked into or talked with: a building, or an advisor. */
-export type Inside = Building | AdvisorId;
+/** What opens a panel by being looked into, talked with or rung: a building, an advisor or the storm bell. */
+export type Inside = Building | AdvisorId | "bell";
 
 /** The panel a thing opens, by its id and not its kind: the two advisors stand side by side (S314-AC3). A tower opens a card. */
 export const insideId = (near: Knockable | null): Inside | null => (near === null || near.kind === "tower" ? null : (near.id as Inside));
