@@ -5,3 +5,7 @@
 /* Where the picture-lost line stands: over the bottom hint, under the button, clear of the slate and the stick. */
 .sound-line { position: fixed; bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px)); left: 1rem; right: 1rem; margin: 0 auto; width: fit-content; max-width: calc(100vw - 2rem); box-sizing: border-box; z-index: 7; pointer-events: none; }
 .sound-line:not(:empty) { padding: 0.25rem 0.75rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+/* Room for the button (S315-AC8). A narrow desktop window: the one-line tower reason stays left of it. A phone held
+   sideways, under the newcomer's guide line: the tower card ends above it. */
+@media (pointer: fine) { body .tower-reason { max-width: min(32rem, max(12rem, calc(100% - 35rem))); } }
+@media (max-height: 500px) { body:has(.guide-on) .tower-card { max-height: min(50vh, calc(100vh - 12.75rem - env(safe-area-inset-bottom, 0px))); } }

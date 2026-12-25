@@ -2,6 +2,7 @@
 // handed: world/knockLogic.ts writes them from the world answer. Focus lands on the company's name; Esc closes.
 import { useEffect, useRef } from "react";
 import { knockWords } from "../data/words/knock";
+import { cue } from "../engine/sound/bus";
 import type { KnockCard } from "./knockPlateLogic";
 import type { CardWhy } from "./whyFormLogic";
 import { WhyLines } from "./WhyLines";
@@ -12,6 +13,9 @@ export interface CardExtra {
   readonly label: string;
   readonly onClick: () => void;
 }
+
+/** The card last shown. It outlives the component, which goes with the yard. */
+let shownId: string | null = null;
 
 export function TowerCard({
   card,
@@ -47,6 +51,12 @@ export function TowerCard({
 
   useEffect(() => {
     if (id !== null) heading.current?.focus();
+  }, [id]);
+
+  // A card that opens was knocked for (S315-AC3). One still open when the yard comes back from the Plain view was not.
+  useEffect(() => {
+    if (id !== null && shownId !== id) cue("knock");
+    shownId = id;
   }, [id]);
 
   useEffect(() => {

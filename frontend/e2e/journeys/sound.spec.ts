@@ -94,6 +94,14 @@ test("S315-AC8: the button is reached by keyboard, 44 px or more, and covers not
   await sound(page).focus();
   await page.keyboard.press("Enter");
   await expect(sound(page)).toHaveAttribute("aria-pressed", "true");
+  // North up the path to a tower: the plate, then its card, with his slate still there.
+  await page.keyboard.down("ArrowUp");
+  await expect(all.plate).toBeVisible({ timeout: 30_000 });
+  await page.keyboard.up("ArrowUp");
+  expect(await covered(page, all), "the plate").toEqual([]);
+  await page.keyboard.press("k");
+  await expect(all.card).toBeVisible();
+  expect(await covered(page, all), "the card and the slate").toEqual([]);
   if (isMobile) {
     await page.setViewportSize({ width: 844, height: 390 });
     expect(await covered(page, all), "a phone held sideways").toEqual([]);

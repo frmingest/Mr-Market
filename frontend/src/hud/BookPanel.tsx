@@ -4,11 +4,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PageKey } from "../api/book";
 import { bookWords as W } from "../data/words/book";
+import { cue } from "../engine/sound/bus";
 import { cleanRun, type Answer } from "../places/practice-yard/fourDays";
 import { yardWords } from "../places/practice-yard/words";
 import { FourDaysPanel } from "./FourDaysPanel";
 import { PracticeBadge } from "./PracticeBadge";
-import { NO_SAVE, bookView, pageView, saveLine, type BookLoad, type PageSave } from "./bookLogic";
+import { NO_SAVE, bookView, pageView, saveLine, turnsAPage, type BookLoad, type PageSave } from "./bookLogic";
 import { useModal } from "./useModal";
 import "./hud.css";
 
@@ -41,6 +42,12 @@ export function BookPanel({
     onSeen();
   }, [onSeen]);
   useModal(box, heading, playing ? stop : onClose);
+  // A page is heard as the Book opens and at each page turned to (S315-AC3).
+  const heardAt = useRef<PageKey | null | undefined>(undefined);
+  useEffect(() => {
+    if (turnsAPage(heardAt.current, at)) cue("page");
+    heardAt.current = at;
+  }, [at]);
 
   // The pressed button leaves with its view: focus goes to the page's heading, and back to its button.
   const left = useRef<PageKey | null>(null);
