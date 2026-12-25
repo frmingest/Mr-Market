@@ -15,8 +15,10 @@ import { sampleAnswer } from "../support/walk";
  * S303-AC7 allows), and run there with Shift. One walk with the models, and the walk to a land's keep, are @slow.
  */
 
-test.beforeEach(() => {
+test.beforeEach(async ({ page, isMobile }) => {
   test.skip(FAKE_API, "no gated server, so no signed-in root");
+  // The same shape with fewer pixels: a walk is paced by the software renderer (as market.spec.ts does).
+  if (!isMobile) await page.setViewportSize({ width: 800, height: 450 });
 });
 
 type Tower = { id: string; name: string; wall: { value: string | null }; mood: { value: string } };
@@ -106,6 +108,22 @@ const arrived = async (page: Page) => {
   await expect.poll(() => place(page)).toBe("holding-land");
   await expect(cover(page)).toHaveAttribute("data-phase", "idle", { timeout: 30_000 });
 };
+/** Straight onto a company's land by the Plain view's list, with no walk up the yard: for tests that begin on the land. */
+async function onLand(page: Page, name: string): Promise<{ asked: string[]; kept: string }> {
+  await page.route(/\/assets\/[^/]+\.glb$/, () => {});
+  await page.goto("/");
+  await worldReady(page);
+  await page.getByTestId("plain-view-button").click();
+  await expect(page.getByTestId("town-plain")).toBeVisible();
+  const kept = await storage(page);
+  const asked: string[] = [];
+  page.on("request", (r) => asked.push(new URL(r.url()).pathname));
+  await page.getByRole("button", { name: `${landWords.itsLand}: ${name}` }).click();
+  await page.getByTestId("plain-view-button").click();
+  await arrived(page);
+  await worldReady(page);
+  return { asked, kept };
+}
 const home = async (page: Page) => {
   await expect.poll(() => place(page)).toBe("practice-yard");
   await expect(cover(page)).toHaveAttribute("data-phase", "idle", { timeout: 30_000 });
@@ -369,12 +387,7 @@ const panel = (page: Page) => page.getByTestId("weigh-panel");
 const storage = (page: Page) => page.evaluate(() => JSON.stringify([Object.entries(localStorage).sort(), Object.entries(sessionStorage).sort(), document.cookie]));
 
 test("S103-AC5, S103-AC7, S103-AC15: read the wall stone by K; Esc gives the plate its focus back; walking away closes it", async ({ page }) => {
-  await atCard(page, "pip");
-  const kept = await storage(page);
-  const asked: string[] = [];
-  page.on("request", (r) => asked.push(new URL(r.url()).pathname));
-  await card(page).getByRole("button", { name: landWords.goIn }).click();
-  await arrived(page);
+  const { asked, kept } = await onLand(page, "Pip's Lemonade");
   await walkTo(page, "west", gatePlate(page));
   await expect(gatePlate(page)).toContainText(landWords.stone);
   const read = gatePlate(page).getByRole("button");
@@ -400,12 +413,7 @@ test("S103-AC5, S103-AC7, S103-AC15: read the wall stone by K; Esc gives the pla
 });
 
 test("S103-AC6, S103-AC7, S103-AC15: no price until next to Mr Market; K weighs it; walking away closes his slate and panel", async ({ page }) => {
-  await atCard(page, "pip");
-  const kept = await storage(page);
-  const asked: string[] = [];
-  page.on("request", (r) => asked.push(new URL(r.url()).pathname));
-  await card(page).getByRole("button", { name: landWords.goIn }).click();
-  await arrived(page);
+  const { asked, kept } = await onLand(page, "Pip's Lemonade");
   const pip = sampleAnswer().towers.find((t) => t.id === "pip") as unknown as { price: { amount: string; currency: string } };
   const price = `${pip.price.amount} ${pip.price.currency}`;
   expect((await screenWords(page)).join(" ")).not.toContain(pip.price.currency);
@@ -463,9 +471,7 @@ test("S103-AC10: the Plain view opened in the middle of a fade is not stuck, and
 
 test("S103-AC5, S103-AC6, S103-AC15: by touch the stone and the slate open by tap, without a key named, and the stick steps aside @phone", async ({ page, isMobile }) => {
   test.skip(!isMobile, "the phone project's test");
-  await atCard(page, "pip");
-  await card(page).getByRole("button", { name: landWords.goIn }).tap();
-  await arrived(page);
+  await onLand(page, "Pip's Lemonade");
   const stick = page.getByTestId("touch-stick");
   await walkTo(page, "west", gatePlate(page));
   await expect(gatePlate(page).getByRole("button")).toHaveText(landWords.readIt);
@@ -494,7 +500,7 @@ async function walkEast(page: Page): Promise<void> {
 }
 
 test("S103-AC9: a land's scene that cannot be fetched leads back to where he stood, with the line; the next try works", async ({ page, problems }) => {
-  const blocked = /\/assets\/LandScene-[^/]+\.js$/;
+  const blocked = /\/assets\/LandScene-[^/]+\.js(\?.*)?$/;
   await page.route(blocked, (r) => r.abort("blockedbyclient"));
   await atCard(page, "pip");
   const was = { at: await figureAt(page), view: await viewOf(page) };
@@ -517,9 +523,7 @@ test("S103-AC9: a land's scene that cannot be fetched leads back to where he sto
 });
 
 test("S103-AC9: a lost picture comes back as the same land", async ({ page }) => {
-  await atCard(page, "pip");
-  await card(page).getByRole("button", { name: landWords.goIn }).click();
-  await arrived(page);
+  await onLand(page, "Pip's Lemonade");
   await page.keyboard.press("ArrowRight", { delay: 400 });
   await page.waitForTimeout(400);
   const was = await figureAt(page);
