@@ -72,6 +72,29 @@ async function reasonReadable(page: Page, sizes: readonly (readonly [number, num
   await check(true);
   await page.locator(".guide-skip").click();
   await check(false);
+
+  // A panel at the bottom centre: the stack stays clear of it, and in a low window, with no room, the reason steps aside.
+  const reason = page.getByTestId("tower-reason");
+  for (const panel of ["weigh-panel", "what-changed"]) {
+    await page.evaluate((name) => {
+      const box = document.createElement("div");
+      box.className = name;
+      box.id = "drawn-panel";
+      box.innerHTML = "<p>Wisteria Glassworks</p><p>Price between middle and high.</p><p>50 COIN, 1 Dec 2026</p><p>Made up.</p>";
+      document.querySelector("main")!.append(box);
+    }, panel);
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      if (height <= 500) await expect(reason).toBeHidden();
+      else await expect.poll(() => wrong([`.${panel}`]), { message: `${width} x ${height}, ${panel}` }).toEqual([]);
+    }
+    await page.evaluate(() => document.getElementById("drawn-panel")!.remove());
+    await expect(reason).toBeVisible();
+  }
+
+  // The tower's card says both reasons itself: the plate hides under it, and so does the line.
+  await page.evaluate(() => void ((document.querySelector(".knock-plate") as HTMLElement).hidden = true));
+  await expect(reason).toBeHidden();
 }
 
 /** Every storage write and every request from here on, so a knock that sends or stores anything fails (S107-AC6). */
@@ -152,6 +175,7 @@ test("S107-AC1, S107-AC2, S107-AC4, S107-AC6, S107-AC7: walk up, knock with K an
   const tapsBefore = taps.count;
   await taps.press("k", "knock");
   await expect(card(page)).toHaveAccessibleName(nameA);
+  await expect(page.getByTestId("tower-reason")).toBeHidden(); // the card says it (bug 474)
   expect(taps.count - tapsBefore, "read a tower: one tap after the walk").toBe(1);
   await expect(card(page).getByRole("heading", { name: nameA })).toBeFocused();
   await expect(page.getByTestId("tower-card-walls")).not.toBeEmpty();

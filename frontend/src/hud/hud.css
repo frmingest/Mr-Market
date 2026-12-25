@@ -56,36 +56,45 @@ body:has(.guide-on) .world-town-line { top: calc(6.5rem + env(safe-area-inset-to
    lands on the Weigh panel (bottom centre). On a phone the bottom holds the stick and the slate, so the plate sits where the card opens, under the guide. */
 .knock-plate { position: fixed; width: max-content; left: 50%; bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: 0.5rem; max-width: min(22rem, calc(100vw - 1rem)); box-sizing: border-box; margin: 0; padding: 0.25rem 0.25rem 0.25rem 0.75rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
 .knock-plate[hidden] { display: none; }
-/* Bug 474: the plate by a tower and the reason it is unfinished, in one stack where the plate stands. The plate keeps its
-   place: the reason grows up from it on a wide desktop, and down from it on a phone and in a small window, where the
-   slate would lie over a stack at the bottom. */
-.near-stack { position: fixed; left: 50%; bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; width: min(32rem, calc(100vw - 1rem)); pointer-events: none; }
-.near-stack .knock-plate { position: static; transform: none; pointer-events: auto; }
 .knock-plate-name { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .knock-button { flex-shrink: 0; min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; }
 .knock-button:focus-visible, .tower-card h2:focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
 .tower-card { position: fixed; left: 50%; top: calc(6rem + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 4; width: min(26rem, calc(100vw - 1rem)); max-height: 50vh; overflow-y: auto; box-sizing: border-box; padding: 0.75rem 1rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
 .tower-card h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
 .tower-card p { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
-@media (pointer: coarse), (max-width: 70rem) {
-  .knock-plate, .near-stack { bottom: auto; top: calc(6rem + env(safe-area-inset-top, 0px)); }
-  .near-stack { flex-direction: column-reverse; width: min(22rem, calc(100vw - 1rem)); }
-}
+@media (pointer: coarse) { .knock-plate { bottom: auto; top: calc(6rem + env(safe-area-inset-top, 0px)); } }
 /* S107: under the guide line when it shows (it is ~3.4rem tall), as the town line does. */
 .tower-card { top: calc(4rem + env(safe-area-inset-top, 0px)); }
-@media (pointer: coarse), (max-width: 70rem) { .knock-plate, .near-stack { top: calc(4rem + env(safe-area-inset-top, 0px)); } }
+@media (pointer: coarse) { .knock-plate { top: calc(4rem + env(safe-area-inset-top, 0px)); } }
 body:has(.guide-on) .tower-card { top: calc(6.75rem + env(safe-area-inset-top, 0px)); }
-@media (pointer: coarse), (max-width: 70rem) { body:has(.guide-on) :is(.knock-plate, .near-stack) { top: calc(6.75rem + env(safe-area-inset-top, 0px)); } }
+@media (pointer: coarse) { body:has(.guide-on) .knock-plate { top: calc(6.75rem + env(safe-area-inset-top, 0px)); } }
 @media (max-width: 40rem) {
   body:has(.guide-on) .tower-card { top: calc(8rem + env(safe-area-inset-top, 0px)); }
-  body:has(.guide-on) :is(.knock-plate, .near-stack) { top: calc(8rem + env(safe-area-inset-top, 0px)); }
 }
-/* A phone held sideways, or a small low window: the slate reaches up the right side, so the stack stands left, above the stick. */
-@media (pointer: coarse) and (max-height: 500px), (max-width: 70rem) and (max-height: 500px) {
-  .near-stack { left: calc(0.75rem + env(safe-area-inset-left, 0px)); transform: none; align-items: flex-start; gap: 0.125rem; }
-  body:has(.guide-on) .near-stack { top: calc(6.5rem + env(safe-area-inset-top, 0px)); }
+@media (max-width: 40rem) and (pointer: coarse) {
+  body:has(.guide-on) .knock-plate { top: calc(8rem + env(safe-area-inset-top, 0px)); }
+}
+/* Bug 474: the plate by a tower and the reason the tower is unfinished, in one stack. The plate never moves for the
+   reason: on a wide screen the reason grows up from it. The stack stands at the top, the reason under the plate, on a
+   phone, in a window where the slate would lie over it, and while a panel holds the bottom centre. */
+body { --stack-top: calc(4rem + env(safe-area-inset-top, 0px)); }
+body:has(.guide-on) { --stack-top: calc(6.75rem + env(safe-area-inset-top, 0px)); }
+@media (max-width: 40rem) { body:has(.guide-on) { --stack-top: calc(8rem + env(safe-area-inset-top, 0px)); } }
+.near-stack { position: fixed; left: 50%; bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; width: min(32rem, calc(100vw - 1rem)); pointer-events: none; }
+.near-stack .knock-plate { position: static; transform: none; pointer-events: auto; }
+body:has(.what-changed, .weigh-panel) .near-stack { bottom: auto; top: var(--stack-top); flex-direction: column-reverse; }
+@media (pointer: coarse), (max-width: 73rem), (max-height: 500px) {
+  .near-stack { bottom: auto; top: var(--stack-top); flex-direction: column-reverse; width: min(22rem, calc(100vw - 1rem)); }
+}
+/* A phone held sideways, or a low window: the slate reaches up the right side, so the stack stands left, above the stick. */
+@media (max-height: 500px) and (min-width: 40rem) {
+  body:has(.guide-on) { --stack-top: calc(6.5rem + env(safe-area-inset-top, 0px)); }
+  .near-stack { left: calc(0.75rem + env(safe-area-inset-left, 0px)); transform: none; align-items: flex-start; gap: 0.125rem; width: min(22rem, calc(100vw - 21.5rem)); }
   .near-stack .tower-reason { font-size: 0.875rem; line-height: 1.2; }
+  body:has(.what-changed, .weigh-panel) .near-stack .tower-reason { visibility: hidden; } /* no room beside an open panel */
 }
+/* The tower card says both reasons itself, so the line steps aside while a card or a building's panel is open. */
+.near-stack:has(.knock-plate[hidden]) .tower-reason { visibility: hidden; }
 /* The answer's reason, as written, on its own line; only its first letter is shown as a capital. */
 .tower-card-reason { display: block; font-size: 0.95em; }
 .tower-card-reason::first-letter { text-transform: uppercase; }
