@@ -29,7 +29,7 @@ Biggest risk: nobody can see a real seal until six months after the first why, s
 | 10 | The Menu's list moves out of `UploadHoldings.tsx` and into `hud/OwnerMenu.tsx`, holding the upload item and the Book item. It shows whenever the real town is ready, also on the no-3D page, which has no Menu today | A new chip | At most five chips (player rule 15) | 8 |
 | 11 | `hud/BookPanel.tsx` draws what pure `hud/bookLogic.ts` returns: `unread`, `failed`, or two titles, then one open page at a time (35-word cap). The moods lesson is S102's three lines; the other is "Judge your reasons by the business, not the price." How they open: "Opens when you get all four days right in one play.", "Opens with your first look back." Cheer: "A new page in your Book." Confirm: "Kept with your why." | A 3D place | S301 plans the Book as a flat panel with no draws | 2 |
 | 12 | `hud/LookBack.tsx` opens from the tower card's `why` slot (S104) or the Plain view and covers the card; it mounts outside the yard block. Keys and Esc follow S104 decision 13. The wall now comes from the world answer on screen | A fresh read | One truth on screen | 2 |
-| 13 | S104's `whyMarks.ts` gains `seal`; `WhyMarks.tsx` one instanced batch: round wax split by a gap on a paper tag, 1.2 m up the south face, unread towers too. Shape says it, not colour | A HUD badge | A badge would nag | 2, 6 |
+| 13 | S104's `whyMarks.ts` gains `seal`; `WhyMarks.tsx` one instanced batch: round wax split by a gap on a paper tag, 1.2 m up the south face, unread walls too. Shape says it, not colour | A HUD badge | A badge would nag | 2, 6 |
 
 ## Data
 
