@@ -7,7 +7,7 @@ Spec: `specs/112-raven-and-returns-ring/specification.md`, rev 1. Plan: `specs/1
 One PR: T1 to T4 and T6. Alone: T5 (Faiz checks one).
 
 - [x] S112-T1 The returns rule and the raven's rule (S112-AC1 unit half, S112-AC3, S112-AC4, S112-AC7) · after: none · 4 h
-- [ ] S112-T6 The reader's two tax lines and its new version (S112-AC3 input) · after: none · 2 h
+- [x] S112-T6 The reader's two tax lines and its new version (S112-AC3 input) · after: none · 2 h
 - [ ] S112-T2 The route, the practice marks and the queries (S112-AC1, S112-AC8) · after: T1, T6 · 3 h
 - [ ] S112-T3 The raven and the rings in the yard, inside the caps (S112-AC5, S112-AC9 yard half, S112-AC10) · after: T2, S314-T2 · 4 h
 - [ ] S112-T4 The lines on the card and in the Plain view (S112-AC2, S112-AC6, S112-AC9, S112-AC11) · after: T3 · 3 h

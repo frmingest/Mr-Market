@@ -18,13 +18,17 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.engine.tables import ifrs_lines_v1
+from app.engine.world_rules import tax_lines_v1
 from app.engine.world_rules.wall_lines_v1 import WALL_KINDS, wall_lines
 from app.facts.filings.extraction.ifrs_statement import Statement
 from app.facts.filings.newest_report import report_for_each_year, years_covered
 from app.models.filings import Filing, FilingLine
 from app.models.world_facts import FinancialFact
 
-READER_VERSION = ifrs_lines_v1.__name__.rpartition(".")[2]
+# Both sets of reading rules: a change of either has each report read once more (S112 plan, decision 2b).
+READER_VERSION = "+".join(
+    rules.__name__.rpartition(".")[2] for rules in (ifrs_lines_v1, tax_lines_v1)
+)
 READ, REFUSED = "read", "refused"
 _SOURCE = "newsweb:"
 _TOO_BIG = Decimal(10) ** 18  # `Numeric(28, 10)` holds 18 digits before the point

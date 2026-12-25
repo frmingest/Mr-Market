@@ -1,6 +1,7 @@
 """One year of a read report as a statement (S407-T2): hands the tagged lines to the frozen rules.
 
-The rules are `engine/world_rules/statement_lines_v1.py`; this file only changes the shape of the data.
+The rules are `engine/world_rules/statement_lines_v1.py` and `tax_lines_v1.py`; this file only changes the
+shape of the data.
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ from datetime import date
 from app.engine.tables import ifrs_lines_v1 as t
 from app.engine.world_rules.statement_lines_v1 import bank_or_insurer, statement_lines
 from app.engine.world_rules.tagged_lines_v1 import Amount, TaggedLine, YearLines
+from app.engine.world_rules.tax_lines_v1 import tax_lines
 from app.facts.filings.extraction.ix_document import ReadReport
 
 _OWN = "own:"
@@ -73,7 +75,7 @@ def read_statement(report: ReadReport, year_end: date) -> Statement:
                 amount.how,
                 None if name == "shares" else currency,
             )
-            for name, amount in statement_lines(year).items()
+            for name, amount in {**statement_lines(year), **tax_lines(year)}.items()
         },
         bank_or_insurer=bank_or_insurer(year),
     )
