@@ -1034,6 +1034,121 @@
         "title": "RulesVersion",
         "type": "object"
       },
+      "StormTowerV1": {
+        "additionalProperties": false,
+        "properties": {
+          "after": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After"
+          },
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "id",
+          "currency",
+          "price",
+          "as_of",
+          "after",
+          "reason"
+        ],
+        "title": "StormTowerV1",
+        "type": "object"
+      },
+      "StormV1": {
+        "additionalProperties": false,
+        "description": "Every tower, in the world's order.",
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "falls": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Falls",
+            "type": "array"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          },
+          "towers": {
+            "items": {
+              "$ref": "#/components/schemas/StormTowerV1"
+            },
+            "title": "Towers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rules_version",
+          "as_of",
+          "falls",
+          "towers"
+        ],
+        "title": "StormV1",
+        "type": "object"
+      },
       "Tower": {
         "additionalProperties": false,
         "properties": {
@@ -1851,6 +1966,24 @@
           }
         },
         "summary": "Search"
+      }
+    },
+    "/api/storm": {
+      "get": {
+        "operationId": "get_storm_api_storm_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StormV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Storm"
       }
     },
     "/api/what-changed": {
