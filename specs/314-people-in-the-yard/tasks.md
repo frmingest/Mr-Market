@@ -26,8 +26,7 @@ One PR: T1 to T3. Alone: T4 (Faiz looks).
 
 ## Found while building
 
-- T1: S314-AC6 is not met in one yard. Desktop, everything in mist: 103,251 triangles at the start view. The same yard
-  without people is 98,454, so the four may add only 1,546. The plan's cut to 1,200 a figure is made and does not
-  close it. Needs a spec or plan revision.
+- T1: the yard with everything in mist stood at 98,454 of 100,000 triangles before the people came. The figures were
+  cut to 1,200 each and the ground's vertices spread where nothing shows it (plan, budget note).
 - T1: the Partner stands on the straight way from the start's west side to the marketplace. S109's browser walk ran
   into him, and now goes up the path first. A player slides round him.

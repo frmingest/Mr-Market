@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { yardPlan } from "../places/practice-yard/plan";
 import { landPlan } from "../places/holding-land/plan";
-import { grassShade, hash01, PATCH, PATH, pathShade, southWall, WALL_STONE, wallStones } from "./yardLook";
+import { grassShade, groundLines, hash01, PATCH, PATH, pathShade, southWall, WALL_STONE, wallStones } from "./yardLook";
 
 const mid = yardPlan.size / 2 + yardPlan.wall.thickness / 2;
 
@@ -26,6 +26,36 @@ describe("S307 yard ground and wall top", () => {
     for (let i = -5; i <= 5; i += 1) seen.add(Math.round(grassShade(i * PATCH, 0) * 100));
     expect(PATCH).toBe(4);
     expect(seen.size).toBeGreaterThan(5); // cell corners take their own tones: patches, not one flat colour
+  });
+
+  it("S314-AC6: the ground costs under 4,500 triangles, and looks as it did at two vertices a metre", () => {
+    for (const plan of [yardPlan, landPlan]) {
+      const { xs, zs } = groundLines(plan);
+      for (const l of [xs, zs]) {
+        expect([l[0], l.at(-1)]).toEqual([-plan.size / 2, plan.size / 2]);
+        for (let i = 1; i < l.length; i += 1) expect([0.5, 1]).toContain(l[i] - l[i - 1]);
+      }
+      expect((xs.length - 1) * (zs.length - 1) * 2).toBeLessThan(4500);
+      const cell = (l: readonly number[], v: number) => Math.min(l.filter((a) => a <= v).length, l.length - 1) - 1;
+      const drawn = (shade: (x: number, z: number) => number, x: number, z: number) => {
+        const i = cell(xs, x);
+        const k = cell(zs, z);
+        const fx = (x - xs[i]) / (xs[i + 1] - xs[i]);
+        const fz = (z - zs[k]) / (zs[k + 1] - zs[k]);
+        const at = (a: number, b: number) => shade(xs[a], zs[b]);
+        return (at(i, k) * (1 - fx) + at(i + 1, k) * fx) * (1 - fz) + (at(i, k + 1) * (1 - fx) + at(i + 1, k + 1) * fx) * fz;
+      };
+      let grass = 0;
+      let path = 0;
+      for (let x = -plan.size / 2; x <= plan.size / 2; x += 0.5) {
+        for (let z = -plan.size / 2; z <= plan.size / 2; z += 0.5) {
+          grass = Math.max(grass, Math.abs(drawn(grassShade, x, z) - grassShade(x, z)));
+          path = Math.max(path, Math.abs(drawn((a, b) => pathShade(a, b, plan), x, z) - pathShade(x, z, plan)));
+        }
+      }
+      expect(path, "the path's edge").toBeLessThan(1e-9);
+      expect(grass, "the grass tones, of the step between two near greens").toBeLessThan(0.06);
+    }
   });
 
   it("S307-AC5: the path is 1 on the spawn's line from 2 m south of it to z = -7.4, and 0 aside and north of it", () => {

@@ -37,11 +37,12 @@ none.
 | Item | Change | Budget effect |
 |---|---|---|
 | `public/models/people.glb`, `CREDITS.md`, `docs/compliance/asset-licences.md`, `engine/assets/modelFiles.ts` | new file and its rows; the sixth model, so T1 carries S303 rev 2 (AC8 retired for one with six files, still 2 MB) and its two test files, as S303-T2 did for S302 | 146 kB compressed; first load near 1.12 of 1.25 MB |
-| `world/People.tsx`, `places/practice-yard/people.ts` | drawing, places | 1 draw; 7,600 triangles, twice that on a desktop with shadows |
+| `world/People.tsx`, `places/practice-yard/people.ts` | drawing, places | 1 draw; 4,800 triangles, twice that on a desktop with shadows |
 | `world/knockables.ts`, `useNear.ts`, `hud/KnockPlate.tsx`, `hud/TalkPanel.tsx`, `plain/PlainBuildings.tsx` | plate, panel, Plain view | none |
 
-Measured with the trial file, mixed real town: 42 draws desktop, 40 phone; 83,268 and 76,964 triangles. The fullest yard
-is measured in T1; if it passes 45 draws or 100,000 triangles, the figures are cut to 1,200 triangles before anything else.
+Measured with the trial file, mixed real town: 42 draws desktop, 40 phone; 83,268 and 76,964 triangles. The fullest yard,
+measured in T1, passed 100,000 with 1,900 a figure and still with 1,200. So `yardLook.groundLines` also sets the ground's vertices a metre
+apart, and half a metre only at the path's edges: 12,800 triangles become under 4,500, with the same tones (S307 decision 5).
 
 ## Dependencies
 
