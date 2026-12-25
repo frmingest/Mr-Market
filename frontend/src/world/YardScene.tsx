@@ -1,7 +1,7 @@
 // The practice yard drawn from its plan: S309's sky, ground, four walls, two boxes, the figure, S302's towers and S303's dressing.
-// The four walls are fixed meshes; S301's two boxes draw as S309's cargo piles in the props batch, or as plain boxes
+// The four walls are one fixed mesh (S111-AC10); S301's two boxes draw as S309's cargo piles in the props batch, or as plain boxes
 // while that file loads or if it fails.
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import type { Box } from "../engine/move/mover";
 import { colours } from "../engine/look/gameTokens";
 import type { Tier } from "../engine/tier/tier";
@@ -9,6 +9,11 @@ import { CARGO, DRESSING, dressingBoxes, type DressingPiece } from "../places/pr
 import { peopleBoxes } from "../places/practice-yard/people";
 import { yardPlan } from "../places/practice-yard/plan";
 import { yardBoxes } from "./colliders";
+import { reducedMotion } from "./hookBridge";
+import { Rain } from "./Rain";
+import { rainFalls } from "./stormLook";
+import { StormContext } from "./useStormShade";
+import { wallsGeometry } from "./wallsGeometry";
 import type { CartLook } from "./cartLogic";
 import { Daylight } from "./Daylight";
 import { Dressing } from "./Dressing";
@@ -54,6 +59,17 @@ function PlainBoxes({ boxes, shadows }: { boxes: readonly Box[]; shadows: boolea
   );
 }
 
+/** The four walls in one draw. */
+function Walls({ walls, shadows }: { walls: readonly Box[]; shadows: boolean }) {
+  const geometry = useMemo(() => wallsGeometry(walls, yardPlan.wall.height), [walls]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  return (
+    <mesh geometry={geometry} castShadow={shadows} receiveShadow={shadows}>
+      <meshStandardMaterial color={colours.yardStone} />
+    </mesh>
+  );
+}
+
 export function YardScene({
   tier,
   shadowMapSize,
@@ -63,6 +79,7 @@ export function YardScene({
   buildings = null,
   peopleDrawn,
   onPeopleDrawn,
+  storm = false,
 }: {
   tier: Tier;
   shadowMapSize: 0 | 1024;
@@ -76,27 +93,20 @@ export function YardScene({
   /** The people are solid only while they are drawn; the page keeps the word, as the plate needs it too (S314-AC5). */
   peopleDrawn: boolean;
   onPeopleDrawn: (drawn: boolean) => void;
+  /** He rang the bell and chose a fall (S111-AC3): darker sky and rain. Nothing else in the yard is told. */
+  storm?: boolean;
 }) {
   const boxes = useMemo(() => yardBoxes(yardPlan), []);
   const cartBox = cart !== null && cart !== "unreachable";
   const walkBoxes = useMemo(() => [...boxes, ...towers.boxes, ...dressingBoxes(), ...peopleBoxes(peopleDrawn), ...(cartBox ? [cartCollider()] : []), ...(buildings?.boxes ?? [])], [boxes, towers, peopleDrawn, cartBox, buildings]);
   const solid = boxes.length - 4; // the plan's own boxes come first; the four walls follow
+  const walls = useMemo(() => boxes.slice(solid), [boxes, solid]);
   return (
-    <>
+    <StormContext.Provider value={storm}>
       <Daylight shadowMapSize={shadowMapSize} />
       <SkyDome />
       <YardGround plan={yardPlan} shadows={tier === "desktop"} />
-      {boxes.slice(solid).map((b) => (
-        <mesh
-          key={`${b.minX},${b.minZ}`}
-          position={[(b.minX + b.maxX) / 2, yardPlan.wall.height / 2, (b.minZ + b.maxZ) / 2]}
-          castShadow={tier === "desktop"}
-          receiveShadow={tier === "desktop"}
-        >
-          <boxGeometry args={[b.maxX - b.minX, yardPlan.wall.height, b.maxZ - b.minZ]} />
-          <meshStandardMaterial color={colours.yardStone} />
-        </mesh>
-      ))}
+      <Walls walls={walls} shadows={tier === "desktop"} />
       <Towers placed={towers.placed} shadows={tier === "desktop"} />
       <WhyMarks marks={whyMarks} />
       <YardBuildings shapes={buildings} />
@@ -104,6 +114,7 @@ export function YardScene({
       <People shadows={tier === "desktop"} onDrawn={onPeopleDrawn} />
       <MrMarket look={cart} shadows={tier === "desktop"} />
       <Walker boxes={walkBoxes} blobShadow={tier === "phone"} path={yardPlan} />
-    </>
+      {rainFalls(storm, storm ? reducedMotion() : undefined) ? <Rain /> : null}
+    </StormContext.Provider>
   );
 }
