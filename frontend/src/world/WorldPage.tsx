@@ -239,7 +239,7 @@ export default function WorldPage() {
   return (
     <>
       {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} fourDays={town.practice} onWhy={openWhy} onLookBack={openLook} buildings={stands} inside={inside} land={land.tower ? landPage(land.tower) : null} onLand={LANDS_OPEN ? land.goIn : undefined} onBack={land.goOut} /> : yard}
-      {inside.open === "market" || inside.open === "library" ? <BuildingPanel building={inside.open} panels={panels} phone={tier === "phone"} onClose={inside.close} /> : null}
+      {inside.open ? <BuildingPanel building={inside.open} panels={panels} phone={tier === "phone"} onClose={inside.close} /> : null}
       {view === "world" && !onLand ? <GuideLine town={guideSees} nearNow={nearNow} watchNear={watchNear} plainOpen={open === "plain"} /> : null}
       {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} keysOff={modal} /> : null}
       {/* The Menu stays in the yard (S103); it is there without 3D too (S108-AC5). */}

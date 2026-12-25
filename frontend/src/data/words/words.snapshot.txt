@@ -359,3 +359,15 @@ data/words/people.ts names.partner: The Partner
 data/words/people.ts talkDesktop: Talk (K)
 data/words/people.ts talkPhone: Talk
 data/words/people.ts talkTo: Talk to {name}
+data/words/people.ts another: Another
+data/words/people.ts walkOn: Walk on
+data/words/people.ts lines.oracle.0: The price is his opinion. The business is yours.
+data/words/people.ts lines.oracle.1: You can ignore him every day. He never minds.
+data/words/people.ts lines.oracle.2: Not knowing is fine. Pretending to know is not.
+data/words/people.ts lines.oracle.3: Read one report. It beats watching a hundred prices.
+data/words/people.ts lines.oracle.4: Good walls are built before the storm.
+data/words/people.ts lines.partner.0: What would prove you wrong? Write that down first.
+data/words/people.ts lines.partner.1: Turn it round: how could this business fail?
+data/words/people.ts lines.partner.2: Owing a lot makes small trouble big.
+data/words/people.ts lines.partner.3: If you can't explain it to a child, keep reading.
+data/words/people.ts lines.partner.4: Being busy is not the same as thinking.

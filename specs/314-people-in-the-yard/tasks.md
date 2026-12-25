@@ -8,7 +8,7 @@ One PR: T1 to T3. Alone: T4 (Faiz looks).
 
 - [x] S314-T1 The people's file, their places and the drawing, with the credit rows, the colour audit, the places catalogue's line, S303 rev 2 (six model files) and the caps measured (S314-AC1, S314-AC2, S314-AC5, S314-AC6) · after: none · 4 h
 - [x] S314-T2 What is near and what is open moves out of the page; the plate knows a person (S314-AC3 plate half) · after: T1 · 3 h
-- [ ] S314-T3 The lines, the talk panel and the Plain view's buttons (S314-AC3, S314-AC4, S314-AC7) · after: T2 · 3 h
+- [x] S314-T3 The lines, the talk panel and the Plain view's buttons (S314-AC3, S314-AC4, S314-AC7) · after: T2 · 3 h
 - [ ] S314-T4 [manual] Faiz walks past and talks; one `evidence.md` line (S314-AC8) · after: T3, deploy · 1 h
 
 ## AC coverage
