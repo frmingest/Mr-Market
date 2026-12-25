@@ -53,7 +53,7 @@ export function TowerCard({
     if (id !== null) heading.current?.focus();
   }, [id]);
 
-  // A card that opens was knocked for (S315-AC3). One still open when the yard comes back from the Plain view was not.
+  // A card that opens was knocked for (S315-AC10). One still open when the yard comes back from the Plain view was not.
   useEffect(() => {
     if (id !== null && shownId !== id) cue("knock");
     shownId = id;

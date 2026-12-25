@@ -66,7 +66,7 @@ describe("on and off", () => {
     expect(made).toHaveLength(1);
     expect(made[0].state).toBe("running");
   });
-  it("S315-AC3: with sound off a cue makes nothing", async () => {
+  it("S315-AC10: with sound off a cue makes nothing", async () => {
     const { bus, made } = rig();
     await bus.toggle();
     await bus.toggle();
@@ -74,7 +74,7 @@ describe("on and off", () => {
     bus.cue("knock");
     expect(made[0].nodes).toHaveLength(before);
   });
-  it("S315-AC3: each cue plays once; a knock is two raps in one voice", async () => {
+  it("S315-AC10: each cue plays once; a knock is two raps in one voice", async () => {
     const { bus, made } = rig();
     await bus.toggle();
     bus.cue("page");
@@ -82,7 +82,7 @@ describe("on and off", () => {
     bus.cue("knock");
     expect(made[0].strikes).toHaveLength(3);
   });
-  it("S315-AC3: a fifth cue at once is dropped, not queued", async () => {
+  it("S315-AC10: a fifth cue at once is dropped, not queued", async () => {
     const { bus, made } = rig();
     await bus.toggle();
     for (let i = 0; i < 6; i += 1) bus.cue("land");
@@ -93,7 +93,7 @@ describe("on and off", () => {
     bus.cue("land");
     expect(made[0].strikes).toHaveLength(5);
   });
-  it("S315-AC3: outdoors said before sound is on starts the wind with it; indoors stops it", async () => {
+  it("S315-AC10: outdoors said before sound is on starts the wind with it; indoors stops it", async () => {
     const { bus, made } = rig();
     bus.outdoors(true);
     await bus.toggle();
@@ -107,7 +107,7 @@ describe("on and off", () => {
     await bus.toggle();
     expect(windGain(made[0]).value).toBe(0);
   });
-  it("S315-AC3: a new walker that arrives before the old one goes keeps the wind", async () => {
+  it("S315-AC10: a new walker that arrives before the old one goes keeps the wind", async () => {
     const { bus, made } = rig();
     await bus.toggle();
     bus.outdoors(true);

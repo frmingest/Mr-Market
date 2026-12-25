@@ -43,7 +43,7 @@ export const RECIPES: Readonly<Record<Cue, Recipe>> = {
   page: { source: "noise", filter: { type: "bandpass", q: 1.2 }, from: 2200, to: 5200, level: 0.04, attack: 0.02, length: 0.22, again: 0 },
 };
 
-/** The first voice that has ended by `now`, or -1: a fifth cue is dropped, not queued (S315-AC3). */
+/** The first voice that has ended by `now`, or -1: a fifth cue is dropped, not queued (S315-AC10). */
 export function freeVoice(ends: ArrayLike<number>, now: number): number {
   for (let i = 0; i < ends.length; i += 1) if (ends[i] <= now) return i;
   return -1;

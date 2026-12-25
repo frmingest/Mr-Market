@@ -27,7 +27,7 @@ export function bookView(load: BookLoad): { readonly line: string | null; readon
   return { line: null, entries: ORDER.map((page) => ({ page, title: WORDS[page].title, how: load.days[page] === null ? WORDS[page].how : null })) };
 }
 
-/** A page turns as the Book opens (`was` undefined) and on the way to another page; going back to the list is quiet (S315-AC3). */
+/** A page turns as the Book opens (`was` undefined) and on the way to another page; going back to the list is quiet (S315-AC10). */
 export function turnsAPage(was: PageKey | null | undefined, at: PageKey | null): boolean {
   return was === undefined || (at !== null && at !== was);
 }

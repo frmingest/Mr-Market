@@ -42,7 +42,7 @@ export function BookPanel({
     onSeen();
   }, [onSeen]);
   useModal(box, heading, playing ? stop : onClose);
-  // A page is heard as the Book opens and at each page turned to (S315-AC3).
+  // A page is heard as the Book opens and at each page turned to (S315-AC10).
   const heardAt = useRef<PageKey | null | undefined>(undefined);
   useEffect(() => {
     if (turnsAPage(heardAt.current, at)) cue("page");

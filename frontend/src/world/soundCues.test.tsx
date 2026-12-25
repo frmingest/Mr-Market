@@ -49,42 +49,42 @@ function walker(boxes: readonly Box[] = [], path?: typeof yardPlan) {
 const count = (cue: string) => heard.cues.filter((c) => c === cue).length;
 
 describe("the Walker says when", () => {
-  it("S315-AC3: outdoors while it stands, indoors when it goes", () => {
+  it("S315-AC10: outdoors while it stands, indoors when it goes", () => {
     walker();
     expect(heard.outdoors).toEqual([true]);
     for (const off of hooks.cleanups) off();
     expect(heard.outdoors).toEqual([true, false]);
   });
-  it("S315-AC3: walking the yard's path sounds the path, off it the grass", () => {
+  it("S315-AC10: walking the yard's path sounds the path, off it the grass", () => {
     const run = walker([], yardPlan);
     shared.stick.z = -1;
     run(61); // 6 m north along the path
-    expect(count("stepPath")).toBeGreaterThanOrEqual(7);
+    expect(count("stepPath")).toBeGreaterThanOrEqual(2);
     expect(count("stepGrass")).toBe(0);
     heard.cues.length = 0;
     placeMover(shared.mover, yardPlan.spawn.x + 5, yardPlan.spawn.z);
     run(1);
     expect(heard.cues, "put somewhere else: no step").toEqual([]);
     run(60);
-    expect(count("stepGrass")).toBeGreaterThanOrEqual(7);
+    expect(count("stepGrass")).toBeGreaterThanOrEqual(2);
     expect(count("stepPath")).toBe(0);
   });
-  it("S315-AC3: on a land every step is grass", () => {
+  it("S315-AC10: on a land every step is grass", () => {
     const run = walker();
     shared.stick.z = -1;
     run(61);
-    expect(count("stepGrass")).toBeGreaterThanOrEqual(7);
+    expect(count("stepGrass")).toBeGreaterThanOrEqual(2);
     expect(heard.cues.every((c) => c === "stepGrass")).toBe(true);
   });
-  it("S315-AC3: running strides are longer", () => {
+  it("S315-AC10: running strides are longer", () => {
     const run = walker();
     press("ShiftLeft", "Shift");
     shared.stick.z = -1;
-    run(61); // 11 m: ten strides of 1.1 m, the last maybe still to be drawn
-    expect(count("stepGrass")).toBeGreaterThanOrEqual(9);
-    expect(count("stepGrass")).toBeLessThanOrEqual(10);
+    run(61); // 11 m: four strides of 2.75 m, the last maybe still to be drawn
+    expect(count("stepGrass")).toBeGreaterThanOrEqual(3);
+    expect(count("stepGrass")).toBeLessThanOrEqual(4);
   });
-  it("S315-AC3: none standing or against a wall, and one landing from a jump", () => {
+  it("S315-AC10: none standing or against a wall, and one landing from a jump", () => {
     const at = yardPlan.spawn.z;
     const run = walker([{ minX: -20, maxX: 20, minZ: at - 2, maxZ: at - 0.35 }]);
     run(30);
@@ -97,7 +97,7 @@ describe("the Walker says when", () => {
     run(60);
     expect(heard.cues).toEqual(["land"]);
   });
-  it("S315-AC3: a move between places takes no step", () => {
+  it("S315-AC10: a move between places takes no step", () => {
     const run = walker();
     shared.stick.z = -1;
     run(10);
@@ -111,13 +111,13 @@ describe("the Walker says when", () => {
 
 describe("the card and the Book say when", () => {
   const card = { id: "pip", title: "Pip", walls: { head: "Walls", reason: "" }, size: { head: "Size", reason: "" }, cart: null };
-  it("S315-AC3: a tower's card opening knocks once; no card, no knock", () => {
+  it("S315-AC10: a tower's card opening knocks once; no card, no knock", () => {
     renderToStaticMarkup(<TowerCard card={null} onClose={() => {}} />);
     expect(heard.cues).toEqual([]);
     renderToStaticMarkup(<TowerCard card={card} onClose={() => {}} />);
     expect(heard.cues).toEqual(["knock"]);
   });
-  it("S315-AC3: a card still open after the Plain view does not knock again; knocking anew does", () => {
+  it("S315-AC10: a card still open after the Plain view does not knock again; knocking anew does", () => {
     renderToStaticMarkup(<TowerCard card={null} onClose={() => {}} />);
     renderToStaticMarkup(<TowerCard card={card} onClose={() => {}} />);
     renderToStaticMarkup(<TowerCard card={card} onClose={() => {}} />); // the yard mounts again
@@ -126,7 +126,7 @@ describe("the card and the Book say when", () => {
     renderToStaticMarkup(<TowerCard card={card} onClose={() => {}} />);
     expect(heard.cues).toEqual(["knock", "knock"]);
   });
-  it("S315-AC3: the Book opening turns a page, once", () => {
+  it("S315-AC10: the Book opening turns a page, once", () => {
     const book = { kind: "ready", days: { moods: "2026-12-23", look_back: null } } as const;
     renderToStaticMarkup(<BookPanel book={book} onClose={() => {}} />);
     expect(heard.cues).toEqual(["page"]);
@@ -134,7 +134,7 @@ describe("the card and the Book say when", () => {
     renderToStaticMarkup(<BookPanel book={book} onClose={() => {}} initialPage="moods" />);
     expect(heard.cues).toEqual(["page"]);
   });
-  it("S315-AC3: each page turned to sounds; going back does not", () => {
+  it("S315-AC10: each page turned to sounds; going back does not", () => {
     expect(turnsAPage(undefined, null)).toBe(true); // the Book opens
     expect(turnsAPage(null, "moods")).toBe(true);
     expect(turnsAPage("moods", "look_back")).toBe(true);

@@ -7,7 +7,7 @@ describe("the cues", () => {
     expect(CUES).toEqual(["stepGrass", "stepPath", "land", "knock", "page"]);
     expect(Object.keys(RECIPES)).toEqual([...CUES]);
   });
-  it("S315-AC3: at most four cues sound at once; one more is dropped", () => {
+  it("S315-AC10: at most four cues sound at once; one more is dropped", () => {
     expect(MAX_VOICES).toBe(4);
     expect(freeVoice([0, 0, 0, 0], 1)).toBe(0);
     expect(freeVoice([2, 2, 0.5, 2], 1)).toBe(2);

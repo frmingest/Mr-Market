@@ -1,6 +1,6 @@
 // Holds the figure: reads the arrow keys, Shift to run (S310-AC1), Space to jump (S311) and the view keys (S310-AC5, AC6), turns the wish by the view (S304-AC4),
 // steps the pure mover, and draws the group between its steps (S310-AC12). Keys count and let go as in Aladdin (S310-AC9).
-// It says when to the sound (S315-AC3): outdoors while it stands, a step for the ground covered, a landing.
+// It says when to the sound (S315-AC10): outdoors while it stands, a step for the ground covered, a landing.
 // Nothing is allocated in the frame callback: the vectors are made once. A cue allocates only while sound is on, in engine/sound.
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
@@ -39,7 +39,7 @@ export function Walker({ boxes, blobShadow, path }: { boxes: readonly Box[]; blo
   const wish = useMemo<Vec2>(() => ({ x: 0, z: 0 }), []);
   const strides = useMemo(() => newStrides(), []);
 
-  // The wind blows while a walker stands; the Plain view has none (S315-AC3).
+  // The wind blows while a walker stands; the Plain view has none (S315-AC10).
   useEffect(() => {
     outdoors(true);
     return () => outdoors(false);
