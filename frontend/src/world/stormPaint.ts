@@ -1,4 +1,4 @@
-// Puts an shade of storm on the sky and the lights (S111-AC3, plan decision 7). At 0 each gets exactly today's value.
+// Puts a shade of storm on the sky and the lights (S111-AC3, plan decision 7). At 0 each gets exactly today's value.
 // The colours are made once: nothing is allocated in a frame.
 import { Color, type DirectionalLight, type HemisphereLight } from "three";
 import { colours } from "../engine/look/gameTokens";

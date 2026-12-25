@@ -20,6 +20,7 @@
 /* The place's name and the hint stand on plates while the panel is open: black words on a dark yard cannot be read. */
 body:has(.storm-panel) .world-name { padding: 0.1rem 0.5rem; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
 body:has(.storm-panel) .world-hint { margin: 0 auto; width: fit-content; max-width: calc(100% - 1rem); padding: 0 0.5rem; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+.storm-panel .practice-badge { position: static; transform: none; width: max-content; margin: 0; padding: 0 0.5rem; }
 .storm-nothing { font-weight: 700; }
 /* A phone: the lower half, and the groups two to a row until one is opened. */
 @media (max-width: 40rem) {
@@ -27,4 +28,14 @@ body:has(.storm-panel) .world-hint { margin: 0 auto; width: fit-content; max-wid
   .storm-groups { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.75rem; align-content: start; }
   .storm-groups details[open] { grid-column: 1 / -1; }
   body:has(.storm-panel) .world-name { padding: 0.1rem 0.25rem; font-size: 1rem; }
+}
+/* A short screen, such as a phone held sideways: all the height, the groups two to a row, and all of it scrolls together
+   but the way out. The guide's line would be half behind the panel. */
+@media (max-height: 32rem) {
+  .storm-panel { top: calc(0.25rem + env(safe-area-inset-top, 0px)); bottom: auto; width: min(26rem, calc(100vw - 1rem)); max-height: calc(100dvh - 0.5rem); padding: 0.4rem 0.75rem; }
+  .storm-panel[open] { gap: 0.25rem; }
+  .storm-groups { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.75rem; align-content: start; }
+  .storm-groups details[open] { grid-column: 1 / -1; }
+  .storm-foot { gap: 0; }
+  body:has(.storm-panel) .guide { visibility: hidden; }
 }

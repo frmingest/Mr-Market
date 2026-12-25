@@ -4,7 +4,7 @@ import { Color, DirectionalLight, HemisphereLight } from "three";
 import { describe, expect, it } from "vitest";
 import { colours } from "../engine/look/gameTokens";
 import { SUN } from "./skyLook";
-import { easeStorm, EASE_SECONDS, RAIN, rainDrop, rainFalls, rainStreaks } from "./stormLook";
+import { easeStorm, EASE_SECONDS, RAIN, rainDrop, rainFalls, rainStreaks, stormShader } from "./stormLook";
 import { paintDome, paintLight } from "./stormPaint";
 
 const read = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8");
@@ -67,6 +67,29 @@ describe("S111-AC3: the sky darkens", () => {
     expect(bright(tint)).toBeGreaterThan(0.2);
   });
 
+  it("S111-AC3, S111-AC6: a storm darkens the light, and ending it, half-way or not, brings today's light back exactly", () => {
+    for (const frames of [3, 60]) {
+      const l = lights();
+      const was = lights();
+      let paints = 0;
+      const step = stormShader((shade) => {
+        paints += 1;
+        paintLight(shade, l.background, l.hemi, l.sun);
+      });
+      step(false, 0.016, false);
+      expect(paints, "nothing is painted under a clear sky").toBe(0);
+      for (let i = 0; i < frames; i += 1) step(true, 0.016, false);
+      expect(l.sun.intensity).toBeLessThan(was.sun.intensity);
+      for (let i = 0; i < 60; i += 1) step(false, 0.016, false);
+      expect(l.background.equals(was.background)).toBe(true);
+      expect(l.hemi.color.equals(was.hemi.color) && l.hemi.groundColor.equals(was.hemi.groundColor) && l.sun.color.equals(was.sun.color)).toBe(true);
+      expect([l.hemi.intensity, l.sun.intensity]).toEqual([was.hemi.intensity, was.sun.intensity]);
+      const done = paints;
+      step(false, 0.016, false);
+      expect(paints, "and then it rests").toBe(done);
+    }
+  });
+
   it("S111-AC3: a part that is not there yet is skipped", () => {
     expect(() => paintLight(1, null, null, null)).not.toThrow();
   });
@@ -116,7 +139,7 @@ describe("S111-AC3: no tower moves", () => {
   it("S111-AC3: in the yard the storm reaches the light, the sky and the rain only", () => {
     const scene = read("./YardScene.tsx");
     expect(scene).toContain("<StormContext.Provider value={storm}>");
-    expect(scene).toContain("rainFalls(storm,");
+    expect(scene).toContain("rainFalls(storm, reducedMotion())");
     for (const f of ["./Daylight.tsx", "./SkyDome.tsx"]) expect(read(f), f).toContain("useStormShade(");
   });
   it("S111-AC3: no cloud is drawn, and the storm reads no town, price or mood", () => {

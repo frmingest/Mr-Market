@@ -35,5 +35,7 @@ One PR: T1 to T4. Alone: T5 (Faiz rings it).
   45 of 45 to 42, and 43 in a storm. The bell adds no draw in the real town and one in the practice town.
 - `Daylight` and `SkyDome` hear of a storm through a React context, so a company's land draws them unchanged.
 - While the panel is open the place's name and the walk hint stand on plates: black words on a dark yard were unreadable.
-- The plan asks for the prices once, at the first ring. A tab left open overnight keeps them until the town is read again.
+- The plan asks for the prices once, at the first ring. They are asked for at every ring instead, so a tab left open for
+  days never shows an old price as fresh (AC5).
+- A fresh price too small for the places shown gives no storm price, never 0.0000; its line says "no fresh price" too.
 - A town that did not load says so in the panel. "No towers yet" is only for a town with none.

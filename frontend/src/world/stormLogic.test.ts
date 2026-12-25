@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import type { Storm } from "../api/storm";
 import { shellWords } from "../data/words/shell";
 import { stormWords as W } from "../data/words/storm";
-import { GROUPS, stormView, wallGroup, type PriceLoad } from "./stormLogic";
+import type { PriceLoad } from "./stormAsk";
+import { GROUPS, stormView, wallGroup } from "./stormLogic";
 import type { WorldLoad } from "./worldLoad";
 
 const WALLS = ["basalt", "granite", "brick", "timber", "rotted", "not_applicable", "unsurveyed", "obsidian", null];
@@ -44,7 +45,7 @@ describe("S111-AC4: five groups by wall", () => {
     expect(stormView(world([towers[0]]), ready, "0.20").groups.map((g) => g.id)).toEqual(["strong"]);
   });
   it("S111-AC4: no fall chosen, no storm to read", () => {
-    expect(stormView(world(towers), ready, null)).toEqual({ fall: null, groups: [], town: null, noPrices: false });
+    expect(stormView(world(towers), ready, null)).toEqual({ fall: null, groups: [], town: null, noPrices: false, practice: false });
   });
 });
 
@@ -73,7 +74,7 @@ describe("S111-AC5: the price lines", () => {
 describe("S111-AC7: no push, no score", () => {
   it("S111-AC7: the view holds names and price lines only: no total, rank or worth", () => {
     const view = stormView(world(towers), ready, "0.50");
-    expect(Object.keys(view).sort()).toEqual(["fall", "groups", "noPrices", "town"]);
+    expect(Object.keys(view).sort()).toEqual(["fall", "groups", "noPrices", "practice", "town"]);
     for (const g of view.groups) {
       expect(Object.keys(g).sort()).toEqual(["id", "label", "rows"]);
       for (const row of g.rows) expect(Object.keys(row).sort()).toEqual(["id", "name", "price"]);

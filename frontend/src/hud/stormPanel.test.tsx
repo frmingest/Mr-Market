@@ -10,8 +10,9 @@ const full: StormView = {
   groups: (["strong", "middling", "weak", "unknown", "none"] as const).map((id, i) => ({ id, label: W.groups[id], rows: [row(i)] })),
   town: null,
   noPrices: false,
+  practice: true,
 };
-const before: StormView = { fall: null, groups: [], town: null, noPrices: false };
+const before: StormView = { fall: null, groups: [], town: null, noPrices: false, practice: false };
 const draw = (view: StormView) => renderToStaticMarkup(<StormPanel view={view} onFall={() => undefined} onClose={() => undefined} />);
 const buttons = (html: string) => [...html.matchAll(/<button[^>]*>([^<]*)<\/button>/g)].map((m) => m[1]);
 /** What shows with the groups closed: the lists are inside closed `details`, and numbers are not words. */
@@ -37,7 +38,7 @@ describe("the storm panel", () => {
     expect([...html.matchAll(/aria-pressed="true"[^>]*>([^<]*)</g)].map((m) => m[1])).toEqual(["35%"]);
   });
   it('S111-AC6: "End the storm" always shows, and every storm says he need do nothing', () => {
-    for (const view of [before, full, { ...full, noPrices: true }, { ...full, groups: [], town: "No towers yet" }]) expect(buttons(draw(view)).at(-1)).toBe("End the storm");
+    for (const view of [before, full, { ...full, noPrices: true, practice: false }, { ...full, groups: [], town: "No towers yet" }]) expect(buttons(draw(view)).at(-1)).toBe("End the storm");
     expect(draw(full)).toContain("You don&#x27;t have to do anything.");
   });
   it("S111-AC4: each group shows its number and opens to the names; all start closed", () => {
@@ -52,16 +53,20 @@ describe("the storm panel", () => {
     expect(draw(full).match(/Real storms are uneven\./g)).toHaveLength(1);
   });
   it('S111-AC9: "No prices came" in place of any price, and "No towers yet"', () => {
-    const none = draw({ ...full, noPrices: true, groups: full.groups.map((g) => ({ ...g, rows: g.rows.map((r) => ({ ...r, price: null })) })) });
+    const none = draw({ ...full, noPrices: true, practice: false, groups: full.groups.map((g) => ({ ...g, rows: g.rows.map((r) => ({ ...r, price: null })) })) });
     expect(none).toContain("No prices came");
     expect(none).not.toMatch(/COIN/);
     expect(draw(full)).not.toContain("No prices came");
     expect(draw({ ...full, groups: [], town: "No towers yet" })).toContain("No towers yet");
   });
   it("S111-AC11: 35 fixed words or fewer with the groups closed, 12 or fewer a line", () => {
-    for (const view of [before, full, { ...full, noPrices: true }, { ...full, groups: [], town: W.noTowers, noPrices: true }]) expect(fixedWords(draw(view)).length, fixedWords(draw(view)).join(" ")).toBeLessThanOrEqual(35);
+    for (const view of [before, full, { ...full, noPrices: true, practice: false }, { ...full, groups: [], town: W.noTowers, noPrices: true, practice: false }]) expect(fixedWords(draw(view)).length, fixedWords(draw(view)).join(" ")).toBeLessThanOrEqual(35);
     const lines = JSON.stringify(W).match(/"(?:[^"\\]|\\.)*"/g)!;
     for (const l of lines) expect(l.split(/\s+/).length, l).toBeLessThanOrEqual(12);
+  });
+  it('S111-AC7: made-up prices say "Practice" inside the panel, real ones do not', () => {
+    expect(draw(full)).toContain('data-testid="practice-badge"');
+    expect(draw({ ...full, practice: false })).not.toContain("practice-badge");
   });
   it("S111-AC11: a modal dialog named Storm bell", () => {
     expect(draw(before)).toMatch(/<dialog[^>]*aria-label="Storm bell"/);

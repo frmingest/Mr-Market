@@ -1,6 +1,6 @@
 import { FAKE_API } from "../../playwright.auth";
 import { stormWords as W } from "../../src/data/words/storm";
-import { expect, figureAt, modelsState, test, towerCount, worldReady } from "../support/fixtures";
+import { drawStats, expect, figureAt, modelsState, test, towerCount, worldReady } from "../support/fixtures";
 import { sampleAnswer, walkToBell } from "../support/walk";
 
 /**
@@ -81,10 +81,24 @@ test.describe("desktop at 720 x 450", () => {
     await worldReady(page);
     await walkToBell(page);
     await page.keyboard.press("k");
+    await page.waitForTimeout(500);
+    const clear = await drawStats(page);
     await press(page, "50%");
     await expect(heading(page)).toHaveText(fell("50%"));
-    expect(await loops(page)).toBe(0);
+    await page.waitForTimeout(500);
+    // The loop count is always 0 here, so the draws say it: rain would be one more.
+    expect(await drawStats(page), "nothing new is drawn").toEqual(clear);
   });
+});
+
+test("S111-AC4, S111-AC11: on a phone held sideways every group is in view", async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await plainView(page);
+  await bellButton(page).click();
+  await press(page, "35%");
+  await expect(panel(page).locator("summary")).toHaveCount(5);
+  for (const group of await panel(page).locator("summary").all()) await expect(group).toBeInViewport({ ratio: 1 });
+  await expect(panel(page).getByRole("button", { name: W.end })).toBeInViewport({ ratio: 1 });
 });
 
 for (const status of [404, 500]) {

@@ -114,7 +114,7 @@ export function YardScene({
       <People shadows={tier === "desktop"} onDrawn={onPeopleDrawn} />
       <MrMarket look={cart} shadows={tier === "desktop"} />
       <Walker boxes={walkBoxes} blobShadow={tier === "phone"} path={yardPlan} />
-      {rainFalls(storm, storm ? reducedMotion() : undefined) ? <Rain /> : null}
+      {rainFalls(storm, reducedMotion()) ? <Rain /> : null}
     </StormContext.Provider>
   );
 }

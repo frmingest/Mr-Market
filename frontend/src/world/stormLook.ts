@@ -17,6 +17,18 @@ export function easeStorm(shade: number, on: boolean, seconds: number, reduced: 
   return on ? Math.min(1, shade + step) : Math.max(0, shade - step);
 }
 
+/** Steps one part's shade a frame at a time and paints it: each frame there is any storm, and once more at 0 when it has gone. */
+export function stormShader(paint: (shade: number) => void) {
+  let shade = 0;
+  let painted = 0;
+  return (storm: boolean, seconds: number, reduced: boolean | undefined): void => {
+    shade = easeStorm(shade, storm, seconds, reduced);
+    if (shade === 0 && painted === 0) return;
+    painted = shade;
+    paint(shade);
+  };
+}
+
 /** Rain moves all the time, so reduced motion has none (S111-AC3). */
 export const rainFalls = (storm: boolean, reduced: boolean | undefined): boolean => storm && loopsAllowed(reduced);
 

@@ -3,6 +3,7 @@
 // world/stormLogic says what. It counts, ranks and stores nothing.
 import { useRef } from "react";
 import { stormWords as W } from "../data/words/storm";
+import { PracticeBadge } from "./PracticeBadge";
 import { useModal } from "./useModal";
 import "./hud.css";
 import "./storm.css";
@@ -20,6 +21,8 @@ export interface StormView {
   readonly town: string | null;
   /** The answer with the storm prices failed. */
   readonly noPrices: boolean;
+  /** Made-up prices show, so the panel itself says "Practice": the page's own badge is outside the dialog (ET-12). */
+  readonly practice: boolean;
 }
 
 export function StormPanel({ view, onFall, onClose }: { view: StormView; onFall: (fall: string) => void; onClose: () => void }) {
@@ -32,6 +35,7 @@ export function StormPanel({ view, onFall, onClose }: { view: StormView; onFall:
       <h2 ref={heading} tabIndex={-1}>
         <span role="status">{chosen ? W.fell.replace("{fall}", chosen.label) : W.ask}</span>
       </h2>
+      <PracticeBadge show={view.practice} />
       <div className="storm-falls">
         {W.falls.map((f) => (
           <button key={f.id} type="button" className="knock-button" aria-pressed={f.id === view.fall} onClick={() => onFall(f.id)}>
@@ -58,10 +62,12 @@ export function StormPanel({ view, onFall, onClose }: { view: StormView; onFall:
         </div>
       ) : null}
       <div className="storm-foot">
+        <div aria-live="polite">
+          {chosen && view.town ? <p>{view.town}</p> : null}
+          {chosen && view.noPrices ? <p>{W.noPrices}</p> : null}
+        </div>
         {chosen ? (
           <>
-            {view.town ? <p>{view.town}</p> : null}
-            {view.noPrices ? <p>{W.noPrices}</p> : null}
             <p>{W.uneven}</p>
             <p className="storm-nothing">{W.nothing}</p>
           </>

@@ -6,9 +6,8 @@ import { asSent } from "../data/format";
 import { shellWords } from "../data/words/shell";
 import { stormWords as W } from "../data/words/storm";
 import type { StormView } from "../hud/StormPanel";
+import type { PriceLoad } from "./stormAsk";
 import type { WorldLoad } from "./worldLoad";
-
-export type PriceLoad = { kind: "unasked" } | { kind: "loading" } | { kind: "failed" } | { kind: "ok"; storm: Storm };
 
 export type GroupId = keyof typeof W.groups;
 export const GROUPS: readonly GroupId[] = ["strong", "middling", "weak", "unknown", "none"];
@@ -35,7 +34,7 @@ function priceLine(tower: Storm["towers"][number] | undefined, at: number): stri
 
 /** The panel for the town, the prices and the fall chosen; with no fall there is nothing to read yet. */
 export function stormView(load: WorldLoad, prices: PriceLoad, fall: string | null): StormView {
-  if (fall === null) return { fall, groups: [], town: null, noPrices: false };
+  if (fall === null) return { fall, groups: [], town: null, noPrices: false, practice: false };
   const towers = load.kind === "ready" ? load.world.towers : [];
   const found = prices.kind === "ok" ? new Map(prices.storm.towers.map((t) => [t.id, t])) : null;
   const at = prices.kind === "ok" ? prices.storm.falls.indexOf(fall) : -1;
@@ -46,5 +45,5 @@ export function stormView(load: WorldLoad, prices: PriceLoad, fall: string | nul
   const groups = GROUPS.map((id) => ({ id, label: W.groups[id], rows: rows.filter((r) => r.group === id).map((r) => r.row) })).filter((g) => g.rows.length > 0);
   // A town that did not load is not an empty town (rule 2).
   const town = load.kind === "failed" ? shellWords.townFailed : load.kind === "ready" && towers.length === 0 ? W.noTowers : null;
-  return { fall, groups, town, noPrices: prices.kind === "failed" };
+  return { fall, groups, town, noPrices: prices.kind === "failed", practice: load.kind === "ready" && load.world.mode === "sample" && prices.kind !== "failed" };
 }
