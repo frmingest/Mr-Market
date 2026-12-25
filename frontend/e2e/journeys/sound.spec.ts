@@ -76,13 +76,12 @@ async function covered(page: Page, others: Record<string, Locator>): Promise<str
   return over;
 }
 
+/** Beside the plate and the card it is checked in knock.spec.ts, which walks to a tower. */
 test("S315-AC8: the button is reached by keyboard, 44 px or more, and covers nothing @phone", async ({ page, taps, isMobile }) => {
   await taps.coldLoad("/");
   const all = {
     plain: page.getByTestId("plain-view-button"),
     stick: page.getByTestId("touch-stick"),
-    plate: page.getByTestId("knock-plate"),
-    card: page.getByTestId("tower-card"),
     guide: page.locator(".guide-on"),
     slate: page.locator(".cart-slate"),
     menu: page.getByTestId("upload-menu"),
@@ -95,14 +94,6 @@ test("S315-AC8: the button is reached by keyboard, 44 px or more, and covers not
   await sound(page).focus();
   await page.keyboard.press("Enter");
   await expect(sound(page)).toHaveAttribute("aria-pressed", "true");
-  // North up the path to a tower: the plate, then its card, with his slate still there.
-  await page.keyboard.down("ArrowUp");
-  await expect(all.plate).toBeVisible({ timeout: 30_000 });
-  await page.keyboard.up("ArrowUp");
-  expect(await covered(page, all), "the plate").toEqual([]);
-  await page.keyboard.press("k");
-  await expect(all.card).toBeVisible();
-  expect(await covered(page, all), "the card and the slate").toEqual([]);
   if (isMobile) {
     await page.setViewportSize({ width: 844, height: 390 });
     expect(await covered(page, all), "a phone held sideways").toEqual([]);
