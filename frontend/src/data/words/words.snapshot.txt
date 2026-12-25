@@ -354,3 +354,8 @@ data/words/sound.ts onPhone: Sound: on
 data/words/sound.ts none: No sound in this browser
 data/words/sound.ts saidOn: Sound on
 data/words/sound.ts saidOff: Sound off
+data/words/people.ts names.oracle: The Oracle
+data/words/people.ts names.partner: The Partner
+data/words/people.ts talkDesktop: Talk (K)
+data/words/people.ts talkPhone: Talk
+data/words/people.ts talkTo: Talk to {name}

@@ -1,7 +1,7 @@
 // The practice yard drawn from its plan: S309's sky, ground, four walls, two boxes, the figure, S302's towers and S303's dressing.
 // The four walls are fixed meshes; S301's two boxes draw as S309's cargo piles in the props batch, or as plain boxes
 // while that file loads or if it fails.
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { Box } from "../engine/move/mover";
 import { colours } from "../engine/look/gameTokens";
 import type { Tier } from "../engine/tier/tier";
@@ -61,6 +61,8 @@ export function YardScene({
   cart = null,
   whyMarks = NO_MARKS,
   buildings = null,
+  peopleDrawn,
+  onPeopleDrawn,
 }: {
   tier: Tier;
   shadowMapSize: 0 | 1024;
@@ -71,11 +73,12 @@ export function YardScene({
   whyMarks?: readonly WhyMark[];
   /** The marketplace (S109) and the library (S110); null in the practice town and until the town is known. */
   buildings?: BuildingShape | null;
+  /** The people are solid only while they are drawn; the page keeps the word, as the plate needs it too (S314-AC5). */
+  peopleDrawn: boolean;
+  onPeopleDrawn: (drawn: boolean) => void;
 }) {
   const boxes = useMemo(() => yardBoxes(yardPlan), []);
   const cartBox = cart !== null && cart !== "unreachable";
-  // The people are solid only while they are drawn (S314-AC5).
-  const [peopleDrawn, setPeopleDrawn] = useState(false);
   const walkBoxes = useMemo(() => [...boxes, ...towers.boxes, ...dressingBoxes(), ...peopleBoxes(peopleDrawn), ...(cartBox ? [cartCollider()] : []), ...(buildings?.boxes ?? [])], [boxes, towers, peopleDrawn, cartBox, buildings]);
   const solid = boxes.length - 4; // the plan's own boxes come first; the four walls follow
   return (
@@ -98,7 +101,7 @@ export function YardScene({
       <WhyMarks marks={whyMarks} />
       <YardBuildings shapes={buildings} />
       <Dressing pieces={PIECES} shadows={tier === "desktop"} boxes={<PlainBoxes boxes={boxes.slice(0, solid)} shadows={tier === "desktop"} />} />
-      <People shadows={tier === "desktop"} onDrawn={setPeopleDrawn} />
+      <People shadows={tier === "desktop"} onDrawn={onPeopleDrawn} />
       <MrMarket look={cart} shadows={tier === "desktop"} />
       <Walker boxes={walkBoxes} blobShadow={tier === "phone"} path={yardPlan} />
     </>

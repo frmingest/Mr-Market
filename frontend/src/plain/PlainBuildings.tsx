@@ -4,9 +4,11 @@ import { libraryWords } from "../data/words/library";
 import { marketWords } from "../data/words/market";
 
 type Building = "market" | "library";
+/** What the page can hold open: a building, or an advisor (S314). */
+type Inside = Building | "oracle" | "partner";
 export interface PlainBuildingsProps {
   readonly buildings: { readonly market: boolean; readonly library: boolean };
-  readonly inside: { readonly open: Building | null; readonly ask: (b: Building) => void };
+  readonly inside: { readonly open: Inside | null; readonly ask: (b: Inside) => void };
 }
 
 const NAMES: Record<Building, string> = { market: marketWords.name, library: libraryWords.name };

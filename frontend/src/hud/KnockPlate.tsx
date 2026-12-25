@@ -1,15 +1,13 @@
-// The plate by the tower or building next to the hero (S107-AC1, AC2, AC7; plan decisions 4 and 5; S109 plan decision 12). HTML over the canvas, no 3D.
+// The plate by the tower, building or person next to the hero (S107-AC1, AC2, AC7; plan decisions 4 and 5; S109 plan decision 12). HTML over the canvas, no 3D.
 // K, a click and a tap all call the one `onKnock` (player-experience rule 13). It hides while the card is open and
 // takes focus back when the card closes (S107-AC4).
 import { useEffect, useRef } from "react";
-import { knockWords } from "../data/words/knock";
-import { marketWords } from "../data/words/market";
-import { isKnockKey, knockLabel } from "./knockPlateLogic";
+import { isKnockKey, plateButton, type PlateKind } from "./knockPlateLogic";
 import "./hud.css";
 
 export function KnockPlate({
   name,
-  building = false,
+  kind = "tower",
   phone,
   cardOpen,
   onKnock,
@@ -18,8 +16,8 @@ export function KnockPlate({
   onFocused,
 }: {
   name: string | null;
-  /** A building is looked into; a tower is knocked on (S109 plan decision 12). */
-  building?: boolean;
+  /** What the name is: it picks the button's words (S109 plan decision 12, S314). */
+  kind?: PlateKind;
   phone: boolean;
   cardOpen: boolean;
   onKnock: () => void;
@@ -56,11 +54,12 @@ export function KnockPlate({
   }, [name, onKnock, keysOff]);
 
   if (name === null) return null;
+  const words = plateButton(kind, name, phone);
   return (
     <section hidden={cardOpen} className="knock-plate" data-testid="knock-plate">
       <p className="knock-plate-name">{name}</p>
-      <button ref={button} type="button" className="knock-button" aria-label={building ? marketWords.lookIn.replace("{name}", () => name) : knockLabel(name)} onClick={onKnock}>
-        {building ? (phone ? marketWords.lookInPhone : marketWords.lookInDesktop) : phone ? knockWords.knockPhone : knockWords.knockDesktop}
+      <button ref={button} type="button" className="knock-button" aria-label={words.spoken} onClick={onKnock}>
+        {words.label}
       </button>
     </section>
   );

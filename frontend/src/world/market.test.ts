@@ -81,7 +81,7 @@ describe("the marketplace's stalls", () => {
     expect(hasMarket(load("sample"))).toBe(false);
     for (const kind of ["pending", "failed", "signedOut"]) expect(hasMarket({ kind } as WorldLoad)).toBe(false);
     expect(marketShape(OFF)).toBeNull();
-    expect(knockables([], false)).toEqual([]);
+    expect(knockables([])).toEqual([]);
   });
   it("S109-AC7: a bad or failed answer is a failure, never none followed", async () => {
     const give = (status: number, body: unknown) => (async () => new Response(JSON.stringify(body), { status })) as typeof fetch;
@@ -116,7 +116,7 @@ describe("the marketplace's place", () => {
   });
   it("S109-AC7: the hero stops at the hall, within the plate's reach, from every side", () => {
     const { x, z } = yardPlan.market;
-    const all = knockables([], true);
+    const all = knockables([], [MARKET]);
     for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
       const m = newMover(x + dx * 5, z + dz * 5);
       for (let i = 0; i < 240; i += 1) advanceMover(m, -dx, -dz, 1 / 60, full.boxes);
@@ -126,11 +126,11 @@ describe("the marketplace's place", () => {
   });
   it("S109-AC1: within 2 m of the hall the plate says Marketplace; past it, or in the practice town, nothing", () => {
     const { x, z, w, d } = yardPlan.market;
-    const real = knockables([], true);
+    const real = knockables([], [MARKET]);
     for (const [px, pz, ux, uz] of [[x + w / 2, z, 1, 0], [x - w / 2, z, -1, 0], [x, z + d / 2, 0, 1], [x, z - d / 2, 0, -1]] as const) {
       expect(nearestKnockable({ x: px + ux * 1.99, z: pz + uz * 1.99 }, real)?.name).toBe("Marketplace");
       expect(nearestKnockable({ x: px + ux * 2.01, z: pz + uz * 2.01 }, real)).toBeNull();
-      expect(nearestKnockable({ x: px + ux, z: pz + uz }, knockables([], false))).toBeNull();
+      expect(nearestKnockable({ x: px + ux, z: pz + uz }, knockables([]))).toBeNull();
     }
   });
   it("S109-AC1: the panel is open only after a press, and walking away or up to a tower closes it", () => {
@@ -142,12 +142,12 @@ describe("the marketplace's place", () => {
   it("S109-AC7: the plate names the nearest tower or building within reach, a tie to the tower", () => {
     const hallEdge = yardPlan.market.x + yardPlan.market.w / 2;
     const tower = { ...towerLayout([{ id: "pip", name: "Pip's Lemonade", size: { value: "small" }, wall: { value: "brick" } }]).placed[0]!, x: hallEdge + 3 + 0.8, z: yardPlan.market.z, side: 1.6 };
-    const all = knockables([tower], true);
+    const all = knockables([tower], [MARKET]);
     const at = (dx: number) => nearestKnockable({ x: hallEdge + dx, z: yardPlan.market.z }, all)?.id;
     expect(at(1)).toBe("market");
     expect(at(2)).toBe("pip");
     expect(at(1.5)).toBe("pip");
-    expect(nearestKnockable({ x: hallEdge + REACH + 0.01, z: yardPlan.market.z }, knockables([], true))).toBeNull();
+    expect(nearestKnockable({ x: hallEdge + REACH + 0.01, z: yardPlan.market.z }, knockables([], [MARKET]))).toBeNull();
     expect(nearestKnockable({ x: NaN, z: 0 }, all)).toBeNull();
   });
   it("S109-AC7: hall and stalls are one solid piece and one of mist, under 4,000 triangles together", () => {
