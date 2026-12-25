@@ -42,6 +42,7 @@ import { useReach } from "./useReach";
 import { useWorld } from "./useWorld";
 import { markCounts, whyMarks } from "./whyMarks";
 import { markCounts as ringCounts, towerMarks } from "./markParts";
+import { markText, plainMarks } from "./markLines";
 import { whyCard } from "./whysLogic";
 import { WorldHint } from "./WorldHint";
 import { WorldLabel } from "./WorldLabel";
@@ -114,6 +115,8 @@ export default function WorldPage() {
   useEffect(() => {
     shared.whyMarks = markCounts(marks);
   }, [marks]);
+  const cardMarks = useMemo(() => (card ? markText(reports, card.id) : null), [reports, card]); // S112
+  const reportRows = useMemo(() => plainMarks(reports), [reports]);
   const writeWhy = useCallback(() => void (card && openWhy(card.id, card.title)), [card, openWhy]);
   // S108: the look back due on that why, over the card.
   const lookBack = useCallback(() => void (card && openLook(card.id, card.title)), [card, openLook]);
@@ -230,6 +233,7 @@ export default function WorldPage() {
         onCloseCard={closeCard}
         cardExtra={cardExtra}
         cardWhy={cardWhy}
+        cardMarks={cardMarks}
         onWhy={writeWhy}
         fourDays={fourDays}
         onCloseFourDays={closeFourDays}
@@ -243,7 +247,7 @@ export default function WorldPage() {
   // One tree shape for every view, so the control keeps focus and the live region keeps its one announcement.
   return (
     <>
-      {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} fourDays={town.practice} onWhy={openWhy} onLookBack={openLook} buildings={stands} inside={inside} land={land.tower ? landPage(land.tower) : null} onLand={LANDS_OPEN ? land.goIn : undefined} onBack={land.goOut} /> : yard}
+      {view === "plain" || open === "plain" ? <PlainPage town={plainTown} marks={reportRows} cart={plainCart} fourDays={town.practice} onWhy={openWhy} onLookBack={openLook} buildings={stands} inside={inside} land={land.tower ? landPage(land.tower) : null} onLand={LANDS_OPEN ? land.goIn : undefined} onBack={land.goOut} /> : yard}
       {inside.open ? <BuildingPanel building={inside.open} panels={panels} storm={storm} phone={tier === "phone"} onClose={inside.close} /> : null}
       {view === "world" && !onLand ? <GuideLine town={guideSees} nearNow={nearNow} watchNear={watchNear} plainOpen={open === "plain"} /> : null}
       {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} keysOff={modal} /> : null}

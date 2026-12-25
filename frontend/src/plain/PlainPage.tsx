@@ -4,7 +4,7 @@
 import { useEffect, useRef } from "react";
 import { LandPlain, type LandPlainProps } from "./LandPlain";
 import { PlainBuildings, type PlainBuildingsProps } from "./PlainBuildings";
-import type { TownPlainProps } from "./TownPlain";
+import type { MarksPlainProps, TownPlainProps } from "./TownPlain";
 import { YardPlain, type CartPlainProps } from "./YardPlain";
 import "./plain.css";
 
@@ -20,7 +20,10 @@ export function PlainPage({
   onLookBack,
   buildings,
   inside,
+  marks,
 }: {
+  /** The towers' ravens and returns records (S112). */
+  marks?: MarksPlainProps | null;
   placeId?: string;
   town?: TownPlainProps | null;
   cart?: CartPlainProps | null;
@@ -52,7 +55,7 @@ export function PlainPage({
       {land !== null ? (
         <LandPlain key={land.id} land={land} onBack={() => onBack?.()} />
       ) : (
-        <YardPlain placeId={placeId} town={town} cart={cart} fourDays={fourDays} onWhy={onWhy} onLookBack={onLookBack} onLand={onLand}>
+        <YardPlain placeId={placeId} town={town} cart={cart} fourDays={fourDays} onWhy={onWhy} onLookBack={onLookBack} onLand={onLand} marks={marks}>
           {buildings && inside ? <PlainBuildings buildings={buildings} inside={inside} /> : null}
         </YardPlain>
       )}

@@ -5,6 +5,7 @@
 import { landWords } from "../places/holding-land/words";
 import type { CardWhy } from "../hud/whyFormLogic";
 import { WhyLines } from "../hud/WhyLines";
+import { MarkLines, type MarkText } from "../hud/MarkLines";
 
 export interface TownPlainProps {
   readonly rows: readonly { readonly id: string; readonly name: string; readonly text: string; readonly why: CardWhy | null }[];
@@ -13,16 +14,30 @@ export interface TownPlainProps {
   readonly showEmpty: boolean;
 }
 
-export function TownPlain({ town, emptyLine, onWhy, onLookBack, onLand }: { town: TownPlainProps | null; emptyLine: string | null; onWhy?: (id: string, name: string) => void; onLookBack?: (id: string, name: string) => void; /** Opens a company's land; absent while lands are closed (S103-AC10, AC12). */ onLand?: ((id: string) => void) | undefined }) {
+/** The towers' ravens and returns records (S112): one line above the list while there is no answer, else each tower's. */
+export interface MarksPlainProps {
+  readonly line: string | null;
+  readonly of: (id: string) => MarkText | null;
+}
+
+export function TownPlain({ town, emptyLine, onWhy, onLookBack, onLand, marks }: { marks?: MarksPlainProps | null; town: TownPlainProps | null; emptyLine: string | null; onWhy?: (id: string, name: string) => void; onLookBack?: (id: string, name: string) => void; /** Opens a company's land; absent while lands are closed (S103-AC10, AC12). */ onLand?: ((id: string) => void) | undefined }) {
   const v = town ?? { rows: [], line: null, whysLine: null, showEmpty: true };
   return (
     <>
       {v.whysLine !== null ? <p data-testid="town-plain-whys">{v.whysLine}</p> : null}
+      {marks?.line != null && v.rows.length > 0 ? <p data-testid="town-plain-reports">{marks.line}</p> : null}
       {v.rows.length > 0 ? (
         <ul data-testid="town-plain">
-          {v.rows.map((r) => (
+          {v.rows.map((r) => {
+            const mark = marks?.of(r.id) ?? null;
+            return (
             <li key={r.id}>
               {r.text}
+              {mark !== null ? (
+                <div className="plain-marks">
+                  <MarkLines text={mark} of={r.name} />
+                </div>
+              ) : null}
               {r.why !== null ? (
                 <div className="plain-why">
                   <WhyLines why={r.why} />
@@ -44,7 +59,8 @@ export function TownPlain({ town, emptyLine, onWhy, onLookBack, onLand }: { town
                 </button>
               ) : null}
             </li>
-          ))}
+            );
+          })}
         </ul>
       ) : null}
       {v.showEmpty && emptyLine !== null ? <p>{emptyLine}</p> : null}
