@@ -347,3 +347,8 @@ data/words/lookBack.ts choices.broke: My why broke
 data/words/lookBack.ts choices.too_soon: Too soon to tell
 data/words/lookBack.ts kept: Kept with your why.
 data/words/lookBack.ts closed: This look back is closed.
+data/words/sound.ts off: Sound: off (M)
+data/words/sound.ts on: Sound: on (M)
+data/words/sound.ts offPhone: Sound: off
+data/words/sound.ts onPhone: Sound: on
+data/words/sound.ts none: No sound in this browser

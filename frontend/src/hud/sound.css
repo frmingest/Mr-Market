@@ -1,0 +1,7 @@
+/* S315: the sound button, just left of "Plain view" (hud.css: right 0.5rem, bottom 3rem; about 6.5rem to 7rem wide).
+   System colours only. */
+.sound-button { position: fixed; right: calc(8rem + env(safe-area-inset-right, 0px)); bottom: calc(3rem + env(safe-area-inset-bottom, 0px)); z-index: 3; min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; white-space: nowrap; }
+.sound-button:focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
+/* Where the picture-lost line stands: over the bottom hint, under the button, clear of the slate and the stick. */
+.sound-line { position: fixed; bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px)); left: 1rem; right: 1rem; margin: 0 auto; width: fit-content; max-width: calc(100vw - 2rem); box-sizing: border-box; z-index: 7; pointer-events: none; }
+.sound-line:not(:empty) { padding: 0.25rem 0.75rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
