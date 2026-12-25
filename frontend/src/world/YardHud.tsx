@@ -31,9 +31,10 @@ interface YardHudProps {
   onCardState: ComponentProps<typeof WhatChangedCard>["onState"];
   /** The tower or building the figure stands next to, or null. */
   nearName: string | null;
+  /** It is a building, not a tower. */
+  nearBuilding: boolean;
   phone: boolean;
-  /** Null where a press opens nothing. */
-  onKnock: (() => void) | null;
+  onKnock: () => void;
   card: TowerCardProps["card"];
   onCloseCard: () => void;
   cardExtra: TowerCardProps["extra"];
@@ -43,11 +44,13 @@ interface YardHudProps {
   onCloseFourDays: () => void;
   /** The why form is open over the card. */
   formOpen: boolean;
-  /** The why form, the Book or "Your data" is open over the yard: K rests and the phone's stick steps aside. */
+  /** The why form, the Book, "Your data" or the marketplace's panel is open over the yard: K rests and the phone's stick steps aside. */
   modal: boolean;
+  /** The marketplace's open panel, or null (S109). */
+  market: ReactNode;
 }
 
-export function YardHud({ onLand, busy, gate, takeFocus, onFocused, placed, where, slate, whatChanged, onCardState, nearName, phone, onKnock, card, onCloseCard, cardExtra, cardWhy, onWhy, fourDays, onCloseFourDays, formOpen, modal }: YardHudProps) {
+export function YardHud({ onLand, busy, gate, takeFocus, onFocused, placed, where, slate, whatChanged, onCardState, nearName, nearBuilding, phone, onKnock, card, onCloseCard, cardExtra, cardWhy, onWhy, fourDays, onCloseFourDays, formOpen, modal, market }: YardHudProps) {
   // The day's card is put away on a land, so it is not "open" there.
   useEffect(() => {
     if (onLand) onCardState("none");
@@ -61,10 +64,11 @@ export function YardHud({ onLand, busy, gate, takeFocus, onFocused, placed, wher
           <WhatChangedCard words={whatChanged.words} onPick={whatChanged.pick} onClose={whatChanged.close} onState={onCardState} />
         </>
       )}
-      <KnockPlate name={busy ? null : nearName} phone={phone} cardOpen={card !== null} onKnock={onKnock} keysOff={modal} takeFocus={takeFocus} onFocused={onFocused} />
+      <KnockPlate name={busy ? null : nearName} building={nearBuilding} phone={phone} cardOpen={card !== null || market !== null} onKnock={onKnock} keysOff={modal} takeFocus={takeFocus} onFocused={onFocused} />
       {busy ? null : gate}
       <TowerCard card={card} onClose={onCloseCard} extra={cardExtra} why={cardWhy} onWhy={onWhy} covered={fourDays || formOpen} />
       {fourDays ? <FourDaysPanel onClose={onCloseFourDays} /> : null}
+      {market}
       {phone && card === null && !busy && !fourDays && !modal ? <TouchStick wish={shared.stick} /> : null}
     </>
   );

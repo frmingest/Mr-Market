@@ -37,15 +37,15 @@ def body(spec: str = "S001, rev 2", task: str = "S001-T3") -> str:
 class Parse(unittest.TestCase):
     def test_s001_ac7_the_body_names_spec_rev_and_task(self) -> None:
         links = pl.parse_links(body())
-        self.assertEqual((links.spec, links.rev, links.task), ("S001", 2, "S001-T3"))
+        self.assertEqual((links.spec, links.rev, links.tasks), ("S001", 2, ("S001-T3",)))
 
     def test_s001_ac7_a_body_without_the_links_reads_as_none(self) -> None:
         links = pl.parse_links("## In plain words\n\nSomething.\n")
-        self.assertEqual((links.spec, links.rev, links.task), (None, None, None))
+        self.assertEqual((links.spec, links.rev, links.tasks), (None, None, ()))
         links = pl.parse_links("Spec: S001\nTask: none\n")
         self.assertEqual(
-            (links.spec, links.rev, links.task),
-            ("S001", None, None),
+            (links.spec, links.rev, links.tasks),
+            ("S001", None, ()),
             "no rev, and 'none' is not a task",
         )
 
@@ -112,6 +112,24 @@ class Check(unittest.TestCase):
         self.assertTrue(
             any("S001-T9 is not a task in tasks.md" in e for e in errors), errors
         )
+
+
+class Feature(unittest.TestCase):
+    """S003-AC10: a PR that names several tasks is judged on every one."""
+
+    BOTH = "S001-T1, S001-T3"
+
+    def test_s003_ac10_every_named_task_ticked_passes(self) -> None:
+        self.assertEqual(pl.check_links(body(task=self.BOTH), SPEC, TASKS_TICKED), [])
+
+    def test_s003_ac10_a_later_task_left_open_is_named(self) -> None:
+        errors = pl.check_links(body(task=self.BOTH), SPEC, TASKS_OPEN)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("S001-T3", errors[0])
+
+    def test_s003_ac10_a_later_task_of_another_spec_is_named(self) -> None:
+        errors = pl.check_links(body(task="S001-T1, S002-T1"), SPEC, TASKS_TICKED)
+        self.assertTrue(any("S002-T1 does not belong to S001" in e for e in errors), errors)
 
 
 class CommandLine(unittest.TestCase):

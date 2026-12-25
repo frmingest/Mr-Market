@@ -1,5 +1,5 @@
 ---
-description: Phase 4. Break the plan into small, ordered tasks (one PR each), check coverage, open the one spec PR
+description: Phase 4. Break the plan into small, ordered tasks (one PR per feature), check coverage, open the one spec PR
 argument-hint: <spec ID, e.g. S101>
 ---
 Break spec $ARGUMENTS into tasks.
