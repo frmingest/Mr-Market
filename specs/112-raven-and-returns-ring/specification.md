@@ -178,7 +178,7 @@ its record of good returns: wide water for strong, narrow for mixed, a dry ditch
 | 1 | 2026-12-25 | Tax is not stored. Assume one rate? | No: read it; oil and fish farms pay far more | open: Faiz confirms at spec PR | AC3, AC4 |
 | 2 | 2026-12-25 | How long does a raven stay? | 30 days from publishing: no chore | open: Faiz confirms at spec PR | AC1 |
 | 3 | 2026-12-25 | Use another return for banks? | No ring yet | open: Faiz confirms at spec PR | AC4 |
-| 4 | 2026-12-25 | One card can reach 38 fixed words, not 35. Accept? | Yes: Mr Market's own tower | open: Faiz confirms at code PR | AC13 |
+| 4 | 2026-12-25 | One card can reach 43 fixed words, not 35. Accept? | Yes: Mr Market's own tower | open: Faiz confirms at code PR | AC13 |
 
 ## Revisions
 

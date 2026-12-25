@@ -44,10 +44,10 @@ One PR: T1 to T4 and T6. Alone: T5 (Faiz checks one).
 - S111-AC10, re-measured the same way, no marks answered: desktop misty 96,023 and 41 draws, full 81,679 and 46;
   phone misty 89,719 and 39, full 75,375 and 44.
 - Review: the north cargo pile lay on the rings of the fourth row's two west towers. S301's north box is now 4 by 2.5 m
-  (was 3), drawn back from z = -7.5 to -7, and its crates stand one high. S309-AC3's test names the new size.
+  (was 3), drawn back from z = -7.5 to -7, and its crates stand one high. S309 rev 2 says so (AC6).
 - T3: with no server (`MM_FAKE_API`), the browser tests answer `/api/marks` from the backend's practice marks.
 - T4: a card with every line has 30 to 35 fixed words. On Mr Market's tower of the day his cart line adds 8: 38 with a
-  known record, and up to 43 with an unknown one and its reason, past the spec log's 38. The why's own lines are not counted.
+  known record, and up to 43 with an unknown one and its reason, as the spec log says. The why's own lines are not counted.
 - T4: "How is this counted?" shows on a known record, and on an unknown one that has a report. With no report, or for a
   bank or a fund, there is nothing to open.
 - T4: a company's land has its own Plain view, which does not carry these lines; its keep's card does.

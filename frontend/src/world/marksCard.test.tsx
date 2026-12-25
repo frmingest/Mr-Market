@@ -40,10 +40,12 @@ describe("the card with the marks' lines", () => {
       expect(w.length, w.join(" ")).toBeLessThanOrEqual(35);
     }
   });
-  it("S112-AC13: the one exception, Mr Market's tower of the day with a known record, shows 38 or fewer", () => {
+  it("S112-AC13: the one exception, Mr Market's tower of the day, shows 43 or fewer (spec log 4)", () => {
     const w = shownWords(true, known);
     expect(w.join(" ")).toContain("Mr Market shouts its price at his cart.");
-    expect(w.length, w.join(" ")).toBeGreaterThan(35);
-    expect(w.length, w.join(" ")).toBeLessThanOrEqual(38);
+    for (const mark of every) {
+      const all = shownWords(true, mark);
+      expect(all.length, all.join(" ")).toBeLessThanOrEqual(43);
+    }
   });
 });

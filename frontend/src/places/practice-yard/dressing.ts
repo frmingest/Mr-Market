@@ -215,7 +215,7 @@ const round2 = (n: number): number => Math.round(n * 100) / 100;
 
 export const GROUND_SCATTER: readonly DressingPiece[] = Object.freeze(scatter());
 
-// S301's two boxes drawn as cargo piles (S309-AC3): crates, barrels and sacks from the props file, every piece inside
+// S301's two boxes drawn as cargo piles (S309-AC6): crates, barrels and sacks from the props file, every piece inside
 // its box's footprint, so the box stays the collider and nothing pokes out of it. Offsets from the box's centre.
 const CRATE = 0.95; // crate_A_big at PROP scale
 type Slot = readonly [node: string, dx: number, dy: number, dz: number, turn: number];

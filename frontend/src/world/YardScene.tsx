@@ -43,7 +43,7 @@ function cartCollider() {
   return { minX: c.x - c.w / 2, maxX: c.x + c.w / 2, minZ: c.z - c.d / 2, maxZ: c.z + c.d / 2 };
 }
 
-/** S301's two boxes as plain shapes: drawn only while the props file loads or after it fails (S309-AC3). */
+/** S301's two boxes as plain shapes: drawn only while the props file loads or after it fails (S309-AC6). */
 function PlainBoxes({ boxes, shadows }: { boxes: readonly Box[]; shadows: boolean }) {
   return (
     <>
