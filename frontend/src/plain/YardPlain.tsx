@@ -1,5 +1,5 @@
 // The yard's Plain view: its name and what is in it, as words. It only draws what the logic files return.
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { FourDaysPanel } from "../hud/FourDaysPanel";
 import { yardWords } from "../places/practice-yard/words";
 import { TownPlain, type TownPlainProps } from "./TownPlain";
@@ -17,6 +17,8 @@ export function YardPlain({
   fourDays = false,
   onWhy,
   onLand,
+  onLookBack,
+  children,
 }: {
   placeId?: string;
   town?: TownPlainProps | null;
@@ -28,6 +30,10 @@ export function YardPlain({
   onWhy?: (id: string, name: string) => void;
   /** Opens a company's land; absent while lands are closed (S103-AC10). */
   onLand?: ((id: string) => void) | undefined;
+  /** Opens the look back due on a tower's why (S108-AC2). */
+  onLookBack?: (id: string, name: string) => void;
+  /** The ways into the yard's buildings: above the towers, or a long list would bury them. */
+  children?: ReactNode;
 }) {
   const v = plainRowsFor(placeId);
   const [playing, setPlaying] = useState(false);
@@ -41,7 +47,8 @@ export function YardPlain({
           ))}
         </ul>
       ) : null}
-      <TownPlain town={town} emptyLine={v.emptyLine} onWhy={onWhy} onLand={onLand} />
+      {children}
+      <TownPlain town={town} emptyLine={v.emptyLine} onWhy={onWhy} onLookBack={onLookBack} onLand={onLand} />
       {cart !== null ? (
         <section aria-labelledby="cart-plain-title" data-testid="cart-plain">
           <h2 id="cart-plain-title">{cart.title}</h2>

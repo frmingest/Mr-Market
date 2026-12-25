@@ -20,9 +20,9 @@ hook `check_pr.py` accepts the body, then CI, then Faiz merges. **Agents:** none
    system temp folder. Fill every section. Title 72 characters or fewer; "In plain words" 60 words or
    fewer, no code, paths or issue numbers. Include:
    - `Kind:` spec, plan, task, bug fix, or no behaviour change.
-   - `Spec: S101, rev N` and `Task: S101-T3` (`Spec: none` only for no behaviour change).
+   - `Spec: S101, rev N` and `Task: S101-T3`, or every task: `Task: S101-T3, S101-T4` (`Spec: none` only for no behaviour change).
    - The "Acceptance criteria covered" rows and the "Who reviewed it" rows from `/review`.
-   - `Closes #N` (the Task or Bug issue); a spec or plan PR says `Refs #N` (the Spec issue).
+   - `Closes #N` for the Task or Bug issue, written once per task (`Closes #7, #8` closes only #7); a spec or plan PR says `Refs #N` (the Spec issue).
    - "After merge": a real action for Faiz (an env var name, a migration to watch), or "Nothing for Faiz".
 4. Check every claim in the body against the code or git in this session (constitution rule 10).
 5. Commit, push the branch, then open the PR in its own command:

@@ -7,9 +7,9 @@
 <!-- Kind: spec (spec, plan and tasks; Faiz's merge approves all three), task, bug fix, or chore (no behaviour change). -->
 Kind:
 Spec: S101, rev 1 <!-- the spec number and its revision; chore: "Spec: none" -->
-Task: S101-T1 <!-- task PR only: the task line in tasks.md; spec PR: "Task: none (spec PR)"; chore: "Task: none" -->
+Task: S101-T1 <!-- task PR only: every task this PR carries, all of one spec, such as "S101-T1, S101-T2"; spec PR: "Task: none (spec PR)"; chore: "Task: none" -->
 
-<!-- Task, bug fix or chore: "Closes #N" (the Task or Bug issue). Spec PR: "Refs #N" (the Spec issue stays open until verified live). -->
+<!-- Task, bug fix or chore: "Closes #N" (the Task or Bug issue), one "Closes #N" per task. Spec PR: "Refs #N" (the Spec issue stays open until verified live). -->
 Closes #
 
 ## Acceptance criteria covered

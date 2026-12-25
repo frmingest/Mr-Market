@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchWhys, sendWhy } from "../api/whys";
 import { EMPTY_DRAFT, type WhyDraft, type WhySave } from "../hud/whyFormLogic";
-import { OFF, UNREAD, afterFailure, readyWith, saveOnce, withStored, type WhysLoad } from "./whysLogic";
+import { OFF, UNREAD, afterFailure, readyWith, saveOnce, withStored, withoutDue, type WhysLoad } from "./whysLogic";
 import type { WorldLoad } from "./worldLoad";
 
 export interface WhyFormFor {
@@ -70,6 +70,15 @@ export function useWhys(load: WorldLoad) {
     [ask],
   );
 
+  /** A look back was kept or refused: its seal goes, and the whys are read again. */
+  const lookedBack = useCallback(
+    (whyId: string) => {
+      setWhys((was) => withoutDue(was, whyId));
+      ask(true);
+    },
+    [ask],
+  );
+
   const save = formFor === null ? null : (saves.get(formFor.id) ?? null);
-  return { whys, formFor, save, open, close, draftOf, keepDraft, pin };
+  return { whys, formFor, save, open, close, draftOf, keepDraft, pin, lookedBack };
 }

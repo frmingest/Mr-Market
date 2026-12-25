@@ -1,4 +1,4 @@
-"""S003-AC5 to S003-AC7: the issue a PR closes is the right one. Made-up IDs are built at run time so the AC
+"""S003-AC5 to S003-AC7, S003-AC10: the issue a PR closes is the right one. Made-up IDs are built at run time so the AC
 coverage scan never sees a literal ID no spec defines. Standard library only."""
 
 from __future__ import annotations
@@ -49,28 +49,28 @@ def fetcher(answer):
 
 class TaskPr(unittest.TestCase):
     def test_s003_ac5_task_pr_closes_its_own_task_issue(self):
-        self.assertEqual(judge_issue("task", SPEC, TASK, 7, issue(f"{TASK}: the check")), [])
+        self.assertEqual(judge_issue("task", SPEC, (TASK,), 7, issue(f"{TASK}: the check")), [])
 
     def test_s003_ac5_other_task_title_fails_and_names_issue(self):
-        out = judge_issue("task", SPEC, TASK, 7, issue(f"{OTHER_TASK}: other"))
+        out = judge_issue("task", SPEC, (TASK,), 7, issue(f"{OTHER_TASK}: other"))
         self.assertEqual(len(out), 1)
         self.assertIn("#7", out[0])
         self.assertIn(f"{TASK}:", out[0])
 
     def test_s003_ac5_task_id_prefix_needs_the_colon(self):
-        self.assertTrue(judge_issue("task", SPEC, TASK, 7, issue(f"{TASK} the check")))
-        self.assertTrue(judge_issue("task", SPEC, TASK, 7, issue(f"{TASK}0: the check")))
+        self.assertTrue(judge_issue("task", SPEC, (TASK,), 7, issue(f"{TASK} the check")))
+        self.assertTrue(judge_issue("task", SPEC, (TASK,), 7, issue(f"{TASK}0: the check")))
 
     def test_s003_ac5_closed_issue_fails(self):
-        out = judge_issue("task", SPEC, TASK, 7, issue(f"{TASK}: x", state="closed"))
+        out = judge_issue("task", SPEC, (TASK,), 7, issue(f"{TASK}: x", state="closed"))
         self.assertTrue(any("open" in p for p in out))
 
     def test_s003_ac5_pull_request_fails(self):
-        out = judge_issue("task", SPEC, TASK, 7, issue(f"{TASK}: x", pr=True))
+        out = judge_issue("task", SPEC, (TASK,), 7, issue(f"{TASK}: x", pr=True))
         self.assertTrue(any("pull request" in p for p in out))
 
     def test_s003_ac5_missing_title_fails(self):
-        self.assertTrue(judge_issue("task", SPEC, TASK, 7, {"state": "open"}))
+        self.assertTrue(judge_issue("task", SPEC, (TASK,), 7, {"state": "open"}))
 
     def test_s003_ac5_every_closes_is_judged(self):
         answers = {7: issue(f"{TASK}: ok"), 8: issue("Unrelated")}
@@ -90,32 +90,56 @@ class TaskPr(unittest.TestCase):
         self.assertTrue(any("Task:" in p for p in problems))
 
 
+class FeaturePr(unittest.TestCase):
+    """S003-AC10: a PR that carries several tasks closes the issue of each one, and no other."""
+
+    ANSWERS = {7: issue(f"{TASK}: a"), 8: issue(f"{OTHER_TASK}: b"), 9: issue("Unrelated")}
+    BOTH = f"{TASK}, {OTHER_TASK}"
+
+    def problems(self, closes):
+        return review_body(body("task", task=self.BOTH, closes=closes), self.ANSWERS.__getitem__)[0]
+
+    def test_s003_ac10_every_task_with_its_own_issue_passes(self):
+        self.assertEqual(self.problems("Closes #7\nCloses #8"), [])
+
+    def test_s003_ac10_a_task_without_its_issue_is_named(self):
+        for closes in ("Closes #7", "Closes #7, #8"):  # GitHub closes only the first of the second form
+            out = self.problems(closes)
+            self.assertEqual(len(out), 1, closes)
+            self.assertIn(OTHER_TASK, out[0])
+
+    def test_s003_ac10_an_issue_of_no_named_task_is_named(self):
+        out = self.problems("Closes #7\nCloses #8\nCloses #9")
+        self.assertEqual(len(out), 1)
+        self.assertIn("#9", out[0])
+
+
 class OtherKinds(unittest.TestCase):
     def test_s003_ac6_spec_pr_names_its_spec_issue(self):
         for kind in ("spec", "plan"):
-            self.assertEqual(judge_issue(kind, SPEC, None, 7, issue(f"Spec: {SPEC} the thing")), [])
-            self.assertEqual(judge_issue(kind, SPEC, None, 7, issue(f"Spec: {SPEC}")), [])
+            self.assertEqual(judge_issue(kind, SPEC, (), 7, issue(f"Spec: {SPEC} the thing")), [])
+            self.assertEqual(judge_issue(kind, SPEC, (), 7, issue(f"Spec: {SPEC}")), [])
 
     def test_s003_ac6_spec_pr_closed_issue_is_allowed(self):
-        self.assertEqual(judge_issue("spec", SPEC, None, 7, issue(f"Spec: {SPEC} x", state="closed")), [])
+        self.assertEqual(judge_issue("spec", SPEC, (), 7, issue(f"Spec: {SPEC} x", state="closed")), [])
 
     def test_s003_ac6_spec_prefix_boundary(self):
         short = f"S{N // 10}"  # a prefix of SPEC, e.g. S90 against S901
         self.assertTrue(SPEC.startswith(short))
-        self.assertEqual(judge_issue("spec", short, None, 7, issue(f"Spec: {short} x")), [])
-        self.assertTrue(judge_issue("spec", short, None, 7, issue(f"Spec: {SPEC} x")))
-        self.assertTrue(judge_issue("spec", SPEC, None, 7, issue(f"Spec: {SPEC}x")))
-        self.assertTrue(judge_issue("spec", SPEC, None, 7, issue(f"Spec: {SPEC}0 x")))
-        self.assertTrue(judge_issue("spec", SPEC, None, 7, issue(f"{SPEC} x")))
+        self.assertEqual(judge_issue("spec", short, (), 7, issue(f"Spec: {short} x")), [])
+        self.assertTrue(judge_issue("spec", short, (), 7, issue(f"Spec: {SPEC} x")))
+        self.assertTrue(judge_issue("spec", SPEC, (), 7, issue(f"Spec: {SPEC}x")))
+        self.assertTrue(judge_issue("spec", SPEC, (), 7, issue(f"Spec: {SPEC}0 x")))
+        self.assertTrue(judge_issue("spec", SPEC, (), 7, issue(f"{SPEC} x")))
 
     def test_s003_ac6_spec_pr_issue_that_is_a_pull_request_fails(self):
-        self.assertTrue(judge_issue("spec", SPEC, None, 7, issue(f"Spec: {SPEC} x", pr=True)))
+        self.assertTrue(judge_issue("spec", SPEC, (), 7, issue(f"Spec: {SPEC} x", pr=True)))
 
     def test_s003_ac6_bug_fix_needs_an_open_issue(self):
         for kind in ("bug fix", "chore", "no behaviour change"):
-            self.assertEqual(judge_issue(kind, SPEC, None, 7, issue("Anything")), [])
-            self.assertTrue(judge_issue(kind, SPEC, None, 7, issue("Anything", state="closed")))
-            self.assertTrue(judge_issue(kind, SPEC, None, 7, issue("Anything", pr=True)))
+            self.assertEqual(judge_issue(kind, SPEC, (), 7, issue("Anything")), [])
+            self.assertTrue(judge_issue(kind, SPEC, (), 7, issue("Anything", state="closed")))
+            self.assertTrue(judge_issue(kind, SPEC, (), 7, issue("Anything", pr=True)))
 
     def test_s003_ac6_refs_used_when_no_closes_first_only(self):
         seen = []

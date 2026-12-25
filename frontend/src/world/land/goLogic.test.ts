@@ -9,6 +9,7 @@ import { TowerCard } from "../../hud/TowerCard";
 import { LAND_PLANTS, LAND_STALL, STALL_TOWER } from "../../places/holding-land/dressing";
 import { landPlan, landSpots } from "../../places/holding-land/plan";
 import { HORIZON } from "../../places/practice-yard/dressing";
+import { PLINTH } from "../towerShape";
 import { yardWords } from "../../places/practice-yard/words";
 import { yardBoxes } from "../colliders";
 import { knockCard, knockTarget } from "../knockLogic";
@@ -92,9 +93,12 @@ describe("S103 going in and coming back", () => {
     const keep = keepTower(tower("brick", "small"));
     const why = { company: "t" } as Why;
     const on = { x: 0, z: 0, y: keep.height, id: "t" };
-    expect(keepMarks(keep, { kind: "ready", whys: new Map([["t", why]]) })).toEqual([{ ...on, kind: "flag" }]);
-    expect(keepMarks(keep, { kind: "ready", whys: new Map([["other", why]]) })).toEqual([{ ...on, kind: "bare" }]);
+    expect(keepMarks(keep, { kind: "ready", whys: new Map([["t", why]]) })).toMatchObject([{ ...on, kind: "flag" }]);
+    expect(keepMarks(keep, { kind: "ready", whys: new Map([["other", why]]) })).toMatchObject([{ ...on, kind: "bare" }]);
     expect(keepMarks(keep, UNREAD)).toEqual([]);
+    // S108-AC2: the seal of a why that is due hangs on the keep's face, at the group's own origin, so the scale fits it.
+    const due = { ...why, due: "six" } as Why;
+    expect(keepMarks(keep, { kind: "ready", whys: new Map([["t", due]]) })).toMatchObject([{ seal: true, front: PLINTH.side / 2 }]);
   });
 
   it("S103-AC14: he walks round everything solid that is drawn: keep, stone and its plank, cart, posts, dressing", () => {

@@ -18,7 +18,7 @@ from app.auth.gate import NO_STORE, require_owner
 from app.facts.market.oslo_clock import oslo_time
 from app.records.library import LINES, newsweb_link
 from app.records.library_read import Book, Year, read_book, read_places
-from app.schemas.library_v1 import BookV1, FigureV1, LibraryV1, PlaceV1, YearV1
+from app.schemas.library_v1 import FigureV1, LibraryBookV1, LibraryV1, PlaceV1, YearV1
 
 log = logging.getLogger(__name__)
 router = APIRouter()
@@ -52,8 +52,8 @@ def _year(y: Year) -> YearV1:
     )
 
 
-def _book(b: Book) -> BookV1:
-    return BookV1(
+def _book(b: Book) -> LibraryBookV1:
+    return LibraryBookV1(
         id=str(b.company.id),
         name=b.company.name,
         newer_refused=b.shelf.newer_refused,
@@ -102,7 +102,7 @@ def get_library(request: Request, _: str = Depends(require_owner)) -> JSONRespon
         return _failed("list", exc)
 
 
-@router.get("/api/library/{company_id}", response_model=BookV1, responses=_BOOK)
+@router.get("/api/library/{company_id}", response_model=LibraryBookV1, responses=_BOOK)
 def get_book(
     request: Request, company_id: str, _: str = Depends(require_owner)
 ) -> JSONResponse:

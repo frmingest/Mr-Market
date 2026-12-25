@@ -86,7 +86,7 @@ describe("townPlainLogic", () => {
   });
 
   const first = sample.towers[0]!;
-  const why = { id: "w1", company: first.id, why: "People come back.", wrong_if: "They stop.", written_on: "2026-12-23", wall_then: { value: "unsurveyed", reason: "sector not stored" }, world_rules: "world_rules_v2" };
+  const why = { id: "w1", company: first.id, why: "People come back.", wrong_if: "They stop.", written_on: "2026-12-23", wall_then: { value: "unsurveyed", reason: "sector not stored" }, world_rules: "world_rules_v2", due: null };
 
   it("S104-AC9: Plain view lines: each tower says its why and day, or that there is none, with the button", () => {
     const v = townPlain({ kind: "ready", world: sample }, readyWith([why]));

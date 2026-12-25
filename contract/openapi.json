@@ -139,6 +139,59 @@
         "title": "Fact",
         "type": "object"
       },
+      "FigureV1": {
+        "additionalProperties": false,
+        "properties": {
+          "line": {
+            "enum": [
+              "operating_profit",
+              "interest_paid",
+              "profit_to_ordinary",
+              "ordinary_equity",
+              "total_assets",
+              "cash",
+              "borrowings",
+              "capital_spending",
+              "shares"
+            ],
+            "title": "Line",
+            "type": "string"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "const": "not_found",
+                "enum": [
+                  "not_found"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "line",
+          "value",
+          "reason"
+        ],
+        "title": "FigureV1",
+        "type": "object"
+      },
       "FollowedV1": {
         "additionalProperties": false,
         "properties": {
@@ -414,6 +467,73 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "LibraryBookV1": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "newer_refused": {
+            "title": "Newer Refused",
+            "type": "boolean"
+          },
+          "published_on": {
+            "format": "date",
+            "title": "Published On",
+            "type": "string"
+          },
+          "years": {
+            "items": {
+              "$ref": "#/components/schemas/YearV1"
+            },
+            "title": "Years",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "newer_refused",
+          "published_on",
+          "link",
+          "years"
+        ],
+        "title": "LibraryBookV1",
+        "type": "object"
+      },
+      "LibraryV1": {
+        "additionalProperties": false,
+        "properties": {
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceV1"
+            },
+            "title": "Companies",
+            "type": "array"
+          }
+        },
+        "required": [
+          "companies"
+        ],
+        "title": "LibraryV1",
+        "type": "object"
+      },
       "ListingV1": {
         "additionalProperties": false,
         "description": "One company found. No price is shown before a follow (S109-AC2).",
@@ -459,6 +579,47 @@
           "listings"
         ],
         "title": "ListingsV1",
+        "type": "object"
+      },
+      "LookBackRefusedV1": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "enum": [
+              "not_found",
+              "closed",
+              "not_due",
+              "too_big",
+              "not_valid"
+            ],
+            "title": "Error",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "LookBackRefusedV1",
+        "type": "object"
+      },
+      "LookBackV1": {
+        "additionalProperties": false,
+        "properties": {
+          "answered_on": {
+            "format": "date",
+            "title": "Answered On",
+            "type": "string"
+          },
+          "opened": {
+            "title": "Opened",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "answered_on",
+          "opened"
+        ],
+        "title": "LookBackV1",
         "type": "object"
       },
       "MarketRefusedV1": {
@@ -707,6 +868,60 @@
           "state"
         ],
         "title": "Place",
+        "type": "object"
+      },
+      "PlaceV1": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "newer_refused": {
+            "title": "Newer Refused",
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "read",
+              "not_read",
+              "refused",
+              "not_oslo",
+              "fund",
+              "exchange_unknown"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "too_old": {
+            "title": "Too Old",
+            "type": "boolean"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "state",
+          "year",
+          "too_old",
+          "newer_refused"
+        ],
+        "title": "PlaceV1",
         "type": "object"
       },
       "RangeFact": {
@@ -1027,6 +1242,21 @@
             "title": "Company",
             "type": "string"
           },
+          "due": {
+            "anyOf": [
+              {
+                "enum": [
+                  "six",
+                  "twelve"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -1059,7 +1289,8 @@
           "wrong_if",
           "written_on",
           "wall_then",
-          "world_rules"
+          "world_rules",
+          "due"
         ],
         "title": "WhyV1",
         "type": "object"
@@ -1068,6 +1299,15 @@
         "additionalProperties": false,
         "description": "The current why of each company held now, in the towers' order.",
         "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          },
           "whys": {
             "items": {
               "$ref": "#/components/schemas/WhyV1"
@@ -1077,7 +1317,9 @@
           }
         },
         "required": [
-          "whys"
+          "whys",
+          "rules_version",
+          "as_of"
         ],
         "title": "WhysV1",
         "type": "object"
@@ -1136,6 +1378,46 @@
           "note"
         ],
         "title": "WorldStateV1",
+        "type": "object"
+      },
+      "YearV1": {
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currency"
+          },
+          "figures": {
+            "items": {
+              "$ref": "#/components/schemas/FigureV1"
+            },
+            "title": "Figures",
+            "type": "array"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "year_end": {
+            "format": "date",
+            "title": "Year End",
+            "type": "string"
+          }
+        },
+        "required": [
+          "year_end",
+          "currency",
+          "source",
+          "figures"
+        ],
+        "title": "YearV1",
         "type": "object"
       }
     }
@@ -1247,6 +1529,69 @@
           }
         },
         "summary": "Get Frame"
+      }
+    },
+    "/api/library": {
+      "get": {
+        "operationId": "get_library_api_library_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No library in sample mode"
+          }
+        },
+        "summary": "Get Library"
+      }
+    },
+    "/api/library/{company_id}": {
+      "get": {
+        "operationId": "get_book_api_library__company_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company_id",
+            "required": true,
+            "schema": {
+              "title": "Company Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryBookV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No such company here, or no report of it is read"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Book"
       }
     },
     "/api/market": {
@@ -1655,6 +2000,111 @@
           }
         },
         "summary": "Post Why"
+      }
+    },
+    "/api/whys/{why_id}/look-back": {
+      "put": {
+        "operationId": "put_look_back_api_whys__why_id__look_back_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "why_id",
+            "required": true,
+            "schema": {
+              "title": "Why Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "description": "What the browser sends: which seal, and one of the three answers. No day: the server takes it.",
+                "properties": {
+                  "choice": {
+                    "enum": [
+                      "stands",
+                      "broke",
+                      "too_soon"
+                    ],
+                    "title": "Choice",
+                    "type": "string"
+                  },
+                  "seal": {
+                    "enum": [
+                      "six",
+                      "twelve"
+                    ],
+                    "title": "Seal",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "seal",
+                  "choice"
+                ],
+                "title": "NewLookBackV1",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookBackV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookBackRefusedV1"
+                }
+              }
+            },
+            "description": "No such why"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookBackRefusedV1"
+                }
+              }
+            },
+            "description": "Closed, or not due"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookBackRefusedV1"
+                }
+              }
+            },
+            "description": "Over 8 KB"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookBackRefusedV1"
+                }
+              }
+            },
+            "description": "Not a seal and one answer"
+          }
+        },
+        "summary": "Put Look Back"
       }
     },
     "/api/world": {

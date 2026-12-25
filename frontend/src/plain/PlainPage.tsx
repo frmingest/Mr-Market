@@ -3,6 +3,7 @@
 // world page, so one control serves both views.
 import { useEffect, useRef } from "react";
 import { LandPlain, type LandPlainProps } from "./LandPlain";
+import { PlainBuildings, type PlainBuildingsProps } from "./PlainBuildings";
 import type { TownPlainProps } from "./TownPlain";
 import { YardPlain, type CartPlainProps } from "./YardPlain";
 import "./plain.css";
@@ -16,6 +17,9 @@ export function PlainPage({
   land = null,
   onLand,
   onBack,
+  onLookBack,
+  buildings,
+  inside,
 }: {
   placeId?: string;
   town?: TownPlainProps | null;
@@ -26,6 +30,10 @@ export function PlainPage({
   land?: LandPlainProps | null;
   onLand?: ((id: string) => void) | undefined;
   onBack?: () => void;
+  onLookBack?: (id: string, name: string) => void;
+  /** The marketplace and the library, where they stand (S109-AC13, S110-AC10). */
+  buildings?: PlainBuildingsProps["buildings"];
+  inside?: PlainBuildingsProps["inside"];
 }) {
   // A move inside this page takes the button away with it, so focus goes to the new page's name, and back to the
   // company's own button. Opening the page moves no focus: the Plain view button keeps it (S301-AC11).
@@ -44,7 +52,9 @@ export function PlainPage({
       {land !== null ? (
         <LandPlain key={land.id} land={land} onBack={() => onBack?.()} />
       ) : (
-        <YardPlain placeId={placeId} town={town} cart={cart} fourDays={fourDays} onWhy={onWhy} onLand={onLand} />
+        <YardPlain placeId={placeId} town={town} cart={cart} fourDays={fourDays} onWhy={onWhy} onLookBack={onLookBack} onLand={onLand}>
+          {buildings && inside ? <PlainBuildings buildings={buildings} inside={inside} /> : null}
+        </YardPlain>
       )}
     </main>
   );

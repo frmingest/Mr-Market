@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fetchWhys, sendWhy, type Why, type WhySent, type WhysFetch } from "../api/whys";
 import { whyWords as W } from "../data/words/why";
-import { FAILED, OFF, UNREAD, afterFailure, readyWith, saveOnce, storedAfterAll, whyCard, withStored } from "./whysLogic";
+import { FAILED, OFF, UNREAD, afterFailure, dueWhy, withoutDue, readyWith, saveOnce, storedAfterAll, whyCard, withStored } from "./whysLogic";
 
 const why = (company: string, over: Partial<Why> = {}): Why => ({
   id: `why-${company}`,
@@ -11,6 +11,7 @@ const why = (company: string, over: Partial<Why> = {}): Why => ({
   written_on: "2026-12-07",
   wall_then: { value: "unsurveyed", reason: "sector not stored" },
   world_rules: "world_rules_v2",
+  due: null,
   ...over,
 });
 const answer = (status: number, body: unknown) => async () => new Response(JSON.stringify(body), { status });
@@ -121,5 +122,23 @@ describe("the calls", () => {
       expect(await send(f)).toEqual({ kind: "failed", signedOut: false });
     }
     expect(await send(() => Promise.reject(new Error("offline")))).toEqual({ kind: "failed", signedOut: false });
+  });
+});
+
+describe("a look back that is due", () => {
+  it("S108-AC2: the card and the Plain view say so only for a why the server says is due", () => {
+    const load = readyWith([why("a", { due: "six" }), why("b"), why("c", { due: "nine" as never })]);
+    expect(whyCard(load, "a")?.lookBack).toEqual({ line: "Your seal cracked. Look back?", button: "Look back" });
+    for (const c of ["b", "c", "none"]) expect(whyCard(load, c)?.lookBack, c).toBeUndefined();
+    expect(dueWhy(load, "a")).toMatchObject({ seal: "six", why: { company: "a" } });
+    for (const c of ["b", "c", "none"]) expect(dueWhy(load, c), c).toBeNull();
+    for (const l of [OFF, UNREAD, FAILED]) expect(dueWhy(l, "a")).toBeNull();
+  });
+  it("S108-AC4: once kept its seal goes, and no other why's does", () => {
+    const load = withoutDue(readyWith([why("a", { due: "six" }), why("b", { due: "twelve" })]), "why-a");
+    expect(dueWhy(load, "a")).toBeNull();
+    expect(whyCard(load, "a")?.lines).not.toBeNull();
+    expect(dueWhy(load, "b")?.seal).toBe("twelve");
+    expect(withoutDue(FAILED, "why-a")).toBe(FAILED);
   });
 });

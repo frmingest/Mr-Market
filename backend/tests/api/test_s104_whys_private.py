@@ -143,4 +143,4 @@ def test_s104_ac7_the_models_hide_the_words(town: Town) -> None:
     with town.factory() as db:
         row = db.scalars(select(Why)).one()
         _clean(repr(row))
-        _clean(repr(whys_api._item(row)))
+        _clean(repr(whys_api._item(row, None)))

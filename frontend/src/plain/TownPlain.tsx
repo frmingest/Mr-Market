@@ -13,7 +13,7 @@ export interface TownPlainProps {
   readonly showEmpty: boolean;
 }
 
-export function TownPlain({ town, emptyLine, onWhy, onLand }: { town: TownPlainProps | null; emptyLine: string | null; onWhy?: (id: string, name: string) => void; /** Opens a company's land; absent while lands are closed (S103-AC10, AC12). */ onLand?: ((id: string) => void) | undefined }) {
+export function TownPlain({ town, emptyLine, onWhy, onLookBack, onLand }: { town: TownPlainProps | null; emptyLine: string | null; onWhy?: (id: string, name: string) => void; onLookBack?: (id: string, name: string) => void; /** Opens a company's land; absent while lands are closed (S103-AC10, AC12). */ onLand?: ((id: string) => void) | undefined }) {
   const v = town ?? { rows: [], line: null, whysLine: null, showEmpty: true };
   return (
     <>
@@ -26,6 +26,11 @@ export function TownPlain({ town, emptyLine, onWhy, onLand }: { town: TownPlainP
               {r.why !== null ? (
                 <div className="plain-why">
                   <WhyLines why={r.why} />
+                  {r.why.lookBack !== undefined ? (
+                    <button type="button" aria-label={`${r.why.lookBack.button}: ${r.name}`} onClick={() => onLookBack?.(r.id, r.name)}>
+                      {r.why.lookBack.button}
+                    </button>
+                  ) : null}{" "}
                   {r.why.button !== null ? (
                     <button type="button" aria-label={`${r.why.button}: ${r.name}`} onClick={() => onWhy?.(r.id, r.name)}>
                       {r.why.button}

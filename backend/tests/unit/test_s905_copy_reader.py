@@ -90,6 +90,8 @@ BROKEN: dict[str, Edit] = {
     "a_reason_with_a_currency": put("worth_ranges", "currency", "NOK"),
     "a_reason_with_a_middle": put("worth_ranges", "middle", "1"),
     "no_worth_and_no_reason": put("worth_ranges", "reason", None),
+    "a_seal_never_made": put("look_backs", "seal", "nine"),
+    "an_answer_never_offered": put("look_backs", "choice", "sold"),
     "row_is_a_list": lambda c: c["tables"].update(accounts=[[]]),
     "table_is_a_row": lambda c: c["tables"].update(accounts={}),
     "tables_is_a_list": lambda c: c.update(tables=[]),
@@ -179,5 +181,7 @@ def test_s905_ac9_a_worth_saved_before_reasons_reads_back() -> None:
 
 
 def test_s905_ac9_missing_table_is_empty() -> None:
-    copy = read_copy(edited(lambda c: c["tables"].pop("whys")))
-    assert copy.rows["whys"] == []
+    # A copy saved before S108 has no look backs; none of its other rows points to them.
+    copy = read_copy(edited(lambda c: c["tables"].pop("look_backs")))
+    assert copy.rows["look_backs"] == []
+    assert copy.rows["whys"] != []

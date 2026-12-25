@@ -63,6 +63,15 @@ describe("the marketplace's panel", () => {
     expect(html).not.toContain("<img");
     expect(html).toContain("&lt;img");
   });
+  it("S109-AC13: the panel has 35 fixed words or fewer, whatever it shows", () => {
+    const count = (lines: readonly string[]) => lines.join(" ").replace(/\{\w+\}/g, " ").trim().split(/\s+/).length;
+    const most = (lines: readonly string[]) => Math.max(...lines.map((l) => count([l])));
+    const always = count([W.name, W.walkOn, W.label, W.find, W.yours]);
+    const found = count([W.follow, W.refused.followed]);
+    const list = Math.max(most([W.none, W.loading, W.unread]), count([W.stop, W.refused.held, W.noPrice, W.noReason]));
+    const line = most([W.sending, W.followed, W.stopped, W.noMatch, W.noAnswer, W.notFollowed, W.notStopped, ...Object.values(W.refused)]);
+    expect(always + found + list + line).toBeLessThanOrEqual(35);
+  });
   it("S109-AC5: each refusal has the spec's line; an unknown code or a lost answer says only that it did not work", () => {
     const said = (code: string) => refusalLine({ kind: "refused", code }, "lost");
     expect(["held", "followed", "full", "search_again", "wait"].map(said)).toEqual(["One of your towers", "Already here", "Twelve is the most", "Search again", "Wait a little"]);

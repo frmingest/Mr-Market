@@ -5,11 +5,14 @@ import { useEffect, type RefObject } from "react";
 export function useModal(box: RefObject<HTMLDialogElement>, heading: RefObject<HTMLElement>, onClose: () => void): void {
   useEffect(() => {
     const opener = document.activeElement;
+    const row = opener?.closest("li") ?? null; // where the opener stood, should it be gone by the end
     if (box.current?.open === false) box.current.showModal();
     heading.current?.focus();
     return () => {
       // A covered tower card's button is still hidden here; the card focuses it once it shows.
-      if (opener instanceof HTMLElement && opener.isConnected && opener.closest("[hidden]") === null) opener.focus();
+      if (!(opener instanceof HTMLElement)) return;
+      if (!opener.isConnected) row?.querySelector("button")?.focus();
+      else if (opener.closest("[hidden]") === null) opener.focus();
     };
   }, [box, heading]);
 

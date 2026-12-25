@@ -9,7 +9,7 @@ describe("open cards keep Space", () => {
     const tags = readdirSync(__dirname)
       .filter((f) => f.endsWith(".tsx") && !f.includes(".test."))
       .flatMap((f) => (readFileSync(resolve(__dirname, f), "utf8").match(/<\w+[^<]*role="(alert)?dialog"[^<]*/g) ?? []).map((tag) => ({ f, tag })));
-    expect(tags.map((t) => t.f).sort()).toEqual(["BookPanel.tsx", "CartSlate.tsx", "FourDaysPanel.tsx", "MarketPanel.tsx", "StoneCard.tsx", "TowerCard.tsx", "UploadHoldings.tsx", "WhatChangedCard.tsx", "WhyForm.tsx", "YourDataPanel.tsx"]);
+    expect(tags.map((t) => t.f).sort()).toEqual(["BookPanel.tsx", "CartSlate.tsx", "FourDaysPanel.tsx", "LibraryPanel.tsx", "LookBack.tsx", "MarketPanel.tsx", "StoneCard.tsx", "TowerCard.tsx", "UploadHoldings.tsx", "WhatChangedCard.tsx", "WhyForm.tsx", "YourDataPanel.tsx"]);
     for (const { f, tag } of tags) expect(tag, f).toContain("tabIndex={-1}");
   });
 });

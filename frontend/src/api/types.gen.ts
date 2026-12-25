@@ -72,6 +72,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Library */
+        get: operations["get_library_api_library_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/library/{company_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Book */
+        get: operations["get_book_api_library__company_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/market": {
         parameters: {
             query?: never;
@@ -175,6 +209,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/whys/{why_id}/look-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Look Back */
+        put: operations["put_look_back_api_whys__why_id__look_back_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/world": {
         parameters: {
             query?: never;
@@ -235,6 +286,18 @@ export interface components {
             reason?: string | null;
             /** Source */
             source?: string | null;
+            /** Value */
+            value: string | null;
+        };
+        /** FigureV1 */
+        FigureV1: {
+            /**
+             * Line
+             * @enum {string}
+             */
+            line: "operating_profit" | "interest_paid" | "profit_to_ordinary" | "ordinary_equity" | "total_assets" | "cash" | "borrowings" | "capital_spending" | "shares";
+            /** Reason */
+            reason: "not_found" | null;
             /** Value */
             value: string | null;
         };
@@ -323,6 +386,29 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** LibraryBookV1 */
+        LibraryBookV1: {
+            /** Id */
+            id: string;
+            /** Link */
+            link: string | null;
+            /** Name */
+            name: string;
+            /** Newer Refused */
+            newer_refused: boolean;
+            /**
+             * Published On
+             * Format: date
+             */
+            published_on: string;
+            /** Years */
+            years: components["schemas"]["YearV1"][];
+        };
+        /** LibraryV1 */
+        LibraryV1: {
+            /** Companies */
+            companies: components["schemas"]["PlaceV1"][];
+        };
         /**
          * ListingV1
          * @description One company found. No price is shown before a follow (S109-AC2).
@@ -345,6 +431,24 @@ export interface components {
         ListingsV1: {
             /** Listings */
             listings: components["schemas"]["ListingV1"][];
+        };
+        /** LookBackRefusedV1 */
+        LookBackRefusedV1: {
+            /**
+             * Error
+             * @enum {string}
+             */
+            error: "not_found" | "closed" | "not_due" | "too_big" | "not_valid";
+        };
+        /** LookBackV1 */
+        LookBackV1: {
+            /**
+             * Answered On
+             * Format: date
+             */
+            answered_on: string;
+            /** Opened */
+            opened: boolean;
         };
         /**
          * MarketRefusedV1
@@ -425,6 +529,24 @@ export interface components {
              * @enum {string}
              */
             state: "open" | "later";
+        };
+        /** PlaceV1 */
+        PlaceV1: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Newer Refused */
+            newer_refused: boolean;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "read" | "not_read" | "refused" | "not_oslo" | "fund" | "exchange_unknown";
+            /** Too Old */
+            too_old: boolean;
+            /** Year */
+            year: number | null;
         };
         /**
          * RangeFact
@@ -523,6 +645,8 @@ export interface components {
         WhyV1: {
             /** Company */
             company: string;
+            /** Due */
+            due: ("six" | "twelve") | null;
             /** Id */
             id: string;
             wall_then: components["schemas"]["Fact"];
@@ -543,6 +667,13 @@ export interface components {
          * @description The current why of each company held now, in the towers' order.
          */
         WhysV1: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Rules Version */
+            rules_version: string;
             /** Whys */
             whys: components["schemas"]["WhyV1"][];
         };
@@ -562,6 +693,20 @@ export interface components {
             rules_version: components["schemas"]["RulesVersion"];
             /** Towers */
             towers: components["schemas"]["Tower"][];
+        };
+        /** YearV1 */
+        YearV1: {
+            /** Currency */
+            currency: string | null;
+            /** Figures */
+            figures: components["schemas"]["FigureV1"][];
+            /** Source */
+            source: string;
+            /**
+             * Year End
+             * Format: date
+             */
+            year_end: string;
         };
     };
     responses: never;
@@ -667,6 +812,71 @@ export interface operations {
                 };
             };
             /** @description No snapshot: none yet, none that night, or sample mode */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_library_api_library_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryV1"];
+                };
+            };
+            /** @description No library in sample mode */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    get_book_api_library__company_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryBookV1"];
+                };
+            };
+            /** @description No such company here, or no report of it is read */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -1014,6 +1224,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WhyRefusedV1"];
+                };
+            };
+        };
+    };
+    put_look_back_api_whys__why_id__look_back_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                why_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Choice
+                     * @enum {string}
+                     */
+                    choice: "stands" | "broke" | "too_soon";
+                    /**
+                     * Seal
+                     * @enum {string}
+                     */
+                    seal: "six" | "twelve";
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LookBackV1"];
+                };
+            };
+            /** @description No such why */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LookBackRefusedV1"];
+                };
+            };
+            /** @description Closed, or not due */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LookBackRefusedV1"];
+                };
+            };
+            /** @description Over 8 KB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LookBackRefusedV1"];
+                };
+            };
+            /** @description Not a seal and one answer */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LookBackRefusedV1"];
                 };
             };
         };
