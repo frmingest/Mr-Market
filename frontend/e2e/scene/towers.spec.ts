@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { FAKE_API } from "../../playwright.auth";
 import { budgetVerdict, readBudgets, type Tier } from "../../src/engine/perf/budgets";
-import { sampleAnswer } from "../support/walk";
+import { sampleAnswer, walkToBell } from "../support/walk";
 import { drawStats, expect, modelsState, refusePointerLock, test, towerCount, viewOf, worldReady } from "../support/fixtures";
 
 /**
@@ -250,6 +250,42 @@ async function knowNothing(page: Page) {
   });
 }
 
+const activeLoops = (page: Page) => page.evaluate(() => (window as unknown as { __mm: { activeLoops(): number | null } }).__mm.activeLoops());
+
+/**
+ * S111-AC10: the same yard in a storm, seen from four sides at the lowest camera and the furthest distance. He walks to
+ * the bell first, a few steps from the start. The panel is modal, so each side is turned to with it closed, counted
+ * clear, then rung and counted again with the rain falling. The rain is the one draw a storm adds.
+ */
+async function countStorm(page: Page, info: import("@playwright/test").TestInfo, tier: Tier) {
+  await walkToBell(page);
+  await holdUntil(page, "KeyF", { field: "pitch", ranges: [[-0.35, 0.05]] }, "F lowers the camera");
+  await holdUntil(page, "Minus", { field: "distance", ranges: [[11, 11]] }, "- steps back to 11 m");
+  const sides: Array<[string, Mark | null]> = [
+    ["behind", null],
+    ["left", { field: "yaw", ranges: [[1.55, Math.PI]] }],
+    ["front", { field: "yaw", ranges: [[3.12, Math.PI], [-Math.PI, -1.59]] }],
+    ["right", { field: "yaw", ranges: [[-1.59, -0.02]] }],
+  ];
+  for (const [side, reached] of sides) {
+    if (reached) await holdUntil(page, "KeyQ", reached, `Q turns the view to the ${side}`);
+    const clear = await peakStats(page);
+    const still = (await activeLoops(page))!;
+    await page.keyboard.press("k");
+    const panel = page.getByTestId("storm-panel");
+    await panel.getByRole("button", { name: "35%", exact: true }).click();
+    await expect.poll(() => activeLoops(page), { message: "rain falls" }).toBe(still + 1);
+    await expect.poll(async () => (await drawStats(page))?.triangles ?? 0, { message: "the rain is drawn" }).toBeGreaterThan(clear.triangles);
+    const stats = await peakStats(page);
+    info.annotations.push({ type: "storm", description: `${PLACE} ${tier} storm, view ${side}: clear ${clear.draws} draws ${clear.triangles} triangles, storm ${stats.draws} of ${DRAW_CAP[tier]} draws ${stats.triangles} triangles (headless count)` });
+    expect(stats.draws, `${tier} storm draws from the ${side}`).toBeLessThanOrEqual(DRAW_CAP[tier]);
+    expect(stats.draws, `the storm adds one draw at most, from the ${side}`).toBeLessThanOrEqual(clear.draws + 1);
+    expect(stats.triangles, `${tier} storm triangles from the ${side}`).toBeLessThanOrEqual(TRIANGLE_CAP);
+    await page.keyboard.press("Escape");
+    await expect(panel).toHaveCount(0);
+  }
+}
+
 test("S303-AC11, S313-AC7: practice-yard with models and the sample town's keeps at the start view, desktop", async ({ page }, info) => {
   await countTown(page, info, "desktop");
 });
@@ -358,6 +394,18 @@ test.describe("desktop at 720 x 450", () => {
     await countTown(page, info, "desktop", 32);
     await countEverySide(page, info, "desktop");
   });
+  test("S111-AC10: under the caps in a storm: the full yard, desktop", async ({ page }, info) => {
+    test.setTimeout(90_000);
+    await fullYard(page);
+    await countTown(page, info, "desktop", 32);
+    await countStorm(page, info, "desktop");
+  });
+  test("S111-AC10: under the caps in a storm: the misty yard, desktop", async ({ page }, info) => {
+    test.setTimeout(90_000);
+    await mistyYard(page);
+    await countTown(page, info, "desktop", 32);
+    await countStorm(page, info, "desktop");
+  });
   test("S313-AC7: under the caps with nothing known, desktop", async ({ page }, info) => {
     await knowNothing(page);
     await countTown(page, info, "desktop");
@@ -396,6 +444,18 @@ test.describe("phone at 390 px", () => {
     await fullYard(page);
     await countTown(page, info, "phone", 32);
     await countEverySide(page, info, "phone");
+  });
+  test("S111-AC10: under the caps in a storm: the full yard, phone", async ({ page }, info) => {
+    test.setTimeout(90_000);
+    await fullYard(page);
+    await countTown(page, info, "phone", 32);
+    await countStorm(page, info, "phone");
+  });
+  test("S111-AC10: under the caps in a storm: the misty yard, phone", async ({ page }, info) => {
+    test.setTimeout(90_000);
+    await mistyYard(page);
+    await countTown(page, info, "phone", 32);
+    await countStorm(page, info, "phone");
   });
   test("S313-AC7: under the caps with nothing known, phone", async ({ page }, info) => {
     await knowNothing(page);

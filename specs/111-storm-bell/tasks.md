@@ -9,7 +9,7 @@ One PR: T1 to T4. Alone: T5 (Faiz rings it).
 - [x] S111-T1 The storm price rule and its route (S111-AC5, S111-AC7 API half) · after: none · 3 h
 - [x] S111-T2 The bell, its plate, its place and the places catalogue's line (S111-AC1) · after: S314-T2 · 2 h
 - [x] S111-T3 The dark sky and the rain, inside the caps (S111-AC3, S111-AC10) · after: T2 · 4 h
-- [ ] S111-T4 The panel: falls, groups, prices, failure, Plain view and phone (S111-AC1 opening, S111-AC2, S111-AC4, S111-AC6, S111-AC7, S111-AC8, S111-AC9, S111-AC11) · after: T1, T3 · 4 h
+- [x] S111-T4 The panel: falls, groups, prices, failure, Plain view and phone (S111-AC1 opening, S111-AC2, S111-AC4, S111-AC6, S111-AC7, S111-AC8, S111-AC9, S111-AC11) · after: T1, T3 · 4 h
 - [ ] S111-T5 [manual] Faiz rings the bell; one `evidence.md` line, no names (S111-AC12) · after: T4, deploy · 1 h
 
 ## AC coverage
@@ -31,4 +31,9 @@ One PR: T1 to T4. Alone: T5 (Faiz rings it).
 
 ## Found while building
 
-- none yet
+- Draws, counted headless: one wall mesh in place of four saves 3 and the rain takes 1. The fullest phone yard goes from
+  45 of 45 to 42, and 43 in a storm. The bell adds no draw in the real town and one in the practice town.
+- `Daylight` and `SkyDome` hear of a storm through a React context, so a company's land draws them unchanged.
+- While the panel is open the place's name and the walk hint stand on plates: black words on a dark yard were unreadable.
+- The plan asks for the prices once, at the first ring. A tab left open overnight keeps them until the town is read again.
+- A town that did not load says so in the panel. "No towers yet" is only for a town with none.

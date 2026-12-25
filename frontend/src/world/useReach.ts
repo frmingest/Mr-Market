@@ -1,6 +1,6 @@
 // What the hero stands next to and what is open by it, for the page (S314 plan decision 8; moved out of WorldPage with
 // no change in behaviour): the yard's buildings and people, the yard or a land (S103), the tower card (S107), Mr
-// Market's four days (S102) and a building's or a talk's panel. It wires hooks; the rules sit where they did.
+// Market's four days (S102), the storm (S111) and a building's or a talk's panel. It wires hooks; the rules sit where they did.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { yardWords } from "../places/practice-yard/words";
 import { opensFourDays } from "../places/practice-yard/fourDays";
@@ -10,6 +10,7 @@ import { useLand } from "./land/useLand";
 import { LANDS_OPEN } from "./landsOpen";
 import type { townView } from "./townView";
 import { useBuildings, useNearby } from "./useBuildings";
+import { useStorm } from "./useStorm";
 import type { WorldLoad } from "./worldLoad";
 
 export function useReach({
@@ -41,6 +42,7 @@ export function useReach({
   const placed = land.keepList ?? town.layout.placed;
   // What stands next to the hero (S107, plan decision 6; S109): a tower, the keep on a land, a building or an advisor.
   const { near, inside } = useNearby(where, placed, { ...stands, people: peopleDrawn }, onLand, plain);
+  const storm = useStorm(inside.open === "bell", load); // S111: only while the bell's panel is open
   const nearId = near?.kind === "tower" ? near.id : null;
   const card = useMemo(() => {
     const t = towers ? towerById(towers, knockedId) : null;
@@ -70,5 +72,5 @@ export function useReach({
     other: opensFourDays(card?.id, town.practice) ? { label: yardWords.fourDays.open, onClick: openFourDays } : null,
   });
   useEffect(() => (setKnockedId(null), setFourDays(false)), [land.id]); // a place left leaves no card or panel behind
-  return { shapes, panels, stands, peopleDrawn, setPeopleDrawn, land, onLand, near, inside, card, knock, closeCard, cardExtra, fourDays, closeFourDays, spotOpen, setSpotOpen };
+  return { shapes, panels, storm, stands, peopleDrawn, setPeopleDrawn, land, onLand, near, inside, card, knock, closeCard, cardExtra, fourDays, closeFourDays, spotOpen, setSpotOpen };
 }

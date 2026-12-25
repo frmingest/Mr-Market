@@ -375,3 +375,23 @@ data/words/storm.ts name: Storm bell
 data/words/storm.ts ringDesktop: Ring it (K)
 data/words/storm.ts ringPhone: Ring it
 data/words/storm.ts ringSpoken: Ring the {name}
+data/words/storm.ts ask: A rehearsal. How far do prices fall?
+data/words/storm.ts fell: Prices fell {fall}. No wall moved.
+data/words/storm.ts falls.0.id: 0.20
+data/words/storm.ts falls.0.label: 20%
+data/words/storm.ts falls.1.id: 0.35
+data/words/storm.ts falls.1.label: 35%
+data/words/storm.ts falls.2.id: 0.50
+data/words/storm.ts falls.2.label: 50%
+data/words/storm.ts groups.strong: Strong walls
+data/words/storm.ts groups.middling: Middling walls
+data/words/storm.ts groups.weak: Weak walls
+data/words/storm.ts groups.unknown: Nobody knows
+data/words/storm.ts groups.none: No walls
+data/words/storm.ts price: {price} to {after} {currency}
+data/words/storm.ts noFresh: no fresh price
+data/words/storm.ts noPrices: No prices came
+data/words/storm.ts noTowers: No towers yet
+data/words/storm.ts uneven: Real storms are uneven.
+data/words/storm.ts nothing: You don't have to do anything.
+data/words/storm.ts end: End the storm

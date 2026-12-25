@@ -51,10 +51,10 @@ export const colours = {
   // S111: the storm bell's bronze (3D rule 14: brown, not red or green). Not the why flag's yellow.
   bellBronze: "#a9823f",
   // S111: the sky and light of a storm he started (never of a fact), the dome's tint, and the rain. No cloud.
-  stormSky: "#67727f",
-  stormGround: "#6b7063",
-  stormSun: "#b4c2d6",
-  stormTint: "#6e6a6c",
+  stormSky: "#a9b4c4",
+  stormGround: "#939886",
+  stormSun: "#d3dded",
+  stormTint: "#8b868a",
   rain: "#dbe7f3",
 } as const;
 

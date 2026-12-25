@@ -99,7 +99,7 @@ export default function WorldPage() {
   const cardShown = useCallback((s: CardState) => void (shared.card = s), []);
   // What he stands next to, the land, the tower card and what is open by it (S314 plan decision 8).
   const reach = useReach({ where: figureSpot, load, town, plain: view === "plain" || open === "plain", cart: cart.tower?.id ?? null });
-  const { shapes, panels, stands, land, onLand, near, inside, card, closeCard, knock, cardExtra, fourDays, closeFourDays, spotOpen, setSpotOpen, peopleDrawn, setPeopleDrawn } = reach;
+  const { shapes, panels, storm, stands, land, onLand, near, inside, card, closeCard, knock, cardExtra, fourDays, closeFourDays, spotOpen, setSpotOpen, peopleDrawn, setPeopleDrawn } = reach;
   useEffect(() => void (shared.cart = land.facts?.look ?? cart.look ?? "none"), [cart, land.facts]);
   const viewHint = tier === "phone" ? (onLand ? landWords : shellWords).viewHintPhone : shellWords.viewHintDesktop;
   // S311-AC6: the run and the jump are named for screen readers on desktop only; the visible hints add no word.
@@ -183,6 +183,7 @@ export default function WorldPage() {
               cart={cart.look}
               whyMarks={marks}
               buildings={shapes}
+              storm={storm.on}
               peopleDrawn={peopleDrawn}
               onPeopleDrawn={setPeopleDrawn}
               land={land.id}
@@ -239,7 +240,7 @@ export default function WorldPage() {
   return (
     <>
       {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} fourDays={town.practice} onWhy={openWhy} onLookBack={openLook} buildings={stands} inside={inside} land={land.tower ? landPage(land.tower) : null} onLand={LANDS_OPEN ? land.goIn : undefined} onBack={land.goOut} /> : yard}
-      {inside.open ? <BuildingPanel building={inside.open} panels={panels} phone={tier === "phone"} onClose={inside.close} /> : null}
+      {inside.open ? <BuildingPanel building={inside.open} panels={panels} storm={storm} phone={tier === "phone"} onClose={inside.close} /> : null}
       {view === "world" && !onLand ? <GuideLine town={guideSees} nearNow={nearNow} watchNear={watchNear} plainOpen={open === "plain"} /> : null}
       {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} keysOff={modal} /> : null}
       {/* The Menu stays in the yard (S103); it is there without 3D too (S108-AC5). */}

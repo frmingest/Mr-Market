@@ -7,7 +7,7 @@ import { SUN } from "./skyLook";
 export const EASE_SECONDS = 0.8;
 
 /** The two lights' strength, clear and in a storm. Clear is Daylight's own. */
-export const LIGHT = { hemi: [0.9, 0.62], sun: [SUN.intensity, 0.5] } as const;
+export const LIGHT = { hemi: [0.9, 0.8], sun: [SUN.intensity, 0.65] } as const;
 
 /** The next shade of storm, 0 (today's sky) to 1. Under reduced motion, or an unknown wish, it jumps. */
 export function easeStorm(shade: number, on: boolean, seconds: number, reduced: boolean | undefined): number {
