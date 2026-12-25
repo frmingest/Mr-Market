@@ -42,7 +42,7 @@ have weak ones, and which nobody knows. Nothing is saved.
 
 - **Given** the open panel
 - **When** he presses "20%", "35%" or "50%"
-- **Then** the storm starts at that fall and the panel says "Prices fell 35%. No wall moved."; pressing another
+- **Then** the storm starts at that fall and the panel says, as its heading, "Prices fell 35%. No wall moved."; pressing another
   changes the storm at once
 - **And** no fall is chosen for him, and the panel first says "A rehearsal. How far do prices fall?"
 - Test level: unit, e2e
@@ -71,15 +71,15 @@ have weak ones, and which nobody knows. Nothing is saved.
 - **Given** fresh prices of 80 COIN, 12.345 COIN and 0.07 COIN
 - **When** the fall is 35%
 - **Then** the storm prices are 52.00, 8.02 and 0.0455; at 20%: 64.00, 9.88, 0.0560; rounded half to even at two
-  decimals, four when the price is under 1
+  decimals, four when today's price is under 1
 - **And** an open group shows "80.00 to 52.00 COIN" beside each name
 - **And** a price that is unknown, zero or less, old or future-dated gives no storm price: its line says "no fresh price"
 - Test level: unit, API
 
 ### S111-AC6 (US1): it ends when he says so
 
-- **Given** a storm
-- **When** he presses "End the storm" or Esc
+- **Given** the open panel, a fall chosen or not
+- **When** he presses "End the storm", which always shows, or Esc
 - **Then** the panel closes and the sky, light and yard are exactly as before
 - **And** the closing line, shown during every storm, says "You don't have to do anything."
 - Test level: e2e
@@ -103,7 +103,7 @@ have weak ones, and which nobody knows. Nothing is saved.
 
 - **Given** the answer with the storm prices fails
 - **When** he chooses a fall
-- **Then** the storm and the groups still show, and the panel says "The prices did not answer" in place of any price
+- **Then** the storm and the groups still show, and the panel says "No prices came" in place of any price
 - **And** with no towers it says "No towers yet"
 - Test level: unit, e2e
 
@@ -119,7 +119,7 @@ have weak ones, and which nobody knows. Nothing is saved.
 - **Given** the Plain view, a keyboard only, a screen reader or a 390 x 844 phone
 - **When** he rings the bell
 - **Then** the Plain view's "Storm bell" button opens the same panel; focus moves in and back; the sentence for the fall is
-  read out once; targets are 44 px or more; the fixed words on any one screen are 35 or fewer
+  read out once; targets are 44 px or more; with the groups closed, the fixed words are 35 or fewer
 - Test level: e2e
 
 ### S111-AC12 [manual] (US1, US2): Faiz rings it

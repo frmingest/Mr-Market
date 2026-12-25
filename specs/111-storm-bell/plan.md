@@ -15,7 +15,7 @@ is touched. It works in the practice town too, so you can ring it before your re
 
 | # | Decision | Options weighed | Why this one | Rule |
 |---|---|---|---|---|
-| 1 | Pure `engine/world_rules/storm_v1.py`: `storm_price(price, fall)` is price times one less the fall, exact decimals, rounded half to even at two places, four when the price is under 1. A price of zero or less, or not finite, gives none. The falls 0.20, 0.35 and 0.50 stand in `engine/tables/storm_v1.py` | Work it out in the browser | Rule 1: shown money comes from tested server code. Three round falls, chosen in the spec | 1, 3 |
+| 1 | Pure `engine/world_rules/storm_v1.py`: `storm_price(price, fall)` is price times one less the fall, exact decimals, rounded half to even at two places, four when today's price is under 1 (a 1.20 falls to 0.78). A price of zero or less, or not finite, gives none. The falls 0.20, 0.35 and 0.50 stand in `engine/tables/storm_v1.py` | Work it out in the browser | Rule 1: shown money comes from tested server code. Three round falls, chosen in the spec | 1, 3 |
 | 2 | One read-only route, `GET /api/storm`, answers all three falls at once, through the same `get_world_source` seam as the world | Fields in the world answer; a route for each fall | The world answer feeds the frozen nightly frame. One answer makes changing the fall instant | 3, 8 |
 | 3 | The route builds the world with `build_world` and takes each tower's price fact from it, so a price is fresh here exactly when it is fresh in the world | Read prices again | One rule for "fresh"; practice and real alike | 2 |
 | 4 | The five groups come from the wall word already in the world answer, by pure `world/stormLogic.ts`: basalt, granite; brick; timber, rotted; not_applicable; anything else, a new word too, is "Nobody knows" | Group on the server | Mapping a word to a shelf is not a number; unknown is the default | 2, 8 |
@@ -34,9 +34,9 @@ none. The unused `storm_drills` model from the starter kit stays unused and uncr
 
 | Method and path | Request | Response | Errors | Auth |
 |---|---|---|---|---|
-| `GET /api/storm` | none | 200 `{rules_version: "storm_v1", falls: ["0.20","0.35","0.50"], towers: [{id, currency, price, as_of, after: ["64.00","52.00","40.00"], reason}]}`; `as_of` is the price's day; an unpriced tower has nulls with its reason; towers in the world's order | 500 `{error}`, logged by type only | owner |
+| `GET /api/storm` | none | 200 `{rules_version: "storm_v1", as_of, falls: ["0.20","0.35","0.50"], towers: [{id, currency, price, as_of, after: ["64.00","52.00","40.00"], reason}]}`; the first `as_of` is the judged day, each tower's is its price's; an unpriced tower has nulls with its reason; towers in the world's order | 500 `{error}`, logged by type only | owner |
 
-Money is decimal strings. `Cache-Control: no-store`.
+Money is decimal strings; `price` keeps all its stored places, at least two. `Cache-Control: no-store`.
 
 ## Frontend and 3D
 
@@ -80,5 +80,6 @@ Revert the pull request. Nothing is stored.
 
 ## Risks and open questions
 
+- Freeze lines for the two storm files go in the PR body for Faiz to add.
 - Phone draws: 45 is the cap, and the rain takes one. T3 measures first; if it does not fit, the rain joins the
   phone only when a draw is freed, and the darker sky stands alone there (a spec revision).

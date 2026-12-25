@@ -14,16 +14,16 @@ its record of good returns: wide water for strong, narrow for mixed, a dry ditch
 
 ## User stories
 
-- **S112-US1.** As the owner, I want to see that real business news arrived, so that I read reports and not prices.
+- **S112-US1.** As the owner, I want to see that real business news arrived, so that I read reports, not prices.
 - **S112-US2.** As the owner, I want to see whether a company has earned good returns for years, so that I judge it, not its price.
 
 ## Words used here
 
 | Word | Meaning |
 |---|---|
-| Return | A year's operating profit, less an assumed 25% tax, over the money in the business at that year's end |
+| Return | A year's operating profit, without value gains on living fish, less tax at that year's own rate, over the money in the business at year end |
 | Money in the business | All equity plus borrowings less cash |
-| Hurdle | 10% a year (D-020), the same for every company |
+| Hurdle | 10% a year (D-020), for every company |
 | Good year | A return at or above the hurdle |
 | Returns record | Good years among the latest five fiscal years (D-003). A proxy, never called a moat |
 
@@ -33,7 +33,7 @@ its record of good returns: wide water for strong, narrow for mixed, a dry ditch
 
 - **Given** held companies, and today's date in Oslo
 - **When** the newest report read for a company was published 0 to 30 days ago
-- **Then** one raven sits on its tower, clear of the flag; at 31 days it is gone
+- **Then** one raven sits on its tower, clear of the flag; at 31 it is gone
 - **And** a refused report, one dated after today, or an old one read late brings no raven
 - Test level: unit, API
 
@@ -50,16 +50,16 @@ its record of good returns: wide water for strong, narrow for mixed, a dry ditch
 - **Given** five fiscal years in a row, the newest at most 18 months old
 - **When** all five returns are known, in one currency
 - **Then** 5 good years is Strong, 3 or 4 Mixed, 0 to 2 Thin
-- **And** a year with operating profit 200, equity 1,000, borrowings 500 and cash 0 returns exactly 10% and is good; with
-  profit 199.99 it is not
+- **And** a year with operating profit 200, tax 50 on 200, equity 1,000, borrowings 500 and cash 0 returns exactly 10%
+  and is good; with operating profit 199.99 it is not
 - Test level: unit
 
 ### S112-AC4 (US2): unknown stays unknown
 
 - **Given** a company
 - **When** no report is read, fewer than five years are filed, a year or line is missing or claimed twice, the money in the business
-  is zero or less, the currency changes, the newest year is too old, bank or not is unknown, or its tax is far from 25%:
-  sector Energy, Utilities or none stored, or gains on living fish
+  is zero or less, the currency changes, the newest year is too old, bank or not is unknown, or a year's tax rate is unclear and could
+  decide it
 - **Then** the record is unknown and says which of these it is; it is never Thin
 - **And** a bank or insurer, and a fund, say "no returns record for a bank" or "for a fund"
 - Test level: unit
@@ -77,8 +77,8 @@ its record of good returns: wide water for strong, narrow for mixed, a dry ditch
 
 - **Given** a known record
 - **When** he knocks, or reads the Plain view
-- **Then** the line is "Returns record (proxy): 4 of 5 years at 10% or better"; "How is this counted?" opens the last year's end
-  and "Tax assumed 25%. Rented assets may be left out. It can't say why, or if it will last."
+- **Then** the line is "Returns record (proxy): 4 of 5 years at 10% or better"; "How is this counted?" opens the last year's end,
+  the rule's version and "Rented assets may be left out. It can't say why, or if it will last."
 - **And** an unknown one says "Returns record: not known", with its reason
 - Test level: unit, e2e
 
@@ -101,7 +101,7 @@ its record of good returns: wide water for strong, narrow for mixed, a dry ditch
 
 - **Given** the marks fail or have not arrived
 - **When** the yard and Plain view draw
-- **Then** there is no raven, every tower has the four posts, card and Plain view say "The reports did not answer", and all else works as before
+- **Then** there is no raven, every tower has the four posts, card and Plain view say "Reading the reports", or once it fails "The reports did not answer", and all else works as before
 - Test level: unit, e2e
 
 ### S112-AC10 (US1, US2): inside the caps
@@ -115,7 +115,7 @@ its record of good returns: wide water for strong, narrow for mixed, a dry ditch
 
 - **Given** a 390 x 844 phone or a screen reader
 - **When** a tower's card is open
-- **Then** two short lines at most are added, read after the wall's; the card still fits and scrolls
+- **Then** two short lines and "How is this counted?" at most are added, read after the wall's; the card still fits and scrolls
 - Test level: e2e
 
 ### S112-AC12 [manual] (US1, US2): Faiz checks one
@@ -132,7 +132,7 @@ its record of good returns: wide water for strong, narrow for mixed, a dry ditch
 | Empty (nothing held) | No tower, so no mark |
 | Unknown data | AC4 to AC6 |
 | Error or offline | AC9 |
-| First visit and return visit | AC1: the raven goes by date |
+| First visit and return visit | AC1: by date |
 | Phone, portrait | AC10, AC11 |
 | Reduced motion | Nothing moves |
 | Screen reader | AC11 |
@@ -143,7 +143,7 @@ its record of good returns: wide water for strong, narrow for mixed, a dry ditch
 
 ## Dependencies
 
-- **S407** (report lines), **S503** (hurdle), **S107** (card), **S313** (towers), **S104** (flag).
+- **S407**, **S503** (hurdle), **S107** (card), **S313** (towers), **S104** (flag).
 - Real marks need Railway's weekend report job; five years need four reports.
 
 ## Checks every spec answers
@@ -151,8 +151,8 @@ its record of good returns: wide water for strong, narrow for mixed, a dry ditch
 | Check | Answer |
 |---|---|
 | **Nudge check.** | No: filed facts; neither reads a price |
-| **Data check.** | Stored public report figures. No new table, vendor or library |
-| **Truth check.** | Exact decimal code; tax, leases and "proxy" are said |
+| **Data check.** | Public report figures, two more lines stored. No new table or vendor |
+| **Truth check.** | Exact decimal code; leases and "proxy" are said |
 | **Name check.** | "Raven" and "Returns record" are the handbook's words |
 
 **Game page fields:**
@@ -169,13 +169,13 @@ its record of good returns: wide water for strong, narrow for mixed, a dry ditch
 ## Out of scope
 
 - Ravens for other news; a "read it" mark; marks on a land, stalls or the library.
-- The real tax rate; leases printed apart from loans; US companies, not read yet.
+- Leases printed apart from loans; US companies, not read yet.
 
 ## Clarifications log
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-25 | Tax is not among the stored lines. How to count it? | Assume 25%, near most rates; oil, power and fish farms pay far more, so theirs stay unknown | open: Faiz confirms at spec PR | AC3, AC4 |
+| 1 | 2026-12-25 | Tax is not among the stored lines. Assume one rate? | No: read it from the report; oil and fish farms pay far more | open: Faiz confirms at spec PR | AC3, AC4 |
 | 2 | 2026-12-25 | How long does a raven stay? | 30 days from its publishing day: no chore to clear | open: Faiz confirms at spec PR | AC1 |
 | 3 | 2026-12-25 | Banks have no such return. Use another? | No ring for banks yet | open: Faiz confirms at spec PR | AC4 |
 
