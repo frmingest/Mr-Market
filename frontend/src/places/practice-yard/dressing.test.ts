@@ -55,7 +55,7 @@ describe("S303-AC6: dressing carries no fact", () => {
   it("S303-AC6: the plan imports only the model registry, the mover's box type and the yard plan, never the world answer", () => {
     const src = readFileSync(resolve(__dirname, "dressing.ts"), "utf8");
     const imports = [...src.matchAll(/from\s+"([^"]+)"/g)].map((m) => m[1]);
-    expect(imports.sort()).toEqual(["../../engine/assets/modelFiles", "../../engine/move/mover", "./plan"]);
+    expect(imports.sort()).toEqual(["../../engine/assets/modelFiles", "../../engine/move/mover", "./people", "./plan"]);
   });
   it("S303-AC6: the list is fixed data, frozen, with finite numbers", () => {
     expect(Object.isFrozen(DRESSING)).toBe(true);

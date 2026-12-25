@@ -5,12 +5,12 @@ import { sampleAnswer } from "../support/walk";
 import { drawStats, expect, modelsState, refusePointerLock, test, towerCount, viewOf, worldReady } from "../support/fixtures";
 
 /**
- * S303-AC8 (was S302-AC9, retired in S302 rev 2): the yard with the 30-tower sample town and its models, counted headless
+ * S303-AC11 (was S303-AC8, and before that S302-AC9): the yard with the 30-tower sample town and its models, counted headless
  * (software WebGL) per tier. Draws stay at or under 70 on desktop and 45 on phone, and triangles at or under 100,000.
  * The demo stack serves the sample town; the test checks that all 30 towers stand and the models are drawn before it
  * counts. These are headless counts, not a real GPU's. S313-AC7: the same counts hold with every tower drawn as a
  * keep (its parts instanced, at most nine tower draws). S309-AC4: the four-side counts include the sky dome, the
- * grass and the cargo piles.
+ * grass and the cargo piles. S314-AC6: every count here has the four people in it, as the models are drawn first.
  */
 
 const PLACE = "practice-yard";
@@ -77,10 +77,11 @@ async function holdUntil(page: Page, key: string, done: Mark, what: string) {
   expect(await viewOf(page), what).not.toBeNull();
 }
 
-/** The middle of the canvas, where a drag or a wheel lands on the yard. */
+/** A spot on the canvas where a drag or a wheel lands on the yard: across the middle, and a little above it, clear of
+ * Mr Market's slate, which in a real town can reach up to the middle. */
 async function canvasMiddle(page: Page) {
   const box = (await page.locator("canvas").boundingBox())!;
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  return { x: box.x + box.width / 2, y: box.y + box.height * 0.4 };
 }
 
 /** A 628 px left drag to the left: at 0.0025 rad a pixel, the camera swings a quarter turn right (yaw +pi/2). */
@@ -99,7 +100,7 @@ async function quarterTurnLeft(page: Page, at: { x: number; y: number }, reached
 
 /**
  * S304-AC11: the view turned to each of four sides at the camera's lowest angle (pitch 0.05 rad or just under, where
- * only the aim lifts) and the furthest distance, 11 m (S310 plan decision 9); S303-AC8's caps each time.
+ * only the aim lifts) and the furthest distance, 11 m (S310 plan decision 9); S303-AC11's caps each time.
  * On desktop a left drag (the capture refused, S310-AC3) and the wheel do it: a drag turns at once, whatever the frame rate (software WebGL at
  * desktop size is slow, and a held key turns by the frame). The phone has no mouse, so it holds F, - and Q.
  * Either way each side is a quarter turn on from the last.
@@ -249,7 +250,7 @@ async function knowNothing(page: Page) {
   });
 }
 
-test("S303-AC8, S313-AC7: practice-yard with models and the sample town's keeps at the start view, desktop", async ({ page }, info) => {
+test("S303-AC11, S313-AC7: practice-yard with models and the sample town's keeps at the start view, desktop", async ({ page }, info) => {
   await countTown(page, info, "desktop");
 });
 
@@ -343,6 +344,13 @@ test.describe("desktop at 720 x 450", () => {
     expect(await stalls(page)).toEqual({ stalls: 12, boards: 0 });
     expect(await shelves(page)).toEqual({ places: 32, books: 32 });
   });
+  test("S314-AC6: under the caps with people: the full yard from every side, desktop", async ({ page }, info) => {
+    test.setTimeout(90_000);
+    await refusePointerLock(page);
+    await fullYard(page);
+    await countTown(page, info, "desktop", 32);
+    await countEverySide(page, info, "desktop");
+  });
   test("S313-AC7: under the caps with nothing known, desktop", async ({ page }, info) => {
     await knowNothing(page);
     await countTown(page, info, "desktop");
@@ -351,7 +359,7 @@ test.describe("desktop at 720 x 450", () => {
 
 test.describe("phone at 390 px", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  test("S303-AC8, S313-AC7: practice-yard with models and the sample town's keeps at the start view, phone", async ({ page }, info) => {
+  test("S303-AC11, S313-AC7: practice-yard with models and the sample town's keeps at the start view, phone", async ({ page }, info) => {
     await countTown(page, info, "phone");
   });
   test("S313-AC7: under the caps with mixed facts, phone", async ({ page }, info) => {
@@ -369,6 +377,12 @@ test.describe("phone at 390 px", () => {
     await countTown(page, info, "phone", 32);
     expect(await stalls(page)).toEqual({ stalls: 12, boards: 0 });
     expect(await shelves(page)).toEqual({ places: 32, books: 32 });
+  });
+  test("S314-AC6: under the caps with people: the full yard from every side, phone", async ({ page }, info) => {
+    test.setTimeout(90_000);
+    await fullYard(page);
+    await countTown(page, info, "phone", 32);
+    await countEverySide(page, info, "phone");
   });
   test("S313-AC7: under the caps with nothing known, phone", async ({ page }, info) => {
     await knowNothing(page);

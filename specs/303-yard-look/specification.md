@@ -10,13 +10,13 @@
 ## In plain words
 
 The yard stops looking like a test scene. A hooded hero replaces the capsule, hills and mountains ring the walls,
-low plants and props dress the edges, and a market stall stands in one corner. All of it is dressing: it shows no
-fact, changes with nothing, and never hides a tower.
+plants and props dress the edges, and a stall stands in one corner. It is all dressing: it shows no
+fact and never hides a tower.
 
 ## User stories
 
 - **S303-US1.** As the owner, I want the yard to look like a place, so that it feels like a game.
-- **S303-US2.** As the owner, I want the dressing to carry no fact, so that nothing pretty can be read as news about what I own.
+- **S303-US2.** As the owner, I want dressing with no fact, so that nothing pretty reads as news about what I own.
 
 ## Words used here
 
@@ -32,7 +32,7 @@ fact, changes with nothing, and never hides a tower.
 
 - **Given** the signed-in yard on desktop or phone
 - **When** the models have loaded
-- **Then** the figure is the hooded hero, 1.6 m tall like the capsule, at the same spawn, with the same collider and
+- **Then** the figure is the hooded hero, 1.6 m tall, with the capsule's spawn, collider and
   camera framing; no weapon shows; on both tiers it has an outline, and on desktop it casts the one figure shadow
 - Test level: unit, e2e
 
@@ -81,16 +81,18 @@ fact, changes with nothing, and never hides a tower.
 
 - **Given** a cold load, or a model file that is slow or fails
 - **When** the yard opens
-- **Then** the shapes draw and walk at once, with the same 0-tap readiness as S301-AC1; models replace them when
-  loaded; a failed file leaves the shapes for that part, shows no line, and raises no page error
+- **Then** the shapes draw and walk at once, ready in 0 taps as S301-AC1; models replace them when
+  loaded; a failed file keeps that part's shapes, with no line and no page error
 - Test level: e2e (held and blocked model files)
 
-### S303-AC8 (US1): within budget
+### S303-AC8 (US1): retired in rev 2, replaced by S303-AC11 (a sixth file)
+
+### S303-AC11 (US1): within budget, six files
 
 - **Given** the sample town and every model drawn
 - **When** the scene test counts (S301-AC5)
 - **Then** draws are 70 or fewer on desktop and 45 or fewer on phone, triangles 100,000 or fewer on both, and the
-  first load fetches only the yard's five model files, 2 MB or fewer together
+  first load fetches only the yard's six model files (the sixth is S314's people), 2 MB or fewer together
 - Test level: headless 3D
 
 ### S303-AC9 (US2): every file is licensed and small
@@ -117,8 +119,8 @@ fact, changes with nothing, and never hides a tower.
 | Empty | AC6 (an empty town is dressed the same) |
 | Unknown data | AC3, AC6 (no haze; fog stays the unknown look) |
 | Error or offline | AC7 (model fails), AC6 (answer fails) |
-| First visit and return visit | AC7 (cold load), AC8 |
-| Phone, portrait | AC1, AC8, AC10 |
+| First visit and return visit | AC7 (cold load), AC11 |
+| Phone, portrait | AC1, AC10, AC11 |
 | Reduced motion | AC2 |
 | Screen reader | Not applicable: the dressing has no words; the Plain view is unchanged (AC6) |
 
@@ -126,14 +128,14 @@ fact, changes with nothing, and never hides a tower.
 
 - Dressing never reads the world answer (constitution rules 1, 2; 3D standard rule 36).
 - No new library: the model loader ships with `three` (rule 7). Only CC0 files already in the repository (rule 9).
-- Place budget unchanged (150 and 100 draws); AC8's caps are this spec's own, below it.
+- Place budget unchanged (150 and 100 draws); AC11's caps are below it.
 - No new player words.
 
 ## Dependencies
 
-- **S301**: the yard, mover, tiers and scene test. Its word line says "simple-shape figure"; S303 changes the look only.
+- **S301**: the yard, mover, tiers and scene test. S303 changes its "simple-shape figure" in look only.
 - **S302**: towers and their rows. Its AC9 caps (40 and 25) cannot hold with models: S303-T2 carries S302 rev 2,
-  retiring AC9 for S303-AC8.
+  retiring AC9 for S303-AC11.
 
 ## Checks every spec answers
 
@@ -165,15 +167,16 @@ fact, changes with nothing, and never hides a tower.
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-11 | Which hero? | The hooded rogue, the old game's hero; weapons hidden | main session | AC1 |
-| 2 | 2026-12-11 | Trees inside the yard? | No: tall pieces go outside the walls, so nothing hides a tower or the hero | main session | AC3, AC4 |
+| 1 | 2026-12-11 | Which hero? | The old game's hooded rogue, unarmed | main session | AC1 |
+| 2 | 2026-12-11 | Trees inside the yard? | No: tall pieces stand outside, hiding no tower or hero | main session | AC3, AC4 |
 | 3 | 2026-12-11 | Stall's coins and gold bars? | Left out: money pieces read as reward (rule 6) | main session | AC5 |
 | 4 | 2026-12-11 | Distance haze? | None: fog means unknown | main session | AC3 |
-| 5 | 2026-12-11 | Models on phone? | Yes, inside AC8's caps; dressing casts no shadow on phone | main session | AC1, AC8 |
-| 6 | 2026-12-11 | A line when a model fails? | No: dressing carries no fact, so the shapes stay silently | main session | AC7 |
+| 5 | 2026-12-11 | Models on phone? | Yes, inside AC11's caps; dressing casts no shadow on phone | main session | AC1, AC11 |
+| 6 | 2026-12-11 | A line when a model fails? | No: no fact is lost | main session | AC7 |
 
 ## Revisions
 
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-11 | First version | AC1 to AC10 added | the spec PR |
+| 2 | 2026-12-25 | S314 adds a sixth model file | AC8 retired; AC11 added | S314 |

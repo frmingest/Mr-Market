@@ -8,12 +8,13 @@ and this game does not (more characters, town and holding packs) stayed behind i
 | File | Asset | Source | Licence text | Fetched |
 |---|---|---|---|---|
 | `Rogue_Hooded.glb` | KayKit Character Pack: Adventurers 1.0, Rogue_Hooded | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 | `LICENSE-KayKit-Adventurers.txt` | 2026-10-31 |
+| `people.glb` | KayKit Character Pack: Adventurers 1.0, the Barbarian, Rogue, Mage and Knight (the copies in Aladdin's `frontend/public/models/`) | https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 | `LICENSE-KayKit-Adventurers.txt` | 2026-10-31 |
 | `horizon.glb` | KayKit Medieval Hexagon Pack: 17 nature pieces (trees, tree clumps, rocks, hills, mountains) | https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack | `LICENSE-KayKit-Medieval-Hexagon.txt` | 2026-10-31 |
 | `forest.glb` | KayKit Forest Nature Pack 1.0: 15 pieces (six trees, four bushes, two grass tufts, three rocks, the `Color1` variants) | https://kaylousberg.com/game-assets (pack dated 2025-04-29) | `LICENSE-KayKit-Forest-Nature.txt` | 2026-11-04 |
 | `scenery.glb` | 16 props: `torch_mounted` and five banners from KayKit Dungeon Remastered; barrel, crates, sack, tent, weapon rack, wheelbarrow, bucket and two flags from KayKit Medieval Hexagon Pack | https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered and the Hexagon repo above | `LICENSE-KayKit-Dungeon-Remastered.txt`, `LICENSE-KayKit-Medieval-Hexagon.txt` | 2026-10-31 |
 | `holding-stall.glb` | 19 market pieces from KayKit Medieval Hexagon, Dungeon Remastered, RPG Tools Bits (scales, keys, candle) and Resource Bits (cloth, bars, pallet) | the repos above; https://kaylousberg.itch.io/rpg-tools-bits and https://kaylousberg.itch.io/resource-bits | `LICENSE-KayKit-Medieval-Hexagon.txt`, `LICENSE-KayKit-Dungeon-Remastered.txt`, `LICENSE-KayKit-RPG-Tools-Bits.txt`, `LICENSE-KayKit-Resource-Bits.txt` | 2026-11-02 |
 
-Each pack file holds its pieces as top-level nodes named after the piece (`tree_1_a`, `barrel`, ...).
+Each pack file (and `people.glb`) holds its pieces as top-level nodes named after the piece (`tree_1_a`, `barrel`, ...).
 
 ## What we changed
 
@@ -23,6 +24,10 @@ Each pack file holds its pieces as top-level nodes named after the piece (`tree_
   quantization or mesh compression. **Retinted 2026-12-11 (S303-T1)** with `frontend/scripts/assets/retint-hero.mjs`:
   the green cloth is now slate blue (hue 210), so the colour audit passes (3D standard rules 14 and 20). Geometry,
   skin and clips unchanged.
+- `people.glb` (2026-12-25, S314-T1, `frontend/scripts/assets/people/`): the four figures, each frozen on one frame of
+  `Idle`, weapons left out, cut to at most 1,200 triangles each (the plan's second step: 1,900 passed the triangle
+  cap), the texture's colours written into the vertices. Green cloth (Rogue) and red cloth (Knight) turned slate blue
+  before that. No texture, skin or clip; plain float vertices. The nodes are `guard`, `scout`, `oracle` and `partner`.
 - The four pack files: pieces merged into one file each with Aladdin's pack scripts (plain float vertices, no
   compression, no animation); geometry and textures unchanged. Pieces whose picture reads red or green were left
   out. Banners and flags are blue, white or yellow only.
@@ -32,3 +37,6 @@ Each pack file holds its pieces as top-level nodes named after the piece (`tree_
 Red 0 percent on every piece of all five files. Green over 8 percent only on trees, bushes, grass and tree-covered
 hills (`horizon.glb`: `tree_*`, `trees_*`, `hills_A_trees`, `hills_C_trees`; `forest.glb`: `tree_*`, `bush_*`,
 `grass_*`), which is the rule's allow-list (scenery, not a status colour). The hero: 0 percent red, 0 percent green.
+
+`people.glb` (2026-12-25, the same script, which now reads vertex colours): red 0 percent and green 0 percent on all
+four figures.

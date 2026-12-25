@@ -26,7 +26,7 @@ shows one real fact by its shape. "It opens a flat page" is not an idea. "It loo
 | The Partner (`npcs.ts:29`) | Talk; hints on a miss | "What proves you wrong?" | None (a voice) | Starter, then rarely | **Keep the role, v1** | Same |
 | Sal's counter in the courtyard (`boothPlan.ts:49`) | Add a company to watch | How to start studying one | None; writes the watchlist | Rarely | **Practice only in v1; v2 in the Market Quarter** | Studying new companies is the v2 loop |
 | Hype Booth (`boothPlan.ts:50`) | Test a tip against eight gates | Doubt a tip | The gates' pass and fail | Rarely | **v2, Market Quarter** | A good knowing toy, after the core loop |
-| Townsfolk, workers, gate guard (`townsfolkLogic.ts`, `workersLogic.ts`) | Look | Nothing | None | Never on purpose | **Later** | Life layer; costs draws |
+| Townsfolk, workers, gate guard (`townsfolkLogic.ts`, `workersLogic.ts`) | Look | Nothing | None | Never on purpose | **Later; four still people now (D-076, S314)** | Life layer; costs draws |
 | Quest "Unwritten Thesis" (`questV2.ts`) | Read the quest log, go write | Every tower needs a why and a wrong-if | Journal has both lines per holding | Until done | **Merge into the bare flagpole, v1** | The tower shows it; no list |
 | Quest "Six-Month Reckoning" (`quest.ts:85-98`) | Read the log, go write | Look back at what you expected | Journal's 6- and 12-month due flags | Twice a year per decision | **Merge into the cracked seal, v1** | The long loop's payoff, drawn on the door |
 | First Steps guide (`guideQuests.ts`) | Tick five steps | Where things are | Two real facts (a stall, a why) | Once | **Scrap** | The starter absorbed it (#497) |

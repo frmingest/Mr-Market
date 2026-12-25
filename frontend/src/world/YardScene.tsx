@@ -1,11 +1,12 @@
 // The practice yard drawn from its plan: S309's sky, ground, four walls, two boxes, the figure, S302's towers and S303's dressing.
 // The four walls are fixed meshes; S301's two boxes draw as S309's cargo piles in the props batch, or as plain boxes
 // while that file loads or if it fails.
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { Box } from "../engine/move/mover";
 import { colours } from "../engine/look/gameTokens";
 import type { Tier } from "../engine/tier/tier";
 import { CARGO, DRESSING, dressingBoxes, type DressingPiece } from "../places/practice-yard/dressing";
+import { peopleBoxes } from "../places/practice-yard/people";
 import { yardPlan } from "../places/practice-yard/plan";
 import { yardBoxes } from "./colliders";
 import type { CartLook } from "./cartLogic";
@@ -13,6 +14,7 @@ import { Daylight } from "./Daylight";
 import { Dressing } from "./Dressing";
 import { SkyDome } from "./SkyDome";
 import { MrMarket } from "./MrMarket";
+import { People } from "./People";
 import type { BuildingShape } from "./marketParts";
 import type { TowerLayout } from "./towerLayout";
 import { Towers } from "./Towers";
@@ -72,7 +74,9 @@ export function YardScene({
 }) {
   const boxes = useMemo(() => yardBoxes(yardPlan), []);
   const cartBox = cart !== null && cart !== "unreachable";
-  const walkBoxes = useMemo(() => [...boxes, ...towers.boxes, ...dressingBoxes(), ...(cartBox ? [cartCollider()] : []), ...(buildings?.boxes ?? [])], [boxes, towers, cartBox, buildings]);
+  // The people are solid only while they are drawn (S314-AC5).
+  const [peopleDrawn, setPeopleDrawn] = useState(false);
+  const walkBoxes = useMemo(() => [...boxes, ...towers.boxes, ...dressingBoxes(), ...peopleBoxes(peopleDrawn), ...(cartBox ? [cartCollider()] : []), ...(buildings?.boxes ?? [])], [boxes, towers, peopleDrawn, cartBox, buildings]);
   const solid = boxes.length - 4; // the plan's own boxes come first; the four walls follow
   return (
     <>
@@ -94,6 +98,7 @@ export function YardScene({
       <WhyMarks marks={whyMarks} />
       <YardBuildings shapes={buildings} />
       <Dressing pieces={PIECES} shadows={tier === "desktop"} boxes={<PlainBoxes boxes={boxes.slice(0, solid)} shadows={tier === "desktop"} />} />
+      <People shadows={tier === "desktop"} onDrawn={setPeopleDrawn} />
       <MrMarket look={cart} shadows={tier === "desktop"} />
       <Walker boxes={walkBoxes} blobShadow={tier === "phone"} path={yardPlan} />
     </>
