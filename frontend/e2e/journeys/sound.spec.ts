@@ -42,6 +42,7 @@ test("S315-AC1, S315-AC2: silent until asked; the button and M turn it on and of
   await taps.expectAtMost(1, "turn sound on");
   await page.keyboard.press("m");
   await expect(sound(page)).toHaveText(off);
+  await expect(page.getByTestId("sound-line")).toHaveText("Sound off");
   await expect.poll(() => audios(page)).toEqual(["suspended"]);
   await page.keyboard.press("m");
   await expect(sound(page)).toHaveText(on);

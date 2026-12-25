@@ -31,4 +31,5 @@ One PR: T1 to T3. Alone: T4 (Faiz listens).
 - A pointer press on the sound button takes no focus, so Space still jumps (S311-AC4).
 - `hud/sound.css` narrows the tower reason in a narrow desktop window and shortens the tower card on a sideways
   phone under the guide line, so neither lies over the button (S315-AC8).
+- While the marketplace or library panel is open M rests, as every key does there.
 - A land draws a path to its gate, but its steps sound as grass, as the cue table says.

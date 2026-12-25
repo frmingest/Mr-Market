@@ -5,4 +5,7 @@ export const soundWords = {
   offPhone: "Sound: off",
   onPhone: "Sound: on",
   none: "No sound in this browser",
+  /** Said to a screen reader only, after a press or M. */
+  saidOn: "Sound on",
+  saidOff: "Sound off",
 } as const;

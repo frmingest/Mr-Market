@@ -352,3 +352,5 @@ data/words/sound.ts on: Sound: on (M)
 data/words/sound.ts offPhone: Sound: off
 data/words/sound.ts onPhone: Sound: on
 data/words/sound.ts none: No sound in this browser
+data/words/sound.ts saidOn: Sound on
+data/words/sound.ts saidOff: Sound off
