@@ -68,6 +68,11 @@ def test_s111_ac5_no_storm_price_for_a_price_that_is_not_one(price: str) -> None
     assert [storm_price(Decimal(price), f) for f in table.FALLS] == [None] * 3
 
 
+@pytest.mark.parametrize("price", ["0.00005", "0.0001"])
+def test_s111_ac5_a_known_price_never_becomes_zero(price: str) -> None:
+    assert after(price, "0.50") is None
+
+
 def test_s111_ac5_an_unknown_price_stays_unknown() -> None:
     assert storm_price(None, Decimal("0.35")) is None
 

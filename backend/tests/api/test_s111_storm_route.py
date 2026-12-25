@@ -118,6 +118,7 @@ def test_s111_ac5_the_answer_for_the_specs_three_prices(town: Town) -> None:
         ("80", TODAY + timedelta(days=1), "price date is after the as-of day"),
         ("0", TODAY, "price is not above zero"),
         ("-1", TODAY, "price is not above zero"),
+        ("0.0001", TODAY, "price too small to show"),
     ],
 )
 def test_s111_ac5_no_storm_price_and_why(
