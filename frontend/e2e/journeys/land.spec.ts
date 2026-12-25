@@ -480,23 +480,24 @@ test("S103-AC5, S103-AC6, S103-AC15: by touch the stone and the slate open by ta
   await expect(stick).toHaveCount(0);
   await page.getByTestId("stone-card").getByRole("button").tap();
   await expect(stick).toBeVisible();
-  // East past the path to Mr Market's front.
-  await page.keyboard.down("ArrowDown");
-  await expect.poll(async () => (await figureAt(page))!.z, { intervals: [30] }).toBeGreaterThan(3);
-  await page.keyboard.up("ArrowDown");
-  await walkEast(page);
+  // Well south of both, east past the path, then north to Mr Market: each leg has metres to spare on a slow screen.
+  await hold(page, "ArrowDown", async () => (await figureAt(page))!.z > 5);
+  await hold(page, "ArrowRight", async () => (await figureAt(page))!.x > 2.6);
+  await hold(page, "ArrowUp", () => slate(page).isVisible());
   await expect(slate(page).getByRole("button")).toHaveText("Weigh it");
   await slate(page).getByRole("button").tap();
   await expect(panel(page)).toBeInViewport({ ratio: 1 });
   await expect(stick).toHaveCount(0);
 });
 
-async function walkEast(page: Page): Promise<void> {
-  await page.keyboard.down("Shift");
-  await page.keyboard.down("ArrowRight");
-  await expect(slate(page)).toBeVisible({ timeout: 60_000 });
-  await page.keyboard.up("ArrowRight");
-  await page.keyboard.up("Shift");
+/** Holds one arrow until `there` is true. */
+async function hold(page: Page, key: string, there: () => Promise<boolean>): Promise<void> {
+  await page.keyboard.down(key);
+  try {
+    await expect.poll(there, { timeout: 60_000, intervals: [30] }).toBe(true);
+  } finally {
+    await page.keyboard.up(key);
+  }
 }
 
 test("S103-AC9: a land's scene that cannot be fetched leads back to where he stood, with the line; the next try works", async ({ page, problems }) => {
