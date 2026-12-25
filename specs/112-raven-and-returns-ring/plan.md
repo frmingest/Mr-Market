@@ -17,7 +17,7 @@ town gets made-up marks, so you see them at once. Your own need the weekend repo
 |---|---|---|---|---|
 | 1 | Pure `engine/world_rules/returns_record_v1.py`, its numbers in `engine/tables/returns_record_v1.py`: 5 years, tiers 5, 3, 0. The hurdle is imported from `worth_v1.HURDLE_RATE` | A second 10% | One hurdle (D-020). Definition from the economy handbook, 4.3b | 1, 3 |
 | 2 | With P = `operating_profit - living_stock_gains`, B = `profit_before_tax`, T = `income_tax` (a refund counts as 0) and M = hurdle times `total_equity + borrowings - cash`: a year is not good when P < M, whatever the tax. Else, with B above 0, it is good when `P * (B - T) >= M * B`. Else (B zero or less, or a tax line missing) its tax is unclear and the record unknown. Exact decimals, no division, no rounding | One assumed rate, 25% | Oil pays about 78% and fish farms far over 25%; Aladdin's own metric uses the filed rate. A year on the line is judged exactly (AC3) | 1, 2 |
-| 2b | The report reader gives two more lines, `profit_before_tax` (`ProfitLossBeforeTax`) and `income_tax` (`IncomeTaxExpenseContinuingOperations`, checked against the IFRS schemas), from a new small rule file, `tax_lines_v1.py`, called beside `statement_lines`, which is not edited. `READER_VERSION` becomes `ifrs_lines_v1+tax_lines_v1`, so the weekend job reads each report once more by itself | Fill sectors and guess a rate from them | No sector is stored for a real company today. `filing_lines` takes any line name: no migration | 3, 8 |
+| 2b | The report reader gives two more lines, `profit_before_tax` (`ProfitLossBeforeTax`) and `income_tax` (`IncomeTaxExpenseContinuingOperations`, kept only if their difference is the continuing profit within printed rounding, so a wrong sign is left out), from a new small rule file, `tax_lines_v1.py`, called beside `statement_lines`, which is not edited. `READER_VERSION` becomes `ifrs_lines_v1+tax_lines_v1`, so the weekend job reads each report once more | Fill sectors and guess a rate from them | No sector is stored for a real company today. `filing_lines` takes any line name: no migration | 3, 8 |
 | 3 | `total_equity`, not `ordinary_equity`: operating profit includes the part that belongs to minority owners, so their money counts too. Leases printed apart from loans are not stored, so the card says so. Year-end figures: a mean needs a sixth year | Mean capital | Five years is all four reports hold | 1 |
 | 4 | Years follow S503's `filed_years` choice, read for all held companies at once by a batched reader; a test proves both agree. The 15-day naming rule is repeated, with an agreement test; `worth_for_v1` is not edited | Calendar year | One naming of years; S503's file has made stored results | 3 |
 | 5 | Unknown reasons are a closed list of words, checked in this order: fund; no report; too old; newest year unclear; class not known; bank (the report's own `bank_or_insurer`, or `is_financial_sector` of a stored sector); fewer than five years; a year missing or claimed twice; two currencies; a figure missing (living stock too); no money in the business; tax unclear. The first that fits is said | One word "unknown" | AC4 says which | 2 |
@@ -59,7 +59,7 @@ No new table or migration. It reads `filings`, `filing_lines`, `financial_facts`
 |---|---|---|---|
 | S112-AC1 | unit, API | `test_s112_ac1_...` | days 0, 30, 31, tomorrow; a refused report |
 | S112-AC2 | unit, e2e | "S112-AC2: the raven's one line" | practice marks |
-| S112-AC3 | unit | `test_s112_ac3_...` | 0 to 5 good years; the spec's line at 200 and 199.99; tax of 78%, a refund, a loss before tax; fish gains |
+| S112-AC3 | unit | `test_s112_ac3_...` | 0 to 5 good years; the spec's line at 200 and 199.99; tax of 78%, a refund, a wrong sign, a loss before tax; fish gains |
 | S112-AC4 | unit | `test_s112_ac4_...` | one case for each reason; a financial sector with a False flag |
 | S112-AC5 | unit, headless 3D | "S112-AC5: four shapes, none touching" | every tier, neighbours |
 | S112-AC6 | unit, e2e | "S112-AC6: the ring says its number" | practice marks |
@@ -83,5 +83,5 @@ Revert the pull request. Nothing is stored.
 - Many companies will show posts at first: a fifth year comes only from the oldest report's own year before. That is honest,
   and it fills in with time.
 - Phone draws: with S314 and S111 the fullest yard in a storm may reach 45. Each PR measures it.
-- Freeze lines for the two rule files go in the PR body for Faiz to add, as in S503.
+- Freeze lines for the three rule files go in the PR body for Faiz to add, as in S503.
 - Reading every report again makes the first weekend run after this as long as the very first one.
