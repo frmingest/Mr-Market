@@ -74,7 +74,7 @@ From specdriven.ai: the spec is the source of truth, and tests come from it. Hum
 | 1 Specify | `/specify` | `specification.md`: stories, Given/When/Then ACs with IDs (`S101-AC2`) | `spec-writer` | none yet |
 | 2 Clarify | `/clarify` | answers written into the spec | `spec-writer` | `spec-checker` reads it cold |
 | 3 Plan | `/plan` | `plan.md`: decisions, data, API, tests, rollback | `architect` | `constitution-auditor`, `economy-checker` |
-| 4 Tasks | `/tasks` | `tasks.md`: 1 to 4 hour tasks, one PR each | `architect` | `spec-checker`; **Faiz merges the one spec PR** |
+| 4 Tasks | `/tasks` | `tasks.md`: 1 to 4 hour tasks, one PR per feature | `architect` | `spec-checker`; **Faiz merges the one spec PR** |
 | 5 Implement | `/implement`, `/review`, `/ship-pr` | code and tests; test names start with the AC ID | `engine-builder`, `world-builder` | CI passed, the checkers, Faiz merges |
 | 6 Verify | `/verify` | live check, look-and-judge once a sprint | main session | Faiz on his phone |
 

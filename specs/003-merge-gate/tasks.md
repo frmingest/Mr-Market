@@ -1,10 +1,10 @@
 # S003 tasks: The merge gate stays as set, and every PR closes the right issue
 
-Spec: `specs/003-merge-gate/specification.md`, rev 1. Plan: `specs/003-merge-gate/plan.md`.
+Spec: `specs/003-merge-gate/specification.md`, rev 2. Plan: `specs/003-merge-gate/plan.md`.
 
 ## Tasks
 
-One task is one branch and one PR against `main`, in this order. Each starts with its failing test, named
+T1 to T4 were one PR each, in this order. Each starts with its failing test, named
 `S003-ACn: ...`. A box is ticked in the task's own PR. T2 and T4 edit `ci.yml`: T4 waits for T2.
 
 - [x] S003-T1 The protection check: six parts, each weakening named, unknown never on (S003-AC1, S003-AC2, S003-AC3) · after: none · 2.5 h · engine-builder · #193
@@ -16,6 +16,8 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
   - `scripts/check_linked_issue.py`, `scripts/tests/test_check_linked_issue.py` (plan decisions 6 to 8).
 - [x] S003-T4 The PR check runs the issue check and the rev and tick check (S003-AC8, S003-AC9) · after: T2, T3 · 2 h · engine-builder · #196
   - Two steps and `issues: read` in `pr-check` (plan decision 9); `S003-AC9` tests in `scripts/tests/test_pr_links.py`; config tests.
+- [x] S003-T5 The PR check judges every task of a feature (S003-AC10) · after: T4 · 2 h · main session · #505
+  - `check_pr.py`, `check_linked_issue.py`, `pr_links.py` and their tests (plan decision 11).
 
 ## AC coverage
 
@@ -30,6 +32,7 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
 | S003-AC7 | T3 | unit |
 | S003-AC8 | T4 | unit |
 | S003-AC9 | T4 | unit |
+| S003-AC10 | T5 | unit |
 
 ## Found while building
 

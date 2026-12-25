@@ -14,7 +14,7 @@ Check, quoting the line and the evidence for each:
    text says "PR #N adds ...", never "merged" or "done". Anything else becomes "written, not deployed"
    or "unverified".
 2. **Spec link.** The `Spec:` folder exists on `main` with `specification.md`, `plan.md` and `tasks.md`
-   (a spec or plan PR excepted). The `Task:` ID exists in that `tasks.md`. No spec, plan or task file in
+   (a spec or plan PR excepted). Every `Task:` ID exists in that `tasks.md`. No spec, plan or task file in
    the diff carries a status line.
 3. **CI.** Which jobs have finished, passed, failed or are pending. Pending is not green.
 4. **Board.** The PR names an open issue (`Closes #N`; `Refs #N` for a specs-only PR), and that issue is

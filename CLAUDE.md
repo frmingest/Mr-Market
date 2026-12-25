@@ -22,10 +22,11 @@ Then:
 1. Run `git status` and `git log --oneline -15` before repeating any "built", "merged" or "deployed" claim.
    A doc or an earlier session's summary is not evidence.
 2. Read the open issues on the board. Work in Faiz's order: Ready first, then Backlog.
-3. Take one Task issue (`S101-T3`) whose spec and plan are on `main`. Set it `in-progress` with your session
-   name first; two sessions never hold one task. If Faiz asks for something with no spec, open a Spec issue,
+3. Take the Task issues of one feature (`S101-T3`, `S101-T4`) whose spec and plan are on `main`. Set them
+   `in-progress` with your session name first; two sessions never hold one task. If Faiz asks for something with no spec, open a Spec issue,
    tell him its number, then run `/specify`.
-4. Work on a branch off current `main`: `spec/NNN-slug` (spec, plan and tasks together), `task/S101-T3-slug` or `fix/topic`.
+4. Work on a branch off current `main`: `spec/NNN-slug` (spec, plan and tasks together), `feature/S101-slug`,
+   `task/S101-T3-slug` or `fix/topic`.
 5. Run `truth-checker` if anything you read claims a status you have not seen in git.
 
 ## The workflow (spec-driven development)
@@ -46,7 +47,8 @@ Rules of the road:
 
 - No code before the spec PR is merged. It holds the specification, plan and tasks. Only if Faiz asks, the spec
   goes alone first and the plan follows in a second PR.
-- One task is one branch and one PR against `main`. Never stack on an unmerged branch.
+- One feature is one branch and one PR against `main`: all the tasks of one spec that make one change Faiz can
+  see, or a single task. D-074 replaces "one PR per task" in older `tasks.md` files. Never stack on an unmerged branch.
 - Tests come first and start with the criterion ID they prove (`S101-AC2: ...`).
 - A change after merge starts by revising the spec: retire the old criterion ID, add a new one. No `-v2` copies.
 - No status in spec, plan or task files. Approval is Faiz's merge; status lives on the board.

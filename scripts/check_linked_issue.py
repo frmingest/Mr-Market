@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""The issue a PR closes is the right one (S003-AC5, AC6, AC7). Standard library only.
+"""The issue a PR closes is the right one (S003-AC5, AC6, AC7, AC10). Standard library only.
 
     python3 scripts/check_linked_issue.py --body-file /tmp/body.md [--repo owner/name]
 
 Reads the PR body, finds every `Closes #N` (with none, the first `Refs #N`) and fetches each issue from
 GitHub's REST API (GH_TOKEN as bearer when set). Rules (plan decisions 6 to 8):
-  * task PR: issue open, not a pull request, title starts with `<Task ID>:`;
+  * task PR: issue open, not a pull request, title starts with `<Task ID>:` of a task the PR names; every named
+    task has its own issue closed (AC10);
   * spec or plan PR: not a pull request, title starts with `Spec: <Spec ID>` then a space or the end
     (open or closed: a revision may refer to a closed Spec issue);
   * any other kind: issue exists, is open, is not a pull request.
@@ -37,7 +38,7 @@ class ReadError(Exception):
     """The issue could not be read; the message says why."""
 
 
-def judge_issue(kind, spec, task, number, issue) -> list[str]:
+def judge_issue(kind, spec, tasks, number, issue) -> list[str]:
     """Problems with issue `number` for this PR kind; an empty list passes. `issue` is GitHub's parsed answer."""
     who = f"issue #{number}"
     if not isinstance(issue, dict):
@@ -54,8 +55,9 @@ def judge_issue(kind, spec, task, number, issue) -> list[str]:
         return problems
     if issue.get("state") != "open":
         problems.append(f"{who} is not open (state: {issue.get('state')!r})")
-    if kind == "task" and not title.startswith(f"{task}:"):
-        problems.append(f"{who} is titled '{title}'; a task PR needs a title starting '{task}:'")
+    if kind == "task" and not any(title.startswith(f"{t}:") for t in tasks):
+        want = " or ".join(f"'{t}:'" for t in tasks)
+        problems.append(f"{who} is titled '{title}'; a task PR needs a title starting {want}")
     return problems
 
 
@@ -70,8 +72,9 @@ def review_body(body: str, fetch) -> tuple[list[str], list[str]]:
     body = body or ""
     kind = parse_kind(body)
     spec_m = re.search(r"^Spec:\s*(S\d{3})\b", body, flags=re.MULTILINE)
-    task_m = re.search(r"^Task:\s*(S\d{3}-T\d+)\b", body, flags=re.MULTILINE)
-    spec, task = (spec_m.group(1) if spec_m else None), (task_m.group(1) if task_m else None)
+    spec = spec_m.group(1) if spec_m else None
+    task_lines = " ".join(re.findall(r"^Task:(.*)$", body, flags=re.MULTILINE))
+    tasks = tuple(dict.fromkeys(re.findall(r"\bS\d{3}-T\d+\b", task_lines)))
     problems: list[str] = []
     if re.search(r"\bCloses\s+[\w.-]+/[\w.-]+#\d+", body):
         problems.append("'Closes owner/repo#N' is not accepted; write 'Closes #N'")
@@ -83,12 +86,13 @@ def review_body(body: str, fetch) -> tuple[list[str], list[str]]:
         if problems:
             return problems, []
         return [], ["linked-issue check skipped: the PR names no issue (docs-only; check_pr.py fails any other)"]
-    if kind == "task" and not task:
+    if kind == "task" and not tasks:
         problems.append("a task PR names its task ('Task: S101-T3') so its issue title can be checked")
         return problems, []
     if kind in ("spec", "plan") and not spec:
         problems.append(f"a {kind} PR names its spec ('Spec: S101') so its issue title can be checked")
         return problems, []
+    titles = []
     for n in dict.fromkeys(numbers):
         try:
             issue = fetch(n)
@@ -98,7 +102,14 @@ def review_body(body: str, fetch) -> tuple[list[str], list[str]]:
         if not isinstance(issue, dict):
             problems.append(f"could not read issue #{n}: GitHub's answer is not an object")
             continue
-        problems += judge_issue(kind, spec, task, n, issue)
+        problems += judge_issue(kind, spec, tasks, n, issue)
+        titles.append(str(issue.get("title")))
+    if kind == "task" and not problems:
+        problems += [
+            f"no issue closed for {t}: add 'Closes #N' for its Task issue"
+            for t in tasks
+            if not any(title.startswith(f"{t}:") for title in titles)
+        ]
     return problems, []
 
 
