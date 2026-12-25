@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { fetchBook, type Book, type Place } from "../api/library";
 import { dayText } from "../data/format";
 import { libraryWords as W } from "../data/words/library";
-import { figureRows, newswebLink, placeLine, yearHead } from "./libraryPanelLogic";
+import { figureRows, placeLine, sourceLink, yearHead } from "./libraryPanelLogic";
 import { useModalKeys } from "./useModalKeys";
 import "./hud.css";
 
@@ -110,7 +110,7 @@ export function Figures({ book, phone }: { book: Book; phone: boolean }) {
   const [at, setAt] = useState(0);
   const shown = phone ? { ...book, years: book.years.slice(at, at + 1) } : book;
   const day = dayText(book.published_on);
-  const link = newswebLink(book.link);
+  const link = sourceLink(book.link);
   return (
     <>
       {book.newer_refused ? <p>{W.newerRefused}</p> : null}

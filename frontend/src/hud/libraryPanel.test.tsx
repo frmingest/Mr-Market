@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { fetchBook, type Book, type Place } from "../api/library";
 import { libraryWords as W } from "../data/words/library";
 import { Figures, LibraryPanel, type LibraryPanelProps } from "./LibraryPanel";
-import { figureRows, newswebLink, placeLine } from "./libraryPanelLogic";
+import { figureRows, placeLine, sourceLink } from "./libraryPanelLogic";
 
 const place = (name: string, state: Place["state"], more: Partial<Place> = {}): Place => ({ id: name, name, state, year: state === "read" ? 2025 : null, too_old: false, newer_refused: false, ...more });
 const figures = (over: Record<string, string | null>) =>
@@ -64,12 +64,12 @@ describe("a company's figures", () => {
     expect(drawBook(book).match(/SEK/g)).toHaveLength(2);
     expect(drawBook({ ...book, years: [{ ...book.years[0]!, currency: null }] })).not.toMatch(/SEK|null/);
   });
-  it("S110-AC6: published and linked, in a new tab that is told nothing; another address is never a link", () => {
+  it("S110-AC6: published and linked, in a new tab that is told nothing; an address that is not plain https is never a link", () => {
     const html = drawBook(book);
     expect(html).toContain("Published 20 Mar 2026");
     expect(html).toContain('href="https://newsweb.oslobors.no/message/1" target="_blank" rel="noopener noreferrer"');
-    for (const bad of [null, "javascript:alert(1)", "http://newsweb.oslobors.no/a", "https://newsweb.oslobors.no.evil.example/", "https://evil.example/https://newsweb.oslobors.no/", "https://newsweb.oslobors.no@evil.example/"]) {
-      expect(newswebLink(bad), String(bad)).toBeNull();
+    for (const bad of [null, "javascript:alert(1)", "JAVASCRIPT:alert(1)//https://a", "data:text/html,x", "http://newsweb.oslobors.no/a", "https://newsweb.oslobors.no@evil.example/", "https://a\\b", "//evil.example"]) {
+      expect(sourceLink(bad), String(bad)).toBeNull();
       expect(drawBook({ ...book, link: bad })).not.toContain("<a");
     }
   });

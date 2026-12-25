@@ -32,7 +32,8 @@ export function yearHead(y: Book["years"][number]): { year: string; currency: st
   return { year: y.year_end.slice(0, 4), currency: y.currency ?? "" };
 }
 
-/** The announcement's address, or null for anything that is not Newsweb's own page (S110-AC6). The server checks it too. */
-export function newswebLink(link: string | null): string | null {
-  return link !== null && link.startsWith("https://newsweb.oslobors.no/") ? link : null;
+/** The announcement's address, or null. The server sends Newsweb's own pages only (S110 plan decision 6), and the bundle
+ * names no outside host; here anything but plain https is refused, so an address can never run as a script. */
+export function sourceLink(link: string | null): string | null {
+  return link !== null && /^https:\/\/[^\s@\\]+$/.test(link) ? link : null;
 }
