@@ -6,7 +6,7 @@ Spec: `specs/315-sound-you-turn-on/specification.md`, rev 1. Plan: `specs/315-so
 
 One PR: T1 to T3. Alone: T4 (Faiz listens).
 
-- [ ] S315-T1 The sound rules, the strides and the player (S315-AC1 unit half, S315-AC3, S315-AC4, S315-AC5 unit half, S315-AC6, S315-AC7) · after: none · 4 h
+- [x] S315-T1 The sound rules, the strides and the player (S315-AC1 unit half, S315-AC3, S315-AC4, S315-AC5 unit half, S315-AC6, S315-AC7) · after: none · 4 h
 - [ ] S315-T2 The button, the M key and the words (S315-AC1, S315-AC2, S315-AC5, S315-AC8) · after: T1 · 3 h
 - [ ] S315-T3 The game says when: steps, landing, knock, page and wind (S315-AC3) · after: T2 · 2 h
 - [ ] S315-T4 [manual] Faiz listens for two minutes; one `evidence.md` line (S315-AC9) · after: T3, deploy · 1 h
