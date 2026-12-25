@@ -24,6 +24,8 @@ _CLOSING_LINES = frozenset(
         "shares",
     }
 )
+# S112's tax lines came later: a year with only these beside its balance sheet stays with the older, fuller report.
+_TAX_LINES = frozenset({"profit_before_tax", "income_tax"})
 
 
 class Published(Protocol):
@@ -70,7 +72,7 @@ def years_covered(read: Iterable[Statement], published_on: date) -> list[date]:
         for i, s in enumerate(ended)
         if i == 0
         or any(
-            name not in _CLOSING_LINES and line.how != NONE_PRINTED
+            name not in _CLOSING_LINES | _TAX_LINES and line.how != NONE_PRINTED
             for name, line in s.lines.items()
         )
     ]
