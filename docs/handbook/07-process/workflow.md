@@ -7,7 +7,7 @@ names follow the AI Enablement Lead's roster (`template/dot-claude/agents/`, `te
 ## In plain words
 
 A feature is written as a short spec, plan and task list before any code. Faiz approves all three by merging one PR.
-Each task then becomes one small PR. Once a sprint, Faiz plays the live build. A change after release starts with the spec.
+The tasks of one feature then arrive in one PR. Once a sprint, Faiz plays the live build. A change after release starts with the spec.
 
 ## The loop at a glance
 
@@ -18,7 +18,7 @@ Each task then becomes one small PR. Once a sprint, Faiz plays the live build. A
 | 2 Clarify | `/clarify S101` | answers in the Clarifications log | `spec-writer` | `spec-checker` (Clarify gate) | |
 | 3 Plan | `/plan S101` | `plan.md` | `architect` | `constitution-auditor`, `economy-checker` | |
 | 4 Tasks | `/tasks S101` | `tasks.md` | `architect` | `spec-checker` (Tasks gate) | **Faiz merges the spec PR** (R5, D-P1) |
-| 5 Implement | `/implement S101-T3` | code and tests, one PR per task | `engine-builder`, `world-builder` | `spec-checker`, `constitution-auditor`, `truth-checker`; `player-checker`, `economy-checker` by path | **Faiz merges** |
+| 5 Implement | `/implement S101-T3` | code and tests, one PR per feature | `engine-builder`, `world-builder` | `spec-checker`, `constitution-auditor`, `truth-checker`; `player-checker`, `economy-checker` by path | **Faiz merges** |
 | 6 Verify | `/verify S101` | `evidence.md` lines; spec revisions | main session | `truth-checker` (live commit, smoke), `player-checker` | **Faiz at look-and-judge** |
 
 ## Spec numbers
@@ -65,7 +65,7 @@ changes nothing else, with Faiz's explicit yes (constitution section 6).
 
 - `architect` writes `plan.md`: decisions, data, API contracts, 3D budget, dependencies, test plan, rollback. Cap
   1,500 words. Its "In plain words" top, at most 150 words, is all Faiz must read.
-- `architect` writes `tasks.md`: tasks of 1 to 4 hours, one PR each, in dependency order, each naming its ACs. More
+- `architect` writes `tasks.md`: tasks of 1 to 4 hours, in dependency order, each naming its ACs. More
   than 12 tasks means the spec is too big.
 - **Gate: Faiz merges the spec PR** holding all three files (ruling R5, decision D-P1). The merge is the approval;
   nobody writes an "approved" line. Branch protection makes the merge his alone. The PR says `Refs #<Spec issue>`,
@@ -77,13 +77,13 @@ changes nothing else, with Faiz's explicit yes (constitution section 6).
 
 ## 5. Implement
 
-- One session takes one Task issue. It adds `in-progress` and its session name first. Two sessions never hold the
+- One session takes the Task issues of one feature. It adds `in-progress` and its session name first. Two sessions never hold the
   same task (Aladdin audit 2026-11-01, finding 5).
-- A `task/` branch off `main`. The PR targets `main`, never another branch. It names `Spec: S101, rev N` and
-  `Task: S101-T3`; the hook `check_pr.py` checks both against `main`.
+- A `feature/` or `task/` branch off `main`. The PR targets `main`, never another branch. It names `Spec: S101, rev N` and
+  `Task: S101-T3, S101-T4`; the hook `check_pr.py` checks both against `main`.
 - Tests come first and carry the AC ID in their name (`S101-AC2: ...`). The coverage check
   (`handbook/06-quality/tools/check_ac_coverage.py`) fails a ticked task whose ACs have no test.
-- The task's box in `tasks.md` is ticked in the same PR as its code (constitution rule 10).
+- Each task's box in `tasks.md` is ticked in the same PR as its code (constitution rule 10).
 - A behaviour the spec does not describe is a review finding. Revise the spec in the same PR, or take it out.
 - SDD's "commit only when AI and human both validated": CI and the checkers are the AI check. Faiz's merge is the human
   check. Agents commit freely on their branch.
@@ -205,7 +205,7 @@ Views: Sprint (open Task issues of the milestone), Needs Faiz (open spec PRs, `o
 - Sections of `.github/pull_request_template.md` present; no `<!--` placeholder left.
 - Aladdin's plain-words limits: title 72 characters; opening 60 words with no code, path or issue number; body 400
   words outside the reviewer table; each result 25 words.
-- `Spec: S101, rev N` names a folder on `main` and a revision that exists (or in the diff, for a spec PR). `Task:` ID exists in its `tasks.md`. Every AC ID
+- `Spec: S101, rev N` names a folder on `main` and a revision that exists (or in the diff, for a spec PR). Every `Task:` ID exists in its `tasks.md`. Every AC ID
   in the table exists in that spec.
 - `Refs #N` is enough only when every changed file is under `specs/`; otherwise `Closes #N`.
 - Reviewer rows: the always rows plus the path-required rows; no rows needed for roles that did not apply.

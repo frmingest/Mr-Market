@@ -197,6 +197,18 @@ class CheckPr(unittest.TestCase):
         self.assertTrue(any("S101-T9" in e for e in errs))
         self.assertTrue(any("S101-AC7" in e for e in errs))
 
+    def test_s003_ac10_a_feature_pr_names_every_task(self):
+        self.assertEqual(self.check(GOOD_BODY.replace("Task: S101-T2", "Task: S101-T1, S101-T2")), [])
+        errs = self.check(GOOD_BODY.replace("Task: S101-T2", "Task: S101-T1, S101-T9"))
+        self.assertEqual(len(errs), 1)
+        self.assertIn("S101-T9", errs[0])
+
+    def test_s003_ac10_a_task_line_no_check_can_read_is_refused(self):
+        for line in ("S101-T1 to T2", "S101-T1-3", "S101-T1..2", "S101-T1, 2", "S101-T1, s101-t2", "`S101-T1`",
+                     "**S101-T2**", "none, S101-T2", "S101-T1,\nS101-T2", "S101-T1\nTask: S101-T2", "", "none"):
+            errs = self.check(GOOD_BODY.replace("Task: S101-T2", f"Task: {line}"))
+            self.assertTrue(any("IDs in full" in e for e in errs), line)
+
     def test_required_checker_missing(self):
         errs = self.check(GOOD_BODY.replace("| `player-checker` | yes |", "| `player-checker` | skipped |"))
         self.assertTrue(any("player-checker" in e for e in errs))

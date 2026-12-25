@@ -16,7 +16,7 @@ means the gate is clear.
 
 **Tasks gate** (input: `specification.md`, `plan.md`, `tasks.md`). Every live `S101-ACn` is in the AC
 coverage table and in at least one task. Every task row names its criteria (or a reason, such as "setup"),
-its dependencies and 1 to 4 hours; one task is one PR. Order respects dependencies. More than 12 tasks
+its dependencies and 1 to 4 hours, and `tasks.md` says which tasks share a PR (one feature). Order respects dependencies. More than 12 tasks
 means split the spec. Flag a task that only unlocks another and could merge into it.
 
 **Review gate** (input: the branch diff against `main`, and the `Spec:` and `Task:` it names). For each

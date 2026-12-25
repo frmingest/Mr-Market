@@ -6,8 +6,9 @@ POST/PATCH to `repos/<owner>/<repo>/pulls` through `gh api` or curl) when the bo
   * breaks the plain-words limits: title over 72 characters, "In plain words" over 60 words or holding code,
     a path or an issue number, or over 400 words outside the reviewer table;
   * has no valid `Kind:` (spec, plan, task, bug fix, no behaviour change) or the spec link that kind needs.
-    A spec PR holds specification, plan and tasks together (R5). A task PR names `Spec: S101, rev N` and `Task: S101-T3`; that spec's specification.md, plan.md and
-    tasks.md must already be on main, and the task ID must be in that tasks.md. Every AC ID listed must exist
+    A spec PR holds specification, plan and tasks together (R5). A task PR names `Spec: S101, rev N` and every task
+    it carries (`Task: S101-T3, S101-T4`); that spec's specification.md, plan.md and tasks.md must already be on
+    main, and each task ID must be in that tasks.md. Every AC ID listed must exist
     in the spec. A spec or plan PR changes only files under specs/;
   * has no `Closes #N` (`Refs #N` is accepted only for a PR that changes only specs/);
   * lacks a `yes` row for a checker the change requires: `truth-checker` always, `spec-checker` for any spec,
@@ -111,13 +112,16 @@ def check(body, title, changed, root, read_main):
             missing = [n for n in ("specification.md", "plan.md", "tasks.md") if read_main(f"{folder}/{n}") is None]
             if missing:
                 errs.append(f"{folder} is not on main yet ({', '.join(missing)} missing): merge the spec PR first (it holds the specification, plan and tasks)")
-            task_m = re.search(r"^Task:\s*(S\d{3}-T\d+)\b", body, flags=re.M)
-            if kind == "task":
+            if kind == "task":  # one task, or every task of one feature (S003-AC10)
                 tasks = read_main(f"{folder}/tasks.md") or ""
-                if not task_m:
-                    errs.append("a task PR names its task: 'Task: S101-T3'")
-                elif not task_m.group(1).startswith(f"S{num}-") or not re.search(rf"\b{task_m.group(1)}\b", tasks):
-                    errs.append(f"'{task_m.group(1)}' is not a task in {folder}/tasks.md on main")
+                lines = re.findall(r"^Task:.*(?:\n[^\S\n]*[sS]\d{3}-.*)*", body, flags=re.M)  # with IDs wrapped below it
+                # The whole line is IDs and commas: anything else could name a task that no check reads.
+                if len(lines) != 1 or not re.fullmatch(r"Task:[ \t]*S\d{3}-T\d+(?:,[ \t]*S\d{3}-T\d+)*\s*", lines[0]):
+                    errs.append("a task PR names its task: 'Task: S101-T3', or each one: 'Task: S101-T3, S101-T4' "
+                                "(one line, IDs in full, nothing else)")
+                for task in dict.fromkeys(re.findall(r"\bS\d{3}-T\d+\b", " ".join(lines))):
+                    if not task.startswith(f"S{num}-") or not re.search(rf"\b{task}\b", tasks):
+                        errs.append(f"'{task}' is not a task in {folder}/tasks.md on main")
             try:
                 with open(os.path.join(root, folder, "specification.md"), encoding="utf-8") as fh:
                     spec_text = fh.read()
