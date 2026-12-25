@@ -26,6 +26,7 @@ ENTRYPOINT = ROOT / "docker" / "backend-entrypoint.sh"
 JOB_CONFIGS = {
     "railway.jobs.json": ("world-frame", "0,30 21 * * *"),
     "railway.prices.json": ("prices-daily", "30 16,17,18 * * *"),
+    "railway.reports.json": ("reports-weekly", "0 6 * * 6,0"),
 }
 
 
