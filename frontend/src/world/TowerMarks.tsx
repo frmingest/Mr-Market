@@ -1,10 +1,11 @@
 // The ravens and the returns rings (S112-AC5, AC10; plan decision 10): every face of every tower's mark in one mesh
 // with its colours in the vertices, so the whole lot is one draw. Built again only when the marks change (3D rule
 // 22). It casts no shadow, so a desktop pays no second draw. The shapes come from markParts.ts.
-import { useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { BufferGeometry, Color, Float32BufferAttribute } from "three";
 import { colours } from "../engine/look/gameTokens";
-import { markFaces, type Mark } from "./markParts";
+import { shared } from "./hookBridge";
+import { markCounts, markFaces, type Mark } from "./markParts";
 
 const STAYS_OUT = { noBatch: true };
 /** The two triangles of a four-cornered face. */
@@ -32,9 +33,11 @@ export function marksGeometry(marks: readonly Mark[]): BufferGeometry {
 export function TowerMarks({ marks, shadows }: { marks: readonly Mark[]; shadows: boolean }) {
   const geometry = useMemo(() => marksGeometry(marks), [marks]);
   useEffect(() => () => geometry.dispose(), [geometry]);
+  // The test hook's counts come from the mesh that is in the scene: set as it mounts, cleared as it goes (S112-AC5).
+  const mounted = useCallback((mesh: unknown) => void (shared.marks = mesh ? markCounts(marks) : null), [marks]);
   if (geometry.getAttribute("position").count === 0) return null;
   return (
-    <mesh geometry={geometry} receiveShadow={shadows} userData={STAYS_OUT}>
+    <mesh ref={mounted} geometry={geometry} receiveShadow={shadows} userData={STAYS_OUT}>
       <meshStandardMaterial vertexColors roughness={0.9} />
     </mesh>
   );

@@ -28,7 +28,7 @@ describe("a tower's lines", () => {
     const t = markText(load(known), "a");
     expect(t.head).toBe("Returns record (proxy): 4 of 5 years at 10% or better");
     expect(t.reason).toBeNull();
-    expect(t.details?.map(plain)).toEqual(["The last report year ended 31 Dec 2025.", "Rule version: returns_record_v1", "Rented assets may be left out.", "It can't say why, or if it will last."]);
+    expect(t.details?.map(plain)).toEqual(["The last report year ended 31 Dec 2025.", "Rule version: returns_record_v1", "Rented assets may be left out.", "It can't say why, or if it will last.", "Wide water: 5 good years. Narrow: 3 or 4.", "Dry ditch: fewer. Posts: not known."]);
   });
   it("S112-AC6: the number is printed as sent: nought good years is 0 of 5, and 0.125 is 12.5%", () => {
     expect(markText(load({ ...known, tier: "thin", good_years: 0, hurdle: "0.125" }), "a").head).toBe("Returns record (proxy): 0 of 5 years at 12.5% or better");
@@ -53,6 +53,16 @@ describe("a tower's lines", () => {
   it("S112-AC6: every line is twelve words or fewer", () => {
     const all = [...Object.values(marksWords.reasons), ...[known, none("bank"), none("too_old")].flatMap((r) => { const t = markText(load(r, { published_on: "2026-03-20", new: true }), "a"); return [t.raven, t.head, t.reason, ...(t.details ?? [])]; })];
     for (const line of all) if (line) expect(words(line.replace(/\u00a0/g, "-")), line).toBeLessThanOrEqual(12);
+  });
+  it("S112-AC13: opened, a known record and an unknown one with a report say what the shapes mean", () => {
+    for (const r of [known, none("too_old", "2023-12-31")]) expect(markText(load(r), "a").details?.slice(-2)).toEqual(["Wide water: 5 good years. Narrow: 3 or 4.", "Dry ditch: fewer. Posts: not known."]);
+    expect(words("Wide water: 5 good years. Narrow: 3 or 4.")).toBeLessThanOrEqual(12);
+    expect(words("Dry ditch: fewer. Posts: not known.")).toBeLessThanOrEqual(12);
+  });
+  it("S112-AC6: the three reasons the review reworded", () => {
+    expect(marksWords.reasons.no_money).toBe("Cash covers all the money in the business.");
+    expect(marksWords.reasons.figure_missing).toBe("A needed number is missing.");
+    expect(marksWords.reasons.too_few_years).toBe("Under five years of reports.");
   });
   it("S112-AC9: while the marks are on their way, and once they fail, one line each and no number", () => {
     expect(markText({ kind: "pending" }, "a")).toEqual({ raven: null, head: "Reading the reports", reason: null, details: null });

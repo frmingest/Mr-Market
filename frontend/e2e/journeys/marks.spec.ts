@@ -6,7 +6,7 @@ import { sampleMarks } from "../support/marks";
 import { sampleAnswer, STEP_MS } from "../support/walk";
 
 /**
- * S112-AC2, AC6, AC9 and AC11: the raven's and the returns record's lines, on the card and in the Plain view. The demo
+ * S112-AC2, AC6, AC9 and AC13: the raven's and the returns record's lines, on the card and in the Plain view. The demo
  * stack serves the sample town and its practice marks: one raven, on Pip's Lemonade. The card test walks to a tower,
  * so it is @slow (nightly): CI's software renderer walks at about 0.4 m/s (walk.ts).
  */
@@ -19,6 +19,20 @@ async function holdUntil(page: Page, key: string, seen: () => Promise<unknown>) 
     await page.keyboard.up(key);
   }
   await page.waitForTimeout(3 * STEP_MS); // the hero comes to rest
+}
+
+/** Opened, without a further scroll: the question shows whole under the company's name, and the last line above
+ * the buttons, or above the card's foot where the buttons follow the lines. */
+async function seenWhole(page: Page, at: string) {
+  await expect(page.getByTestId("tower-card").locator(".mark-how")).toHaveAttribute("open", "");
+  await page.waitForTimeout(3 * STEP_MS); // the scroll the toggle asks for
+  const gap = await page.getByTestId("tower-card").evaluate((card) => {
+    const r = (q: string) => card.querySelector(q)!.getBoundingClientRect();
+    const last = card.querySelector(".mark-how p:last-of-type")!.getBoundingClientRect();
+    return { underTheName: r("h2").bottom - r("summary").top, overTheFoot: last.bottom - Math.min(r(".tower-card-buttons").top, card.getBoundingClientRect().bottom) };
+  });
+  expect(gap.underTheName, `${at}: the question is under the name`).toBeLessThanOrEqual(1);
+  expect(gap.overTheFoot, `${at}: the last line is hidden`).toBeLessThanOrEqual(1);
 }
 
 test.beforeEach(() => {
@@ -54,7 +68,7 @@ test("S112-AC2, S112-AC6: the Plain view says the raven's line and each record u
   await expect(row.getByText(W.limits)).toBeHidden();
   await how.focus();
   await page.keyboard.press("Enter");
-  for (const line of [W.leases, W.limits, W.rule.replace("{rule}", "returns_record_v1")]) await expect(row.getByText(line)).toBeVisible();
+  for (const line of [W.leases, W.limits, W.wet, W.dry, W.rule.replace("{rule}", "returns_record_v1")]) await expect(row.getByText(line)).toBeVisible();
   await expect.poll(async () => spaces(await row.innerText())).toContain("The last report year ended 31 Dec 2025.");
 });
 
@@ -69,7 +83,7 @@ test("S112-AC9: no answer: the Plain view says so once, and all else is as befor
   for (let i = problems.length - 1; i >= 0; i -= 1) if (/Failed to load resource: the server responded/.test(problems[i]!)) problems.splice(i, 1);
 });
 
-test("S112-AC2, S112-AC6, S112-AC11: the card on a phone: two lines and the question, and it still fits and scrolls", { tag: "@slow" }, async ({ page }) => {
+test("S112-AC2, S112-AC6, S112-AC13: the card on a phone: two lines and the question, and it still fits and scrolls", { tag: "@slow" }, async ({ page }) => {
   test.setTimeout(300_000);
   await page.setViewportSize({ width: 390, height: 844 });
   // Pip's tower moved to the front row, a few metres nearer the start: index 27 of the yard's rows of eight.
@@ -93,12 +107,28 @@ test("S112-AC2, S112-AC6, S112-AC11: the card on a phone: two lines and the ques
   const order = await card.evaluate((el) => [...el.querySelectorAll("[data-testid]")].map((e) => e.getAttribute("data-testid")));
   expect(order.indexOf("tower-card-marks")).toBeGreaterThan(order.indexOf("tower-card-walls"));
   await added.locator("summary").click();
-  // The last line shows above the buttons without a further scroll, not under them.
-  const buttons = card.locator(".tower-card-buttons");
-  await expect.poll(async () => (await added.getByText(W.limits).boundingBox())!.y + (await added.getByText(W.limits).boundingBox())!.height - (await buttons.boundingBox())!.y, { message: "over the buttons" }).toBeLessThanOrEqual(1);
+  await seenWhole(page, "390 x 844");
   const box = (await card.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(390);
   expect(box.y + box.height).toBeLessThanOrEqual(844);
   await expect(card.getByRole("button", { name: "Walk on" })).toBeInViewport();
+
+  // Short screens: a phone held sideways and a small window. Closed, then opened afresh.
+  for (const viewport of [{ width: 844, height: 390 }, { width: 720, height: 450 }]) {
+    await added.locator("summary").click();
+    await expect(added.getByText(W.dry)).toBeHidden();
+    await page.setViewportSize(viewport);
+    await card.evaluate((el) => (el.scrollTop = 0));
+    await added.locator("summary").click();
+    await seenWhole(page, `${viewport.width} x ${viewport.height}`);
+    const shown = (await card.boundingBox())!;
+    for (const name of ["Plain view", /^Sound/]) {
+      const b = (await page.getByRole("button", { name }).boundingBox())!;
+      expect(shown.x + shown.width <= b.x || shown.y + shown.height <= b.y, `the card lies over ${name}`).toBe(true);
+    }
+    expect((await card.boundingBox())!.y + (await card.boundingBox())!.height).toBeLessThanOrEqual(viewport.height);
+    await card.getByRole("button", { name: "Walk on" }).scrollIntoViewIfNeeded();
+    await expect(card.getByRole("button", { name: "Walk on" })).toBeInViewport();
+  }
 });

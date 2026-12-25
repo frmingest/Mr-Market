@@ -11,7 +11,7 @@ function record(r: TowerMark["returns"], rule: string): Omit<MarkText, "raven"> 
   if (r.reason === "bank" || r.reason === "fund") return only(marksWords[r.reason]);
   const hurdle = percentText(r.hurdle);
   const day = dayText(r.year_end);
-  const details = [...(day === null ? [] : [marksWords.yearEnd.replace("{day}", day)]), marksWords.rule.replace("{rule}", () => rule), marksWords.leases, marksWords.limits];
+  const details = [...(day === null ? [] : [marksWords.yearEnd.replace("{day}", day)]), marksWords.rule.replace("{rule}", () => rule), marksWords.leases, marksWords.limits, marksWords.wet, marksWords.dry];
   if (r.reason !== null || r.good_years === null || r.years === null || hurdle === null) {
     // No year of any report: there is nothing to open.
     return { head: marksWords.unknown, reason: r.reason === null ? null : marksWords.reasons[r.reason], details: day === null ? null : details };

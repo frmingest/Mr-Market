@@ -224,12 +224,12 @@ function pile(c: { x: number; z: number }, slots: readonly Slot[]): DressingPiec
 }
 const [NORTH_BOX, EAST_BOX] = yardPlan.colliders;
 export const CARGO: readonly DressingPiece[] = Object.freeze([
-  // North box, 4 m by 3 m: a crate wall two high at the back, barrels and a sack in front.
+  // North box, 4 m by 2.5 m: a row of crates at the back, barrels and a sack in front. One high, so it hides as little
+  // as it can of the two west towers behind it (S112-AC5).
   ...pile(NORTH_BOX, [
-    ["crate_A_big", -1.45, 0, -0.95, 0], ["crate_A_big", -0.48, 0, -0.95, Q], ["crate_A_big", 0.49, 0, -0.95, 0], ["crate_A_big", 1.46, 0, -0.95, 0],
-    ["crate_A_big", -0.95, CRATE, -0.95, Q], ["crate_A_big", 0.5, CRATE, -0.95, 0],
-    ["crate_A_big", -1.45, 0, 0.05, Q], ["barrel", -0.45, 0, 0.1, 0], ["barrel", 0.55, 0, 0.05, 0], ["crate_B_small", 1.5, 0, 0.1, Q],
-    ["sack", 1.5, 0.63, 0.1, 0.3], ["barrel", -1.0, 0, 1.0, 0], ["sack", 0.2, 0, 1.0, Q], ["crate_B_small", 1.2, 0, 1.05, 0],
+    ["crate_A_big", -1.45, 0, -0.75, 0], ["crate_A_big", -0.48, 0, -0.75, Q], ["crate_A_big", 0.49, 0, -0.75, 0], ["crate_A_big", 1.46, 0, -0.75, 0],
+    ["crate_A_big", -1.45, 0, 0.22, Q], ["barrel", -0.45, 0, 0.2, 0], ["barrel", 0.55, 0, 0.15, 0], ["crate_B_small", 1.5, 0, 0.2, Q],
+    ["sack", 1.5, 0.63, 0.2, 0.3], ["barrel", -1.0, 0, 0.78, 0], ["sack", 0.2, 0, 0.8, Q], ["crate_B_small", 1.2, 0, 0.82, 0],
   ]),
   // East box, 3 m by 5 m: a long stack two high on its east side, a barrel row and sacks on the west.
   ...pile(EAST_BOX, [

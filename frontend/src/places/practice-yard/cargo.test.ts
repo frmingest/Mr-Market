@@ -40,9 +40,9 @@ describe("S309-AC3: the two boxes become cargo piles", () => {
       expect(p.y).toBeGreaterThanOrEqual(0);
     }
   });
-  it("S309-AC3: the colliders are S301's boxes, unchanged, and the cargo adds no solid of its own", () => {
+  it("S309-AC3, S112-AC5: the colliders are the plan's two boxes, the north one drawn back off the rings, and the cargo adds no solid", () => {
     expect(yardPlan.colliders).toEqual([
-      { x: -8, z: -6, w: 4, d: 3 },
+      { x: -8, z: -5.75, w: 4, d: 2.5 },
       { x: 9, z: 7, w: 3, d: 5 },
     ]);
     for (const p of CARGO) expect(p.solid).toBeUndefined();

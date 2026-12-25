@@ -60,6 +60,7 @@ export const colours = {
   // colour stands alone: the shapes differ). The raven is the same on every tower.
   water: "#4f8fc4",
   waterDeep: "#2b5a86",
+  waterBank: "#ded6bd",
   ditchBed: "#6a4a30",
   ditchBank: "#a98a5e",
   markPost: "#e4dac0",

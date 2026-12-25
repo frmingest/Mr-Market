@@ -404,11 +404,11 @@ data/words/marks.ts reasons.no_report: No yearly report is read.
 data/words/marks.ts reasons.too_old: The newest report is too old.
 data/words/marks.ts reasons.newest_unclear: The newest report's currency is unclear.
 data/words/marks.ts reasons.class_unknown: Not known whether it is a bank.
-data/words/marks.ts reasons.too_few_years: Fewer than five years are filed.
+data/words/marks.ts reasons.too_few_years: Under five years of reports.
 data/words/marks.ts reasons.year_missing_or_twice: A year is missing, or filed twice.
 data/words/marks.ts reasons.two_currencies: The years use different currencies.
-data/words/marks.ts reasons.figure_missing: A figure the count needs is missing.
-data/words/marks.ts reasons.no_money: The money in the business is zero or less.
+data/words/marks.ts reasons.figure_missing: A needed number is missing.
+data/words/marks.ts reasons.no_money: Cash covers all the money in the business.
 data/words/marks.ts reasons.tax_unclear: A year's tax is unclear, and could decide it.
 data/words/marks.ts how: How is this counted?
 data/words/marks.ts howOf: How is this counted? {name}
@@ -416,5 +416,7 @@ data/words/marks.ts yearEnd: The last report year ended {day}.
 data/words/marks.ts rule: Rule version: {rule}
 data/words/marks.ts leases: Rented assets may be left out.
 data/words/marks.ts limits: It can't say why, or if it will last.
+data/words/marks.ts wet: Wide water: 5 good years. Narrow: 3 or 4.
+data/words/marks.ts dry: Dry ditch: fewer. Posts: not known.
 data/words/marks.ts reading: Reading the reports
 data/words/marks.ts failed: The reports did not answer

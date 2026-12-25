@@ -20,7 +20,7 @@ export function MarkLines({ text, of }: { text: MarkText; /** The company's name
         {text.reason !== null ? <span className="mark-reason">{text.reason}</span> : null}
       </p>
       {text.details !== null ? (
-        // Opened in the card, it is scrolled up clear of the buttons that stay at the card's foot (S112-AC11).
+        // Opened in the card, it is scrolled up clear of the name at its head and the buttons at its foot (S112-AC13).
         <details className="mark-how" onToggle={(e) => e.currentTarget.open && e.currentTarget.scrollIntoView({ block: "nearest" })}>
           <summary aria-label={of === undefined ? undefined : marksWords.howOf.replace("{name}", () => of)}>{marksWords.how}</summary>
           {text.details.map((line) => (

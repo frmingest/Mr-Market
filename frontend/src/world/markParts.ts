@@ -27,13 +27,19 @@ export interface Face {
   readonly inner?: ColourToken;
 }
 
-/** Half widths from the tower's centre. A wide ring ends 8 cm short of half the 2.8 m pitch, so no two touch. */
-export const RING = { wide: [0.95, 1.32], narrow: [1.07, 1.27] } as const;
+/** Half widths from the tower's centre, all under half the 2.8 m pitch, so no two touch. Wide is 33 cm of water inside
+ * a pale bank of 10 cm; narrow is 12 cm of water with no bank, so the two differ at a glance. */
+export const RING = { wide: [0.93, 1.26], narrow: [1.15, 1.27] } as const;
+export const WIDE_BANK = [1.26, 1.36] as const;
+export const DITCH = [0.95, 1.32] as const;
 /** How far over the ground the water and the ditch's floor lie: under the hero's soft shadow, over the grass. */
 export const LIFT = 0.012;
 /** The ditch's two banks: across, and how high. */
 export const BANK = { width: 0.1, inner: 0.07, outer: 0.1 } as const;
-export const POSTS = { out: 1.2, side: 0.16, height: 0.5 } as const;
+export const POSTS = { out: 1.06, side: 0.22, height: 0.75 } as const;
+/** The broken line that ties two posts to their own tower: one low dash before the door and one behind. None on the
+ * aisle sides, where the neighbour is, so the four never close into a ring. */
+export const DASH = { length: 0.9, width: 0.1 } as const;
 
 export function ringKind(mark: TowerMark | undefined): RingKind {
   switch (mark?.returns.tier) {
@@ -93,6 +99,12 @@ function squareBand(x: number, z: number, from: number, to: number, yFrom: numbe
       inner,
     };
   });
+}
+
+/** A flat dash along x, facing up. */
+function dash(x: number, z: number): Face {
+  const [w, d] = [DASH.length / 2, DASH.width / 2];
+  return { points: [[x - w, LIFT, z - d], [x - w, LIFT, z + d], [x + w, LIFT, z + d], [x + w, LIFT, z - d]], colour: "markPost" };
 }
 
 /** A bank of the ditch: two slopes to a ridge, between `from` and `from` plus the bank's width. */
@@ -156,18 +168,17 @@ function raven([x, y, z]: Point): Face[] {
 function ring({ ring: kind, x, z }: Mark): Face[] {
   switch (kind) {
     case "wide":
-    case "narrow": {
-      const [from, to] = RING[kind];
-      return squareBand(x, z, from, to, LIFT, LIFT, "water", "waterDeep");
-    }
+      return [...squareBand(x, z, ...RING.wide, LIFT, LIFT, "water", "waterDeep"), ...squareBand(x, z, ...WIDE_BANK, LIFT, LIFT, "waterBank")];
+    case "narrow":
+      return squareBand(x, z, ...RING.narrow, LIFT, LIFT, "water", "waterDeep");
     case "ditch": {
-      const [from, to] = RING.wide;
+      const [from, to] = DITCH;
       return [...squareBand(x, z, from, to, LIFT, LIFT, "ditchBed"), ...bank(x, z, from, BANK.inner), ...bank(x, z, to - BANK.width, BANK.outer)];
     }
     case "posts":
       return [-POSTS.out, POSTS.out].flatMap((dx) =>
         [-POSTS.out, POSTS.out].flatMap((dz) => box([POSTS.side, POSTS.height, POSTS.side], [x + dx, POSTS.height / 2, z + dz], "markPost")),
-      );
+      ).concat([-POSTS.out, POSTS.out].map((dz) => dash(x, z + dz)));
     case "none":
       return [];
   }

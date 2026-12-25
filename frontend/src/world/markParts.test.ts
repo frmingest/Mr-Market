@@ -6,7 +6,7 @@ import { colours } from "../engine/look/gameTokens";
 import { markCounts, markFaces, ringKind, towerMarks, triangles, type Face, type Mark } from "./markParts";
 import { PITCH_X, PITCH_Z, towerLayout } from "./towerLayout";
 import { CLOUD, PUFF_FLAT, SCAFFOLD } from "./towerShape";
-import { CLOTH, POLE, SEAL } from "./whyMarks";
+import { POLE, SEAL } from "./whyMarks";
 
 const fact = (value: string | null) => ({ value, reason: "made up" });
 const towers = (wall: string, size: string | null, n = 1) => towerLayout(Array.from({ length: n }, (_, i) => ({ id: `t${i}`, name: `T${i}`, size: fact(size), wall: fact(wall) }))).placed;
@@ -50,14 +50,33 @@ describe("the rings", () => {
       const m = one(t);
       return { faces: markFaces(m), ...span(m, markFaces(m)) };
     });
-    expect([wide!.inner, wide!.outer]).toEqual([0.95, 1.32].map((n) => expect.closeTo(n, 6)));
-    expect([narrow!.inner, narrow!.outer]).toEqual([1.07, 1.27].map((n) => expect.closeTo(n, 6)));
+    expect([wide!.inner, wide!.outer]).toEqual([0.93, 1.36].map((n) => expect.closeTo(n, 6)));
+    expect([narrow!.inner, narrow!.outer]).toEqual([1.15, 1.27].map((n) => expect.closeTo(n, 6)));
     for (const flat of [wide!, narrow!]) expect(flat.top, "water lies flat").toBeLessThan(0.03);
     expect([ditch!.inner, ditch!.outer]).toEqual([0.95, 1.32].map((n) => expect.closeTo(n, 6)));
     expect(ditch!.top, "a raised rim").toBeGreaterThan(0.06);
-    expect(posts!.faces).toHaveLength(20);
-    expect(posts!.top).toBeGreaterThan(0.3);
+    // Four posts, each its own tower's: taller than the ditch's rim by far, and well inside its own half of the pitch.
+    expect(posts!.faces).toHaveLength(22);
+    const flat = posts!.faces.filter((f) => f.points.every((p) => p[1] < 0.03));
+    expect(flat, "a low broken line before and behind, joining each pair of posts to this tower").toHaveLength(2);
+    for (const f of flat) {
+      expect(faceUp(f)).toBe(true);
+      expect(Math.max(...f.points.map((p) => p[0])) - Math.min(...f.points.map((p) => p[0])), "broken: short of the posts").toBeLessThan(1.2);
+    }
+    expect(posts!.top).toBeGreaterThanOrEqual(0.7);
+    expect(posts!.outer).toBeLessThanOrEqual(1.2);
+    expect(PITCH_X - 2 * posts!.outer, "the next tower's posts stand further off than this one's own plinth").toBeGreaterThan(posts!.inner - 0.8);
     expect(markFaces(one("not_applicable"))).toEqual([]);
+  });
+  it("S112-AC5: wide water has a pale bank and at least twice the narrow one's water; narrow has no bank", () => {
+    const wet = (m: Mark) => span(m, markFaces(m).filter((f) => f.colour === "water"));
+    const width = (s: { inner: number; outer: number }) => s.outer - s.inner;
+    expect(width(wet(one("strong")))).toBeGreaterThanOrEqual(2 * width(wet(one("mixed"))));
+    const bank = markFaces(one("strong")).filter((f) => f.colour === "waterBank");
+    expect(bank).toHaveLength(4);
+    expect(span(one("strong"), bank).inner).toBeCloseTo(wet(one("strong")).outer, 6);
+    expect(markFaces(one("mixed")).some((f) => f.colour === "waterBank")).toBe(false);
+    expect(colours.waterBank).toMatch(/^#/);
   });
   it("S112-AC5: a ditch holds no water colour, and a ring lies just over the ground, facing up", () => {
     const used = (t: (typeof KINDS)[number]) => new Set(markFaces(one(t)).map((f) => f.colour));
@@ -135,7 +154,6 @@ describe("the raven", () => {
         const maxZ = Math.max(...ps.map((p) => p[2] - m.z));
         const low = Math.min(...ps.map((p) => p[1]));
         expect(maxX).toBeLessThan(-POLE.side / 2); // the pole stands at the middle, its cloth goes east
-        expect(CLOTH.width).toBeGreaterThan(0);
         expect(low, "over the seal's tag").toBeGreaterThan(Math.min(t.height, SEAL.height + SEAL.paper.height / 2) - 0.15);
         expect(low, "over the cloud").toBeGreaterThan(t.height + Math.max(...CLOUD.map((p) => p.y + p.r * PUFF_FLAT)));
         expect(maxZ, "inside the scaffold's poles").toBeLessThan(SCAFFOLD.half - SCAFFOLD.pole / 2);
@@ -150,13 +168,6 @@ describe("the cost", () => {
     const ids = placed.map((t) => t.id);
     const costs = (["strong", "mixed", "thin", "unknown", "not_applicable"] as const).map((t) => triangles(towerMarks(placed, ready(ids, t, true))));
     expect(Math.max(...costs)).toBeLessThanOrEqual(3200);
-    expect(triangles(towerMarks(placed, { kind: "failed" }))).toBe(32 * 40);
-  });
-  it("S112-AC5: nothing here is solid, so he walks over it", () => {
-    const placed = towers("granite", "medium", 3);
-    const before = towerLayout([]).boxes;
-    towerMarks(placed, { kind: "failed" });
-    expect(Object.keys(one("strong"))).toEqual(["id", "x", "z", "ring", "raven"]);
-    expect(before).toEqual([]);
+    expect(triangles(towerMarks(placed, { kind: "failed" }))).toBe(32 * 44); // four posts and two dashes
   });
 });

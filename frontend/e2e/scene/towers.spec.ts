@@ -164,6 +164,12 @@ async function markEveryTower(page: Page, n = 32) {
   await page.route("**/api/marks", (r) => r.fulfill({ json: marksFor(n) }));
 }
 const EVERY_MARK = { ravens: 32, wide: 0, narrow: 0, ditch: 32, posts: 0 };
+/** S112-AC10: not a ring, but the costliest mark of all is an unknown's four posts and its broken line, so it is counted too. */
+async function postEveryTower(page: Page) {
+  const unknown = { tier: "unknown", good_years: null, years: null, hurdle: null, reason: "no_report", year_end: null };
+  await page.route("**/api/marks", (r) => r.fulfill({ json: marksFor(32, unknown) }));
+}
+const EVERY_POST = { ravens: 32, wide: 0, narrow: 0, ditch: 0, posts: 32 };
 
 /** S109: `n` made-up followed companies, every other one with no fresh price, so boards and mist both stand. */
 const marketOf = (n: number) => ({
@@ -420,7 +426,15 @@ test.describe("desktop at 720 x 450", () => {
     await fullYard(page);
     await markEveryTower(page);
     await countTown(page, info, "desktop", 32);
-    expect(await ringsDrawn(page)).toEqual(EVERY_MARK);
+    await expect.poll(() => ringsDrawn(page)).toEqual(EVERY_MARK);
+    await countStorm(page, info, "desktop");
+  });
+  test("S112-AC10: under the caps with every mark: a raven and four posts on 32 towers of the misty yard, in a storm, desktop", async ({ page }, info) => {
+    test.setTimeout(90_000);
+    await mistyYard(page);
+    await postEveryTower(page);
+    await countTown(page, info, "desktop", 32);
+    await expect.poll(() => ringsDrawn(page)).toEqual(EVERY_POST);
     await countStorm(page, info, "desktop");
   });
   test("S112-AC10: under the caps with every mark: a raven and a ditch on 32 towers of the misty yard, in a storm, desktop", async ({ page }, info) => {
@@ -428,7 +442,7 @@ test.describe("desktop at 720 x 450", () => {
     await mistyYard(page);
     await markEveryTower(page);
     await countTown(page, info, "desktop", 32);
-    expect(await ringsDrawn(page)).toEqual(EVERY_MARK);
+    await expect.poll(() => ringsDrawn(page)).toEqual(EVERY_MARK);
     await countStorm(page, info, "desktop");
   });
   test("S112-AC10: the ravens and rings are one draw, and the practice town has its own", async ({ page }) => {
@@ -440,13 +454,14 @@ test.describe("desktop at 720 x 450", () => {
       return (await settledStats(page)).draws;
     };
     const practice = await drawn();
-    expect(await ringsDrawn(page), "one raven, and every kind of ring").toEqual({ ravens: 1, wide: expect.any(Number), narrow: expect.any(Number), ditch: expect.any(Number), posts: expect.any(Number) });
+    await expect.poll(() => ringsDrawn(page), "one raven, and every kind of ring").toEqual({ ravens: 1, wide: expect.any(Number), narrow: expect.any(Number), ditch: expect.any(Number), posts: expect.any(Number) });
 
     // A bank has no ring, and with no new report there is nothing at all to draw: exactly the one draw fewer.
     const banks = marksFor(0);
     const { towers } = sampleAnswer();
     await page.route("**/api/marks", (r) => r.fulfill({ json: { ...banks, towers: towers.map((t) => ({ id: t.id, report: null, returns: NO_RECORD_FOR_A_BANK })) } }));
     expect(practice - (await drawn())).toBe(1);
+    expect(await ringsDrawn(page), "nothing in the scene, so no count").toBeNull();
   });
 
   test("S112-AC5: the practice yard draws each tower's ring and the one raven", async ({ page }) => {
@@ -526,7 +541,15 @@ test.describe("phone at 390 px", () => {
     await fullYard(page);
     await markEveryTower(page);
     await countTown(page, info, "phone", 32);
-    expect(await ringsDrawn(page)).toEqual(EVERY_MARK);
+    await expect.poll(() => ringsDrawn(page)).toEqual(EVERY_MARK);
+    await countStorm(page, info, "phone");
+  });
+  test("S112-AC10: under the caps with every mark: a raven and four posts on 32 towers of the misty yard, in a storm, phone", async ({ page }, info) => {
+    test.setTimeout(90_000);
+    await mistyYard(page);
+    await postEveryTower(page);
+    await countTown(page, info, "phone", 32);
+    await expect.poll(() => ringsDrawn(page)).toEqual(EVERY_POST);
     await countStorm(page, info, "phone");
   });
   test("S112-AC10: under the caps with every mark: a raven and a ditch on 32 towers of the misty yard, in a storm, phone", async ({ page }, info) => {
@@ -534,7 +557,7 @@ test.describe("phone at 390 px", () => {
     await mistyYard(page);
     await markEveryTower(page);
     await countTown(page, info, "phone", 32);
-    expect(await ringsDrawn(page)).toEqual(EVERY_MARK);
+    await expect.poll(() => ringsDrawn(page)).toEqual(EVERY_MARK);
     await countStorm(page, info, "phone");
   });
   test("S313-AC7: under the caps with nothing known, phone", async ({ page }, info) => {

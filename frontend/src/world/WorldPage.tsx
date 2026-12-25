@@ -41,7 +41,7 @@ import { useOwnerPanels } from "./useOwnerPanels";
 import { useReach } from "./useReach";
 import { useWorld } from "./useWorld";
 import { markCounts, whyMarks } from "./whyMarks";
-import { markCounts as ringCounts, towerMarks } from "./markParts";
+import { towerMarks } from "./markParts";
 import { markText, plainMarks } from "./markLines";
 import { whyCard } from "./whysLogic";
 import { WorldHint } from "./WorldHint";
@@ -103,7 +103,6 @@ export default function WorldPage() {
   const reach = useReach({ where: figureSpot, load, town, plain: view === "plain" || open === "plain", cart: cart.tower?.id ?? null });
   const { shapes, panels, storm, stands, land, onLand, near, inside, card, closeCard, knock, cardExtra, fourDays, closeFourDays, spotOpen, setSpotOpen, peopleDrawn, setPeopleDrawn, marks: reports } = reach;
   const rings = useMemo(() => towerMarks(town.layout.placed, reports), [town, reports]); // S112
-  useEffect(() => void (shared.marks = ringCounts(rings)), [rings]);
   useEffect(() => void (shared.cart = land.facts?.look ?? cart.look ?? "none"), [cart, land.facts]);
   const viewHint = tier === "phone" ? (onLand ? landWords : shellWords).viewHintPhone : shellWords.viewHintDesktop;
   // S311-AC6: the run and the jump are named for screen readers on desktop only; the visible hints add no word.
