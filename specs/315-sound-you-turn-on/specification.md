@@ -36,8 +36,8 @@ opens. It is off every time you open the game, and it never makes a noise about 
 ### S315-AC2 (US1): one button and one key
 
 - **Given** the yard, a company's land or the Plain view
-- **When** he presses the button "Sound: off", or M
-- **Then** sound starts and the button says "Sound: on"; the same again turns it off, and all is silent within a quarter
+- **When** he presses the button "Sound: off (M)", on a phone "Sound: off", or the M key
+- **Then** sound starts and the button says "on"; the same again turns it off, and all is silent within a quarter
   of a second
 - **And** M does nothing while he types, while Ctrl, Alt or the command key is held, or when the key repeats
 - Test level: unit, e2e
@@ -47,7 +47,7 @@ opens. It is off every time you open the game, and it never makes a noise about 
 - **Given** sound is on
 - **When** each thing in the table "The cues" happens
 - **Then** its cue plays once, at the moment the screen shows it
-- **And** walking gives one step for each stride, more often when he runs, none when he stands, jumps or is stopped by a wall
+- **And** walking gives one step each 0.75 m walked or 1.1 m run, none when he stands, jumps or is stopped by a wall
 - **And** at most four cues sound at once; one more is dropped, not queued
 - Test level: unit
 
@@ -62,8 +62,8 @@ opens. It is off every time you open the game, and it never makes a noise about 
 ### S315-AC5 (US2): it knows when to stop
 
 - **Given** sound is on
-- **When** the page is hidden, or he leaves for another app
-- **Then** it falls silent at once and goes on when he is back, still on
+- **When** the page is hidden (not merely unfocused)
+- **Then** it falls silent within a quarter of a second and goes on when he is back, still on
 - **And** signing out ends it
 - Test level: unit, e2e
 
@@ -101,7 +101,7 @@ opens. It is off every time you open the game, and it never makes a noise about 
 | Cue | When |
 |---|---|
 | Wind | While sound is on, outdoors in the yard or on a land; not in the Plain view |
-| Step on grass, step on the path | Each stride, by the ground under him |
+| Step on grass, step on the path | Each stride, by the ground under him; on a land always grass |
 | Landing | He comes down from a jump |
 | Knock | A tower's card opens from the plate |
 | Page | The Book opens, and each page he turns to in it |
@@ -145,7 +145,7 @@ opens. It is off every time you open the game, and it never makes a noise about 
 | Identity score target (0 to 3) | 2 |
 | Main task and taps from a cold load | Turn it on: 1 tap |
 | Plain view | The same button; no wind |
-| Key labels in game voice | "Sound: on", "Sound: off" |
+| Key labels in game voice | "Sound: on (M)", "Sound: off (M)" |
 
 ## Out of scope
 

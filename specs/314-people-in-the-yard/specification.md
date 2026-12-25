@@ -11,7 +11,7 @@
 
 Four people stand in the yard. A guard and a scout keep watch by the path. Two advisors, the Oracle and the Partner,
 stand near the start. Walk up to an advisor and press Talk: they say one short thing worth thinking about. Nothing they
-say is about a price or tells you what to do.
+say is about today's price, or about buying or selling.
 
 ## User stories
 
@@ -51,9 +51,9 @@ say is about a price or tells you what to do.
 - **Given** the hero within reach of an advisor, and nothing nearer
 - **When** he presses K, clicks or taps the plate, which says the advisor's name and "Talk (K)", on a phone "Talk"
 - **Then** a panel shows the name, one line and two buttons, "Another" and "Walk on"
-- **And** "Another" shows that advisor's next line; after the last comes the first; the first line of a visit is the first
-  in the list
-- **And** Esc, "Walk on" or walking out of reach closes it
+- **And** "Another" shows that advisor's next line; after the last comes the first; each time the panel
+  opens it shows the first line
+- **And** Esc or "Walk on" closes it; the hero stands still while it is open
 - **And** the guard and the scout have no plate
 - Test level: unit, e2e
 
@@ -61,7 +61,7 @@ say is about a price or tells you what to do.
 
 - **Given** the lines in the table "What they say"
 - **When** they are checked
-- **Then** each has 12 words or fewer, names no company, price, mood or real person, holds no banned word, and is the
+- **Then** each has 12 words or fewer, names no company, amount of money, today's price or mood, or real person, holds no banned word, and is the
   same for every town
 - **And** nothing counts, stores or rewards a talk
 - Test level: unit
@@ -75,7 +75,7 @@ say is about a price or tells you what to do.
 
 ### S314-AC6 (US1): inside the caps
 
-- **Given** the fullest yard S303-AC8's tests know, with the people in it
+- **Given** the fullest yard S303's caps test knows, with the people in it
 - **When** it is counted headless from every side
 - **Then** 70 draws on a desktop, 45 on a phone and 100,000 triangles still hold, and S312-AC2's first-load limit holds
 - Test level: e2e
@@ -131,7 +131,7 @@ say is about a price or tells you what to do.
 
 | Check | Answer |
 |---|---|
-| **Nudge check.** | No: lines are fixed, name no company or price, and nothing counts a talk |
+| **Nudge check.** | No: lines are fixed, name no company or today's price, and nothing counts a talk |
 | **Data check.** | Shows, stores and sends no data. One model file; no library or vendor |
 | **Truth check.** | No number and no fact. The lines are general sayings, written by hand, not quotations |
 | **Name check.** | "The Oracle" and "The Partner" are the handbook's role names (R14). No real person's name or likeness |

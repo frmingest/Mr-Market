@@ -42,7 +42,7 @@ have weak ones, and which nobody knows. Nothing is saved.
 
 - **Given** the open panel
 - **When** he presses "20%", "35%" or "50%"
-- **Then** the storm starts at that fall and the panel says "Every price fell 35%. No wall moved."; pressing another
+- **Then** the storm starts at that fall and the panel says "Prices fell 35%. No wall moved."; pressing another
   changes the storm at once
 - **And** no fall is chosen for him, and the panel first says "A rehearsal. How far do prices fall?"
 - Test level: unit, e2e
@@ -61,25 +61,25 @@ have weak ones, and which nobody knows. Nothing is saved.
 
 - **Given** a storm in a town with walls of every kind
 - **When** he reads the panel
-- **Then** every tower is in one of four groups, by its stored wall: "Strong walls" (basalt, granite, brick), "Weak
-  walls" (timber, rotted), "Nobody knows" (no wall known), "No walls to judge" (a fund)
+- **Then** every tower is in one group, by its stored wall: "Strong walls" (basalt, granite), "Middling walls" (brick), "Weak
+  walls" (timber, rotted), "Nobody knows" (not known), "No walls" (a fund)
 - **And** each group shows its number of towers, opens to the names in the town's own order, and an empty group is not shown
-- **And** under "Weak walls" one line says "A real storm tests these first."
 - Test level: unit, e2e
 
 ### S111-AC5 (US1): storm prices are exact
 
 - **Given** fresh prices of 80 COIN, 12.345 COIN and 0.07 COIN
 - **When** the fall is 35%
-- **Then** the storm prices are 52.00, 8.02 and 0.05, rounded half to even at two decimals; at 20%: 64.00, 9.88, 0.06
+- **Then** the storm prices are 52.00, 8.02 and 0.0455; at 20%: 64.00, 9.88, 0.0560; rounded half to even at two
+  decimals, four when the price is under 1
 - **And** an open group shows "80.00 to 52.00 COIN" beside each name
-- **And** a price that is unknown, old or dated after the judged day gives no storm price: its line says "no fresh price"
+- **And** a price that is unknown, zero or less, old or future-dated gives no storm price: its line says "no fresh price"
 - Test level: unit, API
 
 ### S111-AC6 (US1): it ends when he says so
 
 - **Given** a storm
-- **When** he presses "End the storm", presses Esc, or walks out of reach
+- **When** he presses "End the storm" or Esc
 - **Then** the panel closes and the sky, light and yard are exactly as before
 - **And** the closing line, shown during every storm, says "You don't have to do anything."
 - Test level: e2e
@@ -96,7 +96,7 @@ have weak ones, and which nobody knows. Nothing is saved.
 
 - **Given** any storm
 - **When** he reads the panel
-- **Then** one line says "Real storms are uneven. This one is not."
+- **Then** one line says "Real storms are uneven."
 - Test level: unit
 
 ### S111-AC9 (US1): when the prices cannot be had
@@ -109,7 +109,7 @@ have weak ones, and which nobody knows. Nothing is saved.
 
 ### S111-AC10 (US1, US2): inside the caps
 
-- **Given** the fullest yard S303-AC8's tests know, in a storm
+- **Given** the fullest yard S303's caps test knows, in a storm
 - **When** it is counted headless
 - **Then** 70 draws on a desktop, 45 on a phone and 100,000 triangles still hold
 - Test level: e2e
