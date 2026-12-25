@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { FAKE_API } from "../../playwright.auth";
 import { marketWords as W } from "../../src/data/words/market";
 import { yardPlan } from "../../src/places/practice-yard/plan";
@@ -166,21 +166,31 @@ test("S109-AC1, S109-AC2, S109-AC3, S109-AC4, S109-AC6, S109-AC11, S109-AC13: wa
   await walkUntil(page, "ArrowDown", async () => (await plate.count()) === 0);
 });
 
-/** Every button and the text box in the panel, as drawn now, is 44 px or more each way. */
-async function bigEnough(page: Page) {
-  for (const target of [...(await panel(page).getByRole("button").all()), page.getByLabel(W.label)]) {
+/** Every one of these, as drawn now, is 44 px or more each way. */
+async function bigEnough(targets: Locator[]) {
+  for (const target of targets) {
     const box = (await target.boundingBox())!;
     expect(Math.min(box.width, box.height), (await target.getAttribute("aria-label")) ?? "").toBeGreaterThanOrEqual(44);
   }
+}
+
+/** Presses Tab until the target has focus; `fine` must hold at every stop. */
+async function tabTo(page: Page, target: Locator, fine: () => Promise<boolean> = async () => true) {
+  for (let i = 0; i < 12 && !(await target.evaluate((b) => b === document.activeElement)); i++) {
+    await page.keyboard.press("Tab");
+    expect(await fine()).toBe(true);
+  }
+  await expect(target).toBeFocused();
 }
 
 test("S109-AC13: Plain view, keys and phone: find, follow and stop with the keys alone", async ({ page }) => {
   const town = await marketTown(page);
   await page.goto("/");
   await worldReady(page);
-  await page.getByRole("button", { name: "Plain view" }).click();
+  await page.keyboard.press("v");
   const lookIn = page.getByRole("button", { name: "Look in: Marketplace" });
-  await lookIn.focus();
+  await expect(lookIn).toBeVisible();
+  await tabTo(page, lookIn);
   await page.keyboard.press("Enter");
 
   // Focus moves in, to the box; Find, then the first row's Follow, are the next stops.
@@ -196,15 +206,11 @@ test("S109-AC13: Plain view, keys and phone: find, follow and stop with the keys
   await expect(line(page)).toHaveText("Pip's Lemonade has a stall.");
   await expect(page.getByTestId("market-followed")).toContainText("Pip's Lemonade");
   await expect(panel(page).getByRole("heading", { name: "Marketplace" })).toBeFocused();
-  await bigEnough(page);
+  await bigEnough([...(await panel(page).getByRole("button").all()), page.getByLabel(W.label)]);
 
-  // Round to Stop following by Tab; it never leaves the panel for the page behind.
+  // Round to Stop following by Tab; no button of the page behind takes focus on the way.
   const stop = page.getByRole("button", { name: `${W.stop}: Pip's Lemonade` });
-  for (let i = 0; i < 8 && !(await stop.evaluate((b) => b === document.activeElement)); i++) {
-    await page.keyboard.press("Tab");
-    expect(await page.evaluate(() => document.activeElement === document.body || document.activeElement?.closest("dialog") !== null)).toBe(true);
-  }
-  await expect(stop).toBeFocused();
+  await tabTo(page, stop, () => page.evaluate(() => document.activeElement === document.body || document.activeElement?.closest("dialog") !== null));
   await page.keyboard.press("Enter");
   await expect(page.getByTestId("market-none")).toHaveText(W.none);
   expect(town.followed).toEqual([]);
@@ -223,6 +229,8 @@ test.describe("on a phone", () => {
     await worldReady(page);
     await page.getByRole("button", { name: "Plain view" }).tap();
     const lookIn = page.getByRole("button", { name: "Look in: Marketplace" });
+    await expect(lookIn).toBeVisible();
+    await bigEnough([lookIn]);
     await lookIn.tap();
     await expect(panel(page).getByRole("heading", { name: "Marketplace" })).toBeFocused(); // no keyboard over the list
     await page.getByLabel(W.label).tap();
@@ -230,7 +238,7 @@ test.describe("on a phone", () => {
     await page.getByRole("button", { name: W.find, exact: true }).tap();
     await page.getByRole("button", { name: `${W.follow}: Pip's Lemonade` }).tap();
     await expect(page.getByTestId("market-followed")).toContainText("Pip's Lemonade");
-    await bigEnough(page);
+    await bigEnough([...(await panel(page).getByRole("button").all()), page.getByLabel(W.label)]);
     expect(await panel(page).evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(true);
     await page.getByRole("button", { name: `${W.stop}: Pip's Lemonade` }).tap();
     await expect(page.getByTestId("market-none")).toHaveText(W.none);
