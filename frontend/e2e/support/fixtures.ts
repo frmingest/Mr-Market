@@ -1,4 +1,5 @@
 import { test as base, expect, type Locator, type Page, type TestInfo } from "@playwright/test";
+import { sampleMarks } from "./marks";
 
 /**
  * Shared Playwright fixtures for Mr Market (starter kit, handbook/06-quality). Copy to frontend/e2e/support/fixtures.ts
@@ -174,6 +175,7 @@ export const test = base.extend<{ problems: string[]; taps: Taps; fakeApi: void;
           const req = route.request();
           const path = new URL(req.url()).pathname.replace(/^\/api/, "");
           if (req.method() !== "GET") return route.fulfill({ status: 403, json: { detail: "demo world: writes are refused" } });
+          if (path === "/marks") return route.fulfill({ json: sampleMarks() }); // S112: asked in every town
           if (!(path in world)) return route.fulfill({ status: 404, json: { detail: `not in the fixture world: ${path}` } });
           return route.fulfill({ json: world[path] });
         });

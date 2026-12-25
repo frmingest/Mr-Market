@@ -9,7 +9,7 @@ One PR: T1 to T4 and T6. Alone: T5 (Faiz checks one).
 - [x] S112-T1 The returns rule and the raven's rule (S112-AC1 unit half, S112-AC3, S112-AC4, S112-AC7) · after: none · 4 h
 - [x] S112-T6 The reader's two tax lines and its new version (S112-AC3 input) · after: none · 2 h
 - [x] S112-T2 The route, the practice marks and the queries (S112-AC1, S112-AC8) · after: T1, T6 · 3 h
-- [ ] S112-T3 The raven and the rings in the yard, inside the caps (S112-AC5, S112-AC9 yard half, S112-AC10) · after: T2, S314-T2 · 4 h
+- [x] S112-T3 The raven and the rings in the yard, inside the caps (S112-AC5, S112-AC9 yard half, S112-AC10) · after: T2, S314-T2 · 4 h
 - [ ] S112-T4 The lines on the card and in the Plain view (S112-AC2, S112-AC6, S112-AC9, S112-AC11) · after: T3 · 3 h
 - [ ] S112-T5 [manual] Faiz checks one record; one `evidence.md` line, no name or amount (S112-AC12) · after: T4, S407-T8 · 1 h
 
@@ -32,4 +32,11 @@ One PR: T1 to T4 and T6. Alone: T5 (Faiz checks one).
 
 ## Found while building
 
-- none yet
+- T6: a report's two tax lines are kept out of `years_covered`, so a thin newer report never displaces a fuller older one.
+- T3: the rings are square, as the keeps are, not the plan's 24 round segments. A round inner edge hid under each plinth's
+  corners, and a square costs 8 triangles. Narrow water is 1.07 to 1.27 m: at 12 cm it read as a painted line.
+- T3: the raven is three boxes and six flat pieces (legs, eye, tail, raised wings). Six boxes read as a gun.
+- T3: all marks are one mesh: 32 ravens with 32 ditches are 3,008 triangles; 32 sets of posts are 1,280.
+- T3: the misty desktop yard in a storm, every mark on, is at about 98,000 of 100,000 triangles (headless count).
+- T3: a box of cargo in the north-west covers part of the rings of the fourth row's two west towers (25 towers or more).
+- T3: with no server (`MM_FAKE_API`), the browser tests answer `/api/marks` from the backend's practice marks.

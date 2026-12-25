@@ -29,6 +29,8 @@ export interface HookSource {
   knocked?(): string | null;
   /** Poles, flags and cracked seals on the towers (S104-AC6, S108-AC2): three counts, never a word of a why. Optional for older sources. */
   whyMarks?(): { poles: number; flags: number; seals: number } | null;
+  /** Ravens and returns rings on the towers (S112-AC10): counts, never a company's record. Optional for older sources. */
+  marks?(): { ravens: number; wide: number; narrow: number; ditch: number; posts: number } | null;
   /** The marketplace (S109-AC7): stalls standing and boards among them; null when none is drawn. Optional for older sources. */
   market?(): { stalls: number; boards: number } | null;
   /** The library (S110-AC2): places on its shelf and books among them; null when none is drawn. Optional for older sources. */
@@ -61,6 +63,8 @@ export interface Hook {
   knocked(): string | null;
   /** Null before the whys are read or when the source gives no usable counts. */
   whyMarks(): Readonly<{ poles: number; flags: number; seals: number }> | null;
+  /** Null before a town or when the source gives no usable counts. */
+  marks(): Readonly<{ ravens: number; wide: number; narrow: number; ditch: number; posts: number }> | null;
   /** Null where no marketplace stands or when the source gives no usable counts. */
   market(): Readonly<{ stalls: number; boards: number }> | null;
   /** Null where no library stands or when the source gives no usable counts. */
@@ -129,6 +133,10 @@ export function buildHook(src: HookSource): Hook {
     whyMarks() {
       const m = src.whyMarks?.();
       return m && num(m.poles) && num(m.flags) && num(m.seals) ? Object.freeze({ poles: m.poles, flags: m.flags, seals: m.seals }) : null;
+    },
+    marks() {
+      const m = src.marks?.();
+      return m && [m.ravens, m.wide, m.narrow, m.ditch, m.posts].every(num) ? Object.freeze({ ravens: m.ravens, wide: m.wide, narrow: m.narrow, ditch: m.ditch, posts: m.posts }) : null;
     },
     market() {
       const m = src.market?.();
