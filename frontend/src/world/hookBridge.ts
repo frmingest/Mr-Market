@@ -62,7 +62,7 @@ export const shared = {
   /** A form is open (S104-AC10): the Walker lets go of every key and takes none. */
   formOpen: false,
   /** Poles and flags on the towers (S104-AC6): counts; null until the whys are read. */
-  whyMarks: null as { poles: number; flags: number } | null,
+  whyMarks: null as { poles: number; flags: number; seals: number } | null,
   /** The marketplace's stalls and boards (S109-AC7): counts; null where no marketplace stands. */
   market: null as { stalls: number; boards: number } | null,
   /** The library's places and books (S110-AC2): counts; null where no library stands. */

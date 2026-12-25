@@ -581,6 +581,47 @@
         "title": "ListingsV1",
         "type": "object"
       },
+      "LookBackRefusedV1": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "enum": [
+              "not_found",
+              "closed",
+              "not_due",
+              "too_big",
+              "not_valid"
+            ],
+            "title": "Error",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "LookBackRefusedV1",
+        "type": "object"
+      },
+      "LookBackV1": {
+        "additionalProperties": false,
+        "properties": {
+          "answered_on": {
+            "format": "date",
+            "title": "Answered On",
+            "type": "string"
+          },
+          "opened": {
+            "title": "Opened",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "answered_on",
+          "opened"
+        ],
+        "title": "LookBackV1",
+        "type": "object"
+      },
       "MarketRefusedV1": {
         "additionalProperties": false,
         "description": "A refusal is a code only.",
@@ -1201,6 +1242,21 @@
             "title": "Company",
             "type": "string"
           },
+          "due": {
+            "anyOf": [
+              {
+                "enum": [
+                  "six",
+                  "twelve"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -1233,7 +1289,8 @@
           "wrong_if",
           "written_on",
           "wall_then",
-          "world_rules"
+          "world_rules",
+          "due"
         ],
         "title": "WhyV1",
         "type": "object"
@@ -1242,6 +1299,15 @@
         "additionalProperties": false,
         "description": "The current why of each company held now, in the towers' order.",
         "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          },
           "whys": {
             "items": {
               "$ref": "#/components/schemas/WhyV1"
@@ -1251,7 +1317,9 @@
           }
         },
         "required": [
-          "whys"
+          "whys",
+          "rules_version",
+          "as_of"
         ],
         "title": "WhysV1",
         "type": "object"
@@ -1932,6 +2000,111 @@
           }
         },
         "summary": "Post Why"
+      }
+    },
+    "/api/whys/{why_id}/look-back": {
+      "put": {
+        "operationId": "put_look_back_api_whys__why_id__look_back_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "why_id",
+            "required": true,
+            "schema": {
+              "title": "Why Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "description": "What the browser sends: which seal, and one of the three answers. No day: the server takes it.",
+                "properties": {
+                  "choice": {
+                    "enum": [
+                      "stands",
+                      "broke",
+                      "too_soon"
+                    ],
+                    "title": "Choice",
+                    "type": "string"
+                  },
+                  "seal": {
+                    "enum": [
+                      "six",
+                      "twelve"
+                    ],
+                    "title": "Seal",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "seal",
+                  "choice"
+                ],
+                "title": "NewLookBackV1",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookBackV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookBackRefusedV1"
+                }
+              }
+            },
+            "description": "No such why"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookBackRefusedV1"
+                }
+              }
+            },
+            "description": "Closed, or not due"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookBackRefusedV1"
+                }
+              }
+            },
+            "description": "Over 8 KB"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LookBackRefusedV1"
+                }
+              }
+            },
+            "description": "Not a seal and one answer"
+          }
+        },
+        "summary": "Put Look Back"
       }
     },
     "/api/world": {

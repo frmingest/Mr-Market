@@ -209,6 +209,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/whys/{why_id}/look-back": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Look Back */
+        put: operations["put_look_back_api_whys__why_id__look_back_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/world": {
         parameters: {
             query?: never;
@@ -415,6 +432,24 @@ export interface components {
             /** Listings */
             listings: components["schemas"]["ListingV1"][];
         };
+        /** LookBackRefusedV1 */
+        LookBackRefusedV1: {
+            /**
+             * Error
+             * @enum {string}
+             */
+            error: "not_found" | "closed" | "not_due" | "too_big" | "not_valid";
+        };
+        /** LookBackV1 */
+        LookBackV1: {
+            /**
+             * Answered On
+             * Format: date
+             */
+            answered_on: string;
+            /** Opened */
+            opened: boolean;
+        };
         /**
          * MarketRefusedV1
          * @description A refusal is a code only.
@@ -610,6 +645,8 @@ export interface components {
         WhyV1: {
             /** Company */
             company: string;
+            /** Due */
+            due: ("six" | "twelve") | null;
             /** Id */
             id: string;
             wall_then: components["schemas"]["Fact"];
@@ -630,6 +667,13 @@ export interface components {
          * @description The current why of each company held now, in the towers' order.
          */
         WhysV1: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Rules Version */
+            rules_version: string;
             /** Whys */
             whys: components["schemas"]["WhyV1"][];
         };
@@ -1180,6 +1224,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WhyRefusedV1"];
+                };
+            };
+        };
+    };
+    put_look_back_api_whys__why_id__look_back_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                why_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Choice
+                     * @enum {string}
+                     */
+                    choice: "stands" | "broke" | "too_soon";
+                    /**
+                     * Seal
+                     * @enum {string}
+                     */
+                    seal: "six" | "twelve";
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LookBackV1"];
+                };
+            };
+            /** @description No such why */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LookBackRefusedV1"];
+                };
+            };
+            /** @description Closed, or not due */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LookBackRefusedV1"];
+                };
+            };
+            /** @description Over 8 KB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LookBackRefusedV1"];
+                };
+            };
+            /** @description Not a seal and one answer */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LookBackRefusedV1"];
                 };
             };
         };

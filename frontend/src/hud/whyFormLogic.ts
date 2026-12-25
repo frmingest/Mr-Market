@@ -19,6 +19,8 @@ export interface CardWhy {
   readonly lines: WhyDraft | null;
   /** The button that opens the form, or null while the whys are not known. */
   readonly button: string | null;
+  /** A look back is due: the line that says so, and its button (S108-AC2). Absent when none is. */
+  readonly lookBack?: { readonly line: string; readonly button: string };
 }
 
 /** Where one company's save stands: on its way, or what came back when nothing was stored. */

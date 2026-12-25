@@ -12,6 +12,7 @@ export function PlainPage({
   cart = null,
   fourDays = false,
   onWhy,
+  onLookBack,
   buildings,
   inside,
 }: {
@@ -20,13 +21,14 @@ export function PlainPage({
   cart?: CartPlainProps | null;
   fourDays?: boolean;
   onWhy?: (id: string, name: string) => void;
+  onLookBack?: (id: string, name: string) => void;
   /** The marketplace and the library, where they stand (S109-AC13, S110-AC10). */
   buildings?: PlainBuildingsProps["buildings"];
   inside?: PlainBuildingsProps["inside"];
 }) {
   return (
     <main className="plain">
-      <YardPlain placeId={placeId} town={town} cart={cart} fourDays={fourDays} onWhy={onWhy}>
+      <YardPlain placeId={placeId} town={town} cart={cart} fourDays={fourDays} onWhy={onWhy} onLookBack={onLookBack}>
         {buildings && inside ? <PlainBuildings buildings={buildings} inside={inside} /> : null}
       </YardPlain>
     </main>

@@ -19,6 +19,7 @@ export function TowerCard({
   extra = [],
   why = null,
   onWhy,
+  onLookBack,
   covered = false,
 }: {
   card: KnockCard | null;
@@ -27,6 +28,7 @@ export function TowerCard({
   /** The owner's why on this tower (S104-AC1); null in the practice town and until the whys are read. */
   why?: CardWhy | null;
   onWhy?: () => void;
+  onLookBack?: () => void;
   /** A panel opened from the card is on top: the card stays, hidden, and leaves Esc to the panel. */
   covered?: boolean;
 }) {
@@ -38,7 +40,8 @@ export function TowerCard({
 
   // When the panel closes the card shows again and focus goes back to the button that opened it (S102-AC7).
   useEffect(() => {
-    if (wasCovered.current && !covered) opener.current?.focus();
+    // An answered look back takes its button away: then the name has focus, as when the card opened.
+    if (wasCovered.current && !covered) (opener.current?.isConnected ? opener.current : heading.current)?.focus();
     wasCovered.current = covered;
   }, [covered]);
 
@@ -73,25 +76,35 @@ export function TowerCard({
           <WhyLines why={why} />
         </div>
       ) : null}
-      {why !== null && why.button !== null ? (
-        <button type="button" className="knock-button" onClick={(e) => {
-            opener.current = e.currentTarget;
-            onWhy?.();
-          }}>
-          {why.button}
+      <div className="tower-card-buttons">
+        {why?.lookBack !== undefined ? (
+          <button type="button" className="knock-button" onClick={(e) => {
+              opener.current = e.currentTarget;
+              onLookBack?.();
+            }}>
+            {why.lookBack.button}
+          </button>
+        ) : null}
+        {why !== null && why.button !== null ? (
+          <button type="button" className="knock-button" onClick={(e) => {
+              opener.current = e.currentTarget;
+              onWhy?.();
+            }}>
+            {why.button}
+          </button>
+        ) : null}
+        {extra.map((x) => (
+          <button key={x.label} type="button" className="knock-button" onClick={(e) => {
+              opener.current = e.currentTarget;
+              x.onClick();
+            }}>
+            {x.label}
+          </button>
+        ))}
+        <button type="button" className="knock-button" onClick={onClose}>
+          {knockWords.walkOn}
         </button>
-      ) : null}
-      {extra.map((x) => (
-        <button key={x.label} type="button" className="knock-button" onClick={(e) => {
-            opener.current = e.currentTarget;
-            x.onClick();
-          }}>
-          {x.label}
-        </button>
-      ))}
-      <button type="button" className="knock-button" onClick={onClose}>
-        {knockWords.walkOn}
-      </button>
+      </div>
     </div>
   );
 }

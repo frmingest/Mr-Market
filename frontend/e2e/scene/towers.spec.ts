@@ -140,15 +140,15 @@ async function countEverySide(page: Page, info: import("@playwright/test").TestI
 }
 
 /** S104-AC6: the same 30 towers served as the real town, each with a why, so both of its batches are drawn. */
-async function flagEveryTower(page: Page, count = 30, mixed = false) {
+async function flagEveryTower(page: Page, { towers = 30, mixed = false, due = null }: { towers?: number; mixed?: boolean; due?: "six" | null } = {}) {
   const sample = sampleAnswer();
-  const town = { ...sample, towers: Array.from({ length: count }, (_, i) => ({ ...sample.towers[i % sample.towers.length]!, id: `t${i}` })) };
+  const town = { ...sample, towers: Array.from({ length: towers }, (_, i) => ({ ...sample.towers[i % sample.towers.length]!, id: `t${i}` })) };
   if (mixed) mix(town.towers as unknown as Array<{ size: Fact; wall: Fact }>);
   await page.route("**/api/world", (r) => r.fulfill({ json: { ...town, mode: "real" } }));
   await page.route("**/api/whys", (r) =>
     r.fulfill({
       json: {
-        whys: town.towers.map((t, i) => ({ id: `w${i}`, company: t.id, why: "made up", wrong_if: "made up", written_on: "2026-12-23", wall_then: { value: "unsurveyed", reason: "made up" }, world_rules: "made up" })),
+        whys: town.towers.map((t, i) => ({ id: `w${i}`, company: t.id, why: "made up", wrong_if: "made up", written_on: "2026-12-23", wall_then: { value: "unsurveyed", reason: "made up" }, world_rules: "made up", due })),
       },
     }),
   );
@@ -190,9 +190,9 @@ async function mistyYard(page: Page) {
   await page.route("**/api/library", (r) => r.fulfill({ json: libraryOf(32, false) }));
 }
 
-/** S109-AC7, S110-AC2: 32 mixed towers served as the real town, each with a flag, twelve stalls and a full library: the most the yard ever draws. */
+/** S109-AC7, S110-AC2: 32 mixed towers served as the real town, each with a flag and a cracked seal, twelve stalls and a full library: the most the yard ever draws. */
 async function fullYard(page: Page) {
-  await flagEveryTower(page, 32, true);
+  await flagEveryTower(page, { towers: 32, mixed: true, due: "six" });
   await page.route("**/api/market", (r) => r.fulfill({ json: marketOf(12) }));
   await page.route("**/api/library", (r) => r.fulfill({ json: libraryOf(32, true) }));
 }
@@ -256,7 +256,30 @@ test("S303-AC8, S313-AC7: practice-yard with models and the sample town's keeps 
 test("S104-AC6: a pole and a flag on every tower stay under the caps, desktop", async ({ page }, info) => {
   await flagEveryTower(page);
   await countTown(page, info, "desktop");
-  expect(await marks(page)).toEqual({ poles: 30, flags: 30 });
+  expect(await marks(page)).toEqual({ poles: 30, flags: 30, seals: 0 });
+});
+
+test("S108-AC2: under the caps with 32 seals, desktop", async ({ page }, info) => {
+  await page.route("**/api/market", (r) => r.fulfill({ json: marketOf(0) }));
+  await flagEveryTower(page, { towers: 32, due: "six" });
+  await countTown(page, info, "desktop", 32);
+  expect(await marks(page)).toEqual({ poles: 32, flags: 32, seals: 32 });
+});
+
+test("S108-AC2: the seals are one draw", async ({ page }) => {
+  const drawn = async () => {
+    await page.goto("/");
+    await worldReady(page);
+    await expect.poll(() => towerCount(page)).toBe(30);
+    await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");
+    return (await settledStats(page)).draws;
+  };
+  await page.route("**/api/market", (r) => r.fulfill({ json: marketOf(0) }));
+  await flagEveryTower(page);
+  const flagged = await drawn();
+  await flagEveryTower(page, { due: "six" });
+  expect(await drawn()).toBe(flagged + 1);
+  expect(await marks(page)).toEqual({ poles: 30, flags: 30, seals: 30 });
 });
 
 test("S104-AC6: the poles and the flags are two draws; the practice town, and whys that fail, draw none", async ({ page }) => {
@@ -310,6 +333,7 @@ test.describe("desktop at 720 x 450", () => {
   test("S109-AC7, S110-AC2: full yard under the caps with 32 mixed towers, flags, twelve stalls and 32 places, desktop", async ({ page }, info) => {
     await fullYard(page);
     await countTown(page, info, "desktop", 32);
+    expect(await marks(page)).toEqual({ poles: 32, flags: 32, seals: 32 });
     expect(await stalls(page)).toEqual({ stalls: 12, boards: 6 });
     expect(await shelves(page)).toEqual({ places: 32, books: 22 });
   });
@@ -353,7 +377,12 @@ test.describe("phone at 390 px", () => {
   test("S104-AC6: a pole and a flag on every tower stay under the caps, phone", async ({ page }, info) => {
     await flagEveryTower(page);
     await countTown(page, info, "phone");
-    expect(await marks(page)).toEqual({ poles: 30, flags: 30 });
+    expect(await marks(page)).toEqual({ poles: 30, flags: 30, seals: 0 });
+  });
+  test("S108-AC2: under the caps with 32 seals, phone", async ({ page }, info) => {
+    await flagEveryTower(page, { towers: 32, due: "six" });
+    await countTown(page, info, "phone", 32);
+    expect(await marks(page)).toEqual({ poles: 32, flags: 32, seals: 32 });
   });
   test("S304-AC11, S309-AC4: four sides, lowest camera, furthest distance, with the sky, grass and cargo: within the caps, phone", async ({ page }, info) => {
     test.setTimeout(90_000); // four sides at software-WebGL speed: 42 s seen on CI against the 60 s default

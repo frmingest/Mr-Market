@@ -72,6 +72,10 @@ def _value(table: Table, column: Column[Any], n: int) -> Any:
         return n
     if column.name == "frame_version":
         return "frame_v1"
+    if column.name == "seal":
+        return "six"
+    if column.name == "choice":
+        return "stands"
     if column.name in {"currency", "base", "quote"}:
         return "NOK"
     if column.name == "url":

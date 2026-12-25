@@ -336,3 +336,14 @@ data/words/library.ts lines.cash: Cash
 data/words/library.ts lines.borrowings: Borrowings
 data/words/library.ts lines.capital_spending: Spent on equipment
 data/words/library.ts lines.shares: Shares
+data/words/lookBack.ts cracked: Your seal cracked. Look back?
+data/words/lookBack.ts open: Look back
+data/words/lookBack.ts then: Then
+data/words/lookBack.ts now: Now
+data/words/lookBack.ts statement: Statement: {day}.
+data/words/lookBack.ts noStatement: No statement date.
+data/words/lookBack.ts choices.stands: My why still stands
+data/words/lookBack.ts choices.broke: My why broke
+data/words/lookBack.ts choices.too_soon: Too soon to tell
+data/words/lookBack.ts kept: Kept with your why.
+data/words/lookBack.ts closed: This look back is closed.

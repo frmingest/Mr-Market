@@ -42,15 +42,16 @@ interface YardHudProps {
   onWhy: () => void;
   fourDays: boolean;
   onCloseFourDays: () => void;
-  /** The why form is open over the card. */
-  formOpen: boolean;
-  /** The why form, the Book, "Your data" or a building's panel is open over the yard: K rests and the phone's stick steps aside. */
+  onLookBack: TowerCardProps["onLookBack"];
+  /** The why form or the look back is open over the card. */
+  covered: boolean;
+  /** The why form, the look back, the Book, "Your data" or a building's panel is open over the yard: K rests and the phone's stick steps aside. */
   modal: boolean;
   /** The marketplace's or the library's panel is open (S109, S110): the plate steps aside. */
   lookingIn: boolean;
 }
 
-export function YardHud({ onLand, busy, gate, takeFocus, onFocused, placed, where, slate, whatChanged, onCardState, nearName, nearBuilding, phone, onKnock, card, onCloseCard, cardExtra, cardWhy, onWhy, fourDays, onCloseFourDays, formOpen, modal, lookingIn }: YardHudProps) {
+export function YardHud({ onLand, busy, gate, takeFocus, onFocused, placed, where, slate, whatChanged, onCardState, nearName, nearBuilding, phone, onKnock, card, onCloseCard, cardExtra, cardWhy, onWhy, fourDays, onCloseFourDays, onLookBack, covered, modal, lookingIn }: YardHudProps) {
   // The day's card is put away on a land, so it is not "open" there.
   useEffect(() => {
     if (onLand) onCardState("none");
@@ -66,7 +67,7 @@ export function YardHud({ onLand, busy, gate, takeFocus, onFocused, placed, wher
       )}
       <KnockPlate name={busy ? null : nearName} building={nearBuilding} phone={phone} cardOpen={card !== null || lookingIn} onKnock={onKnock} keysOff={modal} takeFocus={takeFocus} onFocused={onFocused} />
       {busy ? null : gate}
-      <TowerCard card={card} onClose={onCloseCard} extra={cardExtra} why={cardWhy} onWhy={onWhy} covered={fourDays || formOpen} />
+      <TowerCard card={card} onClose={onCloseCard} extra={cardExtra} why={cardWhy} onWhy={onWhy} onLookBack={onLookBack} covered={fourDays || covered} />
       {fourDays ? <FourDaysPanel onClose={onCloseFourDays} /> : null}
       {phone && card === null && !busy && !fourDays && !modal ? <TouchStick wish={shared.stick} /> : null}
     </>
