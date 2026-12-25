@@ -89,7 +89,8 @@ body:has(.what-changed, .weigh-panel) .near-stack { bottom: auto; top: var(--sta
 /* A phone held sideways, or a low window: the slate reaches up the right side, so the stack stands left, above the stick. */
 @media (max-height: 500px) and (min-width: 40rem) {
   body:has(.guide-on) { --stack-top: calc(6.5rem + env(safe-area-inset-top, 0px)); }
-  .near-stack { left: calc(0.75rem + env(safe-area-inset-left, 0px)); transform: none; align-items: flex-start; gap: 0.125rem; width: min(22rem, calc(100vw - 21.5rem)); }
+  .near-stack { left: calc(0.75rem + env(safe-area-inset-left, 0px)); transform: none; align-items: flex-start; gap: 0.125rem; width: min(26rem, calc(100vw - 17.5rem)); }
+  .cart-slate { max-width: 14rem; } /* room for the reason in a wide typeface too */
   .near-stack .tower-reason { font-size: 0.875rem; line-height: 1.2; }
   body:has(.what-changed, .weigh-panel) .near-stack .tower-reason { visibility: hidden; } /* no room beside an open panel */
 }
