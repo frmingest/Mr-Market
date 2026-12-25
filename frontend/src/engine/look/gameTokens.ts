@@ -45,6 +45,9 @@ export const colours = {
   // S108: the cracked seal: blue wax on a pale paper tag, so it is never taken for a coin (plan decision 13; 3D rule 14).
   sealWax: "#2b5fae",
   sealPaper: "#f3ecd9",
+  // S110: the library's roof, and the one cloth every book wears. No wall word and no mood wears them.
+  libraryRoof: "#7462a3",
+  bookCloth: "#a5478a",
 } as const;
 
 export type ColourToken = keyof typeof colours;

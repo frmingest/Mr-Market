@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { dayText, moneyText, twoDecimals } from "./format";
+import { dayText, moneyText, twoDecimals, figureText } from "./format";
 
 const gap = "\u00a0";
 
@@ -33,6 +33,13 @@ describe("the one formatter", () => {
     expect(dayText("2026-12-01")).toBe(`1${gap}Dec${gap}2026`);
     expect(dayText("2024-02-29")).toBe(`29${gap}Feb${gap}2024`);
     for (const bad of [null, undefined, "", "2026-02-29", "2026-13-01", "2026-12-01T00:00:00Z", "1 Dec"]) expect(dayText(bad), String(bad)).toBeNull();
+  });
+  it("S110-AC5: figures as people read them", () => {
+    const money = [["1234567890", "1 235 million"], ["950000", "0.95 million"], ["-45600000", "-46 million"], ["4000", "4 000"], ["0", "0"], ["0.00", "0"], ["-0", "0"], ["9999", "9 999"], ["9999.5", "10 000"], ["10000", "0.01 million"], ["999999", "1.00 million"], ["1000000", "1.0 million"], ["1250000", "1.3 million"], ["-1250000", "-1.3 million"], ["9999999", "10.0 million"], ["10000000", "10 million"], ["10500000", "11 million"], ["100000000", "100 million"], ["99999999999999999999000000", "99 999 999 999 999 999 999 million"], ["0.4", "0.4"]];
+    for (const [raw, shown] of money) expect(figureText(raw, false)?.replaceAll(gap, " "), raw).toBe(shown);
+    const shares = [["12345678", "12.3 million"], ["99999999", "100.0 million"], ["100000000", "100 million"], ["1234567", "1.2 million"], ["500", "500"]];
+    for (const [raw, shown] of shares) expect(figureText(raw, true)?.replaceAll(gap, " "), raw).toBe(shown);
+    for (const bad of [null, undefined, "", "abc", "1e9", "NaN"]) expect(figureText(bad, false), String(bad)).toBeNull();
   });
   it("S109-AC4: no other file prints numbers its own way (ET-11)", () => {
     const root = fileURLToPath(new URL("../", import.meta.url));

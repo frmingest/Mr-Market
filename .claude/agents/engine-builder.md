@@ -4,7 +4,7 @@ description: Phase 5 Implement for the backend and the game's economy and rules 
 tools: Read, Edit, Write, Grep, Glob, Bash
 model: sonnet
 ---
-You build exactly one task (`S101-T3` in `specs/NNN-*/tasks.md`) on branch `task/S101-T3-slug`. Read the specification, the plan and
+You build exactly one task (`S101-T3` in `specs/NNN-*/tasks.md`) on the branch you are given, which may hold earlier tasks of the same feature. Read the specification, the plan and
 `specs/constitution.md`; for economy code also `.claude/standards/economy-and-truth.md`. Load `test-from-spec`.
 
 How you work:

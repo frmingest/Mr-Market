@@ -1,5 +1,5 @@
 // The yard's Plain view: its name and what is in it, as words. It only draws what the logic files return.
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { FourDaysPanel } from "../hud/FourDaysPanel";
 import { yardWords } from "../places/practice-yard/words";
 import { TownPlain, type TownPlainProps } from "./TownPlain";
@@ -17,6 +17,7 @@ export function YardPlain({
   fourDays = false,
   onWhy,
   onLookBack,
+  children,
 }: {
   placeId?: string;
   town?: TownPlainProps | null;
@@ -28,6 +29,8 @@ export function YardPlain({
   onWhy?: (id: string, name: string) => void;
   /** Opens the look back due on a tower's why (S108-AC2). */
   onLookBack?: (id: string, name: string) => void;
+  /** The ways into the yard's buildings: above the towers, or a long list would bury them. */
+  children?: ReactNode;
 }) {
   const v = plainRowsFor(placeId);
   const [playing, setPlaying] = useState(false);
@@ -41,6 +44,7 @@ export function YardPlain({
           ))}
         </ul>
       ) : null}
+      {children}
       <TownPlain town={town} emptyLine={v.emptyLine} onWhy={onWhy} onLookBack={onLookBack} />
       {cart !== null ? (
         <section aria-labelledby="cart-plain-title" data-testid="cart-plain">

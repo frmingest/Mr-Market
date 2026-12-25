@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { followCompany, searchCompanies, stopFollowing, type Followed, type Listing, type Refusal } from "../api/market";
 import { marketWords as W } from "../data/words/market";
 import { priceLine, refusalLine, textToSend } from "./marketPanelLogic";
+import { useModalKeys } from "./useModalKeys";
 import "./hud.css";
 
 export interface MarketPanelProps {
@@ -26,8 +27,6 @@ export function MarketPanel({ followed, phone, onFollowed, onStopped, onUnsure, 
   const box = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const close = useRef(onClose);
-  close.current = onClose;
   const reread = useRef(followed === "failed" ? onUnsure : null);
 
   // A phone starts on the heading, so its keyboard does not cover the list before he asks for it. Looking in again is
@@ -41,25 +40,7 @@ export function MarketPanel({ followed, phone, onFollowed, onStopped, onUnsure, 
     reread.current = null;
   }, []);
 
-  useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      e.stopPropagation();
-      if (e.key === "Escape" && !e.isComposing) {
-        e.preventDefault();
-        close.current();
-      }
-      if (e.key !== "Tab" || !box.current) return;
-      const stops = [...box.current.querySelectorAll<HTMLElement>("button, input")];
-      const at = stops.indexOf(document.activeElement as HTMLElement);
-      const last = stops.length - 1;
-      const next = e.shiftKey ? (at <= 0 ? last : -1) : at === last || !box.current.contains(document.activeElement) ? 0 : -1;
-      if (next < 0) return;
-      e.preventDefault();
-      stops[next]?.focus();
-    };
-    window.addEventListener("keydown", down, true);
-    return () => window.removeEventListener("keydown", down, true);
-  }, []);
+  useModalKeys(box, onClose);
 
   /** One press at a time. The buttons stay enabled to the eye and the keyboard, so focus is never dropped. */
   async function send<T extends { kind: string }>(ask: () => Promise<T | Refusal>, lost: string, done: (a: T) => string, changes: boolean): Promise<void> {

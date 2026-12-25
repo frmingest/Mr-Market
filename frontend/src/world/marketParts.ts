@@ -15,10 +15,20 @@ export interface Part {
   readonly tilt?: number;
 }
 
-/** What the yard draws and walks round for one building. */
+/** A thin veil of mist facing south, clear at its rim: `w` by `h` about its centre. Eight triangles, where a puff has 42. */
+export interface Veil {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly w: number;
+  readonly h: number;
+}
+
+/** What the yard draws and walks round for its buildings. */
 export interface BuildingShape {
   readonly solid: readonly Part[];
   readonly mist: readonly Puff[];
+  readonly veils?: readonly Veil[];
   readonly boxes: readonly Box[];
 }
 export interface MarketShape extends BuildingShape {

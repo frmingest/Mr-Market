@@ -8,8 +8,8 @@ Owner: Scrum Master / Product Owner. Written 2026-12-02 for issue #578. Companio
 ## 1. Answer first
 
 - Every change starts as a short spec in `specs/NNN-slug/`. Its acceptance criteria have IDs, and the tests carry those IDs.
-- Faiz acts at three points: he merges the spec PR (spec, plan and tasks together), merges each task PR, and plays the live build once a sprint.
-- The board holds one Spec issue per spec and one Task issue per task. One PR per task. Each status fact lives in one place only.
+- Faiz acts at three points: he merges the spec PR (spec, plan and tasks together), merges each feature PR, and plays the live build once a sprint.
+- The board holds one Spec issue per spec and one Task issue per task. One PR per feature, which may carry several tasks. Each status fact lives in one place only.
 - Biggest change from Aladdin: Faiz's review moves early, to a one-page spec. Today it comes late, on long PRs he merges in about ten minutes.
 - We leave behind the docs mirror, the dated plan and write-up docs, the 12-row reviewer table and the per-PR "go and look" chores.
 
@@ -84,7 +84,7 @@ The loop is in [workflow.md](workflow.md). In short:
 |---|---|---|---|
 | 0 Constitution | `specs/constitution.md` | Spec issue in Sprint 0 | `constitution-auditor`; Faiz merges |
 | 1 to 4 Specify, Clarify, Plan, Tasks | `specs/NNN-slug/specification.md`, `plan.md`, `tasks.md` in one spec PR | Spec issue | `spec-checker`, `constitution-auditor`, `economy-checker`; Faiz merges the spec PR |
-| 5 Implement | code and tests named by AC ID | one Task issue and one PR per task | CI and the checkers by path; Faiz merges |
+| 5 Implement | code and tests named by AC ID | one Task issue per task, one PR per feature | CI and the checkers by path; Faiz merges |
 | 6 Verify and iterate | `evidence.md`; a spec revision for any change | Spec issue closes when verified live | smoke test, `player-checker`; Faiz at look-and-judge |
 
 **Docs strategy.** The spec folder replaces the plan-doc-plus-write-up pattern.
@@ -117,7 +117,7 @@ writes a separate "what we actually built" doc.
 | Faiz became the tester | audit finding 2; "After deploy (Faiz): walk to ..." | One look-and-judge per sprint, from a list |
 | Decisions waited for weeks | 12 open, oldest 20 days | Decision form with a default and a decide-by date |
 | Sprints never closed | milestones 38, 42, 43 open and empty; 39 open 20 days | A sprint closes at its review, with leftovers moved |
-| Dead stacked merges, duplicate sessions | audit finding 5 | One PR per task, base always `main`, one session holds a Task issue |
+| Dead stacked merges, duplicate sessions | audit finding 5 | One PR per feature, base always `main`, one session holds a Task issue |
 | Rules piled up | `CLAUDE.md` changed in 24 commits, 2,886 words | Each rule names its check (hook, CI or agent). A retro adds at most one rule and weighs removing one |
 | Claims nobody checked | `CLAUDE.md` 2026-09-26 (sprint "built" but never written) and 2026-11-15 (Toll Gate) | An AC with a named test makes a claim checkable |
 

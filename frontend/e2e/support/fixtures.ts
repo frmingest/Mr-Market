@@ -164,7 +164,7 @@ export async function seedSave(page: Page, key: string, save: unknown): Promise<
  */
 const WORLD_FILE = new URL(`../../../fixtures/worlds/${process.env.MM_WORLD ?? "sample-town"}.json`, import.meta.url);
 
-export const test = base.extend<{ problems: string[]; taps: Taps; fakeApi: void; noNights: void; noWhys: void; noStalls: void }>({
+export const test = base.extend<{ problems: string[]; taps: Taps; fakeApi: void; noNights: void; noWhys: void; noStalls: void; noBooks: void }>({
   fakeApi: [
     async ({ page }, use) => {
       if (process.env.MM_FAKE_API) {
@@ -210,6 +210,15 @@ export const test = base.extend<{ problems: string[]; taps: Taps; fakeApi: void;
     async ({ page, fakeApi }, use) => {
       void fakeApi;
       await page.route("**/api/market", (route) => route.fulfill({ json: { rules_version: "made up", as_of: null, followed: [] } }));
+      await use();
+    },
+    { auto: true },
+  ],
+  /** S110: and for /api/library: no company held, so bare shelves. A test's own route wins. */
+  noBooks: [
+    async ({ page, fakeApi }, use) => {
+      void fakeApi;
+      await page.route("**/api/library", (route) => route.fulfill({ json: { companies: [] } }));
       await use();
     },
     { auto: true },

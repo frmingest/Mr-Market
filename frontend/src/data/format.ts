@@ -3,16 +3,21 @@
 // plain decimal or a real day gives null, and the caller says it is not known (rule 2).
 const GAP = "\u00a0"; // no-break: an amount or a day never splits over two lines
 
-/** "1234567.005" as "1 234 567.01": two decimals, half away from zero. Null for anything that is not a plain decimal. */
-export function twoDecimals(amount: string | null | undefined): string | null {
+/** The decimal `amount` over ten to the power `shift`, to `places` decimals, half away from zero; null if not a decimal. */
+function rounded(amount: string | null | undefined, shift: number, places: number): string | null {
   const m = typeof amount === "string" ? /^(-?)(\d+)(?:\.(\d+))?$/.exec(amount) : null;
   if (m === null) return null;
   const decimals = m[3] ?? "";
-  let cents = BigInt(m[2]! + decimals.padEnd(2, "0").slice(0, 2));
-  if (decimals.charAt(2) >= "5") cents += 1n;
-  const digits = cents.toString().padStart(3, "0");
-  const whole = digits.slice(0, -2).replace(/\B(?=(\d{3})+$)/g, GAP);
-  return `${m[1] !== "" && cents !== 0n ? "-" : ""}${whole}.${digits.slice(-2)}`;
+  const over = 10n ** BigInt(shift + decimals.length);
+  const n = (BigInt(m[2]! + decimals) * 10n ** BigInt(places) * 2n + over) / (over * 2n);
+  const digits = n.toString().padStart(places + 1, "0");
+  const whole = digits.slice(0, digits.length - places).replace(/\B(?=(\d{3})+$)/g, GAP);
+  return `${m[1] !== "" && n !== 0n ? "-" : ""}${whole}${places > 0 ? `.${digits.slice(-places)}` : ""}`;
+}
+
+/** "1234567.005" as "1 234 567.01": two decimals, half away from zero. Null for anything that is not a plain decimal. */
+export function twoDecimals(amount: string | null | undefined): string | null {
+  return rounded(amount, 0, 2);
 }
 
 /** Two decimals, but a real amount never reads as 0.00: one that would keeps its own digits, "0.0049". */
@@ -25,6 +30,17 @@ function shownAmount(amount: string | null | undefined): string | null {
 export function moneyText(amount: string | null | undefined, currency: string | null | undefined): string | null {
   const n = shownAmount(amount);
   return n === null || typeof currency !== "string" || currency === "" ? null : `${n}${GAP}${currency}`;
+}
+
+/** A report's figure as people read it (S110-AC5, S110 plan decision 5): "1 235 million", "0.95 million", "4 000", "0".
+ * From 10 to 100 million shares keep one decimal and money none. A real amount too small for a whole number keeps its own digits. */
+export function figureText(amount: string | null | undefined, isShares: boolean): string | null {
+  const whole = rounded(amount, 0, 0);
+  if (whole === null) return null;
+  const size = BigInt(/\d+/.exec(amount!)![0]); // the part before the point: enough to pick the step
+  if (size < 10_000n) return whole === "0" ? amount!.replace(/^-?0+(?:\.0*)?$/, "0") : whole;
+  const places = size >= 100_000_000n ? 0 : size >= 10_000_000n ? (isShares ? 1 : 0) : size >= 1_000_000n ? 1 : 2;
+  return `${rounded(amount, 6, places)}${GAP}million`;
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

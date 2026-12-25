@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Check a task PR's links to its spec (S001-AC7, AC13, AC14). Standard library only.
+"""Check a task PR's links to its spec (S001-AC7, AC13, AC14; several tasks: S003-AC10). Standard library only.
 
 A task PR must:
-  * name `Spec: S101, rev N` and `Task: S101-T3`, and the task belongs to that spec (AC7);
+  * name `Spec: S101, rev N` and `Task: S101-T3` (or `Task: S101-T3, S101-T4`), all of that spec (AC7);
   * name the rev that is the newest row of the spec's Revisions table on main (AC13);
-  * tick its own task's box in tasks.md, in the same PR (AC14).
+  * tick the box of every task it names in tasks.md, in the same PR (AC14).
 
 `spec-checker` applies this at review; CI's PR check (check_pr.py) judges the template and the spec link. The pure functions take text. Only `run` reads files and
 git: the spec comes from the base branch (main), tasks.md from the working tree, because the tick is part of the PR.
@@ -27,19 +27,20 @@ ROOT = Path(__file__).resolve().parent.parent
 class Links(NamedTuple):
     spec: str | None  # "S001"
     rev: int | None  # 2
-    task: str | None  # "S001-T3"
+    tasks: tuple[str, ...]  # ("S001-T3",), or every task of the feature
 
 
 def parse_links(body: str) -> Links:
-    """The spec, its rev and the task a PR body names. Anything missing, or written as 'none', is None."""
+    """The spec, its rev and every task a PR body names. Missing, or written as 'none', is None or ()."""
     spec = re.search(
         r"^Spec:\s*(S\d{3})\b(?:\s*,\s*rev\s+(\d+))?", body, flags=re.MULTILINE
     )
-    task = re.search(r"^Task:\s*(S\d{3}-T\d+)\b", body, flags=re.MULTILINE)
+    lines = re.findall(r"^Task:(.*)$", body, flags=re.MULTILINE)
+    tasks = re.findall(r"\bS\d{3}-T\d+\b", " ".join(lines))
     return Links(
         spec.group(1) if spec else None,
         int(spec.group(2)) if spec and spec.group(2) else None,
-        task.group(1) if task else None,
+        tuple(dict.fromkeys(tasks)),
     )
 
 
@@ -70,13 +71,11 @@ def check_links(body: str, spec_text: str, tasks_text: str) -> list[str]:
     errors: list[str] = []
     if not links.spec or links.rev is None:
         errors.append("the body names no 'Spec: S101, rev N' line")
-    if not links.task:
+    if not links.tasks:
         errors.append("the body names no 'Task: S101-T3' line")
     if errors:
         return errors
-    assert links.spec and links.task and links.rev is not None
-    if not links.task.startswith(f"{links.spec}-"):
-        errors.append(f"{links.task} does not belong to {links.spec}")
+    assert links.spec and links.rev is not None
     newest = newest_rev(spec_text)
     if newest is None:
         errors.append(f"{links.spec} has no row in its Revisions table on main")
@@ -84,13 +83,16 @@ def check_links(body: str, spec_text: str, tasks_text: str) -> list[str]:
         errors.append(
             f"the PR names rev {links.rev}; the newest Revisions row on main is rev {newest}"
         )
-    ticked = task_ticked(tasks_text, links.task)
-    if ticked is None:
-        errors.append(f"{links.task} is not a task in tasks.md")
-    elif not ticked:
-        errors.append(
-            f"a task PR ticks its own box: {links.task} is still open in tasks.md"
-        )
+    for task in links.tasks:
+        if not task.startswith(f"{links.spec}-"):
+            errors.append(f"{task} does not belong to {links.spec}")
+        ticked = task_ticked(tasks_text, task)
+        if ticked is None:
+            errors.append(f"{task} is not a task in tasks.md")
+        elif not ticked:
+            errors.append(
+                f"a task PR ticks its own box: {task} is still open in tasks.md"
+            )
     return errors
 
 
