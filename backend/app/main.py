@@ -24,6 +24,7 @@ from app.api import holdings as holdings_api
 from app.api import library as library_api
 from app.api import market as market_api
 from app.api import market_out as market_out_api
+from app.api import marks as marks_api
 from app.api import my_data as my_data_api
 from app.api import storm as storm_api
 from app.api import what_changed as what_changed_api
@@ -102,6 +103,7 @@ def create_app(
     application.include_router(market_out_api.build_router())
     application.include_router(library_api.router)
     application.include_router(storm_api.router)
+    application.include_router(marks_api.router)
     application.include_router(pages.build_router(dist))
     application.add_exception_handler(404, pages.not_found_handler(dist))
     application.add_middleware(SampleWriteGuard, enabled=cfg.sample_mode)

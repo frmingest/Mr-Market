@@ -9,7 +9,7 @@ The caller commits.
 from __future__ import annotations
 
 import uuid
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from decimal import Decimal
@@ -87,25 +87,38 @@ def store_refusal(
 
 def filing_for_each_year(db: Session, company_id: uuid.UUID) -> dict[date, Filing]:
     """The report that each year's stored wall lines come from. S503 reads that report's lines."""
+    return filings_for_each_year(db, [company_id]).get(company_id, {})
+
+
+def filings_for_each_year(
+    db: Session, company_ids: Collection[uuid.UUID]
+) -> dict[uuid.UUID, dict[date, Filing]]:
+    """The same for many companies, in two queries (S112). A company with no such year is not in it."""
     sources = {
-        (year, source.removeprefix(_SOURCE))
-        for year, source in db.execute(
-            select(FinancialFact.as_of, FinancialFact.source).where(
-                FinancialFact.company_id == company_id,
+        (company_id, year, source.removeprefix(_SOURCE))
+        for company_id, year, source in db.execute(
+            select(
+                FinancialFact.company_id, FinancialFact.as_of, FinancialFact.source
+            ).where(
+                FinancialFact.company_id.in_(company_ids),
                 FinancialFact.source.startswith(_SOURCE),
             )
         )
     }
     # Oldest reading first: when newer rules read the same report again, theirs stays.
     read = {
-        filing.message_id: filing
+        (filing.company_id, filing.message_id): filing
         for filing in db.scalars(
             select(Filing)
-            .where(Filing.company_id == company_id, Filing.outcome == READ)
+            .where(Filing.company_id.in_(company_ids), Filing.outcome == READ)
             .order_by(Filing.fetched_at, Filing.reader_version)
         )
     }
-    return {year: read[message] for year, message in sources if message in read}
+    found: dict[uuid.UUID, dict[date, Filing]] = {}
+    for company_id, year, message in sources:
+        if (company_id, message) in read:
+            found.setdefault(company_id, {})[year] = read[company_id, message]
+    return found
 
 
 def _write_wall(

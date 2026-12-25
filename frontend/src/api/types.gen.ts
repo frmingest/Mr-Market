@@ -174,6 +174,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/marks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Marks */
+        get: operations["get_marks_api_marks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/storm": {
         parameters: {
             query?: never;
@@ -490,6 +507,22 @@ export interface components {
             /** Rules Version */
             rules_version: string;
         };
+        /** MarksV1 */
+        MarksV1: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /**
+             * Rules Version
+             * @constant
+             * @enum {string}
+             */
+            rules_version: "returns_record_v1";
+            /** Towers */
+            towers: components["schemas"]["TowerMarkV1"][];
+        };
         /**
          * MoneyFact
          * @description An amount (decimal string) and its currency.
@@ -585,6 +618,34 @@ export interface components {
             /** Source */
             source?: string | null;
         };
+        /** ReportMarkV1 */
+        ReportMarkV1: {
+            /** New */
+            new: boolean;
+            /**
+             * Published On
+             * Format: date
+             */
+            published_on: string;
+        };
+        /** ReturnsMarkV1 */
+        ReturnsMarkV1: {
+            /** Good Years */
+            good_years: number | null;
+            /** Hurdle */
+            hurdle: string | null;
+            /** Reason */
+            reason: ("fund" | "no_report" | "too_old" | "newest_unclear" | "class_unknown" | "bank" | "too_few_years" | "year_missing_or_twice" | "two_currencies" | "figure_missing" | "no_money" | "tax_unclear") | null;
+            /**
+             * Tier
+             * @enum {string}
+             */
+            tier: "strong" | "mixed" | "thin" | "unknown" | "not_applicable";
+            /** Year End */
+            year_end: string | null;
+            /** Years */
+            years: number | null;
+        };
         /** RulesVersion */
         RulesVersion: {
             /** Mood */
@@ -635,6 +696,13 @@ export interface components {
             size: components["schemas"]["Fact"];
             wall: components["schemas"]["Fact"];
             worth_range: components["schemas"]["RangeFact"];
+        };
+        /** TowerMarkV1 */
+        TowerMarkV1: {
+            /** Id */
+            id: string;
+            report: components["schemas"]["ReportMarkV1"] | null;
+            returns: components["schemas"]["ReturnsMarkV1"];
         };
         /** ValidationError */
         ValidationError: {
@@ -1150,6 +1218,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MarketRefusedV1"];
+                };
+            };
+        };
+    };
+    get_marks_api_marks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarksV1"];
                 };
             };
         };

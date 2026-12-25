@@ -687,6 +687,38 @@
         "title": "MarketV1",
         "type": "object"
       },
+      "MarksV1": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "rules_version": {
+            "const": "returns_record_v1",
+            "enum": [
+              "returns_record_v1"
+            ],
+            "title": "Rules Version",
+            "type": "string"
+          },
+          "towers": {
+            "items": {
+              "$ref": "#/components/schemas/TowerMarkV1"
+            },
+            "title": "Towers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "rules_version",
+          "as_of",
+          "towers"
+        ],
+        "title": "MarksV1",
+        "type": "object"
+      },
       "MoneyFact": {
         "additionalProperties": false,
         "description": "An amount (decimal string) and its currency.",
@@ -1015,6 +1047,122 @@
         "title": "RangeFact",
         "type": "object"
       },
+      "ReportMarkV1": {
+        "additionalProperties": false,
+        "properties": {
+          "new": {
+            "title": "New",
+            "type": "boolean"
+          },
+          "published_on": {
+            "format": "date",
+            "title": "Published On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "published_on",
+          "new"
+        ],
+        "title": "ReportMarkV1",
+        "type": "object"
+      },
+      "ReturnsMarkV1": {
+        "additionalProperties": false,
+        "properties": {
+          "good_years": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Good Years"
+          },
+          "hurdle": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hurdle"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "fund",
+                  "no_report",
+                  "too_old",
+                  "newest_unclear",
+                  "class_unknown",
+                  "bank",
+                  "too_few_years",
+                  "year_missing_or_twice",
+                  "two_currencies",
+                  "figure_missing",
+                  "no_money",
+                  "tax_unclear"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "tier": {
+            "enum": [
+              "strong",
+              "mixed",
+              "thin",
+              "unknown",
+              "not_applicable"
+            ],
+            "title": "Tier",
+            "type": "string"
+          },
+          "year_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year End"
+          },
+          "years": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Years"
+          }
+        },
+        "required": [
+          "tier",
+          "good_years",
+          "years",
+          "hurdle",
+          "reason",
+          "year_end"
+        ],
+        "title": "ReturnsMarkV1",
+        "type": "object"
+      },
       "RulesVersion": {
         "additionalProperties": false,
         "properties": {
@@ -1186,6 +1334,35 @@
           "price"
         ],
         "title": "Tower",
+        "type": "object"
+      },
+      "TowerMarkV1": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportMarkV1"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "returns": {
+            "$ref": "#/components/schemas/ReturnsMarkV1"
+          }
+        },
+        "required": [
+          "id",
+          "report",
+          "returns"
+        ],
+        "title": "TowerMarkV1",
         "type": "object"
       },
       "ValidationError": {
@@ -1966,6 +2143,24 @@
           }
         },
         "summary": "Search"
+      }
+    },
+    "/api/marks": {
+      "get": {
+        "operationId": "get_marks_api_marks_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarksV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Marks"
       }
     },
     "/api/storm": {

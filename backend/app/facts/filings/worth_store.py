@@ -17,8 +17,8 @@ from sqlalchemy.orm import Session
 
 from app.engine.tables import worth_v1
 from app.engine.world_rules.worth_for_v1 import ReportedYear, WorthResult
-from app.facts.filings.store import filing_for_each_year
-from app.models.filings import FilingLine
+from app.facts.filings.store import filings_for_each_year
+from app.models.filings import Filing, FilingLine
 from app.models.world_facts import FinancialFact, WorthRange
 
 RULE_VERSION = worth_v1.__name__.rpartition(".")[2]
@@ -28,41 +28,66 @@ _TOO_BIG = Decimal(10) ** 18  # `Numeric(28, 10)` holds 18 digits before the poi
 
 def filed_years(db: Session, company_id: uuid.UUID) -> list[ReportedYear]:
     """Every stored year of one company, oldest first."""
-    filings = filing_for_each_year(db, company_id)
+    return filed_years_of(db, [company_id]).get(company_id, [])
+
+
+def filed_years_of(
+    db: Session, company_ids: Collection[uuid.UUID]
+) -> dict[uuid.UUID, list[ReportedYear]]:
+    """The same for many companies, in a fixed handful of queries (S112). One with no year is not in it."""
+    filings = filings_for_each_year(db, company_ids)
     lines: dict[tuple[uuid.UUID, date], dict[str, FilingLine]] = {}
     for line in db.scalars(
         select(FilingLine).where(
-            FilingLine.filing_id.in_({f.id for f in filings.values()})
+            FilingLine.filing_id.in_(
+                {f.id for years in filings.values() for f in years.values()}
+            )
         )
     ):
         lines.setdefault((line.filing_id, line.year_end), {})[line.line] = line
     classes = {
-        year_end: value
-        for year_end, value in db.execute(
-            select(FinancialFact.as_of, FinancialFact.value).where(
-                FinancialFact.company_id == company_id,
+        (company_id, year_end): value
+        for company_id, year_end, value in db.execute(
+            select(
+                FinancialFact.company_id, FinancialFact.as_of, FinancialFact.value
+            ).where(
+                FinancialFact.company_id.in_(company_ids),
                 FinancialFact.kind == "bank_or_insurer",
             )
         )
     }
-    years = []
-    for year_end, filing in sorted(filings.items()):
-        filed = lines.get((filing.id, year_end), {})
-        # A year's currency is that of its total assets (S407's `read_statement`).
-        assets = filed.get("total_assets")
-        published = filing.published_at
-        if published.tzinfo is not None:  # SQLite gives UTC back without its zone
-            published = published.astimezone(UTC)
-        years.append(
-            ReportedYear(
-                year_end=year_end,
-                published_on=published.date(),
-                currency=assets.currency if assets else None,
-                lines=filed if assets else {},
-                bank_or_insurer=_yes_or_no(classes.get(year_end)),
+    return {
+        company_id: [
+            _reported_year(
+                filing,
+                year_end,
+                lines.get((filing.id, year_end), {}),
+                classes.get((company_id, year_end)),
             )
-        )
-    return years
+            for year_end, filing in sorted(of_it.items())
+        ]
+        for company_id, of_it in filings.items()
+    }
+
+
+def _reported_year(
+    filing: Filing,
+    year_end: date,
+    filed: dict[str, FilingLine],
+    classed: Decimal | None,
+) -> ReportedYear:
+    # A year's currency is that of its total assets (S407's `read_statement`).
+    assets = filed.get("total_assets")
+    published = filing.published_at
+    if published.tzinfo is not None:  # SQLite gives UTC back without its zone
+        published = published.astimezone(UTC)
+    return ReportedYear(
+        year_end=year_end,
+        published_on=published.date(),
+        currency=assets.currency if assets else None,
+        lines=filed if assets else {},
+        bank_or_insurer=_yes_or_no(classed),
+    )
 
 
 def _yes_or_no(value: Decimal | None) -> bool | None:

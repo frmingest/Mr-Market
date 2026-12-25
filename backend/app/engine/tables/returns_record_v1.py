@@ -8,7 +8,9 @@ Once frozen, a change is `returns_record_v2.py`, never an edit here.
 
 from __future__ import annotations
 
-RULES_VERSION = "returns_record_v1"
+from typing import Final
+
+RULES_VERSION: Final = "returns_record_v1"
 
 WINDOW_YEARS = 5  # the latest five fiscal years, all of them
 STRONG_FROM = 5  # good years

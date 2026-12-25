@@ -165,6 +165,7 @@ All routes sit under `/api` behind the session, except `/health`.
 | `GET /world/siege?drop=&yardstick=` | Storm what-if | M1 |
 | `GET /records` | Journal as a library | M1 |
 | `GET /library`, `GET /library/{company_id}` | Which yearly reports are read, and one held company's figures (S110) | M1 |
+| `GET /marks` | Each held tower's newest report day and its returns record (S112) | M1 |
 | `POST /journal`, `PATCH /journal/{id}` | Write a why | M1 |
 | `POST /drills` | Storm drill plan | M1 |
 | `POST /tripwires`, `PATCH /tripwires/{id}`, `POST /tripwires/{id}/seen` | Watch "I'm wrong if" | M1 |
