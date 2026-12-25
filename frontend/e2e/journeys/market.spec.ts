@@ -69,7 +69,7 @@ async function marketTown(page: Page) {
   return state;
 }
 
-test("S109-AC1, S109-AC2, S109-AC3, S109-AC4, S109-AC6, S109-AC11: walk up, look in, find, follow, stop following, walk on", async ({ page, problems }) => {
+test("S109-AC1, S109-AC2, S109-AC3, S109-AC4, S109-AC6, S109-AC11, S109-AC13: walk up, look in, find, follow, stop following, walk on", async ({ page, problems }) => {
   test.setTimeout(90_000); // one walk of about 9 m at the software renderer's pace
   const town = await marketTown(page);
   await page.goto("/");
@@ -87,7 +87,7 @@ test("S109-AC1, S109-AC2, S109-AC3, S109-AC4, S109-AC6, S109-AC11: walk up, look
   await expect(page.getByTestId("knock-plate")).toBeHidden();
   await expect(page.getByTestId("market-none")).toHaveText(W.none);
 
-  // AC3: typing sends nothing and moves nothing; a bad length is refused with one line and sends nothing.
+  // AC3, AC13: typing sends nothing and moves nothing; a bad length is refused with one line and sends nothing.
   const box = page.getByLabel(W.label);
   await expect(box).toBeFocused();
   const at = await figureAt(page);
@@ -164,4 +164,78 @@ test("S109-AC1, S109-AC2, S109-AC3, S109-AC4, S109-AC6, S109-AC11: walk up, look
   await panel(page).getByRole("button", { name: W.walkOn }).click();
   await expect(panel(page)).toHaveCount(0);
   await walkUntil(page, "ArrowDown", async () => (await plate.count()) === 0);
+});
+
+/** Every button and the text box in the panel, as drawn now, is 44 px or more each way. */
+async function bigEnough(page: Page) {
+  for (const target of [...(await panel(page).getByRole("button").all()), page.getByLabel(W.label)]) {
+    const box = (await target.boundingBox())!;
+    expect(Math.min(box.width, box.height), (await target.getAttribute("aria-label")) ?? "").toBeGreaterThanOrEqual(44);
+  }
+}
+
+test("S109-AC13: Plain view, keys and phone: find, follow and stop with the keys alone", async ({ page }) => {
+  const town = await marketTown(page);
+  await page.goto("/");
+  await worldReady(page);
+  await page.getByRole("button", { name: "Plain view" }).click();
+  const lookIn = page.getByRole("button", { name: "Look in: Marketplace" });
+  await lookIn.focus();
+  await page.keyboard.press("Enter");
+
+  // Focus moves in, to the box; Find, then the first row's Follow, are the next stops.
+  await expect(page.getByLabel(W.label)).toBeFocused();
+  await page.keyboard.type("pip");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: W.find, exact: true })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("market-found").getByRole("listitem")).toHaveCount(2);
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("button", { name: `${W.follow}: Pip's Lemonade` })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(line(page)).toHaveText("Pip's Lemonade has a stall.");
+  await expect(page.getByTestId("market-followed")).toContainText("Pip's Lemonade");
+  await expect(panel(page).getByRole("heading", { name: "Marketplace" })).toBeFocused();
+  await bigEnough(page);
+
+  // Round to Stop following by Tab; it never leaves the panel for the page behind.
+  const stop = page.getByRole("button", { name: `${W.stop}: Pip's Lemonade` });
+  for (let i = 0; i < 8 && !(await stop.evaluate((b) => b === document.activeElement)); i++) {
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => document.activeElement === document.body || document.activeElement?.closest("dialog") !== null)).toBe(true);
+  }
+  await expect(stop).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("market-none")).toHaveText(W.none);
+  expect(town.followed).toEqual([]);
+
+  // Focus goes back to the button he came by.
+  await page.keyboard.press("Escape");
+  await expect(panel(page)).toHaveCount(0);
+  await expect(lookIn).toBeFocused();
+});
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test("S109-AC13: Plain view, keys and phone: find, follow and stop by touch, with nothing cut off @phone", async ({ page }) => {
+    await marketTown(page);
+    await page.goto("/");
+    await worldReady(page);
+    await page.getByRole("button", { name: "Plain view" }).tap();
+    const lookIn = page.getByRole("button", { name: "Look in: Marketplace" });
+    await lookIn.tap();
+    await expect(panel(page).getByRole("heading", { name: "Marketplace" })).toBeFocused(); // no keyboard over the list
+    await page.getByLabel(W.label).tap();
+    await page.keyboard.type("pip");
+    await page.getByRole("button", { name: W.find, exact: true }).tap();
+    await page.getByRole("button", { name: `${W.follow}: Pip's Lemonade` }).tap();
+    await expect(page.getByTestId("market-followed")).toContainText("Pip's Lemonade");
+    await bigEnough(page);
+    expect(await panel(page).evaluate((d) => d.scrollWidth <= d.clientWidth)).toBe(true);
+    await page.getByRole("button", { name: `${W.stop}: Pip's Lemonade` }).tap();
+    await expect(page.getByTestId("market-none")).toHaveText(W.none);
+    await panel(page).getByRole("button", { name: W.walkOn }).tap();
+    await expect(panel(page)).toHaveCount(0);
+    await expect(lookIn).toBeFocused();
+  });
 });

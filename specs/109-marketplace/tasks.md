@@ -9,7 +9,7 @@ Spec: `specs/109-marketplace/specification.md`, rev 2. Plan: `specs/109-marketpl
 - [x] S109-T3 Followed companies in the weekday price job (S109-AC9) · after: T1 · 2 h
 - [x] S109-T4 The hall, the stalls and the shared plate in the yard (S109-AC1 the building and its plate, S109-AC7, S109-AC10 unit half, S109-AC12 yard half) · after: T1, S313-T1 · 4 h
 - [x] S109-T5 The panel and the price formatter: find, follow, stop following, a failed search (S109-AC1, S109-AC2, S109-AC3, S109-AC4, S109-AC6, S109-AC11 e2e halves) · after: T2, T4 · 4 h
-- [ ] S109-T6 Plain view, keys and phone (S109-AC13) · after: T5 · 3 h
+- [x] S109-T6 Plain view, keys and phone (S109-AC13) · after: T5 · 3 h
 - [ ] S109-T7 [manual] Faiz follows two companies; one `evidence.md` line, no names (S109-AC14) · after: T3, T6 · 1 h
 
 ## AC coverage
