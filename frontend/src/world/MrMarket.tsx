@@ -8,7 +8,7 @@ import { colours } from "../engine/look/gameTokens";
 import { yardPlan } from "../places/practice-yard/plan";
 import type { CartLook } from "./cartLogic";
 import { cartLayers, crierStance } from "./cartParts";
-import { crierMotion, heStands, newCrierMotion } from "./crierMotion";
+import { crierMatrix, crierMotion, heStands, newCrierMatrix, newCrierMotion } from "./crierMotion";
 import { reducedMotion, shared } from "./hookBridge";
 import { partGeometry } from "./partGeometry";
 
@@ -45,6 +45,7 @@ export function MrMarket({
   const floating = useRef<Group>(null);
   const seconds = useRef(0);
   const motion = useMemo(newCrierMotion, []);
+  const matrix = useMemo(newCrierMatrix, []);
   const stands = heStands(look);
   useEffect(() => () => shared.loops.stop(LOOP), []);
   useFrame((_, delta) => {
@@ -53,11 +54,10 @@ export function MrMarket({
     else shared.loops.stop(LOOP);
     if (!man.current || !floating.current) return;
     seconds.current += delta;
-    const { lift, lean, stretch, float } = crierMotion(look, seconds.current, reduced, motion);
-    // He leans by a slide that grows with height, so his feet stay where they are.
-    man.current.matrix.set(1, Math.tan(lean), 0, 0, 0, 1 + stretch, 0, lift, 0, 0, 1, 0, 0, 0, 0, 1);
+    crierMotion(look, seconds.current, reduced, motion);
+    man.current.matrix.fromArray(crierMatrix(motion, matrix));
     man.current.matrixWorldNeedsUpdate = true;
-    floating.current.position.y = float;
+    floating.current.position.y = motion.float;
   });
   if (!drawn) return null;
   const { spot, turn } = crierStance(look);

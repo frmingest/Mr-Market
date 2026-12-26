@@ -153,6 +153,13 @@ export function cartParts(look: CartLook): Part[] {
   return [...l.cart, ...his, ...l.mist];
 }
 
+interface Ground {
+  readonly minX: number;
+  readonly maxX: number;
+  readonly minZ: number;
+  readonly maxZ: number;
+}
+
 /** How far his cart's handles reach west of the cart's centre. */
 const HANDLE_END = 1.65;
 /** Half the handles' width across, outer edge to outer edge. */
@@ -160,10 +167,24 @@ const HANDLE_SIDE = 0.39;
 /** Half his coat's width at the hem. */
 const HEM = 0.42;
 
+/** The ground he himself covers beside the cart, in its frame, so the hero does not walk into his coat; null where he is
+ * on the cart or not drawn. It leaves the path's middle free (S316-AC6). */
+export function hisGround(look: CartLook): Ground | null {
+  if (look === "empty" || look === "unreachable" || CART_POSES[look].hidden || CART_POSES[look].onCart) return null;
+  const [x, , z] = crierSpot(CART_POSES[look]);
+  return { minX: x - HEM, maxX: x + HEM, minZ: z - HEM, maxZ: z + HEM };
+}
+
+/** What the hero walks round in the yard, for the cart's plan box: the cart, and him where he stands beside it. */
+export function cartBoxes(look: CartLook | null, c: { readonly x: number; readonly z: number; readonly w: number; readonly d: number }): Ground[] {
+  if (look === null || look === "unreachable") return [];
+  const his = hisGround(look);
+  const cartBox = { minX: c.x - c.w / 2, maxX: c.x + c.w / 2, minZ: c.z - c.d / 2, maxZ: c.z + c.d / 2 };
+  return his ? [cartBox, { minX: c.x + his.minX, maxX: c.x + his.maxX, minZ: c.z + his.minZ, maxZ: c.z + his.maxZ }] : [cartBox];
+}
+
 /** The ground covered west of `edge` (the cart's own box): the handles, and Mr Market where he stands. In the cart's frame. */
-export function besideCart(look: CartLook, edge: number): { readonly minX: number; readonly maxX: number; readonly minZ: number; readonly maxZ: number } | null {
+export function besideCart(look: CartLook, edge: number): Ground | null {
   if (look === "unreachable" || edge >= HANDLE_END) return null;
-  const pose = look === "empty" ? null : CART_POSES[look];
-  const beside = pose !== null && !pose.hidden && !pose.onCart;
-  return { minX: -HANDLE_END, maxX: -edge, minZ: -HANDLE_SIDE, maxZ: beside ? crierSpot(pose)[2] + HEM : HANDLE_SIDE };
+  return { minX: -HANDLE_END, maxX: -edge, minZ: -HANDLE_SIDE, maxZ: hisGround(look)?.maxZ ?? HANDLE_SIDE };
 }

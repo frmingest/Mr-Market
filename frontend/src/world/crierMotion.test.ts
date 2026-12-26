@@ -1,6 +1,7 @@
+import { Matrix4, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import type { CartLook } from "./cartLogic";
-import { crierMotion, heStands, newCrierMotion } from "./crierMotion";
+import { crierMatrix, crierMotion, heStands, newCrierMatrix, newCrierMotion } from "./crierMotion";
 
 const LOOKS: readonly CartLook[] = ["gloomy", "glum", "cheery", "giddy", "masked", "asleep", "empty", "unreachable"];
 /** A minute at 60 frames a second. */
@@ -19,6 +20,20 @@ describe("Mr Market's small movements", () => {
       expect(Math.max(most(look, "lift"), most(look, "float")), look).toBeLessThanOrEqual(0.15);
     }
     for (const t of minute) expect(crierMotion("giddy", t, false, newCrierMotion()).lift, "never into the deck").toBeGreaterThanOrEqual(0);
+  });
+
+  it("S316-AC5: no foot leaves its place but Giddy's", () => {
+    const matrix = new Matrix4();
+    for (const look of LOOKS.filter(heStands)) {
+      for (const t of minute) {
+        const motion = crierMotion(look, t, false, newCrierMotion());
+        matrix.fromArray(crierMatrix(motion, newCrierMatrix()));
+        const foot = new Vector3(0.15, 0, 0.1).applyMatrix4(matrix);
+        expect(foot.distanceTo(new Vector3(0.15, look === "giddy" ? motion.lift : 0, 0.1)), look).toBeLessThan(1e-9);
+      }
+    }
+    matrix.fromArray(crierMatrix(newCrierMotion(), newCrierMatrix()));
+    expect(matrix.equals(new Matrix4()), "still is still").toBe(true);
   });
 
   it("S316-AC5: nothing moves under reduced motion, when that wish is unknown, or where he does not stand", () => {

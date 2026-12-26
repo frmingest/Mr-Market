@@ -31,8 +31,8 @@ export interface CartPose {
 const pose = (p: CartPose): CartPose => Object.freeze({ ...p, props: Object.freeze([...p.props]) });
 
 export const CART_POSES: Readonly<Record<MoodValue, CartPose>> = Object.freeze({
-  gloomy: pose({ bodyLean: 0.5, headDown: 0.5, arms: "down", onCart: false, hidden: false, props: ["rainCloud"], scale: "worth", brow: 0.45, moustache: -0.2, eyes: 0.7 }),
-  glum: pose({ bodyLean: 0.2, headDown: 0.85, arms: "pockets", onCart: false, hidden: false, props: [], scale: "worth", brow: 0.25, moustache: -0.14, eyes: 0.8 }),
+  gloomy: pose({ bodyLean: 0.5, headDown: 0.5, arms: "down", onCart: false, hidden: false, props: ["rainCloud"], scale: "worth", brow: 0.45, moustache: -0.15, eyes: 0.7 }),
+  glum: pose({ bodyLean: 0.2, headDown: 0.85, arms: "pockets", onCart: false, hidden: false, props: [], scale: "worth", brow: 0.25, moustache: -0.1, eyes: 0.8 }),
   cheery: pose({ bodyLean: 0, headDown: -0.1, arms: "akimbo", onCart: false, hidden: false, props: ["whistleNote"], scale: "price", brow: 0.18, moustache: 0.07, eyes: 1.15 }),
   giddy: pose({ bodyLean: -0.1, headDown: -0.3, arms: "raised", onCart: true, hidden: false, props: ["jugglingBalls"], scale: "price", brow: 0.35, moustache: 0.12, eyes: 1.55 }),
   masked: pose({ bodyLean: 0, headDown: 0, arms: "folded", onCart: false, hidden: false, props: ["mask", "mistPan"], scale: "level", brow: 0, moustache: 0, eyes: 1 }),

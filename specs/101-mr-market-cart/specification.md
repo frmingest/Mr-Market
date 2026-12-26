@@ -199,4 +199,4 @@ Moods, labels, spoken text, reasons, edges and ages are **S501**'s; tests copy n
 | 1 | | First version | | seed |
 | 2 | 2026-12-10 | Cart rules from S501 | Added AC18 to AC21 | the S501 spec PR |
 | 3 | 2026-12-11 | Card to S105 | Retired AC3, AC4, AC6 to AC11, AC14, AC16, AC20; added AC22, AC23, AC25 to AC29 | the spec PR |
-| 4 | 2026-12-26 | S316's motion | Retired AC27; added AC30 | S316's code PR |
+| 4 | 2026-12-26 | S316's motion; words trimmed | Retired AC27; added AC30 | S316's code PR |

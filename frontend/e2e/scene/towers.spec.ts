@@ -495,7 +495,7 @@ test.describe("desktop at 480 x 300", () => {
     await expect.poll(() => ringsDrawn(page)).toEqual(EVERY_MARK);
     await countStorm(page, info, "desktop");
   });
-  test("S111-AC10, S112-AC10: under the caps with every mark: a raven and four posts on 32 towers of the misty yard, in a storm, desktop", async ({ page }, info) => {
+  test("S111-AC10, S112-AC10, S316-AC7: under the caps with every mark: a raven and four posts on 32 towers of the misty yard, in a storm, desktop", async ({ page }, info) => {
     test.setTimeout(90_000);
     await mistyYard(page);
     await postEveryTower(page);
@@ -554,7 +554,7 @@ test.describe("phone at 390 px", () => {
     await expect.poll(() => ringsDrawn(page)).toEqual(EVERY_MARK);
     await countStorm(page, info, "phone");
   });
-  test("S111-AC10, S112-AC10: under the caps with every mark: a raven and four posts on 32 towers of the misty yard, in a storm, phone", async ({ page }, info) => {
+  test("S111-AC10, S112-AC10, S316-AC7: under the caps with every mark: a raven and four posts on 32 towers of the misty yard, in a storm, phone", async ({ page }, info) => {
     test.setTimeout(90_000);
     await mistyYard(page);
     await postEveryTower(page);

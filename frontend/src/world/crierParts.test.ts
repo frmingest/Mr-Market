@@ -3,12 +3,12 @@ import { Box3, type BufferGeometry, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
 import { dressingBoxes, PATH_CLEAR } from "../places/practice-yard/dressing";
 import { landDressing, STALL_TOWER } from "../places/holding-land/dressing";
-import type { Box } from "../engine/move/mover";
+import { advanceMover, type Box, newMover } from "../engine/move/mover";
 import { landColliders, landPlan } from "../places/holding-land/plan";
 import { yardPlan } from "../places/practice-yard/plan";
 import type { CartLook } from "./cartLogic";
 import { yardBoxes } from "./colliders";
-import { cartLayers, cartParts, crierStance } from "./cartParts";
+import { cartBoxes, cartLayers, cartParts, crierStance } from "./cartParts";
 import { CART_POSES } from "./cartPoses";
 import type { Part } from "./cartShapes";
 import { crierParts } from "./crierParts";
@@ -124,6 +124,23 @@ describe("Mr Market's figure", () => {
       const land = [...landColliders(4).filter((c) => c !== landPlan.cart), ...landDressing(STALL_TOWER, true).flatMap((p) => (p.solid ? [{ x: p.x, z: p.z, ...p.solid }] : []))];
       expect(yardBoxes({ size: landPlan.size, wall: landPlan.wall, colliders: land }).filter((b) => meets(at(landPlan.cart), b)), `${look} on a land`).toEqual([]);
     }
+  });
+
+  it("S316-AC6: the cart's solid ground is unchanged, the hero walks round him, and the path's middle stays free", () => {
+    const { cart, spawn } = yardPlan;
+    const box = { minX: 0.8, maxX: 3.2, minZ: 6.2, maxZ: 7.8 };
+    for (const look of LOOKS.filter((l) => l !== "unreachable")) {
+      const boxes = cartBoxes(look, cart);
+      expect(boxes[0], look).toEqual(box);
+      expect(boxes.length, look).toBe(["gloomy", "glum", "cheery", "masked"].includes(look) ? 2 : 1);
+      const m = newMover(spawn.x, spawn.z);
+      for (let i = 0; i < 300; i++) advanceMover(m, 0, -1, 1 / 60, boxes);
+      expect([m.x, m.z < 5], `${look}: straight up the path`).toEqual([0, true]);
+    }
+    const m = newMover(0, 7.9);
+    for (let i = 0; i < 300; i++) advanceMover(m, 1, 0, 1 / 60, cartBoxes("cheery", cart));
+    expect(m.x, "he stops at his coat").toBeLessThan(0.1);
+    expect([cartBoxes(null, cart), cartBoxes("unreachable", cart)]).toEqual([[], []]);
   });
 
   it("S316-AC6: what touches the ground is inside the cart's own box, or his shoes", () => {

@@ -36,3 +36,14 @@ export function crierMotion(look: CartLook | null, seconds: number, reduced: boo
   out.float = moves && look === "giddy" ? JUGGLE.rise * Math.cos(seconds * JUGGLE.pace) : 0;
   return out;
 }
+
+/** The movement as a 4 by 4 matrix, column by column, written into `out`. He leans by a slide that grows with height,
+ * so what stands on the ground stays where it is. */
+export function crierMatrix({ lift, lean, stretch }: CrierMotion, out: number[]): number[] {
+  out[0] = out[10] = out[15] = 1;
+  out[4] = Math.tan(lean);
+  out[5] = 1 + stretch;
+  out[13] = lift;
+  return out;
+}
+export const newCrierMatrix = (): number[] => new Array<number>(16).fill(0);

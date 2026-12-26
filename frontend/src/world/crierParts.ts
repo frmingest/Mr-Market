@@ -20,7 +20,7 @@ const ARMS: Readonly<Record<Arms, readonly [shoulder: Vec3, elbow: Vec3]>> = {
   pockets: [[0.25, 0, 0.45], [-0.75, 0, -0.75]],
   akimbo: [[0.1, 0, 0.95], [-0.35, 0, -1.75]],
   raised: [[-0.25, 0, 2.15], [0, 0, 0.55]],
-  folded: [[-0.65, 0, 0.25], [-1, 0, -1.25]],
+  folded: [[-1.1, 0, 0.3], [-0.35, 0, -1.45]],
 };
 const SIDES = [["left", 1], ["right", -1]] as const;
 
@@ -63,11 +63,11 @@ function face(p: CartPose): Part[] {
   const masked = p.props.includes("mask");
   const smiles = p.moustache > 0;
   // Drooping ends stand a little proud, so a bowed head does not hide them in the coat.
-  const proud = Math.max(0, -p.moustache) * 0.9;
+  const proud = Math.max(0, -p.moustache) * 0.7;
   return [
     part("head", ball(0.34, 11, 8), "crierSkin", [0, 0.3, 0], [0, 0, 0], [1.05, 0.95, 0.95]),
     part("nose", ball(0.085, 7, 5), "crierNose", [0, 0.27, 0.34]),
-    part("hair", ball(0.345, 10, 6), "crierHair", [0, 0.33, -0.05], [0, 0, 0], [1.06, 0.92, 0.95]),
+    part("hair", ball(0.345, 10, 6), "crierHair", [0, 0.33, -0.07], [0, 0, 0], [1.06, 0.92, 0.95]),
     part("hair-tail", ball(0.09, 6, 4), "crierHair", [0, 0.12, -0.36], [0.5, 0, 0], [1, 1.7, 1]),
     part("ribbon", box(0.2, 0.06, 0.05), "crierVest", [0, 0.2, -0.39]),
     ...SIDES.flatMap(([name, s]) => [
@@ -115,7 +115,9 @@ const legs = (): Part[] =>
 
 /** Him, standing on y = 0 at the middle of his own frame. */
 export function crierParts(p: CartPose): Part[] {
-  const head = carry([...face(p), ...hat()], { turn: [p.headDown * LEAN, 0, p.arms === "akimbo" ? 0.12 : 0], move: [0, NECK, 0.02] });
+  // A bowed head pushes the hat back a little, so his brows and eyes still show.
+  const worn = carry(hat(), { about: [0, 0.45, 0], turn: [-Math.max(0, p.headDown + p.bodyLean - 0.3) * 0.75, 0, 0] });
+  const head = carry([...face(p), ...worn], { turn: [p.headDown * LEAN, 0, p.arms === "akimbo" ? 0.12 : 0], move: [0, NECK, 0.02] });
   const upper = carry([...coat(), ...arms(p.arms), ...head], { about: HIPS, turn: [p.bodyLean * LEAN, 0, 0] });
   const grow: Joint = { grow: GROW };
   return carry([...legs(), ...upper], grow);
