@@ -14,13 +14,13 @@ export function textToSend(typed: string): string | null {
   return length < MIN_TEXT || length > MAX_TEXT ? null : text;
 }
 
-/** "40.00 NOK, 1 Dec 2026", or that there is no price and why. Never 0, never an amount without its currency and day. */
-export function priceLine(f: Followed): string {
+/** "40.00 NOK" and "1 Dec 2026", or that there is no price and why. Never 0, never an amount without its currency and day. */
+export function priceParts(f: Followed): { money: string; day: string } | { money: null; line: string } {
   const money = moneyText(f.price.amount, f.price.currency);
   const day = dayText(f.price.as_of);
-  if (money !== null && day !== null) return `${money}, ${day}`;
+  if (money !== null && day !== null) return { money, day };
   const reason = f.price.reason;
-  return W.noPrice.replace("{reason}", () => (typeof reason === "string" && reason !== "" ? reason : W.noReason));
+  return { money: null, line: W.noPrice.replace("{reason}", () => (typeof reason === "string" && reason !== "" ? reason : W.noReason)) };
 }
 
 /** The one line for a press that did not work. `lost` is the line when no answer came. */

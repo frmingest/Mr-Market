@@ -1,15 +1,15 @@
-/* System colour keywords only: no one-off hex. Sizes the stick; the pixel size is set in TouchStick. */
-.touch-stick { position: absolute; left: calc(1.5rem + env(safe-area-inset-left, 0px)); bottom: calc(3rem + env(safe-area-inset-bottom, 0px)); z-index: 2; border-radius: 50%; border: 2px solid CanvasText; background: Canvas; opacity: 0.8; touch-action: none; user-select: none; -webkit-user-select: none; }
-.touch-stick-knob { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: CanvasText; pointer-events: none; }
+/* Colours come from engine/look/look.css: no one-off hex. Sizes the stick; the pixel size is set in TouchStick. */
+.touch-stick { position: absolute; left: calc(1.5rem + env(safe-area-inset-left, 0px)); bottom: calc(3rem + env(safe-area-inset-bottom, 0px)); z-index: 2; border-radius: 50%; border: 2px solid var(--wood); background: var(--paper); opacity: 0.8; touch-action: none; user-select: none; -webkit-user-select: none; }
+.touch-stick-knob { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: var(--ink); pointer-events: none; }
 .plain-view-button { position: fixed; right: calc(0.5rem + env(safe-area-inset-right, 0px)); bottom: calc(3rem + env(safe-area-inset-bottom, 0px)); z-index: 3; min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; }
-.dev-overlay { position: fixed; top: calc(4rem + env(safe-area-inset-top, 0px)); right: calc(0.5rem + env(safe-area-inset-right, 0px)); z-index: 3; margin: 0; padding: 0.25rem 0.5rem; font: 0.75rem/1.3 monospace; border: 1px solid CanvasText; background: Canvas; color: CanvasText; opacity: 0.85; pointer-events: none; user-select: none; }
+.dev-overlay { position: fixed; top: calc(4rem + env(safe-area-inset-top, 0px)); right: calc(0.5rem + env(safe-area-inset-right, 0px)); z-index: 3; margin: 0; padding: 0.25rem 0.5rem; font: 0.75rem/1.3 monospace; border: 1px solid var(--wood); background: var(--paper); color: var(--ink); opacity: 0.85; pointer-events: none; user-select: none; }
 .dev-overlay p { margin: 0; }
 /* S312: the speed check, under the developer view and its three lines, and above Mr Market's slate; a long list scrolls. Buttons 44 px or more. */
 .speed-check { position: fixed; top: calc(8.25rem + env(safe-area-inset-top, 0px)); right: calc(0.5rem + env(safe-area-inset-right, 0px)); z-index: 3; max-width: 17rem; max-height: max(3.5rem, calc(100% - 27rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); overflow: auto; font: 0.75rem/1.3 monospace; text-align: right; }
 .speed-check button { min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: 1rem/1.2 system-ui, sans-serif; }
-.speed-check button:focus-visible { outline: 3px solid CanvasText; outline-offset: -3px; }
+.speed-check button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
 .speed-check dl, .speed-check p { margin: 0.25rem 0; text-align: left; }
-.speed-check dl, .speed-check p:not(:empty) { padding: 0.25rem 0.5rem; border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
+.speed-check dl, .speed-check p:not(:empty) { padding: 0.25rem 0.5rem; border: 1px solid var(--wood); background: var(--paper); color: var(--ink); }
 .speed-check dl div { display: flex; justify-content: space-between; gap: 0.75rem; }
 .speed-check dd { margin: 0; font-weight: 700; }
 .speed-line { user-select: all; }
@@ -20,23 +20,23 @@
 }
 /* On the smallest of them the slate's words wrap sooner, so a wide typeface never pushes it under the check. */
 @media (max-height: 500px) and (max-width: 44rem) { body:has(.speed-check) .cart-slate { max-width: 13.5rem; } }
-.practice-badge { position: fixed; top: calc(0.5rem + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 3; margin: 0; padding: 0.25rem 0.6rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; font-weight: 700; pointer-events: none; }
+.practice-badge { position: fixed; top: calc(0.5rem + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 3; margin: 0; padding: 0.25rem 0.6rem; border: 2px solid var(--wood); border-radius: 0.5rem; background: var(--paper); color: var(--ink); font-weight: 700; pointer-events: none; }
 /* S101: Mr Market's slate and the worth panel. Bottom right, clear of the stick; the cart stays in view above. */
-.cart-slate { position: fixed; right: calc(0.5rem + env(safe-area-inset-right, 0px)); bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)); z-index: 2; max-width: min(18rem, 60vw); margin: 0; padding: 0.5rem 0.75rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+.cart-slate { position: fixed; right: calc(0.5rem + env(safe-area-inset-right, 0px)); bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)); z-index: 2; max-width: min(18rem, 60vw); margin: 0; padding: 0.5rem 0.75rem; border: 3px solid var(--wood); border-radius: 0.5rem; background: var(--slate); color: var(--chalk); }
 .cart-slate[hidden] { display: none; }
 .cart-slate p { margin: 0 0 0.25rem; }
 .cart-slate-name { font-weight: 700; }
 .cart-weigh { min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; }
-.weigh-panel { position: fixed; left: 50%; bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 4; width: min(26rem, calc(100vw - 1rem)); max-height: 50vh; overflow-y: auto; box-sizing: border-box; padding: 0.75rem 1rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+.weigh-panel { position: fixed; left: 50%; bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 4; width: min(26rem, calc(100vw - 1rem)); max-height: 50vh; overflow-y: auto; box-sizing: border-box; padding: 0.75rem 1rem; border: 2px solid var(--wood); border-radius: 0.5rem; background: var(--paper); color: var(--ink); }
 .weigh-panel h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
 .weigh-panel ul { margin: 0 0 0.5rem; padding-left: 1.1rem; overflow-wrap: anywhere; }
 @media (pointer: coarse) { .cart-slate { bottom: calc(11rem + env(safe-area-inset-bottom, 0px)); } }
 /* S201: the newcomer's guide line and Skip, top centre under the Practice badge. No transition: the line swaps in place. */
-.guide { position: fixed; top: calc(2.75rem + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 0.5rem; width: max-content; max-width: calc(100vw - 1rem); box-sizing: border-box; padding: 0.25rem 0.25rem 0.25rem 0.75rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+.guide { position: fixed; top: calc(2.75rem + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 3; display: flex; align-items: center; gap: 0.5rem; width: max-content; max-width: calc(100vw - 1rem); box-sizing: border-box; padding: 0.25rem 0.25rem 0.25rem 0.75rem; border: 2px solid var(--wood); border-radius: 0.5rem; background: var(--paper); color: var(--ink); }
 .guide:not(.guide-on) { padding: 0; border: 0; background: none; pointer-events: none; } /* the empty live region stays in the tree, so its first line is said */
 .guide-line { margin: 0; }
 .guide:focus { outline: none; }
-.guide-skip:focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
+.guide-skip:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .guide-skip { flex: none; min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; }
 body:has(.guide-on) .world-town-line { top: calc(6.5rem + env(safe-area-inset-top, 0px)); }
 /* Narrow screens: below the top bar's Sign out, so the two never overlap. */
@@ -45,7 +45,7 @@ body:has(.guide-on) .world-town-line { top: calc(6.5rem + env(safe-area-inset-to
   body:has(.guide-on) .world-town-line { top: calc(7.5rem + env(safe-area-inset-top, 0px)); }
 }
 /* S105: the "What changed?" card, over the weigh panel's spot. No transition (AC6); buttons 44 px or more (AC10). */
-.what-changed { position: fixed; left: 50%; bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 5; width: min(26rem, calc(100vw - 1rem)); max-height: 50vh; overflow-y: auto; box-sizing: border-box; padding: 0.75rem 1rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+.what-changed { position: fixed; left: 50%; bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 5; width: min(26rem, calc(100vw - 1rem)); max-height: 50vh; overflow-y: auto; box-sizing: border-box; padding: 0.75rem 1rem; border: 2px solid var(--wood); border-radius: 0.5rem; background: var(--paper); color: var(--ink); }
 .what-changed p { margin: 0 0 0.5rem; }
 .what-changed-line { font-weight: 700; }
 .what-changed-line:focus, .what-changed-result:focus { outline: none; }
@@ -54,13 +54,15 @@ body:has(.guide-on) .world-town-line { top: calc(6.5rem + env(safe-area-inset-to
 @media (max-width: 40rem), (pointer: coarse) { body:has(.what-changed) .cart-slate { display: none; } }
 /* S107: the knock plate sits bottom centre above the hint; the tower card top centre under the guide, so it never
    lands on the Weigh panel (bottom centre). On a phone the bottom holds the stick and the slate, so the plate sits where the card opens, under the guide. */
-.knock-plate { position: fixed; width: max-content; left: 50%; bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: 0.5rem; max-width: min(22rem, calc(100vw - 1rem)); box-sizing: border-box; margin: 0; padding: 0.25rem 0.25rem 0.25rem 0.75rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+.knock-plate { position: fixed; width: max-content; left: 50%; bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: 0.5rem; max-width: min(22rem, calc(100vw - 1rem)); box-sizing: border-box; margin: 0; padding: 0.25rem 0.25rem 0.25rem 0.75rem; border: 2px solid var(--wood); border-radius: 0.5rem; background: var(--paper); color: var(--ink); }
 .knock-plate[hidden] { display: none; }
 .knock-plate-name { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .knock-button { flex-shrink: 0; min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; }
-.knock-button:focus-visible, .tower-card h2:focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
-.tower-card { position: fixed; left: 50%; top: calc(6rem + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 4; width: min(26rem, calc(100vw - 1rem)); max-height: 50vh; overflow-y: auto; box-sizing: border-box; padding: 0.75rem 1rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
-.tower-card h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.knock-button:focus-visible, .tower-card h2:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.tower-card h2:focus-visible { outline-offset: -3px; } /* the card clips a ring drawn outside it */
+.cart-slate .cart-weigh:focus-visible { outline-color: var(--chalk); }
+.tower-card { position: fixed; left: 50%; top: calc(6rem + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 4; width: min(26rem, calc(100vw - 1rem)); max-height: 50vh; overflow-y: auto; box-sizing: border-box; padding: 0.75rem 1rem; border: 2px solid var(--wood); border-radius: 0.5rem; background: var(--paper); color: var(--ink); }
+.tower-card h2 { margin: 0 0 0.5rem; font-size: 1.25rem; }
 .tower-card p { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
 @media (pointer: coarse) { .knock-plate { bottom: auto; top: calc(6rem + env(safe-area-inset-top, 0px)); } }
 /* S107: under the guide line when it shows (it is ~3.4rem tall), as the town line does. */
@@ -104,10 +106,10 @@ body:has(.what-changed, .weigh-panel) .near-stack { bottom: auto; top: var(--sta
 .tower-card-reason { display: block; font-size: 0.95em; }
 .tower-card-reason::first-letter { text-transform: uppercase; }
 /* The buttons stay in sight at the card's foot while his words scroll under them on a small screen (S108-AC2). */
-.tower-card-buttons { position: sticky; bottom: -0.75rem; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 -1rem -0.75rem; padding: 0.25rem 1rem 0.75rem; background: Canvas; }
+.tower-card-buttons { position: sticky; bottom: -0.75rem; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 -1rem -0.75rem; padding: 0.25rem 1rem 0.75rem; background: var(--paper); }
 /* S102: Mr Market's four days, where the tower card sits (the card hides under it). In the Plain view it sits in
    the page's flow. No transition; buttons 44 px or more. */
-.four-days { position: fixed; left: 50%; top: calc(4rem + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 6; width: min(26rem, calc(100vw - 1rem)); max-height: calc(100vh - 6rem); overflow-y: auto; box-sizing: border-box; padding: 0.75rem 1rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+.four-days { position: fixed; left: 50%; top: calc(4rem + env(safe-area-inset-top, 0px)); transform: translateX(-50%); z-index: 6; width: min(26rem, calc(100vw - 1rem)); max-height: calc(100vh - 6rem); overflow-y: auto; box-sizing: border-box; padding: 0.75rem 1rem; border: 2px solid var(--wood); border-radius: 0.5rem; background: var(--paper); color: var(--ink); }
 body:has(.guide-on) .four-days { top: calc(6.75rem + env(safe-area-inset-top, 0px)); max-height: calc(100vh - 8.75rem); }
 @media (max-width: 40rem) {
   body:has(.guide-on) .four-days { top: calc(8rem + env(safe-area-inset-top, 0px)); max-height: calc(100vh - 10rem); }
@@ -118,33 +120,33 @@ body:has(.guide-on) .four-days { top: calc(6.75rem + env(safe-area-inset-top, 0p
 .four-days h3:focus { outline: none; }
 /* An open card takes focus from a click on its text, so Space stays with the card (S311-AC4). A mouse click draws no ring; a keyboard player sees one. */
 [role="dialog"]:focus:not(:focus-visible), [role="alertdialog"]:focus:not(:focus-visible), .four-days-result:focus:not(:focus-visible), .book-note [role="status"]:focus:not(:focus-visible) { outline: none; }
-.four-days h3:focus-visible, .four-days .knock-button:focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
+.four-days h3:focus-visible, .four-days .knock-button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .four-days p { margin: 0 0 0.5rem; overflow-wrap: anywhere; }
 .four-days-shout, .four-days-question, .four-days-result { font-weight: 700; }
 .four-days-answers { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 0.5rem; }
 /* After a pick the answers lock but stay readable; the pick is bold with a thick border. */
-.four-days-answers .knock-button:disabled { color: CanvasText; opacity: 0.75; }
-.four-days-answers .knock-button[aria-pressed="true"] { border: 3px solid CanvasText; font-weight: 700; opacity: 1; }
+.four-days-answers .knock-button:disabled { color: var(--ink); }
+.four-days-answers .knock-button[aria-pressed="true"] { border: 3px solid var(--ink); font-weight: 700; opacity: 1; }
 .four-days-result:empty { margin: 0; } /* stays in the tree, so its line is said */
 .four-days-lessons { margin: 0 0 0.5rem; padding-left: 1.25rem; }
 .four-days-back { display: block; margin-top: 0.5rem; }
 /* S404: the owner menu and its upload item. Top row, left of Sign out (7rem in), above the guide line's row, so no line width can reach it; 44 px targets; no motion. */
 .upload-menu { position: fixed; top: calc(0.5rem + env(safe-area-inset-top, 0px)); right: calc(7rem + env(safe-area-inset-right, 0px)); z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem; max-width: min(18rem, 70vw); }
 .upload-menu button { min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; }
-.upload-menu-list { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.5rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+.upload-menu-list { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.5rem; border: 2px solid var(--wood); border-radius: 0.5rem; background: var(--paper); color: var(--ink); }
 .upload-menu-list p { margin: 0; }
 /* S104: the why on the tower card, and the form that pins one. The form sits where the four days do (it shares their
    box, scroll and guide offset). Boxes are 1rem or more, so a phone does not zoom in; buttons 44 px or more; no motion. */
-.tower-card-why { margin: 0 0 0.5rem; padding-top: 0.5rem; border-top: 1px solid CanvasText; }
+.tower-card-why { margin: 0 0 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--wood); }
 .why-form { margin: 0; right: auto; bottom: auto; } /* the browser centres a modal; this one sits where the card does */
 .why-form::backdrop { background: none; }
-.why-form textarea:read-only, .why-form [aria-disabled="true"] { opacity: 0.6; }
-.tower-card h2 { position: sticky; top: -0.75rem; margin: -0.5rem 0 0.25rem; padding: 0.5rem 0 0.25rem; background: Canvas; } /* the name stays when a long why scrolls */
+.why-form textarea:read-only { background: var(--paper-deep); color: var(--ink-soft); }
+.tower-card h2 { position: sticky; top: -0.75rem; margin: -0.5rem 0 0.25rem; padding: 0.5rem 0 0.25rem; background: var(--paper); } /* the name stays when a long why scrolls */
 .why-form h2 { margin: 0 0 0.5rem; font-size: 1.1rem; overflow-wrap: anywhere; }
 .why-form label { display: block; font-weight: 700; }
-.why-form textarea { display: block; width: 100%; box-sizing: border-box; margin: 0.25rem 0; padding: 0.5rem; font: inherit; font-size: max(1rem, 16px); border: 2px solid CanvasText; border-radius: 0.25rem; background: Canvas; color: CanvasText; resize: vertical; }
+.why-form textarea { display: block; width: 100%; box-sizing: border-box; margin: 0.25rem 0; padding: 0.5rem; font: inherit; font-size: max(1rem, 16px); border: 2px solid var(--wood); border-radius: 0.25rem; background: var(--paper); color: var(--ink); resize: vertical; }
 .why-form textarea[aria-invalid="true"] { border-width: 4px; }
-.why-form textarea:focus-visible, .why-form h2:focus-visible, .why-form .knock-button:focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
+.why-form textarea:focus-visible, .why-form h2:focus-visible, .why-form .knock-button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .why-form-ready { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 0.5rem; }
 .why-form-ready .knock-button { text-align: left; }
 .why-form .why-form-problem { font-weight: 700; }
@@ -164,37 +166,12 @@ body:has(.guide-on) .four-days { top: calc(6.75rem + env(safe-area-inset-top, 0p
 .book-panel .four-days { border: 0; padding: 0; margin: 0; width: auto; }
 .book-panel .practice-badge { position: static; transform: none; width: max-content; margin: 0 0 0.5rem; }
 /* S905: "Your data" covers what is open. No motion; 44 px targets; scrolls if a small screen needs it. */
-.your-data { position: fixed; inset: 0; z-index: 10; overflow-y: auto; box-sizing: border-box; padding: calc(1rem + env(safe-area-inset-top, 0px)) calc(1rem + env(safe-area-inset-right, 0px)) calc(1rem + env(safe-area-inset-bottom, 0px)) calc(1rem + env(safe-area-inset-left, 0px)); background: Canvas; color: CanvasText; }
+.your-data { position: fixed; inset: 0; z-index: 10; overflow-y: auto; box-sizing: border-box; padding: calc(1rem + env(safe-area-inset-top, 0px)) calc(1rem + env(safe-area-inset-right, 0px)) calc(1rem + env(safe-area-inset-bottom, 0px)) calc(1rem + env(safe-area-inset-left, 0px)); background: var(--paper); color: var(--ink); }
 .your-data-box { display: flex; flex-direction: column; gap: 0.75rem; max-width: 26rem; margin: 0 auto; }
 .your-data button, .your-data input { box-sizing: border-box; min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; }
 .your-data h2, .your-data p { margin: 0; overflow-wrap: anywhere; }
 .your-data-type { display: flex; flex-direction: column; gap: 0.25rem; }
 .your-data h2 { font-size: 1.1rem; }
 .your-data h2:focus:not(:focus-visible) { outline: none; }
-/* S109: the marketplace's panel, in the four-days box over the yard. Rows wrap long names; targets 44 px or more; no motion. */
-.market-find { display: flex; gap: 0.5rem; margin: 0.25rem 0 0.5rem; }
-.market-find input { flex: 1; min-width: 0; min-height: 2.75rem; padding: 0.5rem 0.75rem; box-sizing: border-box; font: inherit; }
-.market-panel { margin: 0; right: auto; bottom: auto; padding-top: 0; scroll-padding-top: 7rem; max-height: calc(100dvh - 6rem); } /* the browser centres a modal; this one sits where the card does */
-.market-panel::backdrop { background: rgb(0 0 0 / 0.35); } /* what is behind cannot be pressed, and looks it */
-.market-head { position: sticky; top: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 0.5rem; padding: 0.5rem 0; background: Canvas; } /* the way out and the last answer stay in sight */
-.market-panel h2 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
-.market-panel h2:focus:not(:focus-visible) { outline: none; }
-.market-panel .market-line { flex: 1 0 100%; margin: 0.25rem 0 0; font-weight: 700; }
-.market-panel .market-line:empty { margin: 0; } /* stays in the tree, so its line is said */
-.market-rows { list-style: none; margin: 0 0 0.75rem; padding: 0; }
-.market-rows li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.25rem 0; border-top: 1px solid CanvasText; }
-.market-rows li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
-.market-rows .knock-button { flex: none; }
-.market-price, .market-held { display: block; }
-/* S110: the library's panel: the marketplace's box, wide enough for four years side by side; the table scrolls in its own frame. */
-.library-panel { width: min(40rem, calc(100vw - 2rem)); max-width: none; box-sizing: border-box; }
-.library-ways { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.library-years { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 0.5rem; }
-.library-years [aria-pressed="true"] { border: 3px solid CanvasText; font-weight: 700; }
-.library-figures { overflow-x: auto; }
-.library-figures table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.library-figures th, .library-figures td { padding: 0.35rem 0.5rem; border-top: 1px solid CanvasText; text-align: right; white-space: nowrap; }
-.library-figures tr > :first-child { padding-left: 0; text-align: left; white-space: normal; }
-.library-figures tbody th, .library-currency { font-weight: 400; }
-.library-source { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
-.library-source a { display: inline-flex; align-items: center; padding-inline: 0; color: LinkText; }
+/* The cards and panels stand off the yard behind them (S109-AC16). */
+.tower-card, .weigh-panel, .what-changed, .storm-panel, .upload-menu-list, .four-days:not(.four-days-inline, .book-panel .four-days) { box-shadow: var(--lift); }

@@ -239,6 +239,37 @@ test("S109-AC13: Plain view, keys and phone: find, follow and stop with the keys
   await expect(lookIn).toBeFocused();
 });
 
+test.describe("on a large screen", () => {
+  test.use({ viewport: { width: 1600, height: 900 } });
+  test("S109-AC16: a striped cloth, the search and his stalls side by side, and no bare white", async ({ page }) => {
+    const town = await marketTown(page);
+    town.followed.push(
+      { id: "f-1", name: "Pip's Lemonade", symbol: "PIP.OL", market: "Oslo", held: false, price },
+      { id: "f-2", name: "Quokka Kites", symbol: "KITE", market: "US", held: false, price: { ...price, amount: null, reason: "price is older than 10 days" } as unknown as typeof price },
+    );
+    await page.goto("/");
+    await worldReady(page);
+    await page.keyboard.press("v");
+    await page.getByRole("button", { name: "Look in: Marketplace" }).click();
+    const cards = page.getByTestId("market-followed").getByRole("listitem");
+    await expect(cards).toHaveCount(2);
+
+    const box = (await panel(page).boundingBox())!;
+    expect(box.width).toBeGreaterThan(900);
+    const find = (await page.getByLabel(W.label).boundingBox())!;
+    const [first, second] = [(await cards.nth(0).boundingBox())!, (await cards.nth(1).boundingBox())!];
+    expect(first.x).toBeGreaterThan(find.x + find.width);
+    expect(second.x).toBeGreaterThan(first.x + first.width);
+    // A price is on its board; the one that is not known has none.
+    await expect(cards.nth(0).locator(".market-board")).toHaveText(/40\.00\sNOK, 1\sDec\s2026/);
+    await expect(cards.nth(1).locator(".market-board")).toHaveCount(0);
+    await expect(cards.nth(1)).toContainText("No price: price is older than 10 days");
+    const drawn = await panel(page).evaluate((d) => ({ plate: getComputedStyle(d).backgroundColor, cloth: getComputedStyle(d.querySelector(".market-head")!, "::before").backgroundImage }));
+    expect(drawn.plate).toBe("rgb(246, 236, 214)");
+    expect(drawn.cloth).toContain("repeating-linear-gradient");
+  });
+});
+
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   test("S109-AC13: Plain view, keys and phone: find, follow and stop by touch, with nothing cut off @phone", async ({ page }) => {

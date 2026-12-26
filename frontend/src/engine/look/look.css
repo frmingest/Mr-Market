@@ -1,0 +1,37 @@
+/* The game's colours for screens (S109-AC16): parchment, ink and wood, and the marketplace's and library's own cloth, so
+   a panel looks made of what stands in the yard. The one place a stylesheet may hold a hex; look.test.ts keeps the
+   shared ones equal to gameTokens.ts and every pair of ink and plate at 4.5:1. No red or green: no colour means good or bad. */
+:root {
+  --paper: #f6ecd6;
+  --paper-light: #fffaf0;
+  --paper-deep: #ead9b5;
+  --ink: #33261a;
+  --ink-soft: #664d33;
+  --line: #c9ae7f;
+  --wood: #7a5230;
+  --wood-dark: #4a3423;
+  --slate: #33363b;
+  --chalk: #f3ecd9;
+  --cloth: #2f7d7a;
+  --cloth-dark: #1f5f5c;
+  --cream: #f3e7cf;
+  --roof: #7462a3;
+  --roof-dark: #54457d;
+  --book: #a5478a;
+  --display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --shade: rgb(30 18 8 / 0.18);
+  --dusk: rgb(30 18 8 / 0.55);
+  --lift: 0 0.75rem 2rem rgb(30 18 8 / 0.4);
+}
+body { background: var(--paper); color: var(--ink); }
+h1, h2, h3 { font-family: var(--display); }
+/* Every button is a wooden-edged key; a class sets only its size and place. */
+button { border: 2px solid var(--wood); border-radius: 0.5rem; background: linear-gradient(var(--paper-light), var(--paper-deep)); color: var(--ink); cursor: pointer; }
+button:hover { background: var(--paper-light); border-color: var(--wood-dark); }
+button:active { background: var(--paper-deep); }
+button[aria-pressed="true"] { background: var(--paper-deep); }
+/* A key that cannot be pressed is flat, grey-brown and thin-edged, and still readable. */
+button:disabled, button[aria-disabled="true"] { border-color: var(--line); background: var(--paper-deep); color: var(--ink-soft); cursor: default; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+input, textarea { border: 2px solid var(--wood); border-radius: 0.5rem; background: var(--paper-light); color: var(--ink); }
+a { color: var(--cloth-dark); }

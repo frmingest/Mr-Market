@@ -5,7 +5,7 @@ import { followCompany, searchCompanies, stopFollowing, type Followed } from "..
 import { marketWords as W } from "../data/words/market";
 import { KnockPlate } from "./KnockPlate";
 import { MarketPanel, type MarketPanelProps } from "./MarketPanel";
-import { priceLine, refusalLine, textToSend } from "./marketPanelLogic";
+import { priceParts, refusalLine, textToSend } from "./marketPanelLogic";
 
 const pip: Followed = { id: "f1", name: "Pip's Lemonade", symbol: "PIP.OL", market: "Oslo", held: false, price: { amount: "40", currency: "SEK", as_of: "2026-12-01", source: "made up", reason: null } };
 const noop = () => undefined;
@@ -37,15 +37,22 @@ describe("the marketplace's panel", () => {
     expect(textToSend("🍋🍋")).toBe("🍋🍋");
   });
   it("S109-AC4: a followed company reads as name, price, currency and day", () => {
-    expect(priceLine(pip).replace(/\u00a0/g, " ")).toBe("40.00 SEK, 1 Dec 2026");
-    expect(draw([pip]).replace(/\u00a0/g, " ").replace(/&#x27;/g, "'")).toContain('Pip\'s Lemonade<span class="market-price">40.00 SEK, 1 Dec 2026</span>');
+    expect(draw([pip]).replace(/\u00a0/g, " ").replace(/&#x27;/g, "'").replace(/<[^>]*>/g, "")).toContain("Pip's Lemonade40.00 SEK, 1 Dec 2026");
   });
   it("S109-AC4: a price that is missing, or lacks its currency or day, is said to be missing with the reason, never 0", () => {
     const none = { ...pip, price: { amount: null, reason: "price is older than 10 days" } };
-    expect(priceLine(none)).toBe("No price: price is older than 10 days");
-    expect(priceLine({ ...pip, price: { amount: null } })).toBe("No price: not known");
-    expect(priceLine({ ...pip, price: { ...pip.price, currency: null } })).toBe("No price: not known");
-    expect(priceLine({ ...pip, price: { ...pip.price, as_of: null } })).toBe("No price: not known");
+    expect(priceParts(none)).toEqual({ money: null, line: "No price: price is older than 10 days" });
+    expect(priceParts({ ...pip, price: { amount: null } })).toEqual({ money: null, line: "No price: not known" });
+    expect(priceParts({ ...pip, price: { ...pip.price, currency: null } })).toEqual({ money: null, line: "No price: not known" });
+    expect(priceParts({ ...pip, price: { ...pip.price, as_of: null } })).toEqual({ money: null, line: "No price: not known" });
+  });
+  it("S109-AC16: a price is chalked on a board; with none there is no board, but mist; following none draws an empty stall", () => {
+    expect(draw([pip])).toContain("market-board");
+    const none = draw([{ ...pip, price: { amount: null } }]);
+    expect(none).toContain("market-mist");
+    expect(none).not.toContain("market-board");
+    expect(draw([])).toContain("market-picture");
+    for (const f of ["loading", "failed", [pip]] as const) expect(draw(f)).not.toContain("market-picture");
   });
   it("S109-AC10: a followed company he now holds keeps its row and says so", () => {
     expect(draw([{ ...pip, held: true }])).toContain("One of your towers");

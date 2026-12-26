@@ -1,4 +1,4 @@
-/* S112: the raven's line and the returns record's, on the tower card and in the Plain view. System colours only. */
+/* S112: the raven's line and the returns record's, on the tower card and in the Plain view. Colours from look.css. */
 .mark-reason { display: block; font-size: 0.95em; }
 .mark-how { margin: 0 0 0.5rem; }
 /* Room for the card's buttons, two rows of them on a phone, and for the company's name that stays at its head. */
@@ -20,6 +20,6 @@
 }
 /* 44 px or more to tap. */
 .mark-how summary { min-height: 2.75rem; line-height: 2.75rem; cursor: pointer; text-decoration: underline; }
-.mark-how summary:focus-visible { outline: 3px solid CanvasText; outline-offset: -3px; }
+.mark-how summary:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
 .mark-how p { margin: 0 0 0.25rem; }
 .plain-marks p { margin: 0 0 0.25rem; }

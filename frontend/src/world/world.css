@@ -1,28 +1,28 @@
-/* System colour keywords only: no one-off hex. A file, not an inline style (CSP style-src 'self'). */
+/* Colours come from engine/look/look.css: no one-off hex. A file, not an inline style (CSP style-src 'self'). */
 .world { position: fixed; inset: 0; overflow: hidden; }
 .world-canvas { position: absolute; inset: 0; touch-action: none; }
-.world-name { position: absolute; top: 0.5rem; left: 0.75rem; margin: 0; font-size: 1.25rem; z-index: 1; pointer-events: none; }
-.world-hint { position: absolute; bottom: 0.75rem; left: 0; right: 0; margin: 0; text-align: center; z-index: 1; pointer-events: none; }
-.world-town-line { position: absolute; top: 3.5rem; left: 1rem; right: 1rem; margin: 0 auto; max-width: 32rem; padding: 0.25rem 0.75rem; border-radius: 0.5rem; background: Canvas; color: CanvasText; text-align: center; z-index: 1; pointer-events: none; }
+/* The place's name on a wooden sign, and the hint on a plate: neither is lost against dark grass or a pale sky. */
+.world-name { position: absolute; top: 0.5rem; left: 0.5rem; margin: 0; padding: 0.2rem 0.75rem; border-radius: 0.5rem; background: var(--wood-dark); color: var(--cream); font-size: 1.25rem; z-index: 1; pointer-events: none; }
+.world-hint { position: absolute; bottom: 0.75rem; left: 0; right: 0; margin: 0 auto; width: fit-content; max-width: calc(100% - 1rem); box-sizing: border-box; padding: 0 0.5rem; border-radius: 0.5rem; background: var(--paper); color: var(--ink); text-align: center; z-index: 1; pointer-events: none; }
+.world-town-line { position: absolute; top: 3.5rem; left: 1rem; right: 1rem; margin: 0 auto; max-width: 32rem; padding: 0.25rem 0.75rem; border-radius: 0.5rem; background: var(--paper); color: var(--ink); text-align: center; z-index: 1; pointer-events: none; }
 /* The bottom strip, where the hints stand: clear of every card, in the yard and in the Plain view it opens. */
 .world-lost { position: fixed; bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px)); left: 1rem; right: 1rem; margin: 0 auto; max-width: 26rem; box-sizing: border-box; text-align: center; z-index: 7; pointer-events: none; }
-.world-lost:not(:empty) { padding: 0.25rem 0.75rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+.world-lost:not(:empty) { padding: 0.25rem 0.75rem; border: 2px solid var(--wood); border-radius: 0.5rem; background: var(--paper); color: var(--ink); }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .tower-reason { box-sizing: border-box; max-width: 100%; margin: 0; text-align: center; overflow-wrap: anywhere; pointer-events: none; }
-.tower-reason:not(:empty) { padding: 0.25rem 0.75rem; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+.tower-reason:not(:empty) { padding: 0.25rem 0.75rem; border-radius: 0.5rem; background: var(--paper); color: var(--ink); }
 @media (pointer: coarse) {
   /* S304: the two-line hint sits under the stick (bottom 3rem) and the Plain view button, not across them. */
-  .world-hint { bottom: calc(0.25rem + env(safe-area-inset-bottom, 0px)); padding: 0 0.5rem; font-size: 0.875rem; line-height: 1.2; }
+  .world-hint { bottom: calc(0.25rem + env(safe-area-inset-bottom, 0px)); max-width: 100%; padding: 0 0.5rem; font-size: 0.875rem; line-height: 1.2; }
 }
 /* S103: the fade between places, over the canvas and every plate and card in the yard, under the name. Its time is
    set by PlaceCover. */
 .place-cover { position: absolute; inset: 0; z-index: 6; opacity: 0; pointer-events: none; transition-property: opacity; transition-timing-function: linear; }
 .place-cover:not([data-phase="idle"]) { pointer-events: auto; }
 .place-cover[data-phase="fadingOut"], .place-cover[data-phase="loading"] { opacity: 1; }
-.world-moving .world-name { z-index: 7; padding: 0.1rem 0.5rem; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
-/* S103: on a land the low wall can lie under the hint, so it stands on a plate; a long company name wraps beside the
-   Practice badge on a narrow screen, never under it (3d-world rule 19). */
-.world-land .world-hint { margin: 0 auto; width: fit-content; max-width: calc(100% - 1rem); border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+.world-moving .world-name { z-index: 7; }
+/* S103: a long company name wraps beside the Practice badge on a narrow screen, never under it (3d-world rule 19). */
 @media (max-width: 40rem) {
+  .world-name { box-sizing: border-box; padding: 0.2rem 0.5rem; font-size: 1rem; }
   .world-land .world-name { max-width: calc(50% - 4rem); font-size: 1rem; line-height: 1.2; overflow-wrap: anywhere; }
 }

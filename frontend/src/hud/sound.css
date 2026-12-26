@@ -1,10 +1,10 @@
 /* S315: the sound button, just left of "Plain view" (hud.css: right 0.5rem, bottom 3rem; about 6.5rem to 7rem wide).
-   System colours only. */
+   Colours from look.css. */
 .sound-button { position: fixed; right: calc(8rem + env(safe-area-inset-right, 0px)); bottom: calc(3rem + env(safe-area-inset-bottom, 0px)); z-index: 3; min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; white-space: nowrap; }
-.sound-button:focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
+.sound-button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 /* Where the picture-lost line stands: over the bottom hint, under the button, clear of the slate and the stick. */
 .sound-line { position: fixed; bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px)); left: 1rem; right: 1rem; margin: 0 auto; width: fit-content; max-width: calc(100vw - 2rem); box-sizing: border-box; z-index: 7; pointer-events: none; }
-.sound-line:not(:empty) { padding: 0.25rem 0.75rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+.sound-line:not(:empty) { padding: 0.25rem 0.75rem; border: 2px solid var(--wood); border-radius: 0.5rem; background: var(--paper); color: var(--ink); }
 /* Heard, not seen. Here, as /plain does not load world.css. */
 .sound-line.sound-said { width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* Room for the button (S315-AC8). A phone held sideways, under the newcomer's guide line: the tower card ends above it. */

@@ -1,7 +1,12 @@
-/* System colour keywords only: no one-off hex. A file, not an inline style (CSP style-src 'self'). */
-body { margin: 0; font-family: system-ui, sans-serif; background: Canvas; color: CanvasText; }
+/* Colours come from engine/look/look.css: no one-off hex. A file, not an inline style (CSP style-src 'self'). */
+body { margin: 0; font-family: system-ui, sans-serif; }
 .login { max-width: 22rem; margin: 0 auto; padding: 2rem 1rem; box-sizing: border-box; }
 .login form { display: flex; flex-direction: column; gap: 0.75rem; }
 .login input, .login button { font: inherit; padding: 0.75rem; min-height: 2.75rem; box-sizing: border-box; width: 100%; }
 .login [role="alert"] { margin: 0; min-height: 1.5rem; }
 .login-out { position: fixed; top: 0.5rem; right: 0.5rem; font: inherit; padding: 0.5rem 0.75rem; min-height: 2.75rem; }
+/* The front door: one card on the page. */
+.login { margin: max(2rem, 12vh) auto 0; padding: 1.5rem; border: 4px solid var(--wood-dark); border-radius: 1rem; background: var(--paper-light); box-shadow: var(--lift); width: calc(100% - 2rem); }
+.login h1 { margin: 0 0 1rem; font-size: 2rem; }
+.login label { font-weight: 700; }
+.login button { border-color: var(--cloth-dark); background: var(--cloth-dark); color: var(--cream); font-weight: 700; }
