@@ -84,7 +84,8 @@ In the day it looks as it does now. The light says nothing about your companies 
 - **Given** the yard open while the time passes, or the clock changed or unreadable
 - **When** the light is worked out, at most once a minute
 - **Then** while time runs on and the page shows, one minute moves each colour and strength by at most a tenth of the way
-  between two lights, and the sun changes side only while it is at a tenth of its strength or less
+  between two lights; where the sun changes side, its strength may instead move by a tenth of the stronger light's, and it
+  changes side only while at a tenth of the weaker light's strength or less
 - **And** after a change of the clock, or a return to the page, the right light is there at once; a clock that cannot be read
   gives day
 - **And** under reduced motion it changes the same way: it is a slow change, not a movement

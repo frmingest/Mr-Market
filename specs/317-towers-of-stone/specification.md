@@ -22,7 +22,7 @@ windowless. Nothing about a company changes.
 
 | Word | Meaning |
 |---|---|
-| Wall word | S401's word for a company's walls: basalt, granite, brick, timber, rotted, not applicable, or unread |
+| Wall word | S401's word for a company's walls: basalt, granite, brick, timber, rotted, not applicable, or unsurveyed, called unread here as in S313 |
 | Pattern | The joints, blocks or boards drawn on a wall |
 | Window | A narrow slit with a stone frame on a tower's shaft |
 

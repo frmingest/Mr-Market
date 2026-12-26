@@ -41,8 +41,8 @@ none.
 | `world/Towers.tsx` | two attributes, the material | 0 draws, 0 triangles |
 | `engine/look/gameTokens.ts` | window frame and slit | none |
 
-A trial on 2026-12-26 drew six patterns with windows at unchanged draws. Its cost on a graphics card is not measured;
-Faiz's desktop ran the yard at 99.9 frames a second on 2026-12-26, before this.
+A trial on 2026-12-26 drew six patterns with windows at unchanged draws. Its cost on a graphics card is not measured.
+Before it, the speed check Faiz pasted in the project on 2026-12-26 showed 99.9 frames a second on his computer.
 
 ## Dependencies
 
