@@ -1,5 +1,7 @@
 // The yard's two buildings, joined for one drawing (S110 plan decision 7), and what the hero stands next to.
+// The advisors stand there too once their file has drawn (S314).
 import { useMemo } from "react";
+import { standingThings } from "./knockables";
 import { joinShapes } from "./libraryParts";
 import type { PlacedTower } from "./towerLayout";
 import { useLibrary } from "./useLibrary";
@@ -16,8 +18,10 @@ export function useBuildings(load: WorldLoad) {
   return { shapes, panels: { market: panel, library }, stands: useMemo(() => ({ market, library: shelf }), [market, shelf]) };
 }
 
-/** The nearest tower or building (a land has no building), and looking in at a building. */
-export function useNearby(where: () => { x: number; z: number }, placed: readonly PlacedTower[], stands: { market: boolean; library: boolean }, onLand: boolean, plain: boolean) {
-  const near = useNear(where, placed, stands.market && !onLand, stands.library && !onLand);
+/** The nearest tower, building or advisor (a land has only its keep), and what is open by the last two. */
+export function useNearby(where: () => { x: number; z: number }, placed: readonly PlacedTower[], stands: { market: boolean; library: boolean; people: boolean }, onLand: boolean, plain: boolean) {
+  const { market, library, people } = stands;
+  const others = useMemo(() => (onLand ? [] : standingThings({ market, library, people })), [onLand, market, library, people]);
+  const near = useNear(where, placed, others);
   return { near, inside: useLookIn(near, plain) };
 }

@@ -1,0 +1,8 @@
+/* S314: an advisor's panel, in the four-days box. The browser centres a modal; this one sits where the card does, and
+   leaves the yard behind it clear, so he is seen talking. System colours only; no motion. */
+.talk-panel { margin: 0; right: auto; bottom: auto; width: min(22rem, calc(100vw - 1rem)); }
+.talk-panel::backdrop { background: none; }
+.talk-panel h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.talk-panel h2:focus:not(:focus-visible) { outline: none; }
+.talk-line { min-height: 3em; font-weight: 700; } /* room for two lines, so the buttons stay put */
+.talk-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }

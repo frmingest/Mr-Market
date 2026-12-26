@@ -24,7 +24,7 @@ const down = (async () => {
 
 describe("the marketplace's panel", () => {
   it("S109-AC1: the plate says Look in with its key, and without it on a phone; a tower's plate still says Knock", () => {
-    const plate = (building: boolean, phone: boolean) => renderToStaticMarkup(<KnockPlate name="Marketplace" building={building} phone={phone} cardOpen={false} onKnock={noop} />);
+    const plate = (building: boolean, phone: boolean) => renderToStaticMarkup(<KnockPlate name="Marketplace" kind={building ? "market" : "tower"} phone={phone} cardOpen={false} onKnock={noop} />);
     expect(plate(true, false)).toContain(">Look in (K)<");
     expect(plate(true, true)).toContain(">Look in<");
     expect(plate(true, true)).toContain('aria-label="Look in: Marketplace"');

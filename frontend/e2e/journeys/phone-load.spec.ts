@@ -7,7 +7,7 @@ import { expect, modelsState, test } from "../support/fixtures";
  */
 const LIMIT = 1_250_000;
 
-test("S312-AC2: a cold phone load fetches 1.25 MB or less @phone", async ({ page, isMobile }, info) => {
+test("S312-AC2, S314-AC6: a cold phone load fetches 1.25 MB or less @phone", async ({ page, isMobile }, info) => {
   test.skip(FAKE_API, "no gated server, so nothing is compressed");
   test.skip(!isMobile, "phone project only");
   const cdp = await page.context().newCDPSession(page);
