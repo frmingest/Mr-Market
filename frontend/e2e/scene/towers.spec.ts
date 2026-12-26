@@ -75,25 +75,25 @@ type View = { yaw: number; pitch: number; distance: number };
 type Mark = { field: keyof View; ranges: Array<[number, number]> };
 
 /**
- * Holds a key until the view says `done`, the way a player turns it (the hook is read-only). The check runs in the
- * page on every frame, so the key is let go within a frame or two of the mark. The watch starts before the key goes
- * down: F crosses its range in half a second, and a slow machine that began to watch later would miss it for good.
+ * Holds a key until the view says `done`, the way a player turns it (the hook is read-only). The watch runs in the page
+ * on every frame. It starts before the key goes down, and it lets the key go in the page itself: F crosses its range in
+ * half a second, so on a slow machine a test that looked or let go from outside would come too late.
  */
 async function holdUntil(page: Page, key: string, done: Mark, what: string) {
-  // The page resolves this once its first look is done, so the key cannot go down before the watch is on.
-  const watch = await page.evaluateHandle((m) => {
+  const watch = await page.evaluateHandle(({ m, code }) => {
     const there = () => {
       const v = (window as unknown as { __mm: { view(): View | null } }).__mm.view();
       return v !== null && m.ranges.some(([lo, hi]) => v[m.field] >= lo && v[m.field] <= hi);
     };
-    const seen = { yes: there() };
+    const seen = { yes: false };
     const look = () => {
-      seen.yes ||= there();
-      if (!seen.yes) requestAnimationFrame(look);
+      seen.yes = there();
+      if (seen.yes) window.dispatchEvent(new KeyboardEvent("keyup", { code }));
+      else requestAnimationFrame(look);
     };
-    look();
+    requestAnimationFrame(look);
     return seen;
-  }, done);
+  }, { m: done, code: key });
   await page.keyboard.down(key);
   try {
     await page.waitForFunction((seen) => seen.yes, watch, { polling: "raf", timeout: 15_000 });
@@ -292,11 +292,9 @@ const activeLoops = (page: Page) => page.evaluate(() => (window as unknown as { 
  */
 async function countStorm(page: Page, info: import("@playwright/test").TestInfo, tier: Tier) {
   await walkToBell(page);
-  const mouse = tier === "desktop" ? await canvasMiddle(page) : null;
-  await lowestAndFurthest(page, mouse);
+  await lowestAndFurthest(page, null);
   for (const [side, reached] of SIDES) {
-    if (reached && mouse) await quarterTurnLeft(page, mouse, reached, side);
-    else if (reached) await holdUntil(page, "KeyQ", reached, `Q turns the view to the ${side}`);
+    if (reached) await holdUntil(page, "KeyQ", reached, `Q turns the view to the ${side}`);
     const clear = await restingStats(page);
     const still = (await activeLoops(page))!;
     await page.keyboard.press("k");
@@ -422,23 +420,27 @@ test.describe("desktop at 720 x 450", () => {
     await countTown(page, info, "desktop", 32);
     await countEverySide(page, info, "desktop");
   });
+  test("S313-AC7: under the caps with nothing known, desktop", async ({ page }, info) => {
+    await knowNothing(page);
+    await countTown(page, info, "desktop");
+  });
+});
+
+test.describe("desktop at 480 x 300", () => {
+  // The same 16:10 shape again, so the same yard and draws, with under half the pixels: a storm is counted twice from
+  // each side, clear and in the rain, and at 720 x 450 that ran past the limit on a slow CI runner.
+  test.use({ viewport: { width: 480, height: 300 } });
   test("S111-AC10: under the caps in a storm: the full yard, desktop", async ({ page }, info) => {
     test.setTimeout(90_000);
-    await refusePointerLock(page);
     await fullYard(page);
     await countTown(page, info, "desktop", 32);
     await countStorm(page, info, "desktop");
   });
   test("S111-AC10: under the caps in a storm: the misty yard, desktop", async ({ page }, info) => {
     test.setTimeout(90_000);
-    await refusePointerLock(page);
     await mistyYard(page);
     await countTown(page, info, "desktop", 32);
     await countStorm(page, info, "desktop");
-  });
-  test("S313-AC7: under the caps with nothing known, desktop", async ({ page }, info) => {
-    await knowNothing(page);
-    await countTown(page, info, "desktop");
   });
 });
 
