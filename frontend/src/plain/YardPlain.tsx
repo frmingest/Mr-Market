@@ -16,6 +16,7 @@ export function YardPlain({
   cart = null,
   fourDays = false,
   onWhy,
+  onLand,
   onLookBack,
   children,
 }: {
@@ -27,6 +28,8 @@ export function YardPlain({
   fourDays?: boolean;
   /** Opens the why form for a tower (S104-AC9). */
   onWhy?: (id: string, name: string) => void;
+  /** Opens a company's land; absent while lands are closed (S103-AC10). */
+  onLand?: ((id: string) => void) | undefined;
   /** Opens the look back due on a tower's why (S108-AC2). */
   onLookBack?: (id: string, name: string) => void;
   /** The ways into the yard's buildings: above the towers, or a long list would bury them. */
@@ -45,7 +48,7 @@ export function YardPlain({
         </ul>
       ) : null}
       {children}
-      <TownPlain town={town} emptyLine={v.emptyLine} onWhy={onWhy} onLookBack={onLookBack} />
+      <TownPlain town={town} emptyLine={v.emptyLine} onWhy={onWhy} onLookBack={onLookBack} onLand={onLand} />
       {cart !== null ? (
         <section aria-labelledby="cart-plain-title" data-testid="cart-plain">
           <h2 id="cart-plain-title">{cart.title}</h2>

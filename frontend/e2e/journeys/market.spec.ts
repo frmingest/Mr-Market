@@ -7,8 +7,8 @@ import { sampleAnswer } from "../support/walk";
 
 /**
  * S109: walk up to the marketplace, look in, find a company, follow it, stop following. The stack serves the sample
- * town, so the real town and the marketplace's answers are routed here; the server's own rules are pytest's. One walk
- * serves every criterion, because CI's software renderer walks slowly.
+ * town, so the real town and the marketplace's answers are routed here; the server's own rules are pytest's. CI's
+ * software renderer walks slowly, so finding and following are two tests, each well inside its time.
  */
 
 test.beforeEach(() => {
@@ -69,18 +69,24 @@ async function marketTown(page: Page) {
   return state;
 }
 
-test("S109-AC1, S109-AC2, S109-AC3, S109-AC4, S109-AC6, S109-AC11, S109-AC13: walk up, look in, find, follow, stop following, walk on", async ({ page, problems }) => {
-  test.setTimeout(90_000); // one walk of about 9 m at the software renderer's pace
+/** Loads the real town and walks up to the marketplace, until its plate shows. */
+async function atMarket(page: Page) {
   const town = await marketTown(page);
   await page.goto("/");
   await worldReady(page);
   await expect.poll(() => stalls(page)).toEqual({ stalls: 0, boards: 0 });
-
-  // AC1: the plate, then the panel by K.
   const hall = yardPlan.market;
   const plate = page.getByTestId("knock-plate").filter({ hasText: "Marketplace" });
   await walkUntil(page, "ArrowLeft", async () => (await figureAt(page))!.x < hall.x + hall.w / 2);
   await walkUntil(page, "ArrowUp", () => plate.isVisible());
+  return { town, plate };
+}
+
+test("S109-AC1, S109-AC2, S109-AC3, S109-AC11, S109-AC13: walk up, look in, find, walk on", async ({ page, problems }) => {
+  test.setTimeout(90_000); // one walk of about 9 m at the software renderer's pace
+  const { town, plate } = await atMarket(page);
+
+  // AC1: the plate, then the panel by K.
   await expect(page.getByTestId("knock-plate")).toContainText("Look in (K)");
   await page.keyboard.press("k");
   await expect(panel(page)).toHaveAccessibleName("Marketplace");
@@ -119,6 +125,27 @@ test("S109-AC1, S109-AC2, S109-AC3, S109-AC4, S109-AC6, S109-AC11, S109-AC13: wa
   await expect(found.getByRole("listitem").nth(1)).toContainText(HOSTILE);
   expect(await page.evaluate(() => (window as unknown as { hit?: number }).hit)).toBeUndefined();
 
+  // AC1: Esc and "Walk on" close it; focus is back on the plate; walking away takes the plate with it.
+  await page.keyboard.press("Escape");
+  await expect(panel(page)).toHaveCount(0);
+  const lookIn = page.getByRole("button", { name: "Look in: Marketplace" });
+  await expect(lookIn).toBeFocused();
+  await lookIn.click();
+  await panel(page).getByRole("button", { name: W.walkOn }).click();
+  await expect(panel(page)).toHaveCount(0);
+  await walkUntil(page, "ArrowDown", async () => (await plate.count()) === 0);
+});
+
+test("S109-AC4, S109-AC6, S109-AC11: at the marketplace, follow a company and stop following it", async ({ page, problems }) => {
+  test.setTimeout(90_000); // one walk of about 9 m at the software renderer's pace
+  const { town } = await atMarket(page);
+  await page.keyboard.press("k");
+  await expect(page.getByTestId("market-none")).toHaveText(W.none);
+  await page.getByLabel(W.label).fill("pip");
+  await page.getByRole("button", { name: W.find, exact: true }).click();
+  const found = page.getByTestId("market-found");
+  await expect(found.getByRole("listitem")).toHaveCount(2);
+
   // AC4: a follow with no usable price stores nothing, draws no stall and says why.
   town.noPriceNext = true;
   await page.getByRole("button", { name: `${W.follow}: Pip's Lemonade` }).click();
@@ -154,16 +181,6 @@ test("S109-AC1, S109-AC2, S109-AC3, S109-AC4, S109-AC6, S109-AC11, S109-AC13: wa
   await expect(page.getByTestId("market-none")).toHaveText(W.none);
   await expect.poll(() => stalls(page)).toEqual({ stalls: 0, boards: 0 });
   expect(town.sent.at(-1)).toBe("DELETE /api/market/followed/f-PIP.OL");
-
-  // AC1: Esc and "Walk on" close it; focus is back on the plate; walking away takes the plate with it.
-  await page.keyboard.press("Escape");
-  await expect(panel(page)).toHaveCount(0);
-  const lookIn = page.getByRole("button", { name: "Look in: Marketplace" });
-  await expect(lookIn).toBeFocused();
-  await lookIn.click();
-  await panel(page).getByRole("button", { name: W.walkOn }).click();
-  await expect(panel(page)).toHaveCount(0);
-  await walkUntil(page, "ArrowDown", async () => (await plate.count()) === 0);
 });
 
 /** Every one of these, as drawn now, is 44 px or more each way. */

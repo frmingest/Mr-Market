@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { inView } from "../../engine/camera/inView";
 import { newView, resetView } from "../../engine/camera/view";
 import type { Vec3 } from "../../engine/camera/cameraFit";
-import { LAND_STALL, STALL_TOWER } from "../../places/holding-land/dressing";
+import { LAND_PLANTS, LAND_STALL, STALL_TOWER } from "../../places/holding-land/dressing";
 import { landPlan } from "../../places/holding-land/plan";
 import { STALL_GOODS } from "../../places/practice-yard/dressing";
 import { PIP_ID } from "../../places/practice-yard/fourDays";
@@ -70,6 +70,23 @@ describe("S103 arrival view", () => {
   it("S103-AC14: the yard's 0.45 rad tilt would cut a great keep's top off on a desktop", () => {
     const aspect = 1440 / 900;
     expect(inView(keep(SIZE_HEIGHTS.great, FOOTPRINT), landPlan.spawn, resetView(newView(), aspect), aspect)).toBe(false);
+  });
+
+  it("S103-AC14: at arrival no flag stands behind the stone or the cart, where it would read as part of them", () => {
+    for (const [w, h] of SCREENS) {
+      // The camera stands south of the spawn on its own line, so a piece is hidden when its bearing is inside theirs.
+      const from = landPlan.spawn.z + arrival(w / h).distance * Math.cos(landPlan.startPitch);
+      const bearing = (p: { x: number; z: number }) => p.x / (from - p.z);
+      const flags = LAND_PLANTS.filter((p) => p.node.startsWith("flag"));
+      expect(flags).toHaveLength(2);
+      for (const thing of [stone("brick"), stone(null), cart]) {
+        const across = thing.map(bearing);
+        for (const f of flags) {
+          const [a, b] = [bearing({ x: f.x - 0.6, z: f.z }), bearing({ x: f.x + 0.6, z: f.z })];
+          expect(b < Math.min(...across) || a > Math.max(...across), `${f.node} at ${w}x${h}`).toBe(true);
+        }
+      }
+    }
   });
 
   it("S103-AC14: stall only on Pip's, the same Pip as the yard's, with goods and no money", () => {

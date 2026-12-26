@@ -303,12 +303,12 @@ test("S104-AC9, S104-AC6: in the Plain view, whys that cannot be read say so onc
   await page.route("**/api/whys", (r) => r.fulfill({ json: { odd: true } }));
   await openPlain(page);
   await expect(page.getByText(W.unreadable)).toHaveCount(1);
-  await expect(page.getByTestId("town-plain").getByRole("button")).toHaveCount(0);
+  await expect(page.getByTestId("town-plain").locator("button:not([data-land])")).toHaveCount(0);
 });
 
 test("S104-AC9: the practice town's Plain view has no whys", async ({ page }) => {
   await openPlain(page);
   await expect(page.getByTestId("town-plain")).toBeVisible();
-  await expect(page.getByTestId("town-plain").getByRole("button")).toHaveCount(0);
+  await expect(page.getByTestId("town-plain").locator("button:not([data-land])")).toHaveCount(0);
   await expect(page.getByText(W.none)).toHaveCount(0);
 });

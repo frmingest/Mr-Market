@@ -2,7 +2,7 @@
 // only says what stone to draw. A word it does not know is a stone in haze: never a course, never a default wall.
 // Parts are in metres in the stone's own frame: origin on the ground at its centre, +z toward the spawn.
 import type { ColourToken } from "../../engine/look/gameTokens";
-import { landPlan } from "../../places/holding-land/plan";
+import { landPlan, type LandBox } from "../../places/holding-land/plan";
 import { WALL_LOOKS, type WallWord } from "../towerLooks";
 import { BAND, MERLON, merlons } from "../towerShape";
 
@@ -57,6 +57,12 @@ export function stoneParts(stone: WallStone): readonly StonePart[] {
   const long = PLANK.inset + PLANK_PROUD;
   const plank = part("plank", [long, PLANK.height, PLANK.depth], [STONE.width / 2 + PLANK_PROUD - long / 2, level(stone.rung), 0], "cartWood");
   return [...courses, ...crown, plank];
+}
+
+/** The ground the drawn stone covers past its own block, in the land's metres: the plank, where there is one. */
+export function plankBoxes(stone: WallStone): readonly LandBox[] {
+  const { x, z, w } = landPlan.stone;
+  return stone.kind === "ladder" ? [{ x: x + w / 2 + PLANK_PROUD / 2, z, w: PLANK_PROUD, d: PLANK.depth }] : [];
 }
 
 /** The stone's batch is rebuilt when the company or its wall word changes (3D standard rule 22). */
