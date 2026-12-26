@@ -19,6 +19,8 @@
   --roof-dark: #54457d;
   --book: #a5478a;
   --display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --shade: rgb(30 18 8 / 0.18);
+  --dusk: rgb(30 18 8 / 0.55);
   --lift: 0 0.75rem 2rem rgb(30 18 8 / 0.4);
 }
 body { background: var(--paper); color: var(--ink); }
@@ -28,7 +30,8 @@ button { border: 2px solid var(--wood); border-radius: 0.5rem; background: linea
 button:hover { background: var(--paper-light); border-color: var(--wood-dark); }
 button:active { background: var(--paper-deep); }
 button[aria-pressed="true"] { background: var(--paper-deep); }
-button:disabled, button[aria-disabled="true"] { cursor: default; }
+/* A key that cannot be pressed is flat, grey-brown and thin-edged, and still readable. */
+button:disabled, button[aria-disabled="true"] { border-color: var(--line); background: var(--paper-deep); color: var(--ink-soft); cursor: default; }
 button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 input, textarea { border: 2px solid var(--wood); border-radius: 0.5rem; background: var(--paper-light); color: var(--ink); }
 a { color: var(--cloth-dark); }

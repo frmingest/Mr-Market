@@ -1,4 +1,5 @@
 // The library's panel (S110-AC3 to AC6, AC9), drawn to text; the browser test walks up to it. Made-up companies only.
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { fetchBook, type Book, type Place } from "../api/library";
@@ -43,6 +44,12 @@ describe("the library's list", () => {
   it("S110-AC1: nothing held, a list on its way and a failed one read differently", () => {
     const line = (c: LibraryPanelProps["companies"]) => /data-testid="library-none">([^<]*)</.exec(draw(c))![1];
     expect([line([]), line("failed"), line("loading")]).toEqual(["Upload your holdings first", "The library did not answer", W.loading]);
+  });
+  it("S109-AC16: its panel is drawn as a shelf of books, with a spine for each one read", () => {
+    expect(draw([place("a", "read")])).toMatch(/class="[^"]*library-panel[^"]*"[\s\S]*class="[^"]*library-shelf/);
+    const css = readFileSync(new URL("./buildings.css", import.meta.url), "utf8");
+    expect(css).toMatch(/\.library-panel \.market-head::before \{[^}]*repeating-linear-gradient\([^}]*var\(--book\)/);
+    expect(css).toMatch(/\.library-shelf li:has\(\.knock-button\) \{[^}]*var\(--book\)/);
   });
   it("S110-AC3: markup in a name is text", () => {
     expect(draw([place('<img src=x onerror="alert(1)">', "read")])).not.toContain("<img");

@@ -9,13 +9,13 @@
 
 ## In plain words
 
-Find and follow a company. It gets a stall with its last closing price. Up to twelve, apart from your towers.
+Find and follow a company. It gets a stall with its last closing price. Up to twelve, beside your towers.
 
 ## User stories
 
 - **S109-US1.** As the owner, I want to find a listed company to study.
 - **S109-US2.** As the owner, I want a stall per followed company.
-- **S109-US3.** As the owner, I want them apart from my holdings, so that my town shows what I own.
+- **S109-US3.** As the owner, I want them apart from my holdings, so that my town shows only what I own.
 - **S109-US4.** As a reviewer, I want outside text and sent data held tight.
 
 ## Acceptance criteria
@@ -52,7 +52,7 @@ Real town: the world answer's mode is `real`.
 - **When** he presses Follow
 - **Then** the company, the follow and that price with its date are stored together; the panel lists "Pip's Lemonade, 40.00 NOK,
   1 Dec 2026"; a stall stands without a reload
-- **And** with no answer or usable price, nothing is stored and one line says which
+- **And** if the source fails or gives no usable price, nothing is stored and one line says which
 - Test level: API, e2e
 
 ### S109-AC5 (US2, US3): who cannot be followed
@@ -149,7 +149,7 @@ Real town: the world answer's mode is `real`.
 
 | State | Covered by |
 |---|---|
-| Empty, unknown, stale | AC4, AC7 |
+| Empty, unknown, stale, first and return visit | AC4, AC7 |
 | Error or offline | AC4; "The search did not answer" |
 | Phone, screen reader | AC13 |
 | Reduced motion | Nothing moves |
@@ -191,7 +191,7 @@ Real town: the world answer's mode is `real`.
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-23 | New tower, or a company to study? | To study: towers are what you own | open: Faiz (spec PR) | AC4, AC8 |
+| 1 | 2026-12-23 | New tower, or study? | Study: towers are what you own | open: Faiz (spec PR) | AC4, AC8 |
 | 2 | 2026-12-23 | Which markets? | Oslo and US (D-067) | open: Faiz (spec PR) | AC2 |
 | 3 | 2026-12-23 | How many? | Twelve | open: Faiz (spec PR) | AC5 |
 

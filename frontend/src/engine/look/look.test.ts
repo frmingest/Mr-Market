@@ -62,7 +62,7 @@ describe("the screens' colours", () => {
   it("S109-AC16: no stylesheet leaves a panel in the browser's own white, or holds a colour of its own", () => {
     const others = sheets(SRC).filter((p) => !p.endsWith("look.css"));
     expect(others.length).toBeGreaterThan(5);
-    for (const p of others) expect(readFileSync(p, "utf8").replace(/\/\*[\s\S]*?\*\//g, ""), p).not.toMatch(/\b(Canvas|CanvasText|LinkText)\b|#[0-9a-fA-F]{3,8}\b/);
+    for (const p of others) expect(readFileSync(p, "utf8").replace(/\/\*[\s\S]*?\*\//g, ""), p).not.toMatch(/\b(Canvas|CanvasText|LinkText)\b|#[0-9a-fA-F]{3,8}\b|\b(rgb|hsl)a?\(/);
   });
   it("S109-AC16: both pages load the colours", () => {
     for (const main of ["main.tsx", "login/main.tsx"]) expect(readFileSync(join(SRC, main), "utf8"), main).toContain("engine/look/look.css");

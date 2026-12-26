@@ -1,6 +1,6 @@
 # S109 tasks: The marketplace
 
-Spec: `specs/109-marketplace/specification.md`, rev 2. Plan: `specs/109-marketplace/plan.md`.
+Spec: `specs/109-marketplace/specification.md`, rev 3. Plan: `specs/109-marketplace/plan.md`.
 
 ## Tasks
 
