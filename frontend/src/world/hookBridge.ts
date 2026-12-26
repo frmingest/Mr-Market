@@ -63,6 +63,8 @@ export const shared = {
   formOpen: false,
   /** Poles and flags on the towers (S104-AC6): counts; null until the whys are read. */
   whyMarks: null as { poles: number; flags: number; seals: number } | null,
+  /** Ravens and returns rings on the towers (S112-AC10): counts; null before a town. */
+  marks: null as { ravens: number; wide: number; narrow: number; ditch: number; posts: number } | null,
   /** The marketplace's stalls and boards (S109-AC7): counts; null where no marketplace stands. */
   market: null as { stalls: number; boards: number } | null,
   /** The library's places and books (S110-AC2): counts; null where no library stands. */
@@ -89,6 +91,7 @@ export function resetShared(): void {
   shared.knocked = null;
   shared.formOpen = false;
   shared.whyMarks = null;
+  shared.marks = null;
   shared.market = null;
   shared.library = null;
   shared.place = PLACE_ID;
@@ -122,6 +125,7 @@ export function installTestHook(): Promise<void> {
         card: () => shared.card,
         knocked: () => shared.knocked,
         whyMarks: () => shared.whyMarks,
+        marks: () => shared.marks,
         market: () => shared.market,
         library: () => shared.library,
         resting: () => shared.resting,

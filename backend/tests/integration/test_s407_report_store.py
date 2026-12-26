@@ -123,7 +123,7 @@ def test_s407_ac8_a_report_is_stored_with_both_its_years(db: Session, pip: uuid.
     assert (filing.message_id, filing.sha256, filing.outcome) == ("500", HASH, "read")
     assert filing.url == "https://newsweb.oslobors.no/message/500"
     assert (filing.year_end, filing.currency) == (Y25, "NOK")
-    assert filing.reader_version == "ifrs_lines_v1"
+    assert filing.reader_version == "ifrs_lines_v1+tax_lines_v1"
     assert walls(db, pip, Y25) == {
         "net_debt": 180,
         "ebitda": 100,

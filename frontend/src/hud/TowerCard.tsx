@@ -6,6 +6,7 @@ import { cue } from "../engine/sound/bus";
 import type { KnockCard } from "./knockPlateLogic";
 import type { CardWhy } from "./whyFormLogic";
 import { WhyLines } from "./WhyLines";
+import { MarkLines, type MarkText } from "./MarkLines";
 import "./hud.css";
 
 /** A further button on the card: "Go in" or "Go out" (S103), "Watch his four days" on Pip's in practice (S102). */
@@ -25,6 +26,7 @@ export function TowerCard({
   onWhy,
   onLookBack,
   covered = false,
+  marks = null,
 }: {
   card: KnockCard | null;
   onClose: () => void;
@@ -35,6 +37,8 @@ export function TowerCard({
   onLookBack?: () => void;
   /** A panel opened from the card is on top: the card stays, hidden, and leaves Esc to the panel. */
   covered?: boolean;
+  /** The raven's line and the returns record's (S112-AC2, AC6), read after the wall's. */
+  marks?: MarkText | null;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   /** The button that opened the panel on top. */
@@ -80,6 +84,12 @@ export function TowerCard({
       <p data-testid="tower-card-size">
         <strong>{card.size.head}</strong> <span className="tower-card-reason">{card.size.reason}</span>
       </p>
+      {marks !== null ? (
+        // Keyed by tower: the next card opens with its question closed.
+        <div key={card.id} data-testid="tower-card-marks">
+          <MarkLines text={marks} />
+        </div>
+      ) : null}
       {card.cart !== null ? <p data-testid="tower-card-cart">{card.cart}</p> : null}
       {why !== null ? (
         <div className="tower-card-why" data-testid="tower-card-why">

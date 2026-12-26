@@ -62,3 +62,13 @@ export function asSent(amount: string | null | undefined, trim = false): string 
   const decimals = trim ? m[2]!.replace(/(?<=\d\d)0+$/, "") : m[2]!;
   return `${m[1]!.replace(/\B(?=(\d{3})+$)/g, GAP)}.${decimals}`;
 }
+
+/** A fraction as sent, "0.10", as "10%": the point moved two places, nothing rounded. Null for anything else. */
+export function percentText(fraction: string | null | undefined): string | null {
+  const m = typeof fraction === "string" ? /^(\d+)(?:\.(\d+))?$/.exec(fraction) : null;
+  if (m === null) return null;
+  const decimals = (m[2] ?? "").padEnd(2, "0");
+  const whole = (m[1]! + decimals.slice(0, 2)).replace(/^0+(?=\d)/, "");
+  const rest = decimals.slice(2).replace(/0+$/, "");
+  return `${whole}${rest === "" ? "" : `.${rest}`}%`;
+}

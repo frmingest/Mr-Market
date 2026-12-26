@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { FAKE_API } from "../../playwright.auth";
 import { budgetVerdict, readBudgets, type Tier } from "../../src/engine/perf/budgets";
+import { marksFor, NO_RECORD_FOR_A_BANK, sampleMarks } from "../support/marks";
 import { sampleAnswer, walkToBell } from "../support/walk";
 import { drawStats, expect, modelsState, refusePointerLock, test, towerCount, viewOf, worldReady } from "../support/fixtures";
 
@@ -188,6 +189,20 @@ async function flagEveryTower(page: Page, { towers = 30, mixed = false, due = nu
   );
 }
 const marks = (page: Page) => page.evaluate(() => (window as unknown as { __mm: { whyMarks: () => unknown } }).__mm.whyMarks());
+
+const ringsDrawn = (page: Page) => page.evaluate(() => (window as unknown as { __mm: { marks: () => unknown } }).__mm.marks());
+
+/** S112-AC10: every tower with a raven and a dry ditch, the ring with the most triangles. */
+async function markEveryTower(page: Page, n = 32) {
+  await page.route("**/api/marks", (r) => r.fulfill({ json: marksFor(n) }));
+}
+const EVERY_MARK = { ravens: 32, wide: 0, narrow: 0, ditch: 32, posts: 0 };
+/** S112-AC10: not a ring, but the costliest mark of all is an unknown's four posts and its broken line, so it is counted too. */
+async function postEveryTower(page: Page) {
+  const unknown = { tier: "unknown", good_years: null, years: null, hurdle: null, reason: "no_report", year_end: null };
+  await page.route("**/api/marks", (r) => r.fulfill({ json: marksFor(32, unknown) }));
+}
+const EVERY_POST = { ravens: 32, wide: 0, narrow: 0, ditch: 0, posts: 32 };
 
 /** S109: `n` made-up followed companies, every other one with no fresh price, so boards and mist both stand. */
 const marketOf = (n: number) => ({
@@ -420,6 +435,46 @@ test.describe("desktop at 720 x 450", () => {
     await countTown(page, info, "desktop", 32);
     await countEverySide(page, info, "desktop");
   });
+  test("S112-AC10: the ravens and rings are one draw, and the practice town has its own", async ({ page }) => {
+    const drawn = async () => {
+      await page.goto("/");
+      await worldReady(page);
+      await expect.poll(() => towerCount(page)).toBe(30);
+      await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");
+      return (await settledStats(page)).draws;
+    };
+    const practice = await drawn();
+    await expect.poll(() => ringsDrawn(page), "one raven, and every kind of ring").toEqual({ ravens: 1, wide: expect.any(Number), narrow: expect.any(Number), ditch: expect.any(Number), posts: expect.any(Number) });
+
+    // A bank has no ring, and with no new report there is nothing at all to draw: exactly the one draw fewer.
+    const banks = marksFor(0);
+    const { towers } = sampleAnswer();
+    await page.route("**/api/marks", (r) => r.fulfill({ json: { ...banks, towers: towers.map((t) => ({ id: t.id, report: null, returns: NO_RECORD_FOR_A_BANK })) } }));
+    expect(practice - (await drawn())).toBe(1);
+    expect(await ringsDrawn(page), "nothing in the scene, so no count").toBeNull();
+  });
+
+  test("S112-AC5: the practice yard draws each tower's ring and the one raven", async ({ page }) => {
+    await page.goto("/");
+    await worldReady(page);
+    await expect.poll(() => towerCount(page)).toBe(30);
+    const mine = new Set(sampleAnswer().towers.map((t) => t.id));
+    const of = (tier: string) => sampleMarks().towers.filter((t) => mine.has(t.id) && t.returns.tier === tier).length;
+    await expect.poll(() => ringsDrawn(page)).toEqual({ ravens: 1, wide: of("strong"), narrow: of("mixed"), ditch: of("thin"), posts: of("unknown") });
+  });
+
+  test("S112-AC9: no answer: posts, no raven", async ({ page, problems }) => {
+    await page.route("**/api/marks", (r) => r.fulfill({ status: 503, json: { error: "made up" } }));
+    const asked = page.waitForResponse("**/api/marks");
+    await page.goto("/");
+    await worldReady(page);
+    await asked;
+    await expect.poll(() => towerCount(page)).toBe(30);
+    await expect.poll(() => ringsDrawn(page)).toEqual({ ravens: 0, wide: 0, narrow: 0, ditch: 0, posts: 30 });
+    await expect(page.getByTestId("town-line")).toHaveCount(0); // the yard is as before
+    // The browser's own line for the refused call is expected; anything else fails.
+    for (let i = problems.length - 1; i >= 0; i -= 1) if (/Failed to load resource: the server responded/.test(problems[i]!)) problems.splice(i, 1);
+  });
   test("S313-AC7: under the caps with nothing known, desktop", async ({ page }, info) => {
     await knowNothing(page);
     await countTown(page, info, "desktop");
@@ -429,17 +484,30 @@ test.describe("desktop at 720 x 450", () => {
 test.describe("desktop at 480 x 300", () => {
   // The same 16:10 shape again, so the same yard and draws, with under half the pixels: a storm is counted twice from
   // each side, clear and in the rain, and at 720 x 450 that ran past the limit on a slow CI runner.
+  // S111's own two yards are counted with every mark of S112 on top: the same yards, and more in them.
   test.use({ viewport: { width: 480, height: 300 } });
-  test("S111-AC10: under the caps in a storm: the full yard, desktop", async ({ page }, info) => {
+  test("S111-AC10, S112-AC10: under the caps with every mark: a raven and a ditch on 32 towers of the full yard, in a storm, desktop", async ({ page }, info) => {
     test.setTimeout(90_000);
     await fullYard(page);
+    await markEveryTower(page);
     await countTown(page, info, "desktop", 32);
+    await expect.poll(() => ringsDrawn(page)).toEqual(EVERY_MARK);
     await countStorm(page, info, "desktop");
   });
-  test("S111-AC10: under the caps in a storm: the misty yard, desktop", async ({ page }, info) => {
+  test("S111-AC10, S112-AC10: under the caps with every mark: a raven and four posts on 32 towers of the misty yard, in a storm, desktop", async ({ page }, info) => {
     test.setTimeout(90_000);
     await mistyYard(page);
+    await postEveryTower(page);
     await countTown(page, info, "desktop", 32);
+    await expect.poll(() => ringsDrawn(page)).toEqual(EVERY_POST);
+    await countStorm(page, info, "desktop");
+  });
+  test("S112-AC10: under the caps with every mark: a raven and a ditch on 32 towers of the misty yard, in a storm, desktop", async ({ page }, info) => {
+    test.setTimeout(90_000);
+    await mistyYard(page);
+    await markEveryTower(page);
+    await countTown(page, info, "desktop", 32);
+    await expect.poll(() => ringsDrawn(page)).toEqual(EVERY_MARK);
     await countStorm(page, info, "desktop");
   });
 });
@@ -477,16 +545,28 @@ test.describe("phone at 390 px", () => {
     await countTown(page, info, "phone", 32);
     await countEverySide(page, info, "phone");
   });
-  test("S111-AC10: under the caps in a storm: the full yard, phone", async ({ page }, info) => {
+  test("S111-AC10, S112-AC10: under the caps with every mark: a raven and a ditch on 32 towers of the full yard, in a storm, phone", async ({ page }, info) => {
     test.setTimeout(90_000);
     await fullYard(page);
+    await markEveryTower(page);
     await countTown(page, info, "phone", 32);
+    await expect.poll(() => ringsDrawn(page)).toEqual(EVERY_MARK);
     await countStorm(page, info, "phone");
   });
-  test("S111-AC10: under the caps in a storm: the misty yard, phone", async ({ page }, info) => {
+  test("S111-AC10, S112-AC10: under the caps with every mark: a raven and four posts on 32 towers of the misty yard, in a storm, phone", async ({ page }, info) => {
     test.setTimeout(90_000);
     await mistyYard(page);
+    await postEveryTower(page);
     await countTown(page, info, "phone", 32);
+    await expect.poll(() => ringsDrawn(page)).toEqual(EVERY_POST);
+    await countStorm(page, info, "phone");
+  });
+  test("S112-AC10: under the caps with every mark: a raven and a ditch on 32 towers of the misty yard, in a storm, phone", async ({ page }, info) => {
+    test.setTimeout(90_000);
+    await mistyYard(page);
+    await markEveryTower(page);
+    await countTown(page, info, "phone", 32);
+    await expect.poll(() => ringsDrawn(page)).toEqual(EVERY_MARK);
     await countStorm(page, info, "phone");
   });
   test("S313-AC7: under the caps with nothing known, phone", async ({ page }, info) => {

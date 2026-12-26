@@ -4,7 +4,7 @@ import { drawStats, expect, figureAt, modelsState, test, towerCount, worldReady 
 /**
  * S303-AC6 and S303-AC7 against the built yard: the models never hold the yard back, a failed model file leaves the
  * shapes with no line and no page error, and the dressing is the same whatever the town. S303-AC11's file count is here
- * too: a cold load fetches the yard's six model files (the sixth is S314's people) and nothing else, 2 MB or less together. S309-AC3's fallback:
+ * too: a cold load fetches the yard's six model files (the sixth is S314's people) and nothing else, 2 MB or less together. S309-AC6's fallback:
  * when the props file fails, S301's plain boxes draw in place of the cargo piles.
  */
 
@@ -59,7 +59,7 @@ test("S303-AC7: a model file that fails leaves the shapes for that part, shows n
 
 const SCENERY = /\/assets\/scenery-[^/]+\.glb$/;
 
-test("S309-AC3: with the props file failing, the plain boxes stand in for the cargo piles and the yard walks, with no line", async ({ page, problems }) => {
+test("S309-AC6: with the props file failing, the plain boxes stand in for the cargo piles and the yard walks, with no line", async ({ page, problems }) => {
   await page.route(SCENERY, (route) => route.fulfill({ status: 404, body: "" }));
   const refused = page.waitForResponse((r) => SCENERY.test(new URL(r.url()).pathname) && r.status() === 404);
   await page.goto("/");

@@ -13,6 +13,8 @@ import { reducedMotion } from "./hookBridge";
 import { Rain } from "./Rain";
 import { rainFalls } from "./stormLook";
 import { StormContext } from "./useStormShade";
+import type { Mark } from "./markParts";
+import { TowerMarks } from "./TowerMarks";
 import { wallsGeometry } from "./wallsGeometry";
 import type { CartLook } from "./cartLogic";
 import { Daylight } from "./Daylight";
@@ -33,6 +35,7 @@ const BOX_HEIGHT = 1.5;
 /** The dressing and the two boxes' cargo piles, joined by file. */
 const PIECES: readonly DressingPiece[] = [...DRESSING, ...CARGO];
 const NO_MARKS: readonly WhyMark[] = [];
+const NO_TOWER_MARKS: readonly Mark[] = [];
 
 /** The cart's footprint from the yard plan (S101 plan decision 6), as a mover box. */
 function cartCollider() {
@@ -40,7 +43,7 @@ function cartCollider() {
   return { minX: c.x - c.w / 2, maxX: c.x + c.w / 2, minZ: c.z - c.d / 2, maxZ: c.z + c.d / 2 };
 }
 
-/** S301's two boxes as plain shapes: drawn only while the props file loads or after it fails (S309-AC3). */
+/** S301's two boxes as plain shapes: drawn only while the props file loads or after it fails (S309-AC6). */
 function PlainBoxes({ boxes, shadows }: { boxes: readonly Box[]; shadows: boolean }) {
   return (
     <>
@@ -76,6 +79,7 @@ export function YardScene({
   towers,
   cart = null,
   whyMarks = NO_MARKS,
+  towerMarks = NO_TOWER_MARKS,
   buildings = null,
   peopleDrawn,
   onPeopleDrawn,
@@ -88,6 +92,8 @@ export function YardScene({
   cart?: CartLook | null;
   /** The poles and flags (S104); none in the practice town and until the whys are read. */
   whyMarks?: readonly WhyMark[];
+  /** The ravens and returns rings (S112), one for each drawn tower. */
+  towerMarks?: readonly Mark[];
   /** The marketplace (S109) and the library (S110); null in the practice town and until the town is known. */
   buildings?: BuildingShape | null;
   /** The people are solid only while they are drawn; the page keeps the word, as the plate needs it too (S314-AC5). */
@@ -109,6 +115,7 @@ export function YardScene({
       <Walls walls={walls} shadows={tier === "desktop"} />
       <Towers placed={towers.placed} shadows={tier === "desktop"} />
       <WhyMarks marks={whyMarks} />
+      <TowerMarks marks={towerMarks} shadows={tier === "desktop"} />
       <YardBuildings shapes={buildings} />
       <Dressing pieces={PIECES} shadows={tier === "desktop"} boxes={<PlainBoxes boxes={boxes.slice(0, solid)} shadows={tier === "desktop"} />} />
       <People shadows={tier === "desktop"} onDrawn={onPeopleDrawn} />

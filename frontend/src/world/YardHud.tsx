@@ -41,6 +41,7 @@ interface YardHudProps {
   onCloseCard: () => void;
   cardExtra: TowerCardProps["extra"];
   cardWhy: TowerCardProps["why"];
+  cardMarks: TowerCardProps["marks"];
   onWhy: () => void;
   fourDays: boolean;
   onCloseFourDays: () => void;
@@ -53,7 +54,7 @@ interface YardHudProps {
   lookingIn: boolean;
 }
 
-export function YardHud({ onLand, busy, spots, spotOpen, takeFocus, onFocused, placed, where, slate, whatChanged, onCardState, nearName, nearKind, phone, onKnock, card, onCloseCard, cardExtra, cardWhy, onWhy, fourDays, onCloseFourDays, onLookBack, covered, modal, lookingIn }: YardHudProps) {
+export function YardHud({ onLand, busy, spots, spotOpen, takeFocus, onFocused, placed, where, slate, whatChanged, onCardState, nearName, nearKind, phone, onKnock, card, onCloseCard, cardExtra, cardWhy, cardMarks, onWhy, fourDays, onCloseFourDays, onLookBack, covered, modal, lookingIn }: YardHudProps) {
   // The day's card is put away on a land, so it is not "open" there.
   useEffect(() => {
     if (onLand) onCardState("none");
@@ -72,7 +73,7 @@ export function YardHud({ onLand, busy, spots, spotOpen, takeFocus, onFocused, p
         <KnockPlate name={busy ? null : nearName} kind={nearKind} phone={phone} cardOpen={card !== null || lookingIn} onKnock={onKnock} keysOff={modal} takeFocus={takeFocus} onFocused={onFocused} />
       </div>
       {busy ? null : spots}
-      <TowerCard card={card} onClose={onCloseCard} extra={cardExtra} why={cardWhy} onWhy={onWhy} onLookBack={onLookBack} covered={fourDays || covered} />
+      <TowerCard card={card} onClose={onCloseCard} extra={cardExtra} why={cardWhy} marks={cardMarks} onWhy={onWhy} onLookBack={onLookBack} covered={fourDays || covered} />
       {fourDays ? <FourDaysPanel onClose={onCloseFourDays} /> : null}
       {phone && card === null && !busy && !fourDays && !spotOpen && !modal ? <TouchStick wish={shared.stick} /> : null}
     </>

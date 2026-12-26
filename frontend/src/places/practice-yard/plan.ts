@@ -10,7 +10,8 @@ export const yardPlan = {
   size: 40,
   wall: { height: 1.2, thickness: 0.5 },
   colliders: [
-    { x: -8, z: -6, w: 4, d: 3 },
+    // Drawn back from z = -7.5 to -7, so the north pile clears the rings of the fourth tower row (S112-AC5).
+    { x: -8, z: -5.75, w: 4, d: 2.5 },
     { x: 9, z: 7, w: 3, d: 5 },
   ] as readonly BoxCollider[],
   spawn: { x: 0, z: 10 },

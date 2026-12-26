@@ -56,6 +56,16 @@ export const colours = {
   stormSun: "#d3dded",
   stormTint: "#8b868a",
   rain: "#dbe7f3",
+  // S112: the returns ring and the raven (3D rule 14: blue water, brown earth, pale posts; no red or green, and no
+  // colour stands alone: the shapes differ). The raven is the same on every tower.
+  water: "#4f8fc4",
+  waterDeep: "#2b5a86",
+  waterBank: "#ded6bd",
+  ditchBed: "#6a4a30",
+  ditchBank: "#a98a5e",
+  markPost: "#e4dac0",
+  ravenBlack: "#171a22",
+  ravenBeak: "#d3c9ae",
 } as const;
 
 export type ColourToken = keyof typeof colours;

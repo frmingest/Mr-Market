@@ -64,7 +64,7 @@ function Group({
   );
 }
 
-/** `boxes` draws S301's two plain boxes in place of the cargo piles (S309-AC3) while the props file loads, and for
+/** `boxes` draws S301's two plain boxes in place of the cargo piles (S309-AC6) while the props file loads, and for
  * good if it fails, so a collider is never left with nothing drawn on it. */
 export function Dressing({ pieces, shadows, boxes = null }: { pieces: readonly DressingPiece[]; shadows: boolean; boxes?: ReactNode }) {
   const groups = useMemo(() => {

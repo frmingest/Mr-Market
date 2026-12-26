@@ -76,6 +76,18 @@ def test_s407_ac5_a_report_covers_the_years_it_gives_in_full() -> None:
     assert years_covered(read, OUT) == [Y25]
 
 
+def test_s112_ac3_tax_lines_alone_never_take_a_year_from_an_older_report() -> None:
+    tax = [
+        flow("ProfitLossBeforeTax", "60", ctx="y24"),
+        flow("IncomeTaxExpenseContinuingOperations", "10", ctx="y24"),
+        flow("ProfitLossFromContinuingOperations", "50", ctx="y24"),
+    ]
+    body = [*THIS_YEAR, LAST_SHEET, *tax]
+    older = st(*body, year=Y24)
+    assert {"profit_before_tax", "income_tax"} <= set(older.lines)
+    assert years_covered([st(*body), older], OUT) == [Y25]
+
+
 def test_s407_ac5_a_zero_nobody_printed_is_no_activity() -> None:
     def older(how: str) -> Statement:
         line = StatementLine(Decimal(0), None, how, "NOK")

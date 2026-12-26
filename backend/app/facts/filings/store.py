@@ -9,7 +9,7 @@ The caller commits.
 from __future__ import annotations
 
 import uuid
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from decimal import Decimal
@@ -18,13 +18,17 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.engine.tables import ifrs_lines_v1
+from app.engine.world_rules import tax_lines_v1
 from app.engine.world_rules.wall_lines_v1 import WALL_KINDS, wall_lines
 from app.facts.filings.extraction.ifrs_statement import Statement
 from app.facts.filings.newest_report import report_for_each_year, years_covered
 from app.models.filings import Filing, FilingLine
 from app.models.world_facts import FinancialFact
 
-READER_VERSION = ifrs_lines_v1.__name__.rpartition(".")[2]
+# Both sets of reading rules: a change of either has each report read once more (S112 plan, decision 2b).
+READER_VERSION = "+".join(
+    rules.__name__.rpartition(".")[2] for rules in (ifrs_lines_v1, tax_lines_v1)
+)
 READ, REFUSED = "read", "refused"
 _SOURCE = "newsweb:"
 _TOO_BIG = Decimal(10) ** 18  # `Numeric(28, 10)` holds 18 digits before the point
@@ -83,25 +87,38 @@ def store_refusal(
 
 def filing_for_each_year(db: Session, company_id: uuid.UUID) -> dict[date, Filing]:
     """The report that each year's stored wall lines come from. S503 reads that report's lines."""
+    return filings_for_each_year(db, [company_id]).get(company_id, {})
+
+
+def filings_for_each_year(
+    db: Session, company_ids: Collection[uuid.UUID]
+) -> dict[uuid.UUID, dict[date, Filing]]:
+    """The same for many companies, in two queries (S112). A company with no such year is not in it."""
     sources = {
-        (year, source.removeprefix(_SOURCE))
-        for year, source in db.execute(
-            select(FinancialFact.as_of, FinancialFact.source).where(
-                FinancialFact.company_id == company_id,
+        (company_id, year, source.removeprefix(_SOURCE))
+        for company_id, year, source in db.execute(
+            select(
+                FinancialFact.company_id, FinancialFact.as_of, FinancialFact.source
+            ).where(
+                FinancialFact.company_id.in_(company_ids),
                 FinancialFact.source.startswith(_SOURCE),
             )
         )
     }
     # Oldest reading first: when newer rules read the same report again, theirs stays.
     read = {
-        filing.message_id: filing
+        (filing.company_id, filing.message_id): filing
         for filing in db.scalars(
             select(Filing)
-            .where(Filing.company_id == company_id, Filing.outcome == READ)
+            .where(Filing.company_id.in_(company_ids), Filing.outcome == READ)
             .order_by(Filing.fetched_at, Filing.reader_version)
         )
     }
-    return {year: read[message] for year, message in sources if message in read}
+    found: dict[uuid.UUID, dict[date, Filing]] = {}
+    for company_id, year, message in sources:
+        if (company_id, message) in read:
+            found.setdefault(company_id, {})[year] = read[company_id, message]
+    return found
 
 
 def _write_wall(

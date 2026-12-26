@@ -3,7 +3,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { dayText, moneyText, twoDecimals, figureText } from "./format";
+import { dayText, moneyText, twoDecimals, figureText , percentText } from "./format";
 
 const gap = "\u00a0";
 
@@ -47,5 +47,12 @@ describe("the one formatter", () => {
     // heroPrepare writes shader code and speedCheckLogic a machine's frame rates: neither is an owner's number.
     const hits = walk(root).filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f) && !/(heroPrepare|speedCheckLogic)\.ts$/.test(f) && /toLocaleString|Intl\.NumberFormat|\.toFixed\(/.test(readFileSync(f, "utf8")));
     expect(hits).toEqual([]);
+  });
+});
+
+describe("percentText", () => {
+  it("S112-AC6: a fraction as sent reads as a percent, nothing rounded; anything else is null", () => {
+    expect(["0.10", "0.1", "0.125", "0", "1", "0.005"].map(percentText)).toEqual(["10%", "10%", "12.5%", "0%", "100%", "0.5%"]);
+    for (const bad of [null, undefined, "", "ten", "-0.1", ".5"]) expect(percentText(bad)).toBeNull();
   });
 });

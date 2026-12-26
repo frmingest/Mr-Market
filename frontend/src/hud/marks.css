@@ -1,0 +1,25 @@
+/* S112: the raven's line and the returns record's, on the tower card and in the Plain view. System colours only. */
+.mark-reason { display: block; font-size: 0.95em; }
+.mark-how { margin: 0 0 0.5rem; }
+/* Room for the card's buttons, two rows of them on a phone, and for the company's name that stays at its head. */
+.tower-card .mark-how { scroll-margin-top: 2.75rem; scroll-margin-bottom: 8.5rem; }
+/* A short screen (a phone held sideways, a small window): the card takes the height there is, and with the answer
+   open the buttons follow the lines instead of lying over them (S112-AC13). */
+@media (max-height: 34rem) {
+  .tower-card:has(.mark-how) { max-height: calc(100vh - 4rem - 0.5rem - env(safe-area-inset-top, 0px)); }
+  body:has(.guide-on) .tower-card:has(.mark-how) { max-height: calc(100vh - 6.75rem - 0.5rem - env(safe-area-inset-top, 0px)); }
+  .tower-card:has(.mark-how[open]) .tower-card-buttons { position: static; }
+  .tower-card .mark-how { scroll-margin-bottom: 0; }
+}
+/* Short and wide: the taller card moves to the left, clear of the Sound and Plain view buttons at the bottom right. */
+@media (max-height: 34rem) and (min-width: 40.01rem) {
+  .tower-card:has(.mark-how) { left: calc(0.5rem + env(safe-area-inset-left, 0px)); transform: none; }
+}
+@media (max-height: 34rem) and (max-width: 40rem) {
+  body:has(.guide-on) .tower-card:has(.mark-how) { max-height: calc(100vh - 8rem - 0.5rem - env(safe-area-inset-top, 0px)); }
+}
+/* 44 px or more to tap. */
+.mark-how summary { min-height: 2.75rem; line-height: 2.75rem; cursor: pointer; text-decoration: underline; }
+.mark-how summary:focus-visible { outline: 3px solid CanvasText; outline-offset: -3px; }
+.mark-how p { margin: 0 0 0.25rem; }
+.plain-marks p { margin: 0 0 0.25rem; }

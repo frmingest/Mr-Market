@@ -32,11 +32,11 @@ describe("testHook", () => {
     r = true;
     expect(h.ready).toBe(true);
   });
-  it("S301-AC8: the hook is frozen and refuses writes to all seventeen keys (S302 adds towerCount, S303 models, S101 cart, S304 view, S105 card, S107 knocked, S311 height, S104 whyMarks, S312 resting, S109 market, S103 memory, S110 library)", () => {
+  it("S301-AC8: the hook is frozen and refuses writes to all eighteen keys (S302 adds towerCount, S303 models, S101 cart, S304 view, S105 card, S107 knocked, S311 height, S104 whyMarks, S312 resting, S109 market, S103 memory, S110 library, S112 marks)", () => {
     const h = buildHook(src());
     expect(Object.isFrozen(h)).toBe(true);
-    expect(Object.keys(h).sort()).toEqual(["activeLoops", "card", "cart", "height", "knocked", "library", "market", "memory", "models", "place", "position", "ready", "resting", "stats", "towerCount", "view", "whyMarks"]);
-    for (const k of ["ready", "place", "stats", "position", "activeLoops", "towerCount", "models", "cart", "card", "view", "knocked", "height", "whyMarks", "resting", "market", "memory", "library"]) {
+    expect(Object.keys(h).sort()).toEqual(["activeLoops", "card", "cart", "height", "knocked", "library", "market", "marks", "memory", "models", "place", "position", "ready", "resting", "stats", "towerCount", "view", "whyMarks"]);
+    for (const k of ["ready", "place", "stats", "position", "activeLoops", "towerCount", "models", "cart", "card", "view", "knocked", "height", "whyMarks", "resting", "market", "memory", "library", "marks"]) {
       expect(() => {
         (h as unknown as Record<string, unknown>)[k] = 1;
       }).toThrow();
@@ -75,6 +75,12 @@ describe("testHook", () => {
     expect(buildHook(src({ library: () => ({ places: 3, books: 2 }) })).library()).toEqual({ places: 3, books: 2 });
     expect(buildHook(src()).library()).toBeNull();
     expect(buildHook(src({ library: () => ({ places: NaN, books: 2 }) })).library()).toBeNull();
+  });
+  it("S112-AC10: marks gives five counts; a missing source or a bad count is unknown (null), never a passing 0", () => {
+    const five = { ravens: 1, wide: 2, narrow: 3, ditch: 4, posts: 5 };
+    expect(buildHook(src({ marks: () => five })).marks()).toEqual(five);
+    expect(buildHook(src()).marks()).toBeNull();
+    expect(buildHook(src({ marks: () => ({ ...five, posts: NaN }) })).marks()).toBeNull();
   });
   it("S104-AC6, S108-AC2: whyMarks gives three counts; a missing source or a bad count is unknown (null), never a passing 0", () => {
     expect(buildHook(src({ whyMarks: () => ({ poles: 30, flags: 2, seals: 1 }) })).whyMarks()).toEqual({ poles: 30, flags: 2, seals: 1 });

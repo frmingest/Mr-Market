@@ -54,13 +54,13 @@ and sacks. Nothing new is shown or stored.
 - **And** each is at most 0.6 m wide and 1.1 m tall, the figure walks through it, and it casts no shadow
 - Test level: unit
 
-### S309-AC3 (US3): the two boxes become cargo piles
+### S309-AC6 (US3): the two boxes become cargo piles
 
-- **Given** S301's two boxes (4 by 3 m north-west of the spawn, 3 by 5 m to its east)
+- **Given** S301's two boxes (4 by 2.5 m north-west of the spawn since S112, 3 by 5 m to its east)
 - **When** the props file has loaded
 - **Then** each box is drawn as a pile of crates, barrels and sacks from the props file, every piece wholly inside the box's
   footprint and at most 2 m tall; the box itself is no longer drawn
-- **And** the box's collider is unchanged, so the figure stops at the same line as before
+- **And** the box's collider is its footprint, so the figure stops where the pile ends
 - **And** while the file loads, or if it fails, the plain box draws in its place, as today
 - Test level: unit, e2e
 
@@ -142,3 +142,4 @@ and sacks. Nothing new is shown or stored.
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-16 | First version | AC1 to AC5 added | the spec PR |
+| 2 | 2026-12-25 | S112 drew the north box back from z = -7.5 to -7, off two towers' rings | AC3 retired, AC6 added | S112's code PR |
