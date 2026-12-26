@@ -9,7 +9,7 @@
 
 ## In plain words
 
-Find and follow a company. It gets a stall with its last closing price. Up to twelve, beside your towers.
+Find and follow a company. It gets a stall with its closing price. Up to twelve, apart from your towers.
 
 ## User stories
 
