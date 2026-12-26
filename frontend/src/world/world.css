@@ -23,6 +23,6 @@
 .world-moving .world-name { z-index: 7; }
 /* S103: a long company name wraps beside the Practice badge on a narrow screen, never under it (3d-world rule 19). */
 @media (max-width: 40rem) {
-  .world-name { font-size: 1rem; }
+  .world-name { box-sizing: border-box; padding: 0.2rem 0.5rem; font-size: 1rem; }
   .world-land .world-name { max-width: calc(50% - 4rem); font-size: 1rem; line-height: 1.2; overflow-wrap: anywhere; }
 }
