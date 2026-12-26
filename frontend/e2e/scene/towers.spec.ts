@@ -56,25 +56,51 @@ async function peakStats(page: Page, reads = 3) {
   return peak;
 }
 
+/** The count once the view has come to rest: the same three times running. A camera still easing after a turn draws other things. */
+async function restingStats(page: Page) {
+  let last = "";
+  let same = 0;
+  await expect
+    .poll(async () => {
+      const s = JSON.stringify(await drawStats(page));
+      same = s === last ? same + 1 : 0;
+      last = s;
+      return same;
+    }, { message: "the view has come to rest", intervals: [200] })
+    .toBeGreaterThanOrEqual(2);
+  return peakStats(page, 1);
+}
+
 type View = { yaw: number; pitch: number; distance: number };
 /** Done when the view's `field` sits inside any of the closed ranges. Plain data, so the page's CSP needs no eval. */
 type Mark = { field: keyof View; ranges: Array<[number, number]> };
 
 /**
- * Holds a key until the view says `done`, the way a player turns it (the hook is read-only). The check runs in the
- * page on every frame, so the key is let go within a frame or two of the mark.
+ * Holds a key until the view says `done`, the way a player turns it (the hook is read-only). The watch runs in the page
+ * on every frame. It starts before the key goes down, and it lets the key go in the page itself: F crosses its range in
+ * half a second, so on a slow machine a test that looked or let go from outside would come too late.
  */
 async function holdUntil(page: Page, key: string, done: Mark, what: string) {
-  await page.keyboard.down(key);
-  await page.waitForFunction(
-    (m) => {
+  const watch = await page.evaluateHandle(({ m, code }) => {
+    const there = () => {
       const v = (window as unknown as { __mm: { view(): View | null } }).__mm.view();
       return v !== null && m.ranges.some(([lo, hi]) => v[m.field] >= lo && v[m.field] <= hi);
-    },
-    done,
-    { polling: "raf", timeout: 15_000 },
-  );
-  await page.keyboard.up(key);
+    };
+    const seen = { yes: false };
+    const look = () => {
+      seen.yes = there();
+      if (seen.yes) window.dispatchEvent(new KeyboardEvent("keyup", { code }));
+      else requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+    return seen;
+  }, { m: done, code: key });
+  await page.keyboard.down(key);
+  try {
+    await page.waitForFunction((seen) => seen.yes, watch, { polling: "raf", timeout: 15_000 });
+  } finally {
+    await page.keyboard.up(key);
+  }
   expect(await viewOf(page), what).not.toBeNull();
 }
 
@@ -99,6 +125,31 @@ async function quarterTurnLeft(page: Page, at: { x: number; y: number }, reached
     .toBe(true);
 }
 
+/** The camera at its lowest angle and the furthest distance: by wheel and drag where there is a mouse, else by F and -. */
+async function lowestAndFurthest(page: Page, mouse: { x: number; y: number } | null) {
+  if (!mouse) {
+    await holdUntil(page, "KeyF", { field: "pitch", ranges: [[-0.35, 0.05]] }, "F lowers the camera to its lowest angle");
+    await holdUntil(page, "Minus", { field: "distance", ranges: [[11, 11]] }, "- steps back to 11 m");
+    return;
+  }
+  await page.mouse.move(mouse.x, mouse.y);
+  for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 100); // 0.8 m a notch: 7 m to 11
+  await page.mouse.down();
+  await page.mouse.move(mouse.x, mouse.y - 161, { steps: 5 }); // 0.45 - 161 x 0.0025 = 0.0475 rad
+  await page.mouse.up();
+  await expect.poll(() => viewOf(page), { message: "the wheel steps back to 11 m; a drag up lowers the camera to 0.05" }).toEqual(
+    expect.objectContaining({ pitch: expect.closeTo(0.0475, 3), distance: 11 }),
+  );
+}
+
+/** The four sides, each a quarter turn on from the last. */
+const SIDES: Array<[string, Mark | null]> = [
+  ["behind", null],
+  ["left", { field: "yaw", ranges: [[1.55, Math.PI]] }],
+  ["front", { field: "yaw", ranges: [[3.12, Math.PI], [-Math.PI, -1.59]] }],
+  ["right", { field: "yaw", ranges: [[-1.59, -0.02]] }],
+];
+
 /**
  * S304-AC11: the view turned to each of four sides at the camera's lowest angle (pitch 0.05 rad or just under, where
  * only the aim lifts) and the furthest distance, 11 m (S310 plan decision 9); S303-AC11's caps each time.
@@ -108,26 +159,8 @@ async function quarterTurnLeft(page: Page, at: { x: number; y: number }, reached
  */
 async function countEverySide(page: Page, info: import("@playwright/test").TestInfo, tier: Tier) {
   const mouse = tier === "desktop" ? await canvasMiddle(page) : null;
-  if (mouse) {
-    await page.mouse.move(mouse.x, mouse.y);
-    for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 100); // 0.8 m a notch: 7 m to 11
-    await page.mouse.down();
-    await page.mouse.move(mouse.x, mouse.y - 161, { steps: 5 }); // 0.45 - 161 x 0.0025 = 0.0475 rad
-    await page.mouse.up();
-    await expect.poll(() => viewOf(page), { message: "the wheel steps back to 11 m; a drag up lowers the camera to 0.05" }).toEqual(
-      expect.objectContaining({ pitch: expect.closeTo(0.0475, 3), distance: 11 }),
-    );
-  } else {
-    await holdUntil(page, "KeyF", { field: "pitch", ranges: [[-0.35, 0.05]] }, "F lowers the camera to its lowest angle");
-    await holdUntil(page, "Minus", { field: "distance", ranges: [[11, 11]] }, "- steps back to 11 m");
-  }
-  const sides: Array<[string, Mark | null]> = [
-    ["behind", null],
-    ["left", { field: "yaw", ranges: [[1.55, Math.PI]] }],
-    ["front", { field: "yaw", ranges: [[3.12, Math.PI], [-Math.PI, -1.59]] }],
-    ["right", { field: "yaw", ranges: [[-1.59, -0.02]] }],
-  ];
-  for (const [side, reached] of sides) {
+  await lowestAndFurthest(page, mouse);
+  for (const [side, reached] of SIDES) {
     if (reached && mouse) await quarterTurnLeft(page, mouse, reached, side);
     else if (reached) await holdUntil(page, "KeyQ", reached, `Q turns the view to the ${side}`);
     const stats = await peakStats(page);
@@ -274,17 +307,10 @@ const activeLoops = (page: Page) => page.evaluate(() => (window as unknown as { 
  */
 async function countStorm(page: Page, info: import("@playwright/test").TestInfo, tier: Tier) {
   await walkToBell(page);
-  await holdUntil(page, "KeyF", { field: "pitch", ranges: [[-0.35, 0.05]] }, "F lowers the camera");
-  await holdUntil(page, "Minus", { field: "distance", ranges: [[11, 11]] }, "- steps back to 11 m");
-  const sides: Array<[string, Mark | null]> = [
-    ["behind", null],
-    ["left", { field: "yaw", ranges: [[1.55, Math.PI]] }],
-    ["front", { field: "yaw", ranges: [[3.12, Math.PI], [-Math.PI, -1.59]] }],
-    ["right", { field: "yaw", ranges: [[-1.59, -0.02]] }],
-  ];
-  for (const [side, reached] of sides) {
+  await lowestAndFurthest(page, null);
+  for (const [side, reached] of SIDES) {
     if (reached) await holdUntil(page, "KeyQ", reached, `Q turns the view to the ${side}`);
-    const clear = await peakStats(page);
+    const clear = await restingStats(page);
     const still = (await activeLoops(page))!;
     await page.keyboard.press("k");
     const panel = page.getByTestId("storm-panel");
@@ -409,42 +435,6 @@ test.describe("desktop at 720 x 450", () => {
     await countTown(page, info, "desktop", 32);
     await countEverySide(page, info, "desktop");
   });
-  test("S111-AC10: under the caps in a storm: the full yard, desktop", async ({ page }, info) => {
-    test.setTimeout(90_000);
-    await fullYard(page);
-    await countTown(page, info, "desktop", 32);
-    await countStorm(page, info, "desktop");
-  });
-  test("S111-AC10: under the caps in a storm: the misty yard, desktop", async ({ page }, info) => {
-    test.setTimeout(90_000);
-    await mistyYard(page);
-    await countTown(page, info, "desktop", 32);
-    await countStorm(page, info, "desktop");
-  });
-  test("S112-AC10: under the caps with every mark: a raven and a ditch on 32 towers of the full yard, in a storm, desktop", async ({ page }, info) => {
-    test.setTimeout(90_000);
-    await fullYard(page);
-    await markEveryTower(page);
-    await countTown(page, info, "desktop", 32);
-    await expect.poll(() => ringsDrawn(page)).toEqual(EVERY_MARK);
-    await countStorm(page, info, "desktop");
-  });
-  test("S112-AC10: under the caps with every mark: a raven and four posts on 32 towers of the misty yard, in a storm, desktop", async ({ page }, info) => {
-    test.setTimeout(90_000);
-    await mistyYard(page);
-    await postEveryTower(page);
-    await countTown(page, info, "desktop", 32);
-    await expect.poll(() => ringsDrawn(page)).toEqual(EVERY_POST);
-    await countStorm(page, info, "desktop");
-  });
-  test("S112-AC10: under the caps with every mark: a raven and a ditch on 32 towers of the misty yard, in a storm, desktop", async ({ page }, info) => {
-    test.setTimeout(90_000);
-    await mistyYard(page);
-    await markEveryTower(page);
-    await countTown(page, info, "desktop", 32);
-    await expect.poll(() => ringsDrawn(page)).toEqual(EVERY_MARK);
-    await countStorm(page, info, "desktop");
-  });
   test("S112-AC10: the ravens and rings are one draw, and the practice town has its own", async ({ page }) => {
     const drawn = async () => {
       await page.goto("/");
@@ -491,6 +481,37 @@ test.describe("desktop at 720 x 450", () => {
   });
 });
 
+test.describe("desktop at 480 x 300", () => {
+  // The same 16:10 shape again, so the same yard and draws, with under half the pixels: a storm is counted twice from
+  // each side, clear and in the rain, and at 720 x 450 that ran past the limit on a slow CI runner.
+  // S111's own two yards are counted with every mark of S112 on top: the same yards, and more in them.
+  test.use({ viewport: { width: 480, height: 300 } });
+  test("S111-AC10, S112-AC10: under the caps with every mark: a raven and a ditch on 32 towers of the full yard, in a storm, desktop", async ({ page }, info) => {
+    test.setTimeout(90_000);
+    await fullYard(page);
+    await markEveryTower(page);
+    await countTown(page, info, "desktop", 32);
+    await expect.poll(() => ringsDrawn(page)).toEqual(EVERY_MARK);
+    await countStorm(page, info, "desktop");
+  });
+  test("S111-AC10, S112-AC10: under the caps with every mark: a raven and four posts on 32 towers of the misty yard, in a storm, desktop", async ({ page }, info) => {
+    test.setTimeout(90_000);
+    await mistyYard(page);
+    await postEveryTower(page);
+    await countTown(page, info, "desktop", 32);
+    await expect.poll(() => ringsDrawn(page)).toEqual(EVERY_POST);
+    await countStorm(page, info, "desktop");
+  });
+  test("S112-AC10: under the caps with every mark: a raven and a ditch on 32 towers of the misty yard, in a storm, desktop", async ({ page }, info) => {
+    test.setTimeout(90_000);
+    await mistyYard(page);
+    await markEveryTower(page);
+    await countTown(page, info, "desktop", 32);
+    await expect.poll(() => ringsDrawn(page)).toEqual(EVERY_MARK);
+    await countStorm(page, info, "desktop");
+  });
+});
+
 test.describe("phone at 390 px", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   test("S303-AC11, S313-AC7: practice-yard with models and the sample town's keeps at the start view, phone", async ({ page }, info) => {
@@ -524,19 +545,7 @@ test.describe("phone at 390 px", () => {
     await countTown(page, info, "phone", 32);
     await countEverySide(page, info, "phone");
   });
-  test("S111-AC10: under the caps in a storm: the full yard, phone", async ({ page }, info) => {
-    test.setTimeout(90_000);
-    await fullYard(page);
-    await countTown(page, info, "phone", 32);
-    await countStorm(page, info, "phone");
-  });
-  test("S111-AC10: under the caps in a storm: the misty yard, phone", async ({ page }, info) => {
-    test.setTimeout(90_000);
-    await mistyYard(page);
-    await countTown(page, info, "phone", 32);
-    await countStorm(page, info, "phone");
-  });
-  test("S112-AC10: under the caps with every mark: a raven and a ditch on 32 towers of the full yard, in a storm, phone", async ({ page }, info) => {
+  test("S111-AC10, S112-AC10: under the caps with every mark: a raven and a ditch on 32 towers of the full yard, in a storm, phone", async ({ page }, info) => {
     test.setTimeout(90_000);
     await fullYard(page);
     await markEveryTower(page);
@@ -544,7 +553,7 @@ test.describe("phone at 390 px", () => {
     await expect.poll(() => ringsDrawn(page)).toEqual(EVERY_MARK);
     await countStorm(page, info, "phone");
   });
-  test("S112-AC10: under the caps with every mark: a raven and four posts on 32 towers of the misty yard, in a storm, phone", async ({ page }, info) => {
+  test("S111-AC10, S112-AC10: under the caps with every mark: a raven and four posts on 32 towers of the misty yard, in a storm, phone", async ({ page }, info) => {
     test.setTimeout(90_000);
     await mistyYard(page);
     await postEveryTower(page);
