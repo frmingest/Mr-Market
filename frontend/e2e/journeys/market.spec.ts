@@ -77,8 +77,9 @@ async function atMarket(page: Page) {
   await expect.poll(() => stalls(page)).toEqual({ stalls: 0, boards: 0 });
   const hall = yardPlan.market;
   const plate = page.getByTestId("knock-plate").filter({ hasText: "Marketplace" });
-  await walkUntil(page, "ArrowLeft", async () => (await figureAt(page))!.x < hall.x + hall.w / 2);
-  await walkUntil(page, "ArrowUp", () => plate.isVisible());
+  // Up the path first, past the two advisors (S314), then west to the hall's side.
+  await walkUntil(page, "ArrowUp", async () => (await figureAt(page))!.z < hall.z + hall.d / 2 + 1.5);
+  await walkUntil(page, "ArrowLeft", () => plate.isVisible());
   return { town, plate };
 }
 

@@ -57,7 +57,7 @@ describe("the library's shelves", () => {
   });
   it("S110-AC8: only the real town has a library", () => {
     expect(libraryShape({ kind: "off" })).toBeNull();
-    expect(knockables([], false, false)).toEqual([]);
+    expect(knockables([])).toEqual([]);
     expect(joinShapes([null, null])).toBeNull();
   });
   it("S110-AC2: a bad or failed answer is a failure, never nothing read", async () => {
@@ -86,7 +86,7 @@ describe("the library's place", () => {
   });
   it("S110-AC1: the hero stops at the library, within the plate's reach, from every side; past 2 m the plate is gone", () => {
     const { x, z, w, d } = yardPlan.library;
-    const all = knockables([], true, true);
+    const all = knockables([], [MARKET, LIBRARY]);
     for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
       const m = newMover(x + dx * 5, z + dz * 5);
       for (let i = 0; i < 240; i += 1) advanceMover(m, -dx, -dz, 1 / 60, full.boxes);

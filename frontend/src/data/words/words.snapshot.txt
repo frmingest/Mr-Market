@@ -347,3 +347,51 @@ data/words/lookBack.ts choices.broke: My why broke
 data/words/lookBack.ts choices.too_soon: Too soon to tell
 data/words/lookBack.ts kept: Kept with your why.
 data/words/lookBack.ts closed: This look back is closed.
+data/words/sound.ts off: Sound: off (M)
+data/words/sound.ts on: Sound: on (M)
+data/words/sound.ts offPhone: Sound: off
+data/words/sound.ts onPhone: Sound: on
+data/words/sound.ts none: No sound in this browser
+data/words/sound.ts saidOn: Sound on
+data/words/sound.ts saidOff: Sound off
+data/words/people.ts names.oracle: The Oracle
+data/words/people.ts names.partner: The Partner
+data/words/people.ts talkDesktop: Talk (K)
+data/words/people.ts talkPhone: Talk
+data/words/people.ts talkTo: Talk to {name}
+data/words/people.ts another: Another
+data/words/people.ts walkOn: Walk on
+data/words/people.ts lines.oracle.0: The price is his opinion. The business is yours.
+data/words/people.ts lines.oracle.1: You can ignore him every day. He never minds.
+data/words/people.ts lines.oracle.2: Not knowing is fine. Pretending to know is not.
+data/words/people.ts lines.oracle.3: Read one report. It beats watching a hundred prices.
+data/words/people.ts lines.oracle.4: Good walls are built before the storm.
+data/words/people.ts lines.partner.0: What would prove you wrong? Write that down first.
+data/words/people.ts lines.partner.1: Turn it round: how could this business fail?
+data/words/people.ts lines.partner.2: Owing a lot makes small trouble big.
+data/words/people.ts lines.partner.3: If you can't explain it to a child, keep reading.
+data/words/people.ts lines.partner.4: Being busy is not the same as thinking.
+data/words/storm.ts name: Storm bell
+data/words/storm.ts ringDesktop: Ring it (K)
+data/words/storm.ts ringPhone: Ring it
+data/words/storm.ts ringSpoken: Ring the {name}
+data/words/storm.ts ask: A rehearsal. How far do prices fall?
+data/words/storm.ts fell: Prices fell {fall}. No wall moved.
+data/words/storm.ts falls.0.id: 0.20
+data/words/storm.ts falls.0.label: 20%
+data/words/storm.ts falls.1.id: 0.35
+data/words/storm.ts falls.1.label: 35%
+data/words/storm.ts falls.2.id: 0.50
+data/words/storm.ts falls.2.label: 50%
+data/words/storm.ts groups.strong: Strong walls
+data/words/storm.ts groups.middling: Middling walls
+data/words/storm.ts groups.weak: Weak walls
+data/words/storm.ts groups.unknown: Nobody knows
+data/words/storm.ts groups.none: No walls
+data/words/storm.ts price: {price} to {after} {currency}
+data/words/storm.ts noFresh: no fresh price
+data/words/storm.ts noPrices: No prices came
+data/words/storm.ts noTowers: No towers yet
+data/words/storm.ts uneven: Real storms are uneven.
+data/words/storm.ts nothing: You don't have to do anything.
+data/words/storm.ts end: End the storm

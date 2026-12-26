@@ -174,6 +174,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/storm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Storm */
+        get: operations["get_storm_api_storm_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/what-changed": {
         parameters: {
             query?: never;
@@ -574,6 +591,38 @@ export interface components {
             mood: string;
             /** World Rules */
             world_rules: string;
+        };
+        /** StormTowerV1 */
+        StormTowerV1: {
+            /** After */
+            after: string[] | null;
+            /** As Of */
+            as_of: string | null;
+            /** Currency */
+            currency: string | null;
+            /** Id */
+            id: string;
+            /** Price */
+            price: string | null;
+            /** Reason */
+            reason: string | null;
+        };
+        /**
+         * StormV1
+         * @description Every tower, in the world's order.
+         */
+        StormV1: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Falls */
+            falls: string[];
+            /** Rules Version */
+            rules_version: string;
+            /** Towers */
+            towers: components["schemas"]["StormTowerV1"][];
         };
         /** Tower */
         Tower: {
@@ -1101,6 +1150,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MarketRefusedV1"];
+                };
+            };
+        };
+    };
+    get_storm_api_storm_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StormV1"];
                 };
             };
         };

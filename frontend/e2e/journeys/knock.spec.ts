@@ -29,7 +29,7 @@ async function apart(page: Page, a: string, b: string): Promise<void> {
   expect(overlap, `${a} and ${b} overlap`).toBe(false);
 }
 
-const HUD = [".cart-slate", ".plain-view-button", ".world-hint", ".practice-badge", ".login-out"];
+const HUD = [".cart-slate", ".plain-view-button", ".sound-button", ".world-hint", ".practice-badge", ".login-out"];
 
 /**
  * Draws a long name and a long reason where the yard draws them, without the walk (the nightly walks read the real
@@ -147,7 +147,7 @@ test("S313-AC6: a tower's reason stays readable: nothing lies over it on a wide 
   await reasonReadable(page, [[1440, 900], [1280, 720], [1100, 700], [720, 450]], HUD);
 });
 
-test("S107-AC1, S107-AC2, S107-AC4, S107-AC6, S107-AC7: walk up, knock with K and a click, close three ways, walk on; nothing sent or stored", { tag: "@slow" }, async ({ page, taps }) => {
+test("S107-AC1, S107-AC2, S107-AC4, S107-AC6, S107-AC7, S315-AC8: walk up, knock with K and a click, close three ways, walk on; nothing sent or stored", { tag: "@slow" }, async ({ page, taps }) => {
   const s = spots();
   expect(s.a, "the first spot is next to a tower").not.toBeNull();
   expect(s.b, "the gap spot is next to a tower").not.toBeNull();
@@ -163,8 +163,8 @@ test("S107-AC1, S107-AC2, S107-AC4, S107-AC6, S107-AC7: walk up, knock with K an
   await expect(plate(page)).toContainText(nameA);
   await expect(plate(page)).toContainText("Knock (K)");
   await expect(page.getByTestId("tower-reason")).toContainText(nameA); // an unfinished tower says why, beside its plate
-  for (const other of [".guide-on", ".cart-slate", ".plain-view-button", ".tower-reason"]) await apart(page, ".knock-plate", other);
-  for (const other of [".guide-on", ".cart-slate", ".plain-view-button", ".world-hint"]) await apart(page, ".tower-reason", other);
+  for (const other of [".guide-on", ".cart-slate", ".plain-view-button", ".sound-button", ".tower-reason"]) await apart(page, ".knock-plate", other);
+  for (const other of [".guide-on", ".cart-slate", ".plain-view-button", ".sound-button", ".world-hint"]) await apart(page, ".tower-reason", other);
   await expect(page.locator(".world-hint")).not.toContainText(shellWords.viewHintDesktop);
   await expect(page.locator(".world-hint")).toContainText(shellWords.walkHint);
 
@@ -181,7 +181,7 @@ test("S107-AC1, S107-AC2, S107-AC4, S107-AC6, S107-AC7: walk up, knock with K an
   await expect(page.getByTestId("tower-card-walls")).not.toBeEmpty();
   await expect(page.getByTestId("tower-card-size")).not.toBeEmpty();
   expect(await knocked(page)).toBe(s.a!.id);
-  for (const other of [".guide-on", ".cart-slate", ".plain-view-button"]) await apart(page, ".tower-card", other);
+  for (const other of [".guide-on", ".cart-slate", ".plain-view-button", ".sound-button"]) await apart(page, ".tower-card", other);
 
   // AC4: Esc closes and focus goes back to the Knock button, named "Knock on" and the company (AC7).
   await page.keyboard.press("Escape");
@@ -227,7 +227,7 @@ test.describe("on a 390 x 844 touch screen", () => {
     await reasonReadable(page, [[390, 844], [360, 640], [844, 390], [667, 375]], [...HUD, ".touch-stick"]);
   });
 
-  test("S107-AC1, S107-AC4: on a phone, Knock is a tap, the stick hides under the card, and Walk on closes it", { tag: "@slow" }, async ({ page }) => {
+  test("S107-AC1, S107-AC4, S315-AC8: on a phone, Knock is a tap, the stick hides under the card, and Walk on closes it", { tag: "@slow" }, async ({ page }) => {
     const s = spots();
     await page.goto("/");
     await worldReady(page);
@@ -237,12 +237,12 @@ test.describe("on a 390 x 844 touch screen", () => {
     await expect(plate(page)).toContainText(nameA);
     await expect(plate(page).getByRole("button")).toHaveText("Knock");
     await expect(page.getByTestId("tower-reason")).toContainText(nameA);
-    for (const other of [".guide-on", ".cart-slate", ".touch-stick", ".plain-view-button", ".tower-reason"]) await apart(page, ".knock-plate", other);
-    for (const other of [".guide-on", ".cart-slate", ".touch-stick", ".plain-view-button", ".world-hint"]) await apart(page, ".tower-reason", other);
+    for (const other of [".guide-on", ".cart-slate", ".touch-stick", ".plain-view-button", ".sound-button", ".tower-reason"]) await apart(page, ".knock-plate", other);
+    for (const other of [".guide-on", ".cart-slate", ".touch-stick", ".plain-view-button", ".sound-button", ".world-hint"]) await apart(page, ".tower-reason", other);
     await page.getByRole("button", { name: `Knock on ${nameA}` }).tap();
     await expect(card(page)).toBeVisible();
     await expect(page.getByTestId("touch-stick")).toHaveCount(0);
-    for (const other of [".guide-on", ".cart-slate", ".plain-view-button"]) await apart(page, ".tower-card", other);
+    for (const other of [".guide-on", ".cart-slate", ".plain-view-button", ".sound-button"]) await apart(page, ".tower-card", other);
     await card(page).getByRole("button", { name: "Walk on" }).tap();
     await expect(card(page)).toHaveCount(0);
     await expect(page.getByTestId("touch-stick")).toBeVisible();

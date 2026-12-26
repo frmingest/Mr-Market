@@ -1,6 +1,6 @@
 # S303 tasks: The yard's look: a KayKit hero, a horizon, plants and a stall
 
-Spec: `specs/303-yard-look/specification.md`, rev 1. Plan: `specs/303-yard-look/plan.md`.
+Spec: `specs/303-yard-look/specification.md`, rev 2. Plan: `specs/303-yard-look/plan.md`.
 
 ## Tasks
 
@@ -38,6 +38,7 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
 | S303-AC8 | T2, T6 | headless 3D |
 | S303-AC9 | T1 | unit |
 | S303-AC10 | T7 | manual |
+| S303-AC11 | S314-T1 (rev 2: replaces AC8) | headless 3D |
 
 ## Found while building
 

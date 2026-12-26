@@ -1,7 +1,7 @@
 // Colour audit for packed GLBs (2026-11-02): which pieces read red or green?
 // Usage (needs @gltf-transform/{core,extensions} and pngjs, like the pack scripts): node glb-colour-audit.mjs <file.glb> [more.glb]
-// For each top-level node it samples the texture (or the material colour) under every triangle, weighted by
-// triangle area, and prints the share that reads red (hue >= 340 or <= 10) or green (hue 75..165). Both need
+// For each top-level node it takes each triangle's colour (the texture under it, else its vertex colours, else the
+// material colour; vertex and material colours are linear in the file), weighted by triangle area, and prints the share that reads red (hue >= 340 or <= 10) or green (hue 75..165). Both need
 // saturation >= 0.3 and value >= 0.25. Exit 1 if any piece that is not on the allow list is over 8 percent.
 // Leaf and grass green on nature pieces and trees is scenery, not a status colour: pass --allow=name1,name2.
 import { NodeIO } from "@gltf-transform/core";
@@ -42,7 +42,7 @@ for (const file of files) {
       const mesh = node.getMesh();
       if (!mesh) return;
       for (const prim of mesh.listPrimitives()) {
-        const pos = prim.getAttribute("POSITION"), uv = prim.getAttribute("TEXCOORD_0");
+        const pos = prim.getAttribute("POSITION"), uv = prim.getAttribute("TEXCOORD_0"), tint = prim.getAttribute("COLOR_0");
         const mat = prim.getMaterial();
         const tex = mat?.getBaseColorTexture();
         const idx = prim.getIndices();
@@ -66,7 +66,13 @@ for (const file of files) {
             const o = (y * im.width + x) * 4;
             rgb = [im.data[o], im.data[o + 1], im.data[o + 2]];
           } else {
-            const f = mat?.getBaseColorFactor() ?? [1, 1, 1, 1];
+            const f = [...(mat?.getBaseColorFactor() ?? [1, 1, 1, 1])];
+            if (tint) {
+              // The triangle's colour is the mean of its three corners, times the material's.
+              const mean = [0, 0, 0];
+              for (const id of ids) { const q = tint.getElement(id, []); for (let k = 0; k < 3; k += 1) mean[k] += q[k] / 3; }
+              for (let k = 0; k < 3; k += 1) f[k] *= mean[k];
+            }
             rgb = [lin2srgb(f[0]), lin2srgb(f[1]), lin2srgb(f[2])];
           }
           area += ar;

@@ -3,8 +3,8 @@ import { drawStats, expect, figureAt, modelsState, test, towerCount, worldReady 
 
 /**
  * S303-AC6 and S303-AC7 against the built yard: the models never hold the yard back, a failed model file leaves the
- * shapes with no line and no page error, and the dressing is the same whatever the town. S303-AC8's file count is here
- * too: a cold load fetches the yard's five model files and nothing else, 2 MB or less together. S309-AC3's fallback:
+ * shapes with no line and no page error, and the dressing is the same whatever the town. S303-AC11's file count is here
+ * too: a cold load fetches the yard's six model files (the sixth is S314's people) and nothing else, 2 MB or less together. S309-AC3's fallback:
  * when the props file fails, S301's plain boxes draw in place of the cargo piles.
  */
 
@@ -28,7 +28,7 @@ test("S303-AC7: with every model file held back, the shapes draw and walk at onc
   await expect.poll(async () => (await figureAt(page))?.x ?? 0, { message: "the shape figure walks" }).toBeLessThan((start?.x ?? 0) - 0.5);
   await page.keyboard.up("ArrowLeft");
   await expect(page.getByTestId("town-line")).toHaveCount(0);
-  await expect.poll(() => held.length, { message: "all five files were asked for" }).toBe(5);
+  await expect.poll(() => held.length, { message: "all six files were asked for" }).toBe(6);
   for (const go of held) await go();
   await expect.poll(() => modelsState(page), { message: "the models come in", timeout: 30_000 }).toBe("drawn");
 });
@@ -81,7 +81,7 @@ test("S309-AC3: with the props file failing, the plain boxes stand in for the ca
   }
 });
 
-test("S303-AC8: a cold load fetches the yard's five model files and nothing else, 2 MB or less together", async ({ page }) => {
+test("S303-AC11: a cold load fetches the yard's six model files and nothing else, 2 MB or less together", async ({ page }) => {
   const files = new Map<string, number>();
   page.on("response", async (r) => {
     if (!GLB.test(new URL(r.url()).pathname)) return;
@@ -91,11 +91,11 @@ test("S303-AC8: a cold load fetches the yard's five model files and nothing else
   await page.goto("/");
   await worldReady(page);
   await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");
-  await expect.poll(() => files.size).toBe(5);
-  await page.waitForLoadState("networkidle"); // a sixth file asked for late would still be counted
-  expect(files.size).toBe(5);
+  await expect.poll(() => files.size).toBe(6);
+  await page.waitForLoadState("networkidle"); // a seventh file asked for late would still be counted
+  expect(files.size).toBe(6);
   const names = [...files.keys()].map((p) => p.replace(/^\/assets\//, "").replace(/-[A-Za-z0-9_-]{8}\.glb$/, ""));
-  expect(names.sort()).toEqual(["Rogue_Hooded", "forest", "holding-stall", "horizon", "scenery"]);
+  expect(names.sort()).toEqual(["Rogue_Hooded", "forest", "holding-stall", "horizon", "people", "scenery"]);
   const total = [...files.values()].reduce((a, b) => a + b, 0);
   test.info().annotations.push({ type: "model-bytes", description: `${total} bytes on a cold load` });
   expect(total).toBeLessThanOrEqual(2 * 1024 * 1024);

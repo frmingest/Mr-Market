@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Spec | `specs/314-people-in-the-yard/specification.md`, rev 1 |
+| Spec | `specs/314-people-in-the-yard/specification.md`, rev 2 |
 | Spec issue | #508 |
 
 ## In plain words
@@ -15,7 +15,7 @@ they stand still. Talking uses the plate and the K key you already know. Undo: r
 
 | # | Decision | Options weighed | Why this one | Rule |
 |---|---|---|---|---|
-| 1 | One new file, `people.glb`: the KayKit figures Barbarian, Rogue, Mage and Knight from Aladdin's `frontend/public/models/`, weapons hidden as in Aladdin's `frontend/src/game3d/models3d.ts`, posed on one frame of "Idle", cut to at most 1,900 triangles each, colours baked into the vertices, green and red cloth retinted first. The colour audit learns to read vertex colours, and passes. No texture, skin or clip inside | Four skinned files | A trial on 2026-12-25 gave one draw, 7,600 triangles, 245 kB (146 kB compressed). Four files would be 950 kB compressed and about 16 draws | 7, 9 |
+| 1 | One new file, `people.glb`: the KayKit figures Barbarian, Rogue, Mage and Knight from Aladdin's `frontend/public/models/`, weapons hidden as in Aladdin's `frontend/src/game3d/models3d.ts`, posed on one frame of "Idle", cut to 1,200 triangles each, colours baked into the vertices, green and red cloth retinted first. The colour audit learns to read vertex colours, and passes. No texture, skin, clip or outline inside (spec log 4) | Four skinned files | A trial on 2026-12-25 gave one draw, 7,600 triangles, 245 kB (146 kB compressed). Four files would be 950 kB compressed and about 16 draws | 7, 9 |
 | 2 | The two scripts that made the file go in `frontend/scripts/assets/people/` with a note on how to run them. They run by hand, never in a build | Keep only the file | The file can be made again; CREDITS.md names them | 9 |
 | 3 | Places are data in `places/practice-yard/people.ts`: guard (-1.9, -4.6) and scout (1.9, -4.6) by the path's north end, Oracle (-3.0, 5.3), Partner (-4.9, 5.9), each with a turn and a 0.8 m square footprint. The scatter rule drops tufts there. A unit test checks every clearance in AC2 | Random places | Fixed, tested, seen in the trial picture | 8 |
 | 4 | `world/People.tsx` draws them through `NodeClone` and `StaticBatch` behind `ModelGuard`, as the dressing does. A file group `people` joins `MODEL_FILES`; it tells the page when it has drawn, and only then do footprints and plates exist | Always solid | AC5: no invisible obstacle | 2, 8 |
@@ -37,11 +37,12 @@ none.
 | Item | Change | Budget effect |
 |---|---|---|
 | `public/models/people.glb`, `CREDITS.md`, `docs/compliance/asset-licences.md`, `engine/assets/modelFiles.ts` | new file and its rows; the sixth model, so T1 carries S303 rev 2 (AC8 retired for one with six files, still 2 MB) and its two test files, as S303-T2 did for S302 | 146 kB compressed; first load near 1.12 of 1.25 MB |
-| `world/People.tsx`, `places/practice-yard/people.ts` | drawing, places | 1 draw; 7,600 triangles, twice that on a desktop with shadows |
+| `world/People.tsx`, `places/practice-yard/people.ts` | drawing, places | 1 draw; 4,800 triangles, twice that on a desktop with shadows |
 | `world/knockables.ts`, `useNear.ts`, `hud/KnockPlate.tsx`, `hud/TalkPanel.tsx`, `plain/PlainBuildings.tsx` | plate, panel, Plain view | none |
 
-Measured with the trial file, mixed real town: 42 draws desktop, 40 phone; 83,268 and 76,964 triangles. The fullest yard
-is measured in T1; if it passes 45 draws or 100,000 triangles, the figures are cut to 1,200 triangles before anything else.
+Measured with the trial file, mixed real town: 42 draws desktop, 40 phone; 83,268 and 76,964 triangles. The fullest yard,
+measured in T1, passed 100,000 with 1,900 a figure and still with 1,200. So `yardLook.groundLines` also sets the ground's vertices a metre
+apart, and half a metre only at the path's edges: 12,800 triangles become under 4,500, with the same tones (S307 decision 5).
 
 ## Dependencies
 

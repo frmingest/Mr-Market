@@ -3,6 +3,7 @@
 // Metres; origin at the yard's centre, +x east, +z south (as plan.ts). `turn` is radians about the vertical.
 import type { DressingGroup, DressingPiece } from "../../engine/assets/modelFiles";
 import type { Box } from "../../engine/move/mover";
+import { peopleBoxes } from "./people";
 import { yardPlan } from "./plan";
 
 export type { DressingGroup, DressingPiece };
@@ -154,6 +155,12 @@ export const LIBRARY_CLEAR = { ...rectOf(yardPlan.library), maxZ: yardPlan.libra
 const TUFT_NODES = ["grass_1_a", "grass_1_a", "grass_2_a", "grass_1_a", "grass_2_a", "rock_2_a"] as const;
 const TUFT_SCALE: Record<(typeof TUFT_NODES)[number], number> = { grass_1_a: 1.6, grass_2_a: 1.2, rock_2_a: 1.4 };
 
+/** The storm bell's ground (S111): bare, so no tuft stands in it. */
+const BELL_CLEAR = rectOf(yardPlan.bell);
+
+/** Where the four people stand (S314-AC2): bare, whether or not their file draws. */
+const PEOPLE_CLEAR = peopleBoxes(true);
+
 /** A whole-number hash to [0, 1): same input, same output, on every machine. */
 function cellHash(ix: number, iz: number, salt: number): number {
   let h = (Math.imul(ix | 0, 2246822519) ^ Math.imul(iz | 0, 3266489917) ^ Math.imul(salt | 0, 668265263)) | 0;
@@ -174,7 +181,7 @@ export function scatterClear(x: number, z: number): boolean {
   if (Math.hypot(x - yardPlan.spawn.x, z - yardPlan.spawn.z) < SPAWN_CLEAR) return false;
   if (Math.abs(x - yardPlan.spawn.x) < PATH_CLEAR.halfWidth && z > PATH_CLEAR.north && z < PATH_CLEAR.south) return false;
   if (gap(x, z, TOWER_ROWS_CLEAR) === 0) return false;
-  for (const r of [...MARKET_CLEAR, LIBRARY_CLEAR]) if (gap(x, z, r) < 0.4) return false;
+  for (const r of [...MARKET_CLEAR, LIBRARY_CLEAR, BELL_CLEAR, ...PEOPLE_CLEAR]) if (gap(x, z, r) < 0.4) return false;
   for (const c of [...yardPlan.colliders, yardPlan.cart]) if (gap(x, z, rectOf(c)) < PIECE_CLEAR) return false;
   for (const p of [...PLANTS_AND_PROPS, ...STALL]) {
     const half = p.solid ? Math.max(p.solid.w, p.solid.d) / 2 : 0.3;

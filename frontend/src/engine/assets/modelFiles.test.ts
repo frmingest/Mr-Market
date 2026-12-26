@@ -34,6 +34,32 @@ describe("S303-AC9: the yard's model files", () => {
     });
   }
 
+  it("S303-AC11: six model files, 2 MB or less together", () => {
+    expect(files.map((f) => f.file).sort()).toEqual(["Rogue_Hooded.glb", "forest.glb", "holding-stall.glb", "horizon.glb", "people.glb", "scenery.glb"]);
+    expect(files.reduce((sum, f) => sum + glbBytes(f.file), 0)).toBeLessThanOrEqual(2 * MB);
+  });
+
+  it("S303-AC11: the people's corner colours read neither red nor green (3D standard rule 14)", () => {
+    // The vertex colours are linear bytes (COLOR_0, VEC4); the audit's thresholds are on sRGB.
+    const srgb = (c: number) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
+    const buf = readFileSync(join(MODELS_DIR, MODEL_FILES.people.file));
+    const j = JSON.parse(buf.toString("utf8", 20, 20 + buf.readUInt32LE(12)));
+    const bin = buf.subarray(28 + buf.readUInt32LE(12));
+    for (const mesh of j.meshes) {
+      const a = j.accessors[mesh.primitives[0].attributes.COLOR_0];
+      const at = j.bufferViews[a.bufferView].byteOffset;
+      let loud = 0;
+      for (let i = 0; i < a.count; i += 1) {
+        const [r, g, b] = [0, 1, 2].map((k) => srgb(bin[at + i * 4 + k] / 255));
+        const mx = Math.max(r, g, b);
+        const d = mx - Math.min(r, g, b);
+        const hue = d === 0 ? 0 : (60 * (mx === r ? (g - b) / d : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) + 360) % 360;
+        if (mx >= 0.25 && d / mx >= 0.3 && (hue >= 340 || hue <= 10 || (hue >= 75 && hue <= 165))) loud += 1;
+      }
+      expect(loud / a.count, mesh.name).toBeLessThanOrEqual(0.08);
+    }
+  });
+
   it("S303-AC9: every file in public/models is a registry model, a licence text it names, or CREDITS.md", () => {
     const wanted = new Set(["CREDITS.md", ...files.map((f) => f.file), ...files.flatMap((f) => f.licences)]);
     expect(readdirSync(MODELS_DIR).filter((n) => !wanted.has(n))).toEqual([]);

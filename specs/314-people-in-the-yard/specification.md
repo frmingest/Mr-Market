@@ -158,10 +158,12 @@ say is about today's price, or about buying or selling.
 |---|---|---|---|---|---|
 | 1 | 2026-12-25 | The places catalogue puts townsfolk at "later". Now? | Yes: they cost one draw, and Faiz asked for more to see. Decision row D-076 | open: Faiz confirms at spec PR | AC1 |
 | 2 | 2026-12-25 | Do the people move? | Not in this version: four moving figures cost about 16 more draws than the phone has left | open: Faiz confirms at spec PR | AC1 |
-| 3 | 2026-12-25 | May the advisors speak about his towers? | Not yet: fixed lines first; lines from stored facts need their own rules | open: Faiz confirms at spec PR | AC4 |
+| 3 | 2026-12-25 | May the advisors speak about his towers? | Not yet: lines from stored facts need their own rules | open: Faiz confirms at spec PR | AC4 |
+| 4 | 2026-12-25 | The hero has a dark outline. Do the four? | No: the fullest phone yard stands at 45 of 45 draws, and an outline is one more. An exception to 3D standard rule 23 for these four | open: Faiz confirms at the code PR | AC8 |
 
 ## Revisions
 
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-25 | First version | AC1 to AC8 added | the spec PR |
+| 2 | 2026-12-25 | No outline on the four (log 4) | none | S314's code PR |

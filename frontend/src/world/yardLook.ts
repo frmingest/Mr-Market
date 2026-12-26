@@ -49,6 +49,26 @@ export function pathShade(x: number, z: number, plan: YardShape): number {
   return Math.max(0, 1 - off / PATH.edge);
 }
 
+/** Where the ground's vertices stand along x and z (S314-AC6): a metre apart, which the 4 m grass patches never show,
+ * and half a metre apart across the path's soft edges and at its two ends. */
+export function groundLines(plan: YardShape): { readonly xs: readonly number[]; readonly zs: readonly number[] } {
+  const half = plan.size / 2;
+  const reach = PATH.halfWidth + PATH.edge + 0.5;
+  const south = plan.gate ? plan.gate.z : plan.spawn.z + PATH.southPast;
+  const line = (fine: (at: number) => boolean) => {
+    const out: number[] = [];
+    for (let i = 0; i <= plan.size * 2; i += 1) {
+      const at = -half + i / 2;
+      if (i % 2 === 0 || fine(at)) out.push(at);
+    }
+    return out;
+  };
+  return {
+    xs: line((x) => Math.abs(x - plan.spawn.x) <= reach),
+    zs: line((z) => Math.abs(z - PATH.north) <= 1 || Math.abs(z - south) <= 1),
+  };
+}
+
 /** The stones on the wall's top: about one every `step` metres along the middle of each wall, spaced to land on
  * the corners, each corner once. */
 export const WALL_STONE = { side: 0.4, height: 0.35, step: 1.2 } as const;

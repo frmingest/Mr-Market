@@ -1,6 +1,7 @@
 // Holds the figure: reads the arrow keys, Shift to run (S310-AC1), Space to jump (S311) and the view keys (S310-AC5, AC6), turns the wish by the view (S304-AC4),
 // steps the pure mover, and draws the group between its steps (S310-AC12). Keys count and let go as in Aladdin (S310-AC9).
-// Nothing is allocated in the frame callback: the vectors are made once.
+// It says when to the sound (S315-AC10): outdoors while it stands, a step for the ground covered, a landing.
+// Nothing is allocated in the frame callback: the vectors are made once. A cue allocates only while sound is on, in engine/sound.
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import type { Group } from "three";
@@ -20,12 +21,15 @@ import {
 import { releaseViewKeys, setViewKey } from "../engine/camera/view";
 import { advanceMover, drawnPose, land, topSpeed, type Box } from "../engine/move/mover";
 import { colours } from "../engine/look/gameTokens";
+import { cue, outdoors } from "../engine/sound/bus";
+import { newStrides, resetStrides, stride } from "../engine/sound/strides";
 import { Figure } from "./Figure";
 import { Hero } from "./Hero";
 import { ModelGuard } from "./ModelGuard";
 import { shared } from "./hookBridge";
+import { pathShade, type YardShape } from "./yardLook";
 
-export function Walker({ boxes, blobShadow }: { boxes: readonly Box[]; blobShadow: boolean }) {
+export function Walker({ boxes, blobShadow, path }: { boxes: readonly Box[]; blobShadow: boolean; /** The yard, whose path sounds under his feet; without it every step is grass (a land). */ path?: YardShape }) {
   const group = useRef<Group>(null);
   /** The hero alone: a jump lifts it and leaves the blob shadow on the ground (S311-AC5). */
   const lifted = useRef<Group>(null);
@@ -33,6 +37,13 @@ export function Walker({ boxes, blobShadow }: { boxes: readonly Box[]; blobShado
   const speed = useMemo(() => ({ value: 0 }), []);
   const keys = useMemo(() => newKeys(), []);
   const wish = useMemo<Vec2>(() => ({ x: 0, z: 0 }), []);
+  const strides = useMemo(() => newStrides(), []);
+
+  // The wind blows while a walker stands; the Plain view has none (S315-AC10).
+  useEffect(() => {
+    outdoors(true);
+    return () => outdoors(false);
+  }, []);
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
@@ -93,6 +104,10 @@ export function Walker({ boxes, blobShadow }: { boxes: readonly Box[]; blobShado
       g.rotation.y = at.heading;
     }
     if (lifted.current) lifted.current.position.y = at.y;
+    if (shared.moving) resetStrides(strides); // being put somewhere else is not a stride
+    const heard = stride(strides, at.x, at.y, at.z, keys.run);
+    if (heard === "land") cue("land");
+    else if (heard === "step") cue(path && pathShade(at.x, at.z, path) >= 0.5 ? "stepPath" : "stepGrass");
   });
 
   return (

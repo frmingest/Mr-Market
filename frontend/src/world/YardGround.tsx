@@ -4,17 +4,16 @@
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { BufferAttribute, Color, type InstancedMesh, Matrix4, PlaneGeometry } from "three";
 import { colours } from "../engine/look/gameTokens";
-import { grassShade, pathShade, WALL_STONE, wallStones, type YardShape } from "./yardLook";
-
-/** Two vertices a metre, so the path's soft edge reads clean: 80 by 80 segments, 12,800 triangles. */
-const SEGMENTS_PER_METRE = 2;
+import { grassShade, groundLines, pathShade, WALL_STONE, wallStones, type YardShape } from "./yardLook";
 
 export function YardGround({ plan, shadows }: { plan: YardShape; shadows: boolean }) {
   const ground = useMemo(() => {
-    const seg = Math.round(plan.size * SEGMENTS_PER_METRE);
-    const g = new PlaneGeometry(plan.size, plan.size, seg, seg);
+    const { xs, zs } = groundLines(plan);
+    const g = new PlaneGeometry(plan.size, plan.size, xs.length - 1, zs.length - 1);
     g.rotateX(-Math.PI / 2);
     const pos = g.getAttribute("position");
+    // The plane's vertices run west to east, row by row from the north.
+    for (let i = 0; i < pos.count; i += 1) pos.setXYZ(i, xs[i % xs.length], 0, zs[Math.floor(i / xs.length)]);
     const rgb = new Float32Array(pos.count * 3);
     const light = new Color(colours.groundLight);
     const dark = new Color(colours.groundDark);

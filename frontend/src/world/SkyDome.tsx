@@ -3,9 +3,11 @@
 // It stands on the camera each frame (a copy, no allocation), so a far zoom on a tall phone never reaches its edge.
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
-import { BackSide, BufferAttribute, Color, type Mesh, SphereGeometry } from "three";
+import { BackSide, BufferAttribute, Color, type Mesh, type MeshBasicMaterial, SphereGeometry } from "three";
 import { colours } from "../engine/look/gameTokens";
 import { SKY, skyShade } from "./skyLook";
+import { paintDome } from "./stormPaint";
+import { useStormShade } from "./useStormShade";
 
 export function SkyDome() {
   const geometry = useMemo(() => {
@@ -24,12 +26,14 @@ export function SkyDome() {
   }, []);
   useEffect(() => () => geometry.dispose(), [geometry]);
   const mesh = useRef<Mesh>(null);
+  const material = useRef<MeshBasicMaterial>(null);
+  useStormShade((shade) => material.current && paintDome(shade, material.current.color)); // S111: darker in a storm
   useFrame(({ camera }) => {
     mesh.current?.position.copy(camera.position);
   });
   return (
     <mesh ref={mesh} geometry={geometry} renderOrder={-1} frustumCulled={false}>
-      <meshBasicMaterial vertexColors side={BackSide} depthWrite={false} fog={false} toneMapped={false} />
+      <meshBasicMaterial ref={material} vertexColors side={BackSide} depthWrite={false} fog={false} toneMapped={false} />
     </mesh>
   );
 }

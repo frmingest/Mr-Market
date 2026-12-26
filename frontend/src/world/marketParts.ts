@@ -13,6 +13,8 @@ export interface Part {
   readonly at: readonly [x: number, y: number, z: number];
   readonly colour: ColourToken;
   readonly tilt?: number;
+  /** Turned round the upright instead of boxed (S111, the bell): `sides` faces, the top `top` times as wide as `size`'s w. */
+  readonly round?: { readonly sides: number; readonly top: number };
 }
 
 /** A thin veil of mist facing south, clear at its rim: `w` by `h` about its centre. Eight triangles, where a puff has 42. */

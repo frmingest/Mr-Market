@@ -53,3 +53,12 @@ export function dayText(day: string | null | undefined): string | null {
   if (Number.isNaN(real.getTime()) || real.toISOString().slice(0, 10) !== day) return null;
   return [Number(m[3]), MONTHS[Number(m[2]) - 1], m[1]].join(GAP);
 }
+
+/** A price as stored (S111-AC5): every decimal it was sent with, never rounded, thousands apart. With `trim`, noughts
+ * past the second decimal are dropped. Null for anything that is not a plain decimal. */
+export function asSent(amount: string | null | undefined, trim = false): string | null {
+  const m = typeof amount === "string" ? /^(\d+)\.(\d{2,})$/.exec(amount) : null;
+  if (m === null) return null;
+  const decimals = trim ? m[2]!.replace(/(?<=\d\d)0+$/, "") : m[2]!;
+  return `${m[1]!.replace(/\B(?=(\d{3})+$)/g, GAP)}.${decimals}`;
+}

@@ -18,7 +18,7 @@ Columns for every row: source, author, licence, licence text file, date fetched,
 | Kenney Impact Sounds 1.0, RPG Audio (9 `.ogg` files, unmodified, renamed) | Kenney | CC0 1.0 | `frontend/public/audio/LICENSE-Kenney-Impact-Sounds.txt`, `LICENSE-Kenney-RPG-Audio.txt` | `frontend/public/audio/CREDITS.md` |
 | Kenney Particle Pack (fx sprites) | Kenney | CC0 1.0 (per file name; CREDITS not opened) | `frontend/public/fx/LICENSE-Kenney-Particle-Pack.txt` | `frontend/public/fx/CREDITS.md` (not opened) |
 
-Since S303-T1 (2026-12-11) this repo keeps only six of these licence texts: Adventurers (for `Rogue_Hooded.glb` alone), Medieval Hexagon, Dungeon Remastered, Forest Nature, RPG Tools Bits and Resource Bits. The other rows describe Aladdin only (Skeletons, Medieval Builder, Fantasy Weapons, Restaurant Bits, the Kenney kits); none of their files are here.
+Since S303-T1 (2026-12-11) this repo keeps only six of these licence texts: Adventurers (for `Rogue_Hooded.glb` and, since S314, `people.glb`), Medieval Hexagon, Dungeon Remastered, Forest Nature, RPG Tools Bits and Resource Bits. The other rows describe Aladdin only (Skeletons, Medieval Builder, Fantasy Weapons, Restaurant Bits, the Kenney kits); none of their files are here.
 
 Record quality: good. Each model table names source URL, fetch date and modifications (`frontend/public/models/CREDITS.md`). The import script `scripts/import-pack.mjs` is said to stop when a pack has no CC0 text (CREDITS.md); I did not open the script.
 
@@ -31,11 +31,12 @@ Copied from the per-file record in `frontend/public/models/CREDITS.md` (written 
 | File | Made from | Author | Licence | Licence text | What we changed |
 |---|---|---|---|---|---|
 | `public/models/Rogue_Hooded.glb` | KayKit Character Pack: Adventurers 1.0 | Kay Lousberg | CC0 1.0 | `public/models/LICENSE-KayKit-Adventurers.txt` | unused animation clips removed, resampled to cut file size; green cloth retinted slate blue (2026-12-11, S303-T1, `frontend/scripts/assets/retint-hero.mjs`) |
+| `public/models/people.glb` | KayKit Character Pack: Adventurers 1.0 (Barbarian, Rogue, Mage, Knight) | Kay Lousberg | CC0 1.0 | `public/models/LICENSE-KayKit-Adventurers.txt` | four figures posed, weapons left out, triangles cut, texture colours baked into the vertices, green and red cloth retinted slate blue (2026-12-25, S314-T1, `frontend/scripts/assets/people/`) |
 | `public/models/scenery.glb` | KayKit Dungeon Remastered and KayKit Medieval Hexagon Pack (16 props) | Kay Lousberg | CC0 1.0 | `public/models/LICENSE-KayKit-Dungeon-Remastered.txt`, `public/models/LICENSE-KayKit-Medieval-Hexagon.txt` | pieces merged into one file; geometry and texture unchanged |
 | `public/models/horizon.glb` | KayKit Medieval Hexagon Pack (17 trees, rocks, hills, mountains) | Kay Lousberg | CC0 1.0 | `public/models/LICENSE-KayKit-Medieval-Hexagon.txt` | merged into one file; geometry and texture unchanged |
 | `public/models/forest.glb` | KayKit Forest Nature Pack 1.0 (15 trees, bushes, grass, rocks) | Kay Lousberg | CC0 1.0 | `public/models/LICENSE-KayKit-Forest-Nature.txt` | merged into one file |
 | `public/models/holding-stall.glb` | KayKit Medieval Hexagon, Dungeon Remastered, RPG Tools Bits and Resource Bits pieces | Kay Lousberg | CC0 1.0 | `public/models/LICENSE-KayKit-Medieval-Hexagon.txt`, `public/models/LICENSE-KayKit-RPG-Tools-Bits.txt`, `public/models/LICENSE-KayKit-Resource-Bits.txt`, `public/models/LICENSE-KayKit-Dungeon-Remastered.txt` | pieces merged; red and green looking pieces left out |
-2026-12-11 (S303-T1): `Mage.glb`, `Barbarian.glb` and `town-palette.png` were deleted, with the two licence texts no remaining file needed (`LICENSE-KayKit-Medieval-Builder.txt`, `LICENSE-KayKit-Restaurant-Bits.txt`). Nothing loaded them, and the palette's Kenney licence text was never copied here. Git history keeps them. The five rows above are the whole folder; a unit test (`frontend/src/engine/assets/modelFiles.test.ts`) fails on any other model file.
+2026-12-11 (S303-T1): `Mage.glb`, `Barbarian.glb` and `town-palette.png` were deleted, with the two licence texts no remaining file needed (`LICENSE-KayKit-Medieval-Builder.txt`, `LICENSE-KayKit-Restaurant-Bits.txt`). Nothing loaded them, and the palette's Kenney licence text was never copied here. Git history keeps them. The six rows above are the whole folder; a unit test (`frontend/src/engine/assets/modelFiles.test.ts`) fails on any other model file.
 
 ## 2. Not recorded: the gaps
 
