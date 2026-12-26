@@ -55,6 +55,21 @@ async function peakStats(page: Page, reads = 3) {
   return peak;
 }
 
+/** The count once the view has come to rest: the same three times running. A camera still easing after a turn draws other things. */
+async function restingStats(page: Page) {
+  let last = "";
+  let same = 0;
+  await expect
+    .poll(async () => {
+      const s = JSON.stringify(await drawStats(page));
+      same = s === last ? same + 1 : 0;
+      last = s;
+      return same;
+    }, { message: "the view has come to rest", intervals: [200] })
+    .toBeGreaterThanOrEqual(2);
+  return peakStats(page, 1);
+}
+
 type View = { yaw: number; pitch: number; distance: number };
 /** Done when the view's `field` sits inside any of the closed ranges. Plain data, so the page's CSP needs no eval. */
 type Mark = { field: keyof View; ranges: Array<[number, number]> };
@@ -269,7 +284,7 @@ async function countStorm(page: Page, info: import("@playwright/test").TestInfo,
   ];
   for (const [side, reached] of sides) {
     if (reached) await holdUntil(page, "KeyQ", reached, `Q turns the view to the ${side}`);
-    const clear = await peakStats(page);
+    const clear = await restingStats(page);
     const still = (await activeLoops(page))!;
     await page.keyboard.press("k");
     const panel = page.getByTestId("storm-panel");
