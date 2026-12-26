@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
 import { nearKind } from "../../src/world/nearestTower";
 import { towerLayout, type PlacedTower } from "../../src/world/towerLayout";
-import { figureAt } from "./fixtures";
+import { expect, figureAt } from "./fixtures";
 
 /**
  * Walking the figure in a browser test (S201 plan decision 12). There is no teleport and the hook stays read-only:
@@ -110,4 +110,23 @@ export function firstAt(log: readonly Sample[], placed: readonly PlacedTower[], 
 /** The first sample at which the figure no longer stood next to `kind`. */
 export function firstOff(log: readonly Sample[], placed: readonly PlacedTower[], kind: "clear" | "fog"): Sample | null {
   return log.find((s) => nearKind(s, placed) !== kind) ?? null;
+}
+
+/**
+ * East of the start, then north until the plate names the storm bell (S111). The bell is 1.2 m wide from x = 3.8 and
+ * reach adds to each side, so no exact spot is needed: each key is held until something shows.
+ */
+export async function walkToBell(page: Page): Promise<void> {
+  await page.keyboard.down("ArrowRight");
+  try {
+    await expect.poll(async () => (await figureAt(page))?.x ?? 0, { message: "walks east", intervals: [STEP_MS], timeout: 30_000 }).toBeGreaterThan(3.6);
+  } finally {
+    await page.keyboard.up("ArrowRight");
+  }
+  await page.keyboard.down("ArrowUp");
+  try {
+    await expect(page.getByTestId("knock-plate")).toContainText("Storm bell", { timeout: 30_000 });
+  } finally {
+    await page.keyboard.up("ArrowUp");
+  }
 }

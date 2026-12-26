@@ -1,0 +1,41 @@
+/* S111: the storm bell's panel. A modal at the left, so the rain shows beside it; on a phone the lower half. The groups
+   scroll and "End the storm" stays put. System colours only; no motion. */
+.storm-panel { position: fixed; inset: auto; top: calc(4rem + env(safe-area-inset-top, 0px)); left: calc(0.5rem + env(safe-area-inset-left, 0px)); margin: 0; box-sizing: border-box; width: min(22rem, calc(100vw - 1rem)); max-height: calc(100dvh - 5rem); padding: 0.75rem 1rem; border: 2px solid CanvasText; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+.storm-panel[open] { display: flex; flex-direction: column; gap: 0.5rem; overflow: hidden; }
+.storm-panel::backdrop { background: none; }
+.storm-panel h2 { margin: 0; font-size: 1.1rem; }
+.storm-panel h2:focus:not(:focus-visible) { outline: none; }
+.storm-panel h2:focus-visible, .storm-panel summary:focus-visible, .storm-panel .knock-button:focus-visible { outline: 3px solid CanvasText; outline-offset: -3px; }
+.storm-falls { display: flex; gap: 0.5rem; }
+.storm-falls .knock-button { flex: 1; }
+.storm-falls .knock-button[aria-pressed="true"] { border: 3px solid CanvasText; font-weight: 700; }
+.storm-groups { flex: 0 1 auto; min-height: 2.75rem; overflow-y: auto; }
+.storm-groups summary { min-height: 2.75rem; box-sizing: border-box; padding: 0.7rem 0.25rem; cursor: pointer; }
+.storm-count { font-weight: 700; margin-left: 0.25rem; }
+.storm-groups ul { list-style: none; margin: 0 0 0.5rem; padding: 0 0 0 1rem; }
+.storm-groups li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.75rem; padding: 0.15rem 0; overflow-wrap: anywhere; }
+.storm-price { font-variant-numeric: tabular-nums; }
+.storm-foot { flex: none; display: flex; flex-direction: column; gap: 0.25rem; }
+.storm-foot p { margin: 0; }
+/* The place's name and the hint stand on plates while the panel is open: black words on a dark yard cannot be read. */
+body:has(.storm-panel) .world-name { padding: 0.1rem 0.5rem; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+body:has(.storm-panel) .world-hint { margin: 0 auto; width: fit-content; max-width: calc(100% - 1rem); padding: 0 0.5rem; border-radius: 0.5rem; background: Canvas; color: CanvasText; }
+.storm-panel .practice-badge { position: static; transform: none; width: max-content; margin: 0; padding: 0 0.5rem; }
+.storm-nothing { font-weight: 700; }
+/* A phone: the lower half, and the groups two to a row until one is opened. */
+@media (max-width: 40rem) {
+  .storm-panel { top: auto; bottom: 0; left: 0; width: 100%; max-width: 100%; max-height: 50dvh; border-radius: 0.5rem 0.5rem 0 0; padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom, 0px)); }
+  .storm-groups { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.75rem; align-content: start; }
+  .storm-groups details[open] { grid-column: 1 / -1; }
+  body:has(.storm-panel) .world-name { padding: 0.1rem 0.25rem; font-size: 1rem; }
+}
+/* A short screen, such as a phone held sideways: all the height, the groups two to a row, and all of it scrolls together
+   but the way out. The guide's line would be half behind the panel. */
+@media (max-height: 32rem) {
+  .storm-panel { top: calc(0.25rem + env(safe-area-inset-top, 0px)); bottom: auto; width: min(26rem, calc(100vw - 1rem)); max-height: calc(100dvh - 0.5rem); padding: 0.4rem 0.75rem; }
+  .storm-panel[open] { gap: 0.25rem; }
+  .storm-groups { display: grid; grid-template-columns: 1fr 1fr; column-gap: 0.75rem; align-content: start; }
+  .storm-groups details[open] { grid-column: 1 / -1; }
+  .storm-foot { gap: 0; }
+  body:has(.storm-panel) .guide { visibility: hidden; }
+}
