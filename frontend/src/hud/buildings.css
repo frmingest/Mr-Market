@@ -7,7 +7,8 @@
 /* The hall's striped awning: cloth with a scalloped edge, a shade under it. */
 .market-head::before { content: ""; flex: 1 0 100%; box-sizing: border-box; height: var(--band); margin: 0 -1.5rem 0.75rem; background: linear-gradient(transparent 55%, var(--shade)), repeating-linear-gradient(90deg, var(--cloth) 0 var(--stripe), var(--cream) var(--stripe) calc(2 * var(--stripe))); mask: linear-gradient(var(--ink) 0 0) top / 100% calc(var(--band) - var(--stripe) / 2) no-repeat, radial-gradient(circle at 50% 0, var(--ink) calc(var(--stripe) / 2 - 0.5px), transparent calc(var(--stripe) / 2)) 0 100% / var(--stripe) calc(var(--stripe) / 2) repeat-x; }
 .market-panel h2 { margin: 0; min-width: 0; font-size: 2rem; line-height: 1.15; overflow-wrap: anywhere; }
-.market-panel h2:focus:not(:focus-visible) { outline: none; }
+.market-panel h2:focus { outline: none; }
+.market-panel h2:focus-visible { text-decoration: underline 3px; text-underline-offset: 0.25rem; } /* a ring made the title look like a box to type in */
 .four-days.market-panel h3 { margin: 0 0 0.75rem; font-size: 1.35rem; }
 .market-panel .market-line { flex: 1 0 100%; margin: 0.5rem 0 0; font-weight: 700; }
 .market-panel .market-line:empty { margin: 0; } /* stays in the tree, so its line is said */
@@ -34,7 +35,7 @@
 .market-cards li::before { content: ""; flex: none; height: 1rem; margin: 0 -0.75rem 0.15rem; border-bottom: 2px solid var(--wood); background: repeating-linear-gradient(90deg, var(--cloth) 0 1rem, var(--cream) 1rem 2rem); }
 .market-cards .market-name { font-family: var(--display); font-size: 1.15rem; line-height: 1.25; overflow-wrap: anywhere; }
 .market-board { display: block; padding: 0.5rem 0.75rem; border: 3px solid var(--wood); border-radius: 0.3rem; background: var(--slate); color: var(--chalk); }
-.market-money { display: block; font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.market-money { display: block; overflow-wrap: anywhere; font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 /* No price: no board, as in the yard, but mist. */
 .market-mist { display: block; padding: 0.5rem 0.75rem; border: 3px dashed var(--line); border-radius: 0.3rem; color: var(--ink-soft); }
 .market-held { display: block; font-weight: 700; }

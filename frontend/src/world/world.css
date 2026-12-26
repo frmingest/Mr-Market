@@ -13,7 +13,7 @@
 .tower-reason:not(:empty) { padding: 0.25rem 0.75rem; border-radius: 0.5rem; background: var(--paper); color: var(--ink); }
 @media (pointer: coarse) {
   /* S304: the two-line hint sits under the stick (bottom 3rem) and the Plain view button, not across them. */
-  .world-hint { bottom: calc(0.25rem + env(safe-area-inset-bottom, 0px)); padding: 0 0.5rem; font-size: 0.875rem; line-height: 1.2; }
+  .world-hint { bottom: calc(0.25rem + env(safe-area-inset-bottom, 0px)); max-width: 100%; padding: 0 0.5rem; font-size: 0.875rem; line-height: 1.2; }
 }
 /* S103: the fade between places, over the canvas and every plate and card in the yard, under the name. Its time is
    set by PlaceCover. */
