@@ -47,7 +47,9 @@ def _tower(tower: Tower) -> StormTowerV1:
     after = [storm_price(price, fall) for fall in table.FALLS]
     shown = [format(value, "f") for value in after if value is not None]
     if len(shown) != len(after):
-        return _unpriced(tower.id, TOO_SMALL if price.is_finite() and price > 0 else NOT_ABOVE_ZERO)
+        return _unpriced(
+            tower.id, TOO_SMALL if price.is_finite() and price > 0 else NOT_ABOVE_ZERO
+        )
     return StormTowerV1(
         id=tower.id,
         currency=fact.currency,
