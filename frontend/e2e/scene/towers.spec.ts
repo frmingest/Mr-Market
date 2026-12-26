@@ -228,11 +228,12 @@ const libraryOf = (n: number, mixed: boolean) => ({
 });
 const shelves = (page: Page) => page.evaluate(() => (window as unknown as { __mm: { library: () => unknown } }).__mm.library());
 
-/** S109-AC7, S110-AC2: 32 towers with nothing known and twelve stalls in mist, 32 misty books: the most triangles the yard ever draws. */
+/** S109-AC7, S110-AC2: 32 towers with nothing known and twelve stalls in mist, 32 misty books, Mr Market in his
+ * costliest look (S316-AC7): the most triangles the yard ever draws. */
 async function mistyYard(page: Page) {
   const sample = sampleAnswer();
   const nothing = { value: null, reason: "made up" };
-  const towers = Array.from({ length: 32 }, (_, i) => ({ ...sample.towers[i % sample.towers.length]!, id: `t${i}`, size: nothing, wall: { ...nothing, value: "unsurveyed" } }));
+  const towers = Array.from({ length: 32 }, (_, i) => ({ ...sample.towers[i % sample.towers.length]!, id: `t${i}`, size: nothing, wall: { ...nothing, value: "unsurveyed" }, mood: { value: "gloomy", reason: null } }));
   await page.route("**/api/world", (r) => r.fulfill({ json: { ...sample, mode: "real", towers } }));
   const market = marketOf(12);
   await page.route("**/api/market", (r) => r.fulfill({ json: { ...market, followed: market.followed.map((f) => ({ ...f, price: market.followed[1]!.price })) } }));

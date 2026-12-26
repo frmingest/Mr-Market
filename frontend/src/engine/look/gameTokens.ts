@@ -15,12 +15,24 @@ export const colours = {
   wallNotApplicable: "#6f8fb3",
   fog: "#f2f4f6",
   // S101: Mr Market and his cart (plan decision 4). Mist is the fog token, see-through.
-  crierCoat: "#3c5a73",
-  crierSkin: "#e9c8a8",
+  crierCoat: "#d99a2b",
+  crierSkin: "#f0c3a0",
   cartWood: "#8a5a35",
   slate: "#33363b",
   rainCloud: "#9aa1a8",
-  jugglingBall: "#d8dde2",
+  jugglingBall: "#4f8fc4",
+  // S316: his trim, waistcoat, hair, hat and nose, and the cart's brass, pale and dark boards and chalk. The coat above is
+  // yellow, darker than the why flag's. No red or green (3D rule 14).
+  crierTrim: "#f6e3b0",
+  crierVest: "#35506b",
+  crierHair: "#a3532a",
+  crierHat: "#2c3f57",
+  crierNose: "#e3a585",
+  crierShoe: "#2e2620",
+  brass: "#d8b154",
+  woodLight: "#b98250",
+  woodDark: "#6a3f22",
+  chalkMark: "#e9e6da",
   // S307: a keep's plinth and door (plan decision 6).
   towerPlinth: "#77736b",
   towerDoor: "#4a3423",

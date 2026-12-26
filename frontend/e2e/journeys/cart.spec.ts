@@ -3,7 +3,7 @@ import { FAKE_API } from "../../playwright.auth";
 import { cartLook, expect, test, worldReady } from "../support/fixtures";
 
 /**
- * S101-AC5, AC27 and AC28: Mr Market's slate, "Weigh it" and the Plain view. Each test serves the sample town, cut down
+ * S101-AC5, AC30 and AC28: Mr Market's slate, "Weigh it" and the Plain view. Each test serves the sample town, cut down
  * where it needs one look (S101 plan decision 11). Words are read from the page; no number is computed here.
  */
 
@@ -54,7 +54,7 @@ for (const [mood, missing] of [
   });
 }
 
-test("S101-AC27: the cart reads Mr Market, the tower's name, then S501's spoken text", async ({ page }) => {
+test("S101-AC30, S316-AC8: the cart reads Mr Market, the tower's name, then S501's spoken text", async ({ page }) => {
   const t = byMood("masked");
   await serve(page, [t]);
   await page.goto("/");
@@ -65,13 +65,25 @@ test("S101-AC27: the cart reads Mr Market, the tower's name, then S501's spoken 
 
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
-  test("S101-AC27: under reduced motion the cart is still: no animation loop runs", async ({ page }) => {
+  test("S101-AC30: under reduced motion the cart is still: no animation loop runs", async ({ page }) => {
     await page.goto("/");
     await worldReady(page);
     await expect.poll(() => cartLook(page)).not.toBe("none");
     const loops = await page.evaluate(() => (window as unknown as { __mm: { activeLoops(): number | null } }).__mm.activeLoops());
     expect(loops).toBe(0);
   });
+});
+
+test("S316-AC5: the hero at rest and Mr Market are the only two loops, and one when he sleeps behind his shutters", async ({ page }) => {
+  const loops = () => page.evaluate(() => (window as unknown as { __mm: { activeLoops(): number | null } }).__mm.activeLoops());
+  for (const [mood, count] of [["giddy", 2], ["asleep", 1]] as const) {
+    await page.unrouteAll({ behavior: "wait" });
+    await serve(page, [byMood(mood)]);
+    await page.goto("/");
+    await worldReady(page);
+    await expect.poll(() => cartLook(page)).toBe(mood);
+    await expect.poll(loops, { message: `loops with him ${mood}`, timeout: 30_000 }).toBe(count);
+  }
 });
 
 test("S101-AC28: the slate names one tower; the same answer shows the same tower", async ({ page }) => {

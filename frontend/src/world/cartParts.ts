@@ -1,38 +1,19 @@
-// Mr Market and his cart as a list of plain shapes, per look (S101-AC1, AC2, AC29; plan decisions 3, 4 and 9).
-// Pure, no three: MrMarket.tsx turns each part into one mesh. Metres, in the cart's own frame: origin on the ground at
-// the cart's centre, +x to his right of the cart (the price pan), +z toward the arrival camera, +y up.
-// Few materials, so the batch joins them into a handful of draws; nothing here moves (still poses, decision 5).
-import { CART_POSES, type CartPose, type ScaleTilt } from "./cartPoses";
+// Mr Market's cart, his scale and what floats by him as parts, per look (S101-AC1, AC2; S316-AC3, AC4; plan decisions 1 and
+// 2). Pure, no three: partGeometry.ts draws each layer as one piece. Metres, in the cart's own frame: origin on the
+// ground at the cart's centre, +x to his right of the cart (the price pan), +z toward the arrival camera, +y up.
 import type { CartLook } from "./cartLogic";
+import { CART_POSES, type CartPose, type ScaleTilt } from "./cartPoses";
+import { ball, box, carry, drum, type Layer, part, type Part, turned, tube, type Vec3 } from "./cartShapes";
+import { crierParts } from "./crierParts";
 
-export type Shape = "box" | "cylinder" | "sphere";
-/** Materials, each a colour token (MrMarket.tsx maps them); `mist` is the see-through fog token. */
-export type Material = "coat" | "skin" | "wood" | "slate" | "cloud" | "ball" | "mist";
-export type Vec3 = readonly [number, number, number];
-
-export interface Part {
-  readonly id: string;
-  readonly shape: Shape;
-  /** box: [w, h, d]; cylinder: [radius, height, 0]; sphere: [radius, 0, 0]. */
-  readonly size: Vec3;
-  readonly at: Vec3;
-  /** Euler angles, radians, XYZ order. */
-  readonly turn: Vec3;
-  readonly material: Material;
-}
-
-const ZERO: Vec3 = [0, 0, 0];
-const part = (id: string, shape: Shape, size: Vec3, at: Vec3, material: Material, turn: Vec3 = ZERO): Part =>
-  Object.freeze({ id, shape, size, at, turn, material });
-
-// The cart: a box body on one axle, a handle, and the hanging scale on a post at its right end.
-const BODY_H = 0.55;
-const AXLE_Y = 0.35;
-export const CART_TOP = AXLE_Y + BODY_H; // Giddy stands here
+/** The deck, where Giddy stands. */
+export const CART_TOP = 0.92;
+const HALF = { x: 0.88, z: 0.48 } as const;
+const AXLE = 0.45;
 const POST_X = 0.55;
-const BEAM_Y = 2.0;
-const BEAM_HALF = 0.5;
-const PAN_DROP = 0.3;
+const BEAM_Y = 1.98;
+const BEAM_HALF = 0.6;
+const PAN_DROP = 0.44;
 /** How far the beam turns: the lower pan is the heavier side (Gloomy and Glum tip to worth, Cheery and Giddy to price). */
 export const TILT = 0.25;
 
@@ -41,126 +22,148 @@ export function beamTurn(scale: ScaleTilt): number {
   return scale === "worth" ? TILT : scale === "price" ? -TILT : 0;
 }
 
-function cart(scale: ScaleTilt): Part[] {
-  const t = beamTurn(scale);
-  const end = (side: -1 | 1): Vec3 => [POST_X + side * BEAM_HALF * Math.cos(t), BEAM_Y + side * BEAM_HALF * Math.sin(t) - PAN_DROP, 0];
-  return [
-    part("cart-body", "box", [1.6, BODY_H, 1.0], [0, AXLE_Y + BODY_H / 2, 0], "wood"),
-    part("cart-wheel-front", "cylinder", [AXLE_Y, 0.08, 0], [0, AXLE_Y, 0.54], "wood", [Math.PI / 2, 0, 0]),
-    part("cart-wheel-back", "cylinder", [AXLE_Y, 0.08, 0], [0, AXLE_Y, -0.54], "wood", [Math.PI / 2, 0, 0]),
-    part("cart-handle", "box", [0.9, 0.06, 0.06], [-1.2, 0.75, 0], "wood", [0, 0, -0.35]),
-    part("scale-post", "box", [0.08, BEAM_Y - CART_TOP, 0.08], [POST_X, (BEAM_Y + CART_TOP) / 2, 0], "wood"),
-    part("scale-beam", "box", [BEAM_HALF * 2, 0.05, 0.05], [POST_X, BEAM_Y, 0], "slate", [0, 0, t]),
-    part("scale-pan-worth", "cylinder", [0.18, 0.04, 0], end(-1), "slate"),
-    part("scale-pan-price", "cylinder", [0.18, 0.04, 0], end(1), "slate"),
-  ];
-}
-
-const HIP_Y = 0.7;
-/** A point on the upper body (relative to the hips) turned forward by the lean, about x. */
-function lean([x, y, z]: Vec3, a: number): Vec3 {
-  return [x, HIP_Y + y * Math.cos(a) - z * Math.sin(a), y * Math.sin(a) + z * Math.cos(a)];
-}
-
-const ARM_TURNS: Record<CartPose["arms"], { x: number; z: number }> = {
-  down: { x: 0, z: 0.08 },
-  pockets: { x: -0.35, z: -0.2 },
-  akimbo: { x: 0, z: 0.75 },
-  raised: { x: 0, z: 2.7 },
-  folded: { x: -1.45, z: -0.55 },
-};
-
-function crier(p: CartPose): Part[] {
-  const a = p.bodyLean;
-  const arm = ARM_TURNS[p.arms];
-  const shoulder = 0.62;
-  const armLen = 0.6;
-  const arms = ([-1, 1] as const).map((side) => {
-    // The arm hangs from the shoulder; its centre sits half an arm along its own direction.
-    const dx = Math.sin(arm.z) * side * (armLen / 2);
-    const dy = -Math.cos(arm.z) * Math.cos(arm.x) * (armLen / 2);
-    const dz = -Math.sin(arm.x) * (armLen / 2);
-    return part(side < 0 ? "arm-left" : "arm-right", "box", [0.12, armLen, 0.12], lean([side * 0.34 + dx, shoulder + dy, dz], a), "coat", [a + arm.x, 0, side * arm.z]);
+function scaleParts(tilt: ScaleTilt): Part[] {
+  const t = beamTurn(tilt);
+  const pans = ([["worth", -1], ["price", 1]] as const).flatMap(([name, s]) => {
+    const [x, y] = [POST_X + s * BEAM_HALF * Math.cos(t), BEAM_Y + s * BEAM_HALF * Math.sin(t)];
+    const strings = [0, 2.1, 4.2].map((a, i) =>
+      part(`scale-string-${name}-${i}`, tube([[x, y, 0], [x + Math.sin(a) * 0.2, y - PAN_DROP, Math.cos(a) * 0.2]], 0.01, 1, 3), "slate"),
+    );
+    return [
+      ...strings,
+      part(`scale-pan-${name}`, turned([[0, -0.07], [0.15, -0.05], [0.24, 0.01], [0, -0.04]], 8), "brass", [x, y - PAN_DROP, 0]),
+      name === "worth"
+        ? part("weight-worth", box(0.19, 0.13, 0.13), "chalkMark", [x, y - PAN_DROP + 0.02, 0], [0, 0.4, 0])
+        : part("weight-price", ball(0.1, 6, 5), "slate", [x, y - PAN_DROP + 0.04, 0]),
+    ];
   });
-  const head = lean([0, 0.98, 0], a);
-  const out: Part[] = [
-    part("leg-left", "cylinder", [0.1, HIP_Y, 0], [-0.12, HIP_Y / 2, 0], "coat"),
-    part("leg-right", "cylinder", [0.1, HIP_Y, 0], [0.12, HIP_Y / 2, 0], "coat"),
-    part("body", "cylinder", [0.28, 0.75, 0], lean([0, 0.375, 0], a), "coat", [a, 0, 0]),
-    ...arms,
-    part("head", "sphere", [0.22, 0, 0], head, "skin"),
-    part("hat-brim", "cylinder", [0.3, 0.04, 0], [head[0], head[1] + 0.2, head[2]], "slate", [a + p.headDown, 0, 0]),
-    part("hat-crown", "cylinder", [0.17, 0.22, 0], [head[0], head[1] + 0.32, head[2]], "slate", [a + p.headDown, 0, 0]),
+  return [
+    part("scale-foot", drum(0.2, 0.24, 0.06, 8), "brass", [POST_X, CART_TOP + 0.03, 0]),
+    part("scale-post", drum(0.035, 0.05, BEAM_Y - CART_TOP, 6), "brass", [POST_X, (BEAM_Y + CART_TOP) / 2, 0]),
+    part("scale-knob", ball(0.075, 6, 4), "brass", [POST_X, BEAM_Y + 0.07, 0]),
+    part("scale-beam", box(BEAM_HALF * 2 + 0.06, 0.055, 0.055), "brass", [POST_X, BEAM_Y, 0], [0, 0, t]),
+    ...pans,
   ];
-  // The head's pitch shows as the face plate (nose and brow) moving down: a small box on the face.
-  const face: Vec3 = [head[0], head[1] - 0.05 - p.headDown * 0.12, head[2] + 0.2];
-  out.push(part("face", "box", [0.12, 0.06, 0.06], face, "skin", [p.headDown, 0, 0]));
-  return out;
 }
 
-function props(p: CartPose, head: Vec3): Part[] {
-  const out: Part[] = [];
-  for (const prop of p.props) {
-    if (prop === "rainCloud")
-      out.push(
-        part("cloud-1", "sphere", [0.25, 0, 0], [head[0] - 0.22, head[1] + 0.85, head[2]], "cloud"),
-        part("cloud-2", "sphere", [0.3, 0, 0], [head[0] + 0.05, head[1] + 0.92, head[2]], "cloud"),
-        part("cloud-3", "sphere", [0.22, 0, 0], [head[0] + 0.3, head[1] + 0.84, head[2]], "cloud"),
-      );
-    if (prop === "jugglingBalls")
-      out.push(
-        part("ball-1", "sphere", [0.1, 0, 0], [head[0] - 0.45, head[1] + 0.75, head[2]], "ball"),
-        part("ball-2", "sphere", [0.1, 0, 0], [head[0], head[1] + 1.0, head[2]], "ball"),
-        part("ball-3", "sphere", [0.1, 0, 0], [head[0] + 0.45, head[1] + 0.75, head[2]], "ball"),
-      );
-    if (prop === "whistleNote")
-      out.push(
-        part("note-head", "sphere", [0.12, 0, 0], [head[0] + 0.45, head[1] + 0.3, head[2] + 0.1], "slate"),
-        part("note-stem", "box", [0.04, 0.38, 0.04], [head[0] + 0.55, head[1] + 0.48, head[2] + 0.1], "slate"),
-      );
-    if (prop === "mask") out.push(part("mask", "box", [0.5, 0.18, 0.1], [head[0], head[1] + 0.04, head[2] + 0.2], "slate"));
-  }
-  return out;
+const wheel = (name: string, z: number): Part[] => [
+  part(`cart-wheel-${name}`, { kind: "ring", r: 0.4, thick: 0.05, sides: 4, steps: 11 }, "woodDark", [0, AXLE, z]),
+  part(`cart-hub-${name}`, drum(0.09, 0.09, 0.14, 6), "brass", [0, AXLE, z], [Math.PI / 2, 0, 0]),
+  ...[0, 1, 2, 3].map((i) => part(`cart-spoke-${name}-${i}`, box(0.76, 0.05, 0.05), "woodLight", [0, AXLE, z], [0, 0, (i * Math.PI) / 4])),
+];
+
+/** Chalk strokes on a slate: marks, never letters or digits. `lean` is the board's own turn. */
+const chalk = (id: string, at: Vec3, widths: readonly number[], gap: number, lean: Vec3): Part[] =>
+  widths.map((w, i) => part(`${id}-${i}`, box(w, 0.03, 0.01), "chalkMark", [at[0], at[1] + ((widths.length - 1) / 2 - i) * gap, at[2]], lean));
+
+function cart(tilt: ScaleTilt): Part[] {
+  return [
+    ...[0, 1, 2].flatMap((i) => {
+      const [y, colour] = [0.58 + i * 0.16, i === 1 ? "woodLight" : "cartWood"] as const;
+      return [
+        ...[-1, 1].map((s) => part(`cart-side-${s}-${i}`, box(1.8, 0.15, 0.05), colour, [0, y, s * HALF.z])),
+        ...[-1, 1].map((s) => part(`cart-end-${s}-${i}`, box(0.05, 0.15, 0.94), colour, [s * HALF.x, y, 0])),
+      ];
+    }),
+    ...[-1, 1].flatMap((x) => [-1, 1].map((z) => part(`cart-corner-${x}-${z}`, box(0.1, 0.56, 0.1), "woodDark", [x * HALF.x, 0.74, z * HALF.z]))),
+    part("cart-body", box(1.8, 0.05, 0.94), "woodDark", [0, 0.52, 0]),
+    part("cart-deck", box(1.72, 0.04, 0.92), "crierVest", [0, CART_TOP - 0.02, 0]),
+    ...wheel("front", 0.6),
+    ...wheel("back", -0.6),
+    part("cart-axle", drum(0.04, 0.04, 1.3, 5), "woodDark", [0, AXLE, 0], [Math.PI / 2, 0, 0]),
+    ...[-1, 1].map((s) => part(`cart-handle-${s}`, box(0.76, 0.06, 0.06), "cartWood", [-1.24, 0.6, s * 0.36], [0, 0, 0.12])),
+    part("cart-handle-bar", drum(0.03, 0.03, 0.8, 5), "woodDark", [-1.61, 0.555, 0], [Math.PI / 2, 0, 0]),
+    part("cart-prop", box(0.06, 0.5, 0.06), "woodDark", [0.78, 0.27, 0]),
+    part("slate-frame", box(0.66, 0.42, 0.04), "woodLight", [-0.42, 0.78, 0.55], [-0.12, 0, 0]),
+    part("slate", box(0.56, 0.32, 0.03), "slate", [-0.42, 0.78, 0.575], [-0.12, 0, 0]),
+    ...carry(chalk("chalk", [0, 0, 0.018], [0.36, 0.27, 0.18], 0.075, [0, 0, 0]), { turn: [-0.12, 0, 0], move: [-0.42, 0.78, 0.575] }),
+    ...scaleParts(tilt),
+  ];
 }
 
-/** Where he stands: beside the cart, to its left and a step toward the camera; Giddy stands on top. */
+/** Asleep: shutters across the cart's front with a "Back soon" board; he is behind them, not drawn (S101-AC29). */
+function shutters(): Part[] {
+  const lean: Vec3 = [0, 0, -0.06];
+  return [
+    ...[0, 1, 2, 3, 4, 5].map((i) => part(`shutters-${i}`, box(1.76, 0.17, 0.05), i % 2 ? "woodLight" : "cartWood", [0, 1 + i * 0.175, 0.5], [0.12, 0, 0])),
+    part("back-soon-board", box(0.9, 0.34, 0.05), "slate", [0, 1.45, 0.58], lean),
+    ...chalk("back-soon-chalk", [0, 1.45, 0.61], [0.6, 0.4], 0.1, lean),
+  ];
+}
+
+/** Where he stands: beside the cart, to its left and a step toward the camera (S316-AC6); Giddy stands on top. */
 export function crierSpot(p: CartPose): Vec3 {
-  return p.onCart ? [-0.3, CART_TOP, 0] : [-1.1, 0, 0.35];
+  return p.onCart ? [-0.5, CART_TOP, 0] : [-1.15, 0, 0.75];
+}
+/** Beside the cart he is turned a little to the path. */
+export const crierTurn = (p: CartPose): number => (p.onCart ? 0 : -0.25);
+
+/** Where he stands for a look and which way he faces, in the cart's frame; the cart's middle where he is not drawn. */
+export function crierStance(look: CartLook | null): { readonly spot: Vec3; readonly turn: number } {
+  if (look === null || look === "empty" || look === "unreachable") return { spot: [0, 0, 0], turn: 0 };
+  return { spot: crierSpot(CART_POSES[look]), turn: crierTurn(CART_POSES[look]) };
 }
 
-/** How far his cart's handle reaches west of the cart's centre, and he with it where he stands beside it. */
-const HANDLE_END = 1.65;
+/** What floats by him, in his own frame. */
+function floating(p: CartPose): Part[] {
+  return p.props.flatMap((prop): Part[] => {
+    if (prop === "rainCloud")
+      return [
+        ...([[-0.3, 0, 0, 0.24], [0, 0.1, 0, 0.32], [0.32, 0.02, 0, 0.23], [0.1, -0.03, 0.15, 0.22]] as const).map(([x, y, z, r], i) =>
+          part(`cloud-${i + 1}`, ball(r, 7, 5), "rainCloud", [x, 2.55 + y, z + 0.25], [0, 0, 0], [1, 0.75, 1]),
+        ),
+        ...[-0.25, -0.05, 0.15, 0.32].map((x, i) => part(`drop-${i + 1}`, ball(0.035, 4, 3), "jugglingBall", [x, 2.12 + (i % 2) * 0.13, 0.4], [0, 0, 0], [0.7, 1.8, 0.7])),
+      ];
+    if (prop === "jugglingBalls")
+      return ([[-0.5, 2.2, "jugglingBall"], [0, 2.45, "crierCoat"], [0.5, 2.2, "crierTrim"]] as const).map(([x, y, colour], i) => part(`ball-${i + 1}`, ball(0.11, 7, 5), colour, [x, y, 0.1]));
+    if (prop === "whistleNote")
+      return ([[0.62, 1.72, 0.9], [0.84, 2.02, 0.7]] as const).flatMap(([x, y, s], i) => [
+        part(`note-head-${i}`, ball(0.1), "slate", [x, y, 0.2], [0, 0, 0.4], [1.15 * s, 0.85 * s, 0.6 * s]),
+        part(`note-stem-${i}`, box(0.03 * s, 0.36 * s, 0.03), "slate", [x + 0.085 * s, y + 0.18 * s, 0.2]),
+        part(`note-flag-${i}`, box(0.13 * s, 0.05 * s, 0.03), "slate", [x + 0.14 * s, y + 0.33 * s, 0.2], [0, 0, -0.5]),
+      ]);
+    return [];
+  });
+}
 
-/** The ground covered west of `edge` (the cart's own box): the handle, and Mr Market where he stands. In the cart's frame. */
+/** Every part of a look, by layer. `man` and `floating` are in his own frame: feet at crierSpot, turned by crierTurn. */
+export type CartLayers = Readonly<Record<Layer, readonly Part[]>>;
+
+/** `unreachable` draws only a mist patch: no cart, no mood (S101-AC15). `empty` is the cart alone. */
+export function cartLayers(look: CartLook): CartLayers {
+  const none: readonly Part[] = [];
+  if (look === "unreachable") return { cart: none, man: none, floating: none, mist: [part("mist-patch", drum(1.4, 1.4, 0.05, 16), "fog", [0, 0.03, 0])] };
+  if (look === "empty") return { cart: cart("level"), man: none, floating: none, mist: none };
+  const p = CART_POSES[look];
+  const parts = [...cart(p.scale), ...(p.hidden ? shutters() : [])];
+  const pan = parts.find((x) => x.id === "scale-pan-worth")!;
+  return {
+    cart: parts,
+    man: p.hidden ? none : crierParts(p),
+    floating: p.hidden ? none : floating(p),
+    mist: p.props.includes("mistPan") ? [part("mist-pan", ball(0.42), "fog", pan.at)] : none,
+  };
+}
+
+/** Every part of a look in the cart's frame, for measuring. */
+export function cartParts(look: CartLook): Part[] {
+  const l = cartLayers(look);
+  const { spot, turn } = crierStance(look);
+  const his = carry([...l.man, ...l.floating], { turn: [0, turn, 0], move: spot });
+  return [...l.cart, ...his, ...l.mist];
+}
+
+/** How far his cart's handles reach west of the cart's centre. */
+const HANDLE_END = 1.65;
+/** Half the handles' width across, outer edge to outer edge. */
+const HANDLE_SIDE = 0.39;
+/** Half his coat's width at the hem. */
+const HEM = 0.42;
+
+/** The ground covered west of `edge` (the cart's own box): the handles, and Mr Market where he stands. In the cart's frame. */
 export function besideCart(look: CartLook, edge: number): { readonly minX: number; readonly maxX: number; readonly minZ: number; readonly maxZ: number } | null {
   if (look === "unreachable" || edge >= HANDLE_END) return null;
   const pose = look === "empty" ? null : CART_POSES[look];
   const beside = pose !== null && !pose.hidden && !pose.onCart;
-  return { minX: -HANDLE_END, maxX: -edge, minZ: -0.1, maxZ: beside ? crierSpot(pose)[2] + 0.3 : 0.1 };
-}
-
-const shift = (pt: Part, by: Vec3): Part => part(pt.id, pt.shape, pt.size, [pt.at[0] + by[0], pt.at[1] + by[1], pt.at[2] + by[2]], pt.material, pt.turn);
-
-/** Every part for a look. `unreachable` draws only a mist patch: no cart, no mood (S101-AC15). `empty` is the cart alone. */
-export function cartParts(look: CartLook): Part[] {
-  if (look === "unreachable") return [part("mist-patch", "cylinder", [1.4, 0.05, 0], [0, 0.03, 0], "mist")];
-  if (look === "empty") return cart("level");
-  const p = CART_POSES[look];
-  const out = cart(p.scale);
-  if (p.props.includes("mistPan")) {
-    const pan = out.find((x) => x.id === "scale-pan-worth")!;
-    out.push(part("mist-pan", "sphere", [0.5, 0, 0], pan.at, "mist"));
-  }
-  if (p.hidden) {
-    // Asleep: shutters across the cart's front with a "Back soon" board; he is behind them, not drawn (AC29).
-    out.push(
-      part("shutters", "box", [1.7, 1.1, 0.06], [0, CART_TOP + 0.55, 0.55], "wood"),
-      part("back-soon-board", "box", [0.8, 0.3, 0.04], [0, CART_TOP + 0.6, 0.6], "slate"),
-    );
-    return out;
-  }
-  const spot = crierSpot(p);
-  const body = crier(p).map((x) => shift(x, spot));
-  const head = body.find((x) => x.id === "head")!.at;
-  return [...out, ...body, ...props(p, head)];
+  return { minX: -HANDLE_END, maxX: -edge, minZ: -HANDLE_SIDE, maxZ: beside ? crierSpot(pose)[2] + HEM : HANDLE_SIDE };
 }
