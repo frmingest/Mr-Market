@@ -46,7 +46,7 @@ Faiz's desktop ran the yard at 99.9 frames a second on 2026-12-26, before this.
 
 ## Dependencies
 
-- Specs or tasks that must merge first: none. Its pull request follows S316's, as both count the caps.
+- Specs or tasks that must merge first: S316, before T3 takes its counts.
 - New libraries or services: none. Settings: none.
 
 ## Test plan
@@ -56,7 +56,7 @@ Faiz's desktop ran the yard at 99.9 frames a second on 2026-12-26, before this.
 | S317-AC1 | unit, headless 3D | "S317-AC1: each wall word has its own pattern" | the table; one tower of each word close up |
 | S317-AC2 | unit, headless 3D | "S317-AC2: an unread wall is bare" | unread and an unknown word |
 | S317-AC3 | unit | "S317-AC3: windows follow the height alone" | the five heights and every wall word |
-| S317-AC4 | unit, headless 3D | "S317-AC4: a weak wall looks weak" | average shade over a wall, each pair apart |
+| S317-AC4 | unit, headless 3D | "S317-AC4: a weak wall looks weak" | average colour over a wall, every pair, against today's smallest difference |
 | S317-AC5 | unit | "S317-AC5: joints fade before they shimmer" | the fade over dot sizes |
 | S317-AC6 | e2e | "S317-AC6: no draw and no triangle more" | S303's fullest yards, the numbers before written in the test |
 | S317-AC7 | unit, e2e | "S317-AC7: a changed word changes the pattern" | two answers; S312's lost picture test; the practice land |

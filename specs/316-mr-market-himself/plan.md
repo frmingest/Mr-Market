@@ -22,7 +22,13 @@ is room to let him move. The risk is taste: you judge the look. Undo: revert the
 | 5 | Loops at once: the hero at rest and Mr Market make two; a storm's rain makes three | | At the standard's limit of three | 8 |
 | 6 | Triangles: the trial took up to 5,416 for him and his cart. Rounder pieces lose sides until every look is 4,300 or fewer, and a unit test holds it. The two smallest groups (chalk marks, floating props) cast no shadow | Raise the cap of 100,000 | The misty desktop yard in a storm stands at 97,751 with today's figure, which draws about 3,300 and as many again in shadow. At most 4,300 adds about 2,000. If the count still passes, the cart loses sides next, never the cap | 8 |
 | 7 | Colours are new tokens in `gameTokens.ts`: `crierCoat` turns yellow (`#d99a2b`), with `crierTrim`, `crierVest`, `crierHair`, `crierHat`, `brass`, `woodLight`. Darker than the why flag's yellow, and a coat is no flag | A blue coat | The hero, guard and scout are all blue; yellow is seen first | 8 |
-| 8 | He stands at (-1.15, 0.75) from the cart's centre, was (-1.1, 0.35): the coat would cut the cart. `besideCart` gives his ground to the land's tests, as now. Giddy's spot on the cart is unchanged but for its height | Move the cart | Colliders and walks stay as they are | 8 |
+| 8 | `landView.test.ts` learns the new shape kinds, so it still measures the whole cart in S103-AC14's three views | | AC6 | 8 |
+| 9 | He stands at (-1.15, 0.75) from the cart's centre, was (-1.1, 0.35): the coat would cut the cart. `besideCart` gives his ground to the land's tests, as now. Giddy's spot on the cart is unchanged but for its height | Move the cart | Colliders and walks stay as they are | 8 |
+
+S316's code PR carries S101 rev 4: AC27 is retired for **S101-AC30**, worded now so the merge of this spec approves it:
+*Given reduced motion is on, or that wish is unknown, or a screen reader is used; when the cart is in view; then under
+reduced or unknown motion the poses are still, and otherwise he moves only as S316-AC5 allows; the cart reads "Mr Market",
+the tower's name, then S501's spoken text.* The tests named S101-AC27 move to it.
 
 `specs/decisions.md` gains D-077 (he moves and is drawn by our own code; the yard follows the clock, S318).
 
@@ -60,7 +66,7 @@ A trial on 2026-12-26 counted the full real town's start view, desktop: 37 draws
 | S316-AC3 | unit | "S316-AC3: unknown never looks like a mood" | all eight looks |
 | S316-AC4 | unit | "S316-AC4: the lower pan is the heavier side" | all looks |
 | S316-AC5 | unit, e2e | "S316-AC5: he moves a little, and not under reduced motion" | the motion function over 60 s; the hook's loop count |
-| S316-AC6 | unit | "S316-AC6: he stands where he stood" | yard plan and land plan |
+| S316-AC6 | unit | "S316-AC6: he stands where he stood" | yard plan, land plan, S103-AC14's three views |
 | S316-AC7 | unit, e2e | "S316-AC7: inside the caps" | triangle and draw counts for each look; S303's and S111's caps tests |
 | S316-AC8 | unit, e2e | "S316-AC8: the words stay" | S101's words and e2e tests, unchanged |
 | S316-AC9 | manual | look-and-judge | deployed app |

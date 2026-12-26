@@ -50,7 +50,8 @@ moods mean, and what he says, stay as they are.
 
 - **Given** the looks Masked, Asleep, empty and unreachable
 - **When** they are drawn
-- **Then** Masked wears a pale mask over his eyes, has folded arms, a level scale and mist on the worth pan
+- **Then** Masked wears a pale mask over his eyes, has folded arms, a level scale and mist on the worth pan; his brows and
+  moustache ends are level, which no mood's are
 - **And** Asleep has shutters down and a "Back soon" board, and he is not drawn; an empty cart is the cart alone with a
   level scale; unreachable is S101-AC15's mist patch and no cart
 - Test level: unit
@@ -69,8 +70,8 @@ moods mean, and what he says, stay as they are.
 
 - **Given** a look where he stands
 - **When** the player watches
-- **Then** he breathes, Cheery sways, and Giddy bounces and his balls rise and fall; no foot leaves its place but Giddy's,
-  and the cart stands still
+- **Then** he breathes, Cheery sways, and Giddy bounces and his balls rise and fall; no lift passes 0.15 m, no lean 4
+  degrees and no stretch 2 percent; no foot leaves its place but Giddy's, and the cart stands still
 - **And** under reduced motion, or when that wish is unknown, nothing moves
 - **And** at most one more looping movement counts than today, and at most three run at once while it does not rain
 - Test level: unit, e2e
@@ -79,8 +80,10 @@ moods mean, and what he says, stay as they are.
 
 - **Given** the yard and a company's land
 - **When** his new shape is measured
-- **Then** the cart's solid ground is unchanged, his feet stay within 0.5 m of today's spot, and no part of him or the cart
-  stands on another solid thing, on the land's clear ground, or on the path's middle 0.8 m
+- **Then** the cart's solid ground is unchanged, his feet stay within 0.5 m of today's spot, and nothing of his or the
+  cart's that touches the ground is on another solid thing, on the land's clear ground, or on the path's middle 0.8 m;
+  arms, handles and props may hang over
+- **And** S103-AC14's three views on arrival still hold him, the cart and what floats by him, in every look
 - Test level: unit
 
 ### S316-AC7 (US1): inside the caps
@@ -122,21 +125,21 @@ moods mean, and what he says, stay as they are.
 
 - Rules 2, 6, 7 and 8. He is drawn by our own code: no file, no pack, no library.
 - A mood is shown by shape, never by colour alone. No coin, money bag, glow or sparkle.
-- The hero's outline stays the hero's: the fullest phone yard has no draw left for one (as S314).
+- No outline, as S314: the fullest phone yard has no draw left.
 - The balls are blue, yellow and cream: no red or green.
 
 ## Dependencies
 
-- **S101** (looks, scale, words), **S501** (moods), **S103** (his place on a land), **S303** (caps).
+- **S101** (looks, scale, words; S316's code PR carries its rev 4, worded in the plan), **S501** (moods), **S103** (his place on a land), **S303** (caps).
 
 ## Checks every spec answers
 
 | Check | Answer |
 |---|---|
-| **Nudge check.** | No: a mood means what it meant, nothing calls him over, and he keeps moving the same whatever the player does |
+| **Nudge check.** | No: a mood means what it meant, and nothing calls him over |
 | **Data check.** | Reads the same mood from the same answer. Stores and sends nothing |
 | **Truth check.** | No number. Unknown keeps its mask, shutters and mist |
-| **Name check.** | "Mr Market" is Graham's parable. The figure is our own: a town crier in yellow with a three-cornered hat. It avoids a top hat, white moustache, black tailcoat and cane, so it is not a famous board game's banker |
+| **Name check.** | "Mr Market" is Graham's parable. The figure is our own: a town crier in yellow with a three-cornered hat. No top hat, white moustache or cane, so not a famous board game's banker |
 
 **Game page fields:**
 
@@ -151,15 +154,14 @@ moods mean, and what he says, stay as they are.
 
 ## Out of scope
 
-- Walking, turning to the player, talking lips, a voice, new lines.
-- New moods; what a mood means; the cart's place; a change to the four people.
+- Walking, turning to the player, a voice, new lines, new moods, moving the cart.
 
 ## Clarifications log
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
 | 1 | 2026-12-26 | A figure from the free pack, or our own? | Our own: the pack has no crier, and its figures cannot take six poses without a file and four or more draws | open: Faiz confirms at spec PR | AC1 |
-| 2 | 2026-12-26 | S101's plan keeps his poses still. May he move now? | Yes, a little: S101 left motion to a later spec | open: Faiz confirms at spec PR | AC5 |
+| 2 | 2026-12-26 | S101's plan keeps his poses still. May he move now? | Yes, a little: S101's plan left motion to a later spec. Its AC27 (still poses) is replaced; the page cannot tell that a screen reader is on, so reduced motion decides | open: Faiz confirms at spec PR | AC5 |
 
 ## Revisions
 

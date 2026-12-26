@@ -56,14 +56,19 @@ In the day it looks as it does now. The light says nothing about your companies 
 - **Given** the evening or the night light
 - **When** towers with a known wall are drawn
 - **Then** all their windows glow the same warm light, whatever the company, wall, price or mood
-- **And** an unread tower has no window, so no glow
-- Test level: unit
+- **And** an unread tower has no window, so no glow; in the morning and the day none glows, and in the 30 minutes between
+  two lights the glow passes with them
+- **And** a rotted tower's gaps still show beside its lit windows
+- Test level: unit, headless 3D
 
 ### S318-AC5 (US2): every fact can still be read
 
 - **Given** any of the four lights
-- **When** the seven wall looks, the two rings, the ditch, the raven, the flag, the seal and Mr Market's looks are drawn
-- **Then** each pair of wall looks still differs in the picture, and every label keeps S302's contrast, as labels take no light
+- **When** these pairs are drawn side by side: any two of the seven wall looks; the flag, the seal and the raven against each
+  wall; ring water against the ditch's bed; Mr Market's coat against the ground; the scaffold, the mists and the cloud
+  against the sky, the ground and each wall; his mask against his face
+- **Then** the difference of colour in each pair is at least half of the smallest difference such a pair has by day
+- **And** labels take no light, so 3D standard rule 18's contrast holds
 - Test level: headless 3D, unit
 
 ### S318-AC6 (US1): a storm is still a storm
@@ -76,9 +81,12 @@ In the day it looks as it does now. The light says nothing about your companies 
 
 ### S318-AC7 (US1): it changes while he plays, without a jump
 
-- **Given** the yard open while the time passes, or the clock set back or unreadable
+- **Given** the yard open while the time passes, or the clock changed or unreadable
 - **When** the light is worked out, at most once a minute
-- **Then** it follows the clock with no flash or movement he would notice; a clock that cannot be read gives day
+- **Then** while time runs on and the page shows, one minute moves each colour and strength by at most a tenth of the way
+  between two lights, and the sun changes side only while it is at a tenth of its strength or less
+- **And** after a change of the clock, or a return to the page, the right light is there at once; a clock that cannot be read
+  gives day
 - **And** under reduced motion it changes the same way: it is a slow change, not a movement
 - Test level: unit
 
@@ -101,7 +109,7 @@ In the day it looks as it does now. The light says nothing about your companies 
 
 - **Given** the deployed app on his desktop
 - **When** Faiz opens the yard once in the day and once after 18:00
-- **Then** the evening is worth seeing, the towers still tell their walls, and nobody takes the light for a market sign
+- **Then** the evening is worth seeing, the towers still tell their walls, a rotted tower with lit windows still looks weak, and nobody takes the light for a market sign
 - Who looks: Faiz at look-and-judge
 
 ## States that are easy to forget
@@ -124,7 +132,7 @@ In the day it looks as it does now. The light says nothing about your companies 
 
 ## Dependencies
 
-- **S317** (windows) first. **S309** (sky): its AC1 says the sky never changes with the time; S318's code PR revises it.
+- **S317** (windows) first. **S309** (sky): its AC1 holds the sky and sun the same at every hour; S318's code PR carries its rev 3, worded in the plan.
 - **S111** (storm), **S103** (lands), **S303** (caps).
 
 ## Checks every spec answers

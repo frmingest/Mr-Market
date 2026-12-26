@@ -58,8 +58,8 @@ windowless. Nothing about a company changes.
 - **Given** the weak words timber and rotted beside the strong words
 - **When** they are drawn
 - **Then** rotted has dark gaps and uneven boards, timber plain boards; the battlements and the lean of S307 and S308 stay
-- **And** each wall's average colour stays close enough to its colour today that the six known walls and the bare one can
-  still be told apart by colour, and in greyscale by pattern and battlements
+- **And** between any two of the seven wall looks, the difference of average colour is at least half of the smallest such
+  difference today; in greyscale, pattern and battlements tell them apart
 - Test level: unit (average shade of each pattern), headless 3D
 
 ### S317-AC5 (US1): far away it stays calm
@@ -122,7 +122,7 @@ windowless. Nothing about a company changes.
 
 ## Dependencies
 
-- **S307** and **S308** (keeps, crowns), **S313** (unknown looks), **S303** (caps), **S312** (a lost picture).
+- **S316** merges first: both count the yard. **S307** and **S308** (keeps, crowns), **S313** (unknown looks), **S303** (caps), **S312** (a lost picture).
 
 ## Checks every spec answers
 
