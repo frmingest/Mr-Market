@@ -95,7 +95,7 @@ export function YardScene({
       <YardBuildings shapes={buildings} />
       <Dressing pieces={PIECES} shadows={tier === "desktop"} boxes={<PlainBoxes boxes={boxes.slice(0, solid)} shadows={tier === "desktop"} />} />
       <MrMarket look={cart} shadows={tier === "desktop"} />
-      <Walker boxes={walkBoxes} blobShadow={tier === "phone"} />
+      <Walker boxes={walkBoxes} blobShadow={tier === "phone"} path={yardPlan} />
     </>
   );
 }

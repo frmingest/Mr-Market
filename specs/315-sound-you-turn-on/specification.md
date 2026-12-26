@@ -42,12 +42,14 @@ opens. It is off every time you open the game, and it never makes a noise about 
 - **And** M does nothing while he types, while Ctrl, Alt or the command key is held, or when the key repeats
 - Test level: unit, e2e
 
-### S315-AC3 (US1): what makes a sound
+### S315-AC3 (US1): retired in rev 2, replaced by S315-AC10 (slower steps)
+
+### S315-AC10 (US1): what makes a sound
 
 - **Given** sound is on
 - **When** each thing in the table "The cues" happens
 - **Then** its cue plays once, at the moment the screen shows it
-- **And** walking gives one step each 0.75 m walked or 1.1 m run, none when he stands, jumps or is stopped by a wall
+- **And** walking gives one step each 2 m walked or 2.75 m run, so 3 or 4 a second, none when he stands, jumps or is stopped by a wall
 - **And** at most four cues sound at once; one more is dropped, not queued
 - Test level: unit
 
@@ -165,3 +167,4 @@ opens. It is off every time you open the game, and it never makes a noise about 
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-25 | First version | AC1 to AC9 added | the spec PR |
+| 2 | 2026-12-25 | 0.75 m gave 8 steps a second, a rattle: the hero walks 6 m a second | AC3 retired; AC10 added | S315's code PR |

@@ -75,7 +75,7 @@ test("S107-AC1: the Plain view shows no plate", async ({ page }) => {
   await expect(plate(page)).toHaveCount(0);
 });
 
-test("S107-AC1, S107-AC2, S107-AC4, S107-AC6, S107-AC7: walk up, knock with K and a click, close three ways, walk on; nothing sent or stored", { tag: "@slow" }, async ({ page, taps }) => {
+test("S107-AC1, S107-AC2, S107-AC4, S107-AC6, S107-AC7, S315-AC8: walk up, knock with K and a click, close three ways, walk on; nothing sent or stored", { tag: "@slow" }, async ({ page, taps }) => {
   const s = spots();
   expect(s.a, "the first spot is next to a tower").not.toBeNull();
   expect(s.b, "the gap spot is next to a tower").not.toBeNull();
@@ -90,7 +90,7 @@ test("S107-AC1, S107-AC2, S107-AC4, S107-AC6, S107-AC7: walk up, knock with K an
   const nameA = s.nameOf(s.a!.id);
   await expect(plate(page)).toContainText(nameA);
   await expect(plate(page)).toContainText("Knock (K)");
-  for (const other of [".guide-on", ".cart-slate", ".plain-view-button", ".tower-reason:not(:empty)"]) await apart(page, ".knock-plate", other);
+  for (const other of [".guide-on", ".cart-slate", ".plain-view-button", ".sound-button", ".tower-reason:not(:empty)"]) await apart(page, ".knock-plate", other);
   await expect(page.locator(".world-hint")).not.toContainText(shellWords.viewHintDesktop);
   await expect(page.locator(".world-hint")).toContainText(shellWords.walkHint);
 
@@ -106,7 +106,7 @@ test("S107-AC1, S107-AC2, S107-AC4, S107-AC6, S107-AC7: walk up, knock with K an
   await expect(page.getByTestId("tower-card-walls")).not.toBeEmpty();
   await expect(page.getByTestId("tower-card-size")).not.toBeEmpty();
   expect(await knocked(page)).toBe(s.a!.id);
-  for (const other of [".guide-on", ".cart-slate", ".plain-view-button"]) await apart(page, ".tower-card", other);
+  for (const other of [".guide-on", ".cart-slate", ".plain-view-button", ".sound-button"]) await apart(page, ".tower-card", other);
 
   // AC4: Esc closes and focus goes back to the Knock button, named "Knock on" and the company (AC7).
   await page.keyboard.press("Escape");
@@ -148,7 +148,7 @@ test.describe("on a 390 x 844 touch screen", () => {
   // The phone project skips @slow, so this nightly walk sets the phone's screen itself.
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  test("S107-AC1, S107-AC4: on a phone, Knock is a tap, the stick hides under the card, and Walk on closes it", { tag: "@slow" }, async ({ page }) => {
+  test("S107-AC1, S107-AC4, S315-AC8: on a phone, Knock is a tap, the stick hides under the card, and Walk on closes it", { tag: "@slow" }, async ({ page }) => {
     const s = spots();
     await page.goto("/");
     await worldReady(page);
@@ -157,11 +157,11 @@ test.describe("on a 390 x 844 touch screen", () => {
     const nameA = s.nameOf(s.a!.id);
     await expect(plate(page)).toContainText(nameA);
     await expect(plate(page).getByRole("button")).toHaveText("Knock");
-    for (const other of [".guide-on", ".cart-slate", ".touch-stick", ".plain-view-button"]) await apart(page, ".knock-plate", other);
+    for (const other of [".guide-on", ".cart-slate", ".touch-stick", ".plain-view-button", ".sound-button"]) await apart(page, ".knock-plate", other);
     await page.getByRole("button", { name: `Knock on ${nameA}` }).tap();
     await expect(card(page)).toBeVisible();
     await expect(page.getByTestId("touch-stick")).toHaveCount(0);
-    for (const other of [".guide-on", ".cart-slate", ".plain-view-button"]) await apart(page, ".tower-card", other);
+    for (const other of [".guide-on", ".cart-slate", ".plain-view-button", ".sound-button"]) await apart(page, ".tower-card", other);
     await card(page).getByRole("button", { name: "Walk on" }).tap();
     await expect(card(page)).toHaveCount(0);
     await expect(page.getByTestId("touch-stick")).toBeVisible();
