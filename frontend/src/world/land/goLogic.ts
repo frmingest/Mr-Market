@@ -3,13 +3,20 @@
 // what stands on the land and when the screen is still dark.
 import { startDistance, resetView, type View } from "../../engine/camera/view";
 import { placeMover, type MoverState } from "../../engine/move/mover";
-import { landColliders, landPlan, landSpots, type LandBox, type LandSpot } from "../../places/holding-land/plan";
+import type { DressingPiece } from "../../engine/assets/modelFiles";
+import { landDressing } from "../../places/holding-land/dressing";
+import { landColliders, landPlan, type LandBox } from "../../places/holding-land/plan";
 import { landWords } from "../../places/holding-land/words";
+import { HORIZON } from "../../places/practice-yard/dressing";
+import { besideCart } from "../cartParts";
+import { knownMood, type CartLook } from "../cartLogic";
+import { towerById } from "../knockLogic";
 import { towerLayout, type PlacedTower } from "../towerLayout";
 import type { TowerFacts } from "../towerLooks";
 import { whyMarks, type WhyMark } from "../whyMarks";
 import type { WhysLoad } from "../whysLogic";
 import type { MoveState } from "./placeMove";
+import { plankBoxes, stoneKey, wallStone, type WallStone } from "./wallStone";
 
 export const LAND_PLACE_ID = "holding-land";
 
@@ -51,15 +58,40 @@ export function keepTower(t: TowerFacts): PlacedTower {
   return { ...p, x, z, side: p.side * scale };
 }
 
-/** What the hero walks round inside the wall today: the keep and the gate's posts. The stone and cart come with what
- * draws them. The mover's south wall is whole, so between the posts he stops at the land's edge. */
-export function landWalk(keepSide: number): readonly LandBox[] {
-  return landColliders(keepSide).filter((b) => b !== landPlan.stone && b !== landPlan.cart);
+/** A company as its land needs it: the tower's facts and Mr Market's mood for it, as the answer gives them. */
+export interface LandTower extends TowerFacts {
+  readonly mood: { readonly value: unknown };
 }
 
-/** The spots with a plate of their own here: the gate (the keep's door is the yard's knock). */
-export function gateSpots(keepSide: number): readonly LandSpot[] {
-  return landSpots(keepSide).filter((s) => s.id === "gate");
+/** Everything a land draws that differs between companies. */
+export interface LandFacts {
+  readonly keep: PlacedTower;
+  readonly stone: WallStone;
+  readonly stoneKey: string;
+  /** His pose for this company: masked for a mood this app does not know, never a mood (S103-AC6). */
+  readonly look: CartLook;
+  /** The yard's horizon, the land's plants and props, and on Pip's practice land the stall. */
+  readonly pieces: readonly DressingPiece[];
+}
+
+export function landFacts(t: LandTower, practice: boolean): LandFacts {
+  return {
+    keep: keepTower(t),
+    stone: wallStone(t.wall.value),
+    stoneKey: stoneKey(t.id, t.wall.value),
+    look: knownMood(t.mood.value),
+    pieces: [...HORIZON, ...landDressing(t.id, practice)],
+  };
+}
+
+/** What the hero walks round inside the wall: the keep, the stone and its plank, the cart and him
+ * beside it, the gate's posts and the dressing's solid pieces. The mover's south wall is whole, so between the posts he stops at the land's edge. */
+export function landWalk({ keep, stone, look, pieces }: Pick<LandFacts, "keep" | "stone" | "look" | "pieces">): readonly LandBox[] {
+  const solid = pieces.flatMap((p) => (p.solid ? [{ x: p.x, z: p.z, ...p.solid }] : []));
+  const { cart } = landPlan;
+  const by = besideCart(look, cart.w / 2);
+  const him = by ? [{ x: cart.x + (by.minX + by.maxX) / 2, z: cart.z + (by.minZ + by.maxZ) / 2, w: by.maxX - by.minX, d: by.maxZ - by.minZ }] : [];
+  return [...landColliders(keep.side), ...plankBoxes(stone), ...him, ...solid];
 }
 
 /** "Mr Market is on this tower's step today" is the yard's news: on a land the keep's card never says it (S103-AC14). */
@@ -94,6 +126,13 @@ export function cardButtons({
 }): readonly CardButton[] {
   const door: CardButton | null = onLand ? { label: landWords.goOut, onClick: goOut } : open ? { label: landWords.goIn, onClick: goIn } : null;
   return [door, other].filter((b) => b !== null);
+}
+
+/** The land you are on, or on the way to, can no longer be shown: the answer failed, or has no such company (S103-AC9).
+ * An answer still on its way (null) decides nothing. */
+export function lostLand(state: Pick<MoveState, "land" | "next">, failed: boolean, towers: readonly TowerFacts[] | null): boolean {
+  const target = state.next ?? state.land;
+  return target !== null && (failed || (towers !== null && towerById(towers, target) === null));
 }
 
 /** Which scene has drawn, and for which move. */

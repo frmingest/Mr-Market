@@ -46,8 +46,8 @@ import { markCounts, whyMarks } from "./whyMarks";
 import { whyCard } from "./whysLogic";
 import { WorldHint } from "./WorldHint";
 import { WorldLabel } from "./WorldLabel";
-import { SpotPlate } from "../hud/SpotPlate";
-import { spotPlate } from "./land/landLogic";
+import { LandHud } from "./land/LandHud";
+import { landPage } from "./land/landLogic";
 import { YardHud } from "./YardHud";
 import { cardButtons, onHisStep } from "./land/goLogic";
 import { useLand } from "./land/useLand";
@@ -91,17 +91,12 @@ export default function WorldPage() {
       if (nearListener.current === listen) nearListener.current = null;
     };
   }, []);
-  useEffect(() => {
-    shared.towerCount = town.towerCount;
-  }, [town]);
+  useEffect(() => void (shared.towerCount = town.towerCount), [town]);
   // Mr Market's tower and look (S101-AC28): one tower a day, from the answer's own date; the browser judges no amount.
   const cart = useMemo(() => {
     const tower = load.kind === "ready" ? cartTower(load.world.towers, load.world.as_of) : null;
     return { tower, look: cartLook(load.kind, tower) };
   }, [load]);
-  useEffect(() => {
-    shared.cart = cart.look ?? "none";
-  }, [cart]);
   const slate = useMemo(() => slateFor(cart.look, cart.tower), [cart]);
   // S105: one card for the cart's tower when its mood change counts since the last look; the server judges.
   const whatChanged = useWhatChanged(load, cart.tower?.id ?? null);
@@ -111,8 +106,10 @@ export default function WorldPage() {
   const [knockedId, setKnockedId] = useState<string | null>(null);
   const towers = load.kind === "ready" ? load.world.towers : null;
   // S103: the yard or one company's land; on a land the keep is the only tower to knock on.
-  const land = useLand({ towers, failed: load.kind === "failed", plain: open === "plain", cardId: knockedId });
+  const land = useLand({ towers, practice: town.practice, failed: load.kind === "failed", plain: view === "plain" || open === "plain", cardId: knockedId });
   const onLand = land.id !== null;
+  const [spotOpen, setSpotOpen] = useState(false); // the stone's card or a land's worth panel
+  useEffect(() => void (shared.cart = land.facts?.look ?? cart.look ?? "none"), [cart, land.facts]);
   const viewHint = tier === "phone" ? (onLand ? landWords : shellWords).viewHintPhone : shellWords.viewHintDesktop;
   // S311-AC6: the run and the jump are named for screen readers on desktop only; the visible hints add no word.
   const nameHint = tier === "phone" ? `${shellWords.walkHint} ${viewHint}` : `${shellWords.walkHint} ${viewHint} ${shellWords.runHintDesktop} ${shellWords.jumpHintDesktop}`;
@@ -162,8 +159,8 @@ export default function WorldPage() {
     shared.knocked = card?.id ?? null;
     shared.formOpen = modal;
     // A phone's stick hides under a card or a panel; its wish is let go so the hero stops (plan decision 7).
-    if (card !== null || fourDays || modal) shared.stick.x = shared.stick.z = 0;
-  }, [card, fourDays, modal]);
+    if (card !== null || fourDays || spotOpen || modal) shared.stick.x = shared.stick.z = 0;
+  }, [card, fourDays, spotOpen, modal]);
   const plainCart = useMemo(() => cartPlain(slate), [slate]);
 
   useEffect(() => {
@@ -199,8 +196,8 @@ export default function WorldPage() {
   const yard = (
     <main className={`world${onLand ? " world-land" : ""}${land.busy ? " world-moving" : ""}`}>
       <WorldLabel name={land.name ?? yardWords.name} />
-      {/* The picture-lost line stands where the hints are, and they say nothing useful without a picture. */}
-      {picture.lost ? null : <WorldHint view={near === null && !land.atGate ? viewHint : null} />}
+      {/* The picture-lost line stands where the hints are, and they say nothing useful without a picture or behind a land's card. */}
+      {picture.lost || land.failed || spotOpen ? null : <WorldHint view={near === null && land.spot === null ? viewHint : null} />}
       {town.line && !onLand ? (
         <p className="world-town-line" data-testid="town-line">
           {town.line}
@@ -228,11 +225,12 @@ export default function WorldPage() {
               whyMarks={marks}
               buildings={shapes}
               land={land.id}
-              keep={land.keepList?.[0] ?? null}
+              facts={land.facts}
               whys={whys}
               move={land.move}
               onDrawn={land.sceneDrawn}
               onPlace={land.placeHero}
+              onFail={land.cannotShow}
               near={town.layout.placed}
               onNear={nearChanged}
             />
@@ -248,7 +246,8 @@ export default function WorldPage() {
       <YardHud
         onLand={onLand}
         busy={land.busy}
-        gate={<SpotPlate plate={land.atGate && !card ? spotPlate("gate", tier === "phone", undefined) : null} onAct={land.goOut} />}
+        spots={land.tower ? <LandHud tower={land.tower} spot={land.spot} phone={tier === "phone"} keysOff={modal} onGoOut={land.goOut} onPanel={setSpotOpen} /> : null}
+        spotOpen={spotOpen}
         takeFocus={land.focusKnock}
         onFocused={land.knockFocused}
         placed={town.layout.placed}
@@ -278,7 +277,7 @@ export default function WorldPage() {
   // One tree shape for every view, so the control keeps focus and the live region keeps its one announcement.
   return (
     <>
-      {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} fourDays={town.practice} onWhy={openWhy} onLookBack={openLook} buildings={stands} inside={inside} /> : yard}
+      {view === "plain" || open === "plain" ? <PlainPage town={plainTown} cart={plainCart} fourDays={town.practice} onWhy={openWhy} onLookBack={openLook} buildings={stands} inside={inside} land={land.tower ? landPage(land.tower) : null} onLand={LANDS_OPEN ? land.goIn : undefined} onBack={land.goOut} /> : yard}
       {inside.open ? <BuildingPanel building={inside.open} panels={panels} phone={tier === "phone"} onClose={inside.close} /> : null}
       {view === "world" && !onLand ? <GuideLine town={guideSees} nearNow={nearNow} watchNear={watchNear} plainOpen={open === "plain"} /> : null}
       {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} keysOff={modal} /> : null}
@@ -287,7 +286,7 @@ export default function WorldPage() {
       <OwnerPanels panels={own} />
       {/* One live region for both views, so a screen reader hears why the Plain view opened by itself. */}
       <p className="world-lost" role="status" data-testid="picture-lost">
-        {gaveUp ? shellWords.pictureGone : picture.lost ? shellWords.pictureLost : null}
+        {gaveUp ? shellWords.pictureGone : picture.lost ? shellWords.pictureLost : land.failed ? landWords.failed : null}
       </p>
       <PracticeBadge show={town.practice} />
       <DevTools check={check} plain={view === "plain" || open === "plain"} />

@@ -5,6 +5,7 @@ import { cartWords } from "../../data/words/cart";
 import { knockWords } from "../../data/words/knock";
 import { shellWords } from "../../data/words/shell";
 import type { LandSpot } from "../../places/holding-land/plan";
+import { weighLines, type CartTowerFacts } from "../../plain/cartLines";
 import { landWords } from "../../places/holding-land/words";
 import { knockCard } from "../knockLogic";
 import { REACH } from "../nearestTower";
@@ -91,6 +92,11 @@ export interface LandPlainLines {
   /** The button that opens S101's worth lines; no price stands before it. */
   readonly weigh: string;
   readonly back: string;
+}
+
+/** What the Plain page needs for one land: its rows, and S101's worth lines behind "Weigh it" (S103-AC10). */
+export function landPage(t: LandTower & CartTowerFacts): LandPlainLines & { readonly id: string; readonly weighed: readonly string[] } {
+  return { id: t.id, ...landPlain(t), weighed: weighLines(t) };
 }
 
 /** The land in the Plain view (S103-AC10): the card's words, the source, then the size. */

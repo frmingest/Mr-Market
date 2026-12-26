@@ -202,4 +202,13 @@ describe("a land that cannot be shown", () => {
     expect(placeMove(done(cancelled), enter("a")).failed).toBe(false);
     expect(placeMove(done(cancelled), enter("a", true)).failed).toBe(false);
   });
+
+  it("S103-AC10: the Plain view opened in the middle of a move ends it where it was going", () => {
+    const settle = (m: typeof onLand) => placeMove(m, { type: "settle" });
+    for (const s of [goingOut, goingLoading, goingIn]) expect(settle(s), s.phase).toMatchObject({ land: onLand.land, next: null, phase: "idle", move: s.move });
+    for (const s of [backOut, backLoading, backIn]) expect(settle(s), s.phase).toMatchObject({ land: null, next: null, phase: "idle", move: s.move });
+    for (const s of [onLand, home, IN_THE_YARD]) expect(settle(s)).toBe(s);
+    const line = placeMove(onLand, { type: "fail" });
+    expect(settle(line)).toMatchObject({ land: null, phase: "idle", failed: true });
+  });
 });

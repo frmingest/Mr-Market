@@ -1,4 +1,4 @@
-// Mr Market and his cart in the yard (S101-AC1, AC2, AC29; plan decisions 4 to 6 and 9). Draws what cartParts returns:
+// Mr Market and his cart, in the yard and on a company's land (S101-AC1, AC2, AC29; plan decisions 4 to 6 and 9). Draws what cartParts returns:
 // plain shapes in a few colour tokens, joined per material by StaticBatch, rebuilt only when the look changes. Still.
 import { useMemo } from "react";
 import StaticBatch from "../engine/assets/StaticBatch";
@@ -30,10 +30,19 @@ function Shape({ p, shadows }: { p: Part; shadows: boolean }) {
   );
 }
 
-export function MrMarket({ look, shadows }: { look: CartLook | null; shadows: boolean }) {
+export function MrMarket({
+  look,
+  shadows,
+  at = yardPlan.cart,
+}: {
+  look: CartLook | null;
+  shadows: boolean;
+  /** Where he stands: the yard's cart spot, or a company's land's (S103 plan decision 9). */
+  at?: { readonly x: number; readonly z: number };
+}) {
   const parts = useMemo(() => (look === null ? [] : cartParts(look)), [look]);
   if (look === null) return null;
-  const { x, z } = yardPlan.cart;
+  const { x, z } = at;
   return (
     <group position={[x, 0, z]} name="mr-market">
       <StaticBatch rebuildKey={look}>

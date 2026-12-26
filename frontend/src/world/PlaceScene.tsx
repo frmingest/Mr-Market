@@ -4,11 +4,14 @@
 import { useFrame } from "@react-three/fiber";
 import { lazy, Suspense, useLayoutEffect, useRef, type ComponentProps } from "react";
 import { CameraRig } from "./CameraRig";
+import { LandGuard } from "./land/LandGuard";
 import { loadLandScene } from "./land/loadLandScene";
 import { NearWatch } from "./NearWatch";
 import { YardScene } from "./YardScene";
 
-const LandScene = lazy(loadLandScene);
+// Held so a failed fetch can be asked for again: a lazy scene remembers its failure for good.
+const scene = { Land: lazy(loadLandScene) };
+type LandScene = (typeof scene)["Land"];
 
 /** Puts the hero on his spot as the scene mounts, before its first frame. */
 function PutHero({ land, onPlace }: { land: string | null; onPlace: (land: string | null) => void }) {
@@ -32,33 +35,43 @@ function SecondFrame({ move, land, onDrawn }: { move: number; land: string | nul
 }
 
 type YardProps = ComponentProps<typeof YardScene>;
-type LandProps = ComponentProps<typeof LandScene>;
+type LandProps = ComponentProps<LandScene>;
 
 export function PlaceScene({
   land,
-  keep,
+  facts,
   whys,
   move,
   onDrawn,
   onPlace,
+  onFail,
   near,
   onNear,
   ...yard
 }: YardProps & {
-  /** The land to draw and its keep; null is the yard. */
+  /** The land to draw and what its company puts on it; null is the yard. */
   land: string | null;
-  keep: LandProps["keep"] | null;
+  facts: LandProps["facts"] | null;
   whys: LandProps["whys"];
   move: number;
   onDrawn: (move: number, land: string | null) => void;
   onPlace: (land: string | null) => void;
+  /** The land's scene could not be fetched or drawn (S103-AC9). */
+  onFail: () => void;
   near: ComponentProps<typeof NearWatch>["placed"];
   onNear: ComponentProps<typeof NearWatch>["onChange"];
 }) {
   return (
     <Suspense key={land ?? "yard"} fallback={null}>
-      {land !== null && keep !== null ? (
-        <LandScene tier={yard.tier} shadowMapSize={yard.shadowMapSize} keep={keep} whys={whys} />
+      {land !== null && facts !== null ? (
+        <LandGuard
+          onFail={() => {
+            scene.Land = lazy(loadLandScene);
+            onFail();
+          }}
+        >
+          <scene.Land tier={yard.tier} shadowMapSize={yard.shadowMapSize} facts={facts} whys={whys} />
+        </LandGuard>
       ) : (
         <>
           <YardScene {...yard} />
