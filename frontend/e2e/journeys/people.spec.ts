@@ -15,9 +15,12 @@ test.beforeEach(() => {
 const PEOPLE = /\/assets\/people-[^/]+\.glb$/;
 
 type Page = import("@playwright/test").Page;
+/** A walk at the full desktop window can outlast the time limit on CI's software renderer. */
+const small = (page: Page) => page.setViewportSize({ width: 720, height: 450 });
 const zOf = async (page: Page) => (await figureAt(page))!.z;
 
 test("S314-AC1, S314-AC2: once drawn, the Oracle is solid: the hero stops before him", async ({ page }) => {
+  await small(page);
   await page.goto("/");
   await worldReady(page);
   await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");
@@ -31,6 +34,7 @@ test("S314-AC1, S314-AC2: once drawn, the Oracle is solid: the hero stops before
 });
 
 test("S314-AC5: no file, no person, no obstacle: the yard walks and draws as before", async ({ page, problems }) => {
+  await small(page);
   await page.route(PEOPLE, (route) => route.fulfill({ status: 404, body: "" }));
   const refused = page.waitForResponse((r) => PEOPLE.test(new URL(r.url()).pathname) && r.status() === 404);
   await page.goto("/");
@@ -62,6 +66,7 @@ async function walkUp(page: Page) {
 }
 
 test("S314-AC3: talk, another line, walk on", async ({ page }) => {
+  await small(page);
   await page.goto("/");
   await worldReady(page);
   await expect(plate(page), "no plate at the start").toHaveCount(0);
@@ -77,11 +82,8 @@ test("S314-AC3: talk, another line, walk on", async ({ page }) => {
   await page.keyboard.up("ArrowLeft");
   expect(await figureAt(page), "the hero stands still").toEqual(stood);
   const another = panel(page).getByRole("button", { name: W.another });
-  for (const next of [1, 2, 3, 4, 0]) {
-    await another.click();
-    await expect(line(page)).toHaveText(W.lines.oracle[next]!);
-  }
-  await another.click();
+  await another.click(); // every line, and round to the first again, is read in the Plain view below: no walk
+  await expect(line(page)).toHaveText(W.lines.oracle[1]!);
   await page.keyboard.press("Escape");
   await expect(panel(page)).toHaveCount(0);
   await expect(plate(page).getByRole("button"), "focus goes back").toBeFocused();
@@ -92,11 +94,24 @@ test("S314-AC3: talk, another line, walk on", async ({ page }) => {
 });
 
 test("S314-AC3: the guard and the scout have no plate", async ({ page }) => {
+  await small(page);
   await page.goto("/");
   await worldReady(page);
   await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");
   await walkTo(page, -1.9, -3); // south of the guard, out of every tower's reach
   await expect(plate(page)).toHaveCount(0);
+});
+
+test("S314-AC3: another line, one after the other, and round to the first", async ({ page }) => {
+  await page.goto("/");
+  await worldReady(page);
+  await page.getByRole("button", { name: "Plain view" }).click();
+  await page.getByRole("button", { name: "Talk to The Oracle" }).click();
+  await expect(line(page)).toHaveText(W.lines.oracle[0]!);
+  for (const next of [1, 2, 3, 4, 0]) {
+    await panel(page).getByRole("button", { name: W.another }).click();
+    await expect(line(page)).toHaveText(W.lines.oracle[next]!);
+  }
 });
 
 test("S314-AC7: Plain view, keys and phone @phone", async ({ page, isMobile }) => {
