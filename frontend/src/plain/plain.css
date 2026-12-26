@@ -1,9 +1,9 @@
-/* The Plain page: readable text, clear of the screen edges and the notch. System colours only. */
+/* The Plain page: readable text, clear of the screen edges and the notch. Colours from look.css. */
 .plain { padding: calc(1rem + env(safe-area-inset-top, 0px)) calc(1rem + env(safe-area-inset-right, 0px)) 6rem calc(1rem + env(safe-area-inset-left, 0px)); max-width: 40rem; line-height: 1.5; }
 /* S102: the way into Mr Market's four days, practice only. */
 .plain-four-days { min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; margin: 1rem 0.5rem 0 0; }
 /* S104: a tower's why under its line, set in; the button is 44 px or more. */
-.plain-why { margin: 0.25rem 0 1rem; padding-left: 0.75rem; border-left: 2px solid CanvasText; overflow-wrap: anywhere; }
+.plain-why { margin: 0.25rem 0 1rem; padding-left: 0.75rem; border-left: 2px solid var(--wood); overflow-wrap: anywhere; }
 .plain-why p { margin: 0 0 0.25rem; }
 .plain-why button { min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; }
 /* S108: on a narrow screen the page starts below the Menu and Sign out, so no button covers its heading. */
@@ -14,7 +14,7 @@
 /* On a phone a long name would run under Sign out. */
 @media (max-width: 40rem) { .plain:has(.plain-land) { padding-top: calc(4.25rem + env(safe-area-inset-top, 0px)); } }
 .plain-land h1:focus { outline: none; }
-.plain-land h1:focus-visible { outline: 3px solid CanvasText; outline-offset: 2px; }
+.plain-land h1:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
 /* Stored reasons start in lower case; as rows of their own they read as sentences. */
 .plain-land-reason::first-letter {

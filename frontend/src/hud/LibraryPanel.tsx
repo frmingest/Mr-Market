@@ -7,6 +7,7 @@ import { libraryWords as W } from "../data/words/library";
 import { figureRows, placeLine, sourceLink, yearHead } from "./libraryPanelLogic";
 import { useModalKeys } from "./useModalKeys";
 import "./hud.css";
+import "./buildings.css";
 
 export interface LibraryPanelProps {
   /** The companies held in name order; "loading" or "failed" while they are not known. */
@@ -88,11 +89,11 @@ function Shelf({ companies, onOpen }: { companies: LibraryPanelProps["companies"
     return <p data-testid="library-none">{companies === "loading" ? W.loading : companies === "failed" ? W.unread : W.none}</p>;
   }
   return (
-    <ul className="market-rows" data-testid="library-list">
+    <ul className="market-rows library-shelf" data-testid="library-list">
       {companies.map((p) => (
         <li key={p.id}>
           <span>
-            {p.name}
+            <span className="market-name">{p.name}</span>
             <span className="market-price">{placeLine(p)}</span>
           </span>
           {p.state === "read" ? (

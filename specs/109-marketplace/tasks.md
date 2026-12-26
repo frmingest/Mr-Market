@@ -31,6 +31,7 @@ Spec: `specs/109-marketplace/specification.md`, rev 2. Plan: `specs/109-marketpl
 | S109-AC13 | T6 | e2e |
 | S109-AC14 | T7 | manual |
 | S109-AC15 | T2 | API |
+| S109-AC16 | rev 3, by bug fix | unit, e2e |
 
 ## Found while building
 

@@ -1,0 +1,81 @@
+/* S109, S110: the marketplace's and the library's panels, drawn as the building he stands at (S109-AC16). Colours come
+   from engine/look/look.css. Modal boxes over the yard; rows wrap long names; targets 44 px or more; no motion. */
+.four-days.market-panel { --stripe: 2.5rem; --band: 3.25rem; margin: 0; right: auto; bottom: auto; width: min(62rem, calc(100vw - 1rem)); max-width: none; max-height: calc(100dvh - 5rem); padding: 0 1.5rem 1.5rem; border: 4px solid var(--wood-dark); border-radius: 1rem; box-shadow: var(--lift); scroll-padding-top: 6rem; }
+.four-days.market-panel::backdrop { background: rgb(30 18 8 / 0.55); } /* what is behind cannot be pressed, and looks it */
+/* The way out and the last answer stay in sight; the cloth above them scrolls away. */
+.market-head { position: sticky; top: calc(-1 * var(--band)); z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; margin: 0 -1.5rem 1rem; padding: 0 1.5rem 0.75rem; border-bottom: 2px solid var(--line); background: var(--paper); }
+/* The hall's striped awning: cloth with a scalloped edge, a shade under it. */
+.market-head::before { content: ""; flex: 1 0 100%; box-sizing: border-box; height: var(--band); margin: 0 -1.5rem 0.75rem; background: linear-gradient(rgb(0 0 0 / 0) 55%, rgb(30 18 8 / 0.18)), repeating-linear-gradient(90deg, var(--cloth) 0 var(--stripe), var(--cream) var(--stripe) calc(2 * var(--stripe))); mask: linear-gradient(var(--ink) 0 0) top / 100% calc(var(--band) - var(--stripe) / 2) no-repeat, radial-gradient(circle at 50% 0, var(--ink) calc(var(--stripe) / 2 - 0.5px), transparent calc(var(--stripe) / 2)) 0 100% / var(--stripe) calc(var(--stripe) / 2) repeat-x; }
+.market-panel h2 { margin: 0; min-width: 0; font-size: 2rem; line-height: 1.15; overflow-wrap: anywhere; }
+.market-panel h2:focus:not(:focus-visible) { outline: none; }
+.four-days.market-panel h3 { margin: 0 0 0.75rem; font-size: 1.35rem; }
+.market-panel .market-line { flex: 1 0 100%; margin: 0.5rem 0 0; font-weight: 700; }
+.market-panel .market-line:empty { margin: 0; } /* stays in the tree, so its line is said */
+
+.market-body { display: grid; gap: 1.5rem; }
+@media (min-width: 56rem) { .market-body { grid-template-columns: 21rem minmax(0, 1fr); gap: 2rem; min-height: 21rem; } .market-stalls { padding-left: 2rem; border-left: 2px solid var(--line); } }
+.market-counter label { display: block; font-weight: 700; }
+.market-find { display: flex; gap: 0.5rem; margin: 0.35rem 0 1rem; }
+.market-find input { flex: 1; min-width: 0; min-height: 2.75rem; padding: 0.5rem 0.75rem; box-sizing: border-box; font: inherit; font-size: max(1rem, 16px); }
+.market-find .knock-button { border-color: var(--cloth-dark); background: var(--cloth-dark); color: var(--cream); font-weight: 700; }
+.market-find .knock-button:hover { border-color: var(--ink); }
+
+.market-rows { list-style: none; margin: 0; padding: 0; }
+.market-rows li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.5rem 0; border-top: 1px solid var(--line); }
+.market-rows li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.market-rows .knock-button { flex: none; }
+.market-name { display: block; font-weight: 700; }
+.market-listing, .market-price { display: block; }
+.market-listing, .market-already { color: var(--ink-soft); }
+
+/* One card per stall in the yard: its strip of awning, its name, and the price chalked on its board. */
+.market-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(12.5rem, 100%), 1fr)); gap: 1rem; }
+.market-cards li { display: flex; flex-direction: column; gap: 0.5rem; min-width: 0; padding: 0 0.75rem 0.75rem; border: 2px solid var(--wood); border-radius: 0.6rem; overflow: hidden; background: var(--paper-light); }
+.market-cards li::before { content: ""; flex: none; height: 1rem; margin: 0 -0.75rem 0.15rem; border-bottom: 2px solid var(--wood); background: repeating-linear-gradient(90deg, var(--cloth) 0 1rem, var(--cream) 1rem 2rem); }
+.market-cards .market-name { font-family: var(--display); font-size: 1.15rem; line-height: 1.25; overflow-wrap: anywhere; }
+.market-board { display: block; padding: 0.5rem 0.75rem; border: 3px solid var(--wood); border-radius: 0.3rem; background: var(--slate); color: var(--chalk); }
+.market-money { display: block; font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* No price: no board, as in the yard, but mist. */
+.market-mist { display: block; padding: 0.5rem 0.75rem; border: 3px dashed var(--line); border-radius: 0.3rem; color: var(--ink-soft); }
+.market-held { display: block; font-weight: 700; }
+.market-cards .knock-button { margin-top: auto; }
+
+.market-empty { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 1rem 0; text-align: center; }
+.market-empty p { margin: 0; font-size: 1.1rem; }
+.market-picture { width: min(15rem, 70%); height: auto; }
+.market-picture :is(.cloth, .cream) { stroke: var(--wood); stroke-width: 1.5; }
+.market-picture .cloth { fill: var(--cloth); }
+.market-picture .cream { fill: var(--cream); }
+.market-picture .wood { fill: var(--wood); }
+.market-picture .dark { fill: var(--wood-dark); }
+.market-picture .slate { fill: var(--slate); }
+.market-picture .ground { fill: var(--paper-deep); }
+
+/* S110: the library: a shelf of books where the marketplace has its awning, and a spine beside each book he can open. */
+.four-days.library-panel { width: min(52rem, calc(100vw - 1rem)); }
+.library-panel .market-head::before { border-bottom: 0.5rem solid var(--wood-dark); background: repeating-linear-gradient(90deg, var(--book) 0 1.1rem, var(--wood-dark) 1.1rem 1.2rem, var(--roof) 1.2rem 2.7rem, var(--wood-dark) 2.7rem 2.8rem, var(--cream) 2.8rem 3.5rem, var(--wood-dark) 3.5rem 3.6rem, var(--roof-dark) 3.6rem 4.9rem, var(--wood-dark) 4.9rem 5rem); mask: none; }
+.library-ways { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+@media (min-width: 56rem) { .library-shelf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; } }
+.library-shelf li { min-height: 2.75rem; padding-left: 1.5rem; background: linear-gradient(var(--line), var(--line)) 0.25rem 50% / 0.6rem 2.25rem no-repeat; }
+.library-shelf li:has(.knock-button) { background-image: linear-gradient(var(--book), var(--book)); }
+.library-shelf .market-price { color: var(--ink-soft); }
+.library-years { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 0.5rem; }
+.library-years [aria-pressed="true"] { border: 3px solid var(--ink); font-weight: 700; }
+.library-figures { overflow-x: auto; border: 2px solid var(--wood); border-radius: 0.6rem; background: var(--paper-light); }
+.library-figures table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.library-figures th, .library-figures td { padding: 0.5rem 0.75rem; text-align: right; white-space: nowrap; }
+.library-figures tbody tr { border-top: 1px solid var(--line); }
+.library-figures thead { background: var(--roof-dark); color: var(--cream); }
+.library-figures tr > :first-child { text-align: left; white-space: normal; }
+.library-figures tbody th, .library-currency { font-weight: 400; }
+.four-days .library-source { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0.75rem 0 0; }
+.library-source a { display: inline-flex; align-items: center; padding-inline: 0; }
+
+/* A phone: thinner edges and a lower awning, so his companies come sooner. */
+@media (max-width: 40rem), (max-height: 32rem) {
+  .four-days.market-panel { --stripe: 1.5rem; --band: 2rem; padding: 0 0.75rem 0.75rem; border-width: 3px; }
+  .market-head { margin: 0 -0.75rem 0.75rem; padding: 0 0.75rem 0.5rem; }
+  .market-head::before { margin: 0 -0.75rem 0.5rem; }
+  .market-panel h2 { font-size: 1.5rem; }
+  .library-figures th, .library-figures td { padding: 0.35rem 0.5rem; }
+}
