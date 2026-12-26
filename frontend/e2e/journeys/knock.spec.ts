@@ -29,6 +29,74 @@ async function apart(page: Page, a: string, b: string): Promise<void> {
   expect(overlap, `${a} and ${b} overlap`).toBe(false);
 }
 
+const HUD = [".cart-slate", ".plain-view-button", ".sound-button", ".world-hint", ".practice-badge", ".login-out"];
+
+/**
+ * Draws a long name and a long reason where the yard draws them, without the walk (the nightly walks read the real
+ * ones), and checks at each size that nothing lies over them (bug 474).
+ */
+async function reasonReadable(page: Page, sizes: readonly (readonly [number, number])[], always: readonly string[]): Promise<void> {
+  await page.goto("/");
+  await worldReady(page);
+  await expect(page.locator(".cart-slate")).toBeVisible();
+  await page.evaluate(() => {
+    const reason = document.querySelector(".tower-reason")!;
+    reason.textContent = "Pip and Partners Lemonade Holding: no price stored; net debt could not be worked out because total borrowings were not found";
+    const plate = document.createElement("section");
+    plate.className = "knock-plate";
+    plate.innerHTML = '<p class="knock-plate-name">Pip and Partners Lemonade Holding</p><button type="button" class="knock-button">Knock (K)</button>';
+    reason.parentElement!.append(plate);
+  });
+  // One read of every box per size: a call for each is too slow on a software renderer. Missing or covered parts are named.
+  const wrong = (others: readonly string[]) =>
+    page.evaluate((names) => {
+      const box = (q: string) => document.querySelector(q)?.getBoundingClientRect();
+      const bad: string[] = [];
+      for (const q of [".tower-reason", ".knock-plate"]) {
+        const a = box(q)!;
+        if (a.height === 0 || a.left < 0 || a.top < 0 || a.right > innerWidth || a.bottom > innerHeight) bad.push(`${q} is not all on screen`);
+        for (const other of [...names, ".knock-plate"].filter((n) => n !== q)) {
+          const b = box(other);
+          if (!b || b.height === 0) bad.push(`${other} is not there`);
+          else if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) bad.push(`${q} and ${other}`);
+        }
+      }
+      return bad;
+    }, others);
+  const check = async (guide: boolean) => {
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      await expect.poll(() => wrong(guide ? [...always, ".guide-on"] : always), { message: `${width} x ${height}, guide ${guide}` }).toEqual([]);
+    }
+  };
+  await check(true);
+  await page.locator(".guide-skip").click();
+  await check(false);
+
+  // A panel at the bottom centre: the stack stays clear of it, and in a low window, with no room, the reason steps aside.
+  const reason = page.getByTestId("tower-reason");
+  for (const panel of ["weigh-panel", "what-changed"]) {
+    await page.evaluate((name) => {
+      const box = document.createElement("div");
+      box.className = name;
+      box.id = "drawn-panel";
+      box.innerHTML = "<p>Wisteria Glassworks</p><p>Price between middle and high.</p><p>50 COIN, 1 Dec 2026</p><p>Made up.</p>";
+      document.querySelector("main")!.append(box);
+    }, panel);
+    for (const [width, height] of sizes) {
+      await page.setViewportSize({ width, height });
+      if (height <= 500) await expect(reason).toBeHidden();
+      else await expect.poll(() => wrong([`.${panel}`]), { message: `${width} x ${height}, ${panel}` }).toEqual([]);
+    }
+    await page.evaluate(() => document.getElementById("drawn-panel")!.remove());
+    await expect(reason).toBeVisible();
+  }
+
+  // The tower's card says both reasons itself: the plate hides under it, and so does the line.
+  await page.evaluate(() => void ((document.querySelector(".knock-plate") as HTMLElement).hidden = true));
+  await expect(reason).toBeHidden();
+}
+
 /** Every storage write and every request from here on, so a knock that sends or stores anything fails (S107-AC6). */
 async function watch(page: Page): Promise<{ writes: () => Promise<string[]>; sent: string[] }> {
   await page.addInitScript(() => {
@@ -75,6 +143,10 @@ test("S107-AC1: the Plain view shows no plate", async ({ page }) => {
   await expect(plate(page)).toHaveCount(0);
 });
 
+test("S313-AC6: a tower's reason stays readable: nothing lies over it on a wide screen or in a small window", async ({ page }) => {
+  await reasonReadable(page, [[1440, 900], [1280, 720], [1100, 700], [720, 450]], HUD);
+});
+
 test("S107-AC1, S107-AC2, S107-AC4, S107-AC6, S107-AC7, S315-AC8: walk up, knock with K and a click, close three ways, walk on; nothing sent or stored", { tag: "@slow" }, async ({ page, taps }) => {
   const s = spots();
   expect(s.a, "the first spot is next to a tower").not.toBeNull();
@@ -90,7 +162,9 @@ test("S107-AC1, S107-AC2, S107-AC4, S107-AC6, S107-AC7, S315-AC8: walk up, knock
   const nameA = s.nameOf(s.a!.id);
   await expect(plate(page)).toContainText(nameA);
   await expect(plate(page)).toContainText("Knock (K)");
-  for (const other of [".guide-on", ".cart-slate", ".plain-view-button", ".sound-button", ".tower-reason:not(:empty)"]) await apart(page, ".knock-plate", other);
+  await expect(page.getByTestId("tower-reason")).toContainText(nameA); // an unfinished tower says why, beside its plate
+  for (const other of [".guide-on", ".cart-slate", ".plain-view-button", ".sound-button", ".tower-reason"]) await apart(page, ".knock-plate", other);
+  for (const other of [".guide-on", ".cart-slate", ".plain-view-button", ".sound-button", ".world-hint"]) await apart(page, ".tower-reason", other);
   await expect(page.locator(".world-hint")).not.toContainText(shellWords.viewHintDesktop);
   await expect(page.locator(".world-hint")).toContainText(shellWords.walkHint);
 
@@ -101,6 +175,7 @@ test("S107-AC1, S107-AC2, S107-AC4, S107-AC6, S107-AC7, S315-AC8: walk up, knock
   const tapsBefore = taps.count;
   await taps.press("k", "knock");
   await expect(card(page)).toHaveAccessibleName(nameA);
+  await expect(page.getByTestId("tower-reason")).toBeHidden(); // the card says it (bug 474)
   expect(taps.count - tapsBefore, "read a tower: one tap after the walk").toBe(1);
   await expect(card(page).getByRole("heading", { name: nameA })).toBeFocused();
   await expect(page.getByTestId("tower-card-walls")).not.toBeEmpty();
@@ -148,6 +223,10 @@ test.describe("on a 390 x 844 touch screen", () => {
   // The phone project skips @slow, so this nightly walk sets the phone's screen itself.
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
+  test("S313-AC6: a tower's reason stays readable: nothing lies over it on a phone, upright or sideways", async ({ page }) => {
+    await reasonReadable(page, [[390, 844], [360, 640], [844, 390], [667, 375]], [...HUD, ".touch-stick"]);
+  });
+
   test("S107-AC1, S107-AC4, S315-AC8: on a phone, Knock is a tap, the stick hides under the card, and Walk on closes it", { tag: "@slow" }, async ({ page }) => {
     const s = spots();
     await page.goto("/");
@@ -157,7 +236,9 @@ test.describe("on a 390 x 844 touch screen", () => {
     const nameA = s.nameOf(s.a!.id);
     await expect(plate(page)).toContainText(nameA);
     await expect(plate(page).getByRole("button")).toHaveText("Knock");
-    for (const other of [".guide-on", ".cart-slate", ".touch-stick", ".plain-view-button", ".sound-button"]) await apart(page, ".knock-plate", other);
+    await expect(page.getByTestId("tower-reason")).toContainText(nameA);
+    for (const other of [".guide-on", ".cart-slate", ".touch-stick", ".plain-view-button", ".sound-button", ".tower-reason"]) await apart(page, ".knock-plate", other);
+    for (const other of [".guide-on", ".cart-slate", ".touch-stick", ".plain-view-button", ".sound-button", ".world-hint"]) await apart(page, ".tower-reason", other);
     await page.getByRole("button", { name: `Knock on ${nameA}` }).tap();
     await expect(card(page)).toBeVisible();
     await expect(page.getByTestId("touch-stick")).toHaveCount(0);

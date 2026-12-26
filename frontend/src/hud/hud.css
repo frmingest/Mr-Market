@@ -74,6 +74,32 @@ body:has(.guide-on) .tower-card { top: calc(6.75rem + env(safe-area-inset-top, 0
 @media (max-width: 40rem) and (pointer: coarse) {
   body:has(.guide-on) .knock-plate { top: calc(8rem + env(safe-area-inset-top, 0px)); }
 }
+/* Bug 474: the plate by a tower and the reason the tower is unfinished, in one stack. The plate never moves for the
+   reason: on a wide screen the reason grows up from it. The stack stands at the top, the reason under the plate, on a
+   phone, in a window where the slate would lie over it, and while a panel holds the bottom centre. */
+body { --stack-top: calc(4rem + env(safe-area-inset-top, 0px)); }
+body:has(.guide-on) { --stack-top: calc(6.75rem + env(safe-area-inset-top, 0px)); }
+@media (max-width: 40rem) { body:has(.guide-on) { --stack-top: calc(8rem + env(safe-area-inset-top, 0px)); } }
+.near-stack { position: fixed; left: 50%; bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 0.25rem; width: min(32rem, calc(100vw - 1rem)); pointer-events: none; }
+.near-stack .knock-plate { position: static; transform: none; max-width: min(22rem, 100%); pointer-events: auto; }
+body:has(.what-changed, .weigh-panel) .near-stack { bottom: auto; top: var(--stack-top); flex-direction: column-reverse; }
+@media (pointer: coarse), (max-width: 73rem), (max-height: 500px) {
+  .near-stack { bottom: auto; top: var(--stack-top); flex-direction: column-reverse; width: min(22rem, calc(100vw - 1rem)); }
+}
+/* A phone held sideways, or a low window: the slate reaches up the right side, so the stack stands left, above the stick. */
+@media (max-height: 500px) and (min-width: 40rem) {
+  body:has(.guide-on) { --stack-top: calc(6.5rem + env(safe-area-inset-top, 0px)); }
+  .near-stack { left: calc(0.75rem + env(safe-area-inset-left, 0px)); transform: none; align-items: flex-start; gap: 0.125rem; width: min(22rem, calc(100vw - 21.5rem)); }
+  .near-stack .tower-reason { font-size: 0.875rem; line-height: 1.2; }
+  body:has(.what-changed, .weigh-panel) .near-stack .tower-reason { visibility: hidden; } /* no room beside an open panel */
+}
+/* Only where the stick stands: a narrower slate leaves room for the reason in a wide typeface too. */
+@media (max-height: 500px) and (min-width: 40rem) and (pointer: coarse) {
+  .near-stack { width: min(26rem, calc(100vw - 17.5rem)); }
+  .cart-slate { max-width: 14rem; }
+}
+/* The tower card says both reasons itself, so the line steps aside while a card or a building's panel is open. */
+.near-stack:has(.knock-plate[hidden]) .tower-reason { visibility: hidden; }
 /* The answer's reason, as written, on its own line; only its first letter is shown as a capital. */
 .tower-card-reason { display: block; font-size: 0.95em; }
 .tower-card-reason::first-letter { text-transform: uppercase; }

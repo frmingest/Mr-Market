@@ -62,12 +62,15 @@ export function YardHud({ onLand, busy, spots, spotOpen, takeFocus, onFocused, p
     <>
       {onLand ? null : (
         <>
-          <TowerReason placed={placed} where={where} />
           <CartSlate slate={slate} />
           <WhatChangedCard words={whatChanged.words} onPick={whatChanged.pick} onClose={whatChanged.close} onState={onCardState} />
         </>
       )}
-      <KnockPlate name={busy ? null : nearName} kind={nearKind} phone={phone} cardOpen={card !== null || lookingIn} onKnock={onKnock} keysOff={modal} takeFocus={takeFocus} onFocused={onFocused} />
+      {/* One stack, so a long reason never lies under the plate, the stick or the slate (bug 474). */}
+      <div className="near-stack">
+        {onLand ? null : <TowerReason placed={placed} where={where} />}
+        <KnockPlate name={busy ? null : nearName} kind={nearKind} phone={phone} cardOpen={card !== null || lookingIn} onKnock={onKnock} keysOff={modal} takeFocus={takeFocus} onFocused={onFocused} />
+      </div>
       {busy ? null : spots}
       <TowerCard card={card} onClose={onCloseCard} extra={cardExtra} why={cardWhy} onWhy={onWhy} onLookBack={onLookBack} covered={fourDays || covered} />
       {fourDays ? <FourDaysPanel onClose={onCloseFourDays} /> : null}
