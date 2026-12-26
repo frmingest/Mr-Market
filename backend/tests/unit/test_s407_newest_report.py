@@ -76,7 +76,7 @@ def test_s407_ac5_a_report_covers_the_years_it_gives_in_full() -> None:
     assert years_covered(read, OUT) == [Y25]
 
 
-def test_s112_ac7_tax_lines_alone_never_take_a_year_from_an_older_report() -> None:
+def test_s112_ac3_tax_lines_alone_never_take_a_year_from_an_older_report() -> None:
     tax = [
         flow("ProfitLossBeforeTax", "60", ctx="y24"),
         flow("IncomeTaxExpenseContinuingOperations", "10", ctx="y24"),

@@ -1,4 +1,4 @@
-// S112-AC2, AC6, AC11: the lines as the card and the Plain view draw them.
+// S112-AC2, AC6, AC13: the lines as the card and the Plain view draw them.
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { TownPlain } from "../plain/TownPlain";

@@ -50,7 +50,7 @@ No new table or migration. It reads `filings`, `filing_lines`, `financial_facts`
 
 ## Dependencies
 
-- S407 and S503 are merged. S314 before T3: both edit `YardScene.tsx`, and it makes the hook file. S407-T8 on Railway before real marks appear.
+- It needs S407 and S503. S314 before T3: both edit `YardScene.tsx`, and it makes the hook file. S407-T8 on Railway before real marks appear.
 - New libraries, services: none.
 
 ## Test plan
