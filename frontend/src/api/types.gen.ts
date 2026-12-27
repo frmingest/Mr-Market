@@ -38,6 +38,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/businesses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Businesses */
+        get: operations["get_businesses_api_businesses_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/businesses/{company_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Business */
+        put: operations["put_business_api_businesses__company_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/frames/latest": {
         parameters: {
             query?: never;
@@ -298,6 +332,44 @@ export interface components {
         BookV1: {
             /** Pages */
             pages: components["schemas"]["BookPageV1"][];
+        };
+        /** BusinessRefusedV1 */
+        BusinessRefusedV1: {
+            /**
+             * Error
+             * @enum {string}
+             */
+            error: "not_held" | "too_big" | "not_valid";
+        };
+        /**
+         * BusinessV1
+         * @description One held company. `looked_up` is what the source said, kept beside a pick so it can be taken back.
+         */
+        BusinessV1: {
+            /** Business */
+            business: ("Energy" | "Materials" | "Industrials" | "Consumer Discretionary" | "Consumer Staples" | "Health Care" | "Financials" | "Information Technology" | "Communication Services" | "Utilities" | "Real Estate" | "Diversified Fund") | null;
+            /** Id */
+            id: string;
+            /** Looked Up */
+            looked_up: ("Energy" | "Materials" | "Industrials" | "Consumer Discretionary" | "Consumer Staples" | "Health Care" | "Financials" | "Information Technology" | "Communication Services" | "Utilities" | "Real Estate" | "Diversified Fund") | null;
+            /** Old */
+            old: boolean;
+            /** On */
+            on: string | null;
+            /** Origin */
+            origin: ("picked" | "looked_up") | null;
+        };
+        /** BusinessesV1 */
+        BusinessesV1: {
+            /**
+             * As Of
+             * Format: date
+             */
+            as_of: string;
+            /** Companies */
+            companies: components["schemas"]["BusinessV1"][];
+            /** Rules Version */
+            rules_version: string;
         };
         /** ChangedFact */
         ChangedFact: {
@@ -877,6 +949,89 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PageOpenedV1"];
+                };
+            };
+        };
+    };
+    get_businesses_api_businesses_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessesV1"];
+                };
+            };
+            /** @description No businesses in sample mode */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    put_business_api_businesses__company_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Business */
+                    business: ("Energy" | "Materials" | "Industrials" | "Consumer Discretionary" | "Consumer Staples" | "Health Care" | "Financials" | "Information Technology" | "Communication Services" | "Utilities" | "Real Estate" | "Diversified Fund") | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessV1"];
+                };
+            };
+            /** @description The company is not held now */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessRefusedV1"];
+                };
+            };
+            /** @description Over 1 KB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessRefusedV1"];
+                };
+            };
+            /** @description Not one of the twelve */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessRefusedV1"];
                 };
             };
         };
