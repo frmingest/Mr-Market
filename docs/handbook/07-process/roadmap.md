@@ -8,7 +8,8 @@ to the Game Director: game lines say "see 01-game-design".
 Sprint 0 sets up the repo and the rules. Sprint 1 puts an empty 3D world live behind a login. Sprints 2 and 3 build the
 sample town: the practice yard and Mr Market's cart. Sprint 4 brings in Faiz's real holdings and their real prices.
 Sprint 5 brings in filed reports, so walls, worth and Mr Market's mood are real. Sprint 6 adds the Book of Wisdom loop,
-makes it fast, accessible and safe, and checks whether the method paid. There is no LLM in v1.
+makes it fast, accessible and safe, and checks whether the method paid. There is no LLM in v1;
+AI analysis comes later, through its own spec (D-078, S408).
 
 **Changed on 2026-12-18 (D-065).** Faiz asked to see real economics sooner and allowed bigger sprints. Real prices move
 up to the next sprint, Sprints 4 to 6 are two weeks each, and new yard-look specs pause after the work in flight. What
@@ -32,13 +33,25 @@ holding**, and **the Book of Wisdom**. A place not on this list needs a new deci
 **Added on 2026-12-23 (D-072).** The practice yard also holds two buildings, the marketplace (S109) and the library (S110).
 Each opens a panel. They are not places of their own.
 
+**Widened on 2026-12-27 (D-078).** Faiz asked for Aladdin's world. The first three come in this order and the rest follow, each with its own spec:
+
+1. The great courtyard, with its meadow and village (S319).
+2. The Market Quarter, a street you walk (S320).
+3. The buildings you walk into (S321).
+4. The storm field, themed company buildings and walking townsfolk (S322).
+5. The Genie and AI analysis (S408), and the returns scoreboard, standing levels and duel (S113). S113 waits for a decision
+   on constitution rule 6.
+6. Later: Aladdin's practice door.
+
+New places open on computers first. A phone keeps the yard until its speed is measured.
+
 ## The Architect's tiers (`handbook/04-architecture/README.md`)
 
 | Tier | What it is | Sprints | Status |
 |---|---|---|---|
 | M0 | A sample town: made-up company and data, no real holdings | 1 to 3 | v1 |
 | M1 | The real fortress from stored facts: holdings, prices, filed numbers; moat stays fog (R11, decision D-E-moat if a proxy is proposed) | 4 to 6 | v1 |
-| M2 | The LLM "Brain", through its own spec, with `ai-use-record.md` filled first (R10, D-T1) | after Sprint 6 | not v1 |
+| M2 | The LLM "Brain", through its own spec, with `ai-use-record.md` filled first (R10, D-T1) | after S319 (D-078) | not v1; S408 |
 
 ## Sprint 0: Bootstrap (M0 groundwork)
 
@@ -150,7 +163,7 @@ answers "did spec-driven work save Faiz time?" with numbers and names one ritual
 
 ## Not on this roadmap
 
-- No LLM features in v1 (R10, D-T1). The Brain is tier M2, with its own spec.
-- A fifth place, or a place outside the four above (R12, D-G1).
+- No LLM feature before its own spec is merged (R10, D-T1; S408).
+- A place outside the lists above (R12, D-G1, D-078).
 - No normal app pages and no flat game (`workroom/BRIEF.md` section 1).
 - Anything without a spec.
