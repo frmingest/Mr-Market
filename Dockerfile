@@ -33,7 +33,9 @@ RUN pip install --no-cache-dir -r backend/requirements.txt
 COPY backend/app backend/app
 COPY backend/alembic backend/alembic
 COPY backend/alembic.ini backend/alembic.ini
-# backend/prompts comes back with live research (S401+); add its COPY line then.
+# The Genie's question and the banned-words list its lines are checked against (S408), laid out as in the repository.
+COPY backend/prompts backend/prompts
+COPY docs/compliance/banned-words.txt docs/compliance/banned-words.txt
 COPY --from=web /app/dist frontend/dist
 
 RUN useradd --create-home --uid 1000 app && chown -R app:app /app

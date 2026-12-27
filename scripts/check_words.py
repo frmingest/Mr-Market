@@ -18,31 +18,11 @@ import re
 import sys
 from pathlib import Path
 
+# The list's one parser lives with the app (S408): standard library only, so no install is needed here.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
+from app.brain.banned import lint_string, load_rules  # noqa: E402
+
 STRING = re.compile(r"""'((?:[^'\\\n]|\\.)*)'|"((?:[^"\\\n]|\\.)*)"|`((?:[^`\\$]|\\.|\$(?!\{))*)`""")
-
-
-def load_rules(text: str) -> tuple[list[re.Pattern], list[tuple[str, re.Pattern]]]:
-    """(allow patterns, [(label, pattern)] for banned terms)."""
-    allow: list[re.Pattern] = []
-    banned: list[tuple[str, re.Pattern]] = []
-    for raw in text.splitlines():
-        line = raw.strip()
-        if not line or line.startswith("#"):
-            continue
-        if line.startswith("allow:"):
-            allow.append(re.compile(r"\b" + re.escape(line[6:].strip()) + r"(?!\w)", re.IGNORECASE))
-        elif line.startswith("re:"):
-            banned.append((line, re.compile(line[3:], re.IGNORECASE)))
-        else:
-            banned.append((line, re.compile(r"(?<!\w)" + re.escape(line) + r"(?!\w)", re.IGNORECASE)))
-    return allow, banned
-
-
-def lint_string(s: str, allow: list[re.Pattern], banned: list[tuple[str, re.Pattern]]) -> list[str]:
-    """Banned terms found in one string, after the allowed phrases are blanked out."""
-    for pat in allow:
-        s = pat.sub(lambda m: " " * len(m.group(0)), s)
-    return [label for label, pat in banned if pat.search(s)]
 
 
 def lint_source(text: str, allow, banned) -> list[tuple[int, str, str]]:
