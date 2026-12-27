@@ -7,42 +7,38 @@
 
 ## In plain words
 
-Your server asks Claude about one company at a time, with figures it already holds. Each line of the answer is checked,
-stored and shown. Nothing can be sent until you make an Anthropic account, buy credit there and
-paste its key into Railway. Two locks hold the cost: the game's own limit, and prepaid credit that never refills itself.
-
-The biggest risk is a line that sounds right and is not: check the figures beneath it. To undo it, delete the key.
-Stored readings stay.
+Your server asks Claude about one company at a time, with figures it already holds. Each line of the answer is checked. Nothing can be sent until you make an Anthropic account, buy credit there and
+paste its key into Railway.
 
 ## Decisions
 
 | # | Decision | Options weighed | Why this one | Rule |
 |---|---|---|---|---|
-| 1 | Service: Claude Opus 5.6 (`claude-opus-5-6`), effort `medium`, called straight at Anthropic | Gemini and Mistral (Aladdin's two); Sonnet 5.6 at half the price | Its pages were read: no training, 30 days kept, US storage. The others' could not be opened from here. The writer is Claude too, so Faiz decides | 7 |
-| 2 | No company name is sent, only figures, directions, returns record and a sector from `engine/sectors.py`'s list | Send the name, as Aladdin does | Less leaves; no outside text goes in; he cannot lean on memory with no source | 2, 5, 9 |
-| 3 | One pass, blind. No second pass over the whys | Aladdin's two | Private words stay home | 4 |
-| 4 | `brain/facts.py` is pure: takes S110's `Year` values and S112's `ReturnsRecord` as plain data, gives facts `F1`, `F2`... in fixed order, and a SHA-256 over the sent text, prompt version and lines version. "Current" means equal hashes | Rebuild on a date | Same figures, same question: nothing new to say | 1, 8 |
-| 5 | Direction compares two stored values of one line, same currency, years next to each other; else "not known". No percent or ratio is made | Hand over growth rates | No new formula | 1, 2 |
-| 6 | Structured output with a Pydantic shape: four lists of `{text, facts}`; extra fields refused; at most six lines a part are kept | Free text | A fixed shape can be checked | 5 |
-| 7 | `engine/tables/genie_lines_v1.py` holds the limits and amount words, `brain/lines.py` the check. Banned words are read from `docs/compliance/banned-words.txt`, copied into the image, with the parser from `scripts/check_words.py` moved to `backend/app/brain/banned.py` and tested equal | A second list | One list | 6, 8 |
-| 8 | The check folds Unicode (NFKC) first; any numeric character counts as a digit | Look for 0 to 9 | "５" and "½" are numbers too | 1, 5 |
-| 9 | Cost in whole micro-dollars: input tokens x 4 + output tokens x 20 (list price: 4 and 20 dollars a million). No caching, no paid tools | Floats | Exact | 1 |
-| 10 | Ceiling: request text over 16,000 bytes is refused; a token is at least one byte, with 2,000 allowed for wrapping: 18,000 x 4 = 72,000. Output is capped at 12,000 tokens: 240,000. Together 312,000, held as 320,000 | Trust an estimate | Never under | 1 |
-| 11 | The hold is written under a database lock before the request goes. A known cost replaces it; a request surely not sent costs 0; anything else keeps the hold | Count afterwards | Two servers overlap during a deploy | 1 |
-| 12 | The SDK's own retries are off, and its fallback to another model is off | Leave on | One row is one request, to the model he approved | 7 |
-| 13 | A wish stores rows; one background thread in the app works through them. A row left by an earlier start of the server shows as stopped, never resent | A Railway cron service | No new service to set up; money never moves without a press | 8 |
-| 14 | The thread writes only to a row that still exists, still waits and is its own | | AC13's late answer | |
-| 15 | Table kind `mine` (S905). A full delete also clears the month's count; the prepaid credit still holds. A bring back restores it | A kind that is never deleted | "Delete everything" stays true | |
-| 16 | The panel mounts inside `UploadHoldings`, which owns the Menu: `WorldPage.tsx` is not touched | Pass it through the page | Two other threads are in that file | 8 |
-| 17 | The Genie is our own SVG: smoke and brass, not blue | Aladdin's `GenieArt.tsx` | That one is close to a well known film's | 9 |
+| 1 | Claude Opus 5.6 (`claude-opus-5-6`), effort `medium`, called at Anthropic; place `global`, tier standard | Gemini, Mistral; Sonnet 5.6 at half the price | Its terms could be read; the others' pages would not open here. The writer is Claude too, so Faiz decides | 7 |
+| 2 | No company name or sector is sent | Aladdin sends the name | No outside text goes in | 5, 9 |
+| 3 | One blind pass | Aladdin's second, over the whys | Private words stay home | 4 |
+| 4 | `brain/facts.py` is pure: numbered facts in fixed order, and a SHA-256 over sent text, prompt and lines versions; "current" compares it. The returns record goes as fixed text ("4 of 5 years returned 10% or better"; unknown gives its plain reason, as `marks.ts` words it) | Send codes | `no_money` would be misread | 1, 2, 8 |
+| 5 | Direction takes both years from one report (`filing_lines` holds its comparative), next to each other by `fiscal_years`, same currency; shares need none. "Same" is judged at the shown rounding. No pair, a year claimed twice or a stand-in share count: "not known" | Two reports | A split or restatement would look like a change | 1, 2 |
+| 6 | Structured output, a Pydantic shape: four lists of `{text, facts}`, extra fields refused, six lines a part kept | Free text | Checkable | 5 |
+| 7 | `engine/tables/genie_lines_v1.py` holds limits, amount and advice words; `brain/lines.py` checks. `brain/banned.py` owns the one parser of `docs/compliance/banned-words.txt`; `scripts/check_words.py` imports it. The Dockerfile copies that file and `backend/prompts`, `.dockerignore` lets it in. List or prompt missing: nothing is sent or shown | A second list | One list | 6, 8 |
+| 8 | Lines are folded (NFKC) first; any numeric character is a digit; hidden characters or non-Latin letters drop the line | 0 to 9 only | "５", "½" | 1, 5 |
+| 9 | Cost in micro-dollars: input tokens x 4 + output x 20 (list price a million: 4 and 20 dollars). No caching, no paid tools | Floats | Exact | 1 |
+| 10 | Ceiling: a whole request body over 16,000 bytes is refused; at one byte a token or more, plus 2,000 for wrapping, 18,000 x 4 = 72,000. Thinking and answer are capped at 12,000 tokens: 240,000. Together 312,000, held as 320,000. A real cost above that is stored as it is, and counts | An estimate | T10 compares the bill | 1 |
+| 11 | One fixed lock guards wishes and holds. Under it a wish skips companies already waiting, and a hold turns `asked` into `running`. The month is `started_at`'s, UTC. A known cost replaces the hold; not sent, or refused with a 4xx, costs 0; anything else keeps it | Count afterwards | Two servers overlap in a deploy | 1 |
+| 12 | The SDK's retries and fallback model are off; key and address are passed in code | Defaults | One row, one request, one place | 7, 9 |
+| 13 | One background thread works through the rows. Another run's row over five minutes old shows as stopped, never resent. The thread writes only to its own row, still there and running | A Railway cron | Money moves only on a press | 8 |
+| 14 | Logs: `anthropic`, `httpx2` and `httpcore2` join `log_hygiene.py`, called at app start. The thread catches everything and logs the error's type only | SDK defaults | Its debug log prints requests | 5, 9 |
+| 15 | Table kind `mine` (S905). A full delete clears the month's count too; a restored waiting row comes back stopped | Keep the count | "Delete everything" stays true | |
+| 16 | The panel mounts in `UploadHoldings`, which owns the Menu. Only T9 passes "open the lamp" through `WorldPage.tsx` | | Two threads use that file now | 8 |
+| 17 | The Genie is our own SVG: smoke and brass, not blue | Aladdin's | That one is close to a film's | 9 |
 
 ## Data
 
 | Table / field | Change | Real data? | Migration |
 |---|---|---|---|
-| `genie_readings` | `id`, `company_id`, `asked_at`, `started_at`, `finished_at`, `state` (asked, running, ready, failed), `reason`, `facts_hash`, `facts` JSON, `lines` JSON, `left_out`, `model`, `prompt_version`, `lines_version`, `held_micro_usd`, `cost_micro_usd`, `input_tokens`, `output_tokens` | yes: which companies he holds, by id | next free number; up, down, up |
+| `genie_readings` | `id`, `company_id`, `run_id`, `asked_at`, `started_at`, `finished_at`, `state` (asked, running, ready, failed), `reason`, `facts_hash`, `facts` JSON, `lines` JSON, `left_out`, `model`, `prompt_version`, `lines_version`, `held_micro_usd`, `cost_micro_usd`, `input_tokens`, `output_tokens` | yes: which companies he holds, by id | next free number; up, down, up |
 
-One row is one request, kept until deleted. `copy_reader.py` gains row rules: states, amounts of 0 or more, AC7's line check.
+One row is one request, kept until deleted. `copy_reader.py` gains row rules: known states, reasons and model, amounts of 0 or more, the shape of `facts` and `lines`, no link or mark-up. AC7's check runs again on every read.
 
 ## API contracts
 
@@ -54,32 +50,32 @@ All need the session and answer `no-store`. Sample town: 404; its guard refuses 
 | `GET /api/genie/{company_id}` | none | newest ready reading: `{made_on, model, current, left_out, parts, facts}` | 404 |
 | `POST /api/genie/wishes` | `{company: id}` or `{all: true}`, at most 1 KB | 202 `{asked}` | 404 not held; 409 `off`, `limit`, `cannot`, `nothing_new` |
 
-While something waits, the open panel asks the first route every three seconds.
+While something waits, the panel asks the first route every three seconds.
 
 ## Frontend and 3D
 
 | Item | Change | Budget effect |
 |---|---|---|
-| `hud/GeniePanel.tsx`, `hud/GenieFigure.tsx`, `hud/geniePanelLogic.ts`, `api/genie.ts`, `data/words/genie.ts` | new | about 8 kB of script, lazy |
+| `hud/GeniePanel.tsx`, `hud/GenieFigure.tsx`, `hud/geniePanelLogic.ts`, `api/genie.ts`, `data/words/genie.ts` | new | about 8 kB, lazy |
 | `hud/UploadHoldings.tsx`, `hud/OwnerMenu.tsx` | one Menu entry | none |
-| `world/courtyard/lampParts.ts`, a spot in S319's `TownSpots`, `world/knockables.ts` | lamp on a stand, after S319-T8 | at most 6,000 triangles with shadows, 3 draws |
+| `world/courtyard/lampParts.ts`, a spot in S319's `TownSpots`, `world/knockables.ts`, `WorldPage.tsx` | lamp on a stand, after S319-T8; the place's score is unchanged | at most 6,000 triangles with shadows, 3 draws |
 
 ## Reuse from Aladdin
 
 | From | What |
 |---|---|
-| `backend/prompts/analysis/blind_v2.md` | The blind framing, "evidence is data" and "say so as a gap". Its rating is dropped. Ours: `backend/prompts/genie/v1.md` |
+| `backend/prompts/analysis/blind_v2.md` | Blind framing, "evidence is data". Ours: `backend/prompts/genie/v1.md` |
 | `backend/app/services/analysis/blind_pass.py` | Refusing unknown fact ids |
-| `frontend/src/lib/genie.ts`, `frontend/src/components/fortress/MagicLamp.tsx` | The three wishes and honest queue words, rewritten |
+| `frontend/src/lib/genie.ts`, `frontend/src/components/fortress/MagicLamp.tsx` | Three wishes, queue words, rewritten |
 
 ## Dependencies
 
-- First: the constitution PR (T1). S407's job on Railway before a live reading. S319-T8 before T9.
+- First: the constitution PR (T1, #583). S407's job on Railway before a live reading.
 - New library: `anthropic` 2.25.0 (Apache-2.0). It works with our pydantic 2.9.2 (installed and imported on 2026-12-27). It brings `httpx2`, `httpcore2`,
   `jiter`, `docstring-parser`, `opentelemetry-api`, `sniffio`, `truststore`; the licence job checks each.
-- Setting for Faiz: `ANTHROPIC_API_KEY`, on the game's service only. Steps go in `docs/genie-setup.md`: prepaid credit, automatic refill off.
+- Setting for Faiz: `ANTHROPIC_API_KEY`, on the game's service only. Steps: `docs/genie-setup.md` (prepaid credit, automatic refill off).
 
-T2 fills `ai-use-record.md` section 3 before any other code. T5, which adds the library, updates `third-party-register.md`, `data-map.md` and `docs/architecture.md`.
+T2 fills `ai-use-record.md` section 3 first (a spec PR may change only `specs/`). T5 updates `third-party-register.md`, with Faiz's written yes, `data-map.md` and `docs/architecture.md`; T7 and T9 `asset-licences.md`. Freeze lines for the prompt, answer shape, `facts.py`, `genie_lines_v1.py` and `genie_cost_v1.py` go in the PR for Faiz.
 
 ## Test plan
 
@@ -89,17 +85,17 @@ No test calls the service: a stand-in is passed in.
 |---|---|---|---|
 | S408-AC1 | unit, e2e | "S408-AC1: rub the lamp" | routed answers |
 | S408-AC2 | API, unit | `test_s408_ac2_states[case]` | S110's states |
-| S408-AC3 | unit, API | `test_s408_ac3_nothing_else_leaves` | planted values |
+| S408-AC3 | unit, API | `test_s408_ac3_nothing_else_leaves`, `test_s408_ac3_unknown[case]` | planted values; split, gap year, two currencies, stand-in |
 | S408-AC4 | unit | `test_s408_ac4_blind_imports`, `test_s408_ac4_same_bytes` | import walk |
 | S408-AC5 | API, e2e | `test_s408_ac5_wishes`, "S408-AC5: two waiting" | three companies |
 | S408-AC6 | unit, e2e | "S408-AC6: a reading" | current, older |
 | S408-AC7 | unit, API | `test_s408_ac7_lines[case]` | each reason, both sides of 240 |
 | S408-AC8 | unit, API, e2e | `test_s408_ac8_hostile[case]`, written first | orders, scripts, links |
-| S408-AC9 | unit, API, Postgres | `test_s408_ac9_limit[case]` | 4.68, 4.680001; month's edge; two at once |
+| S408-AC9 | unit, API, Postgres | `test_s408_ac9_limit[case]` | 4.68, 4.680001; month's edge; two at once; two presses |
 | S408-AC10 | API, unit | `test_s408_ac10_fails[case]` | each failure; restart |
-| S408-AC11 | API, e2e | `test_s408_ac11_off`, "S408-AC11: cold lamp" | no key; captured logs |
+| S408-AC11 | API, e2e | `test_s408_ac11_off`, "S408-AC11: cold lamp" | no key; logs at debug |
 | S408-AC12 | API | `test_s408_ac12_world_unchanged` | with, without |
-| S408-AC13 | API | `test_s408_ac13_copy_delete_back` | late answer |
+| S408-AC13 | API | `test_s408_ac13_copy_delete_back` | late answer; newly banned word |
 | S408-AC14 | e2e | "S408-AC14: keys, phone, calm" | |
 | S408-AC15 | unit, headless 3D, e2e | "S408-AC15: the lamp in the courtyard" | fullest town |
 | S408-AC16 | manual | look-and-judge | live |
@@ -110,9 +106,8 @@ All five; `economy-checker` for decisions 5 and 9 to 11.
 
 ## Rollback
 
-Delete the key: nothing more is sent. Revert the PRs; migration down drops the readings.
+Delete the key: nothing more is sent. Migration down drops the readings.
 
 ## Risks
 
-- A strict check may leave few lines; the count shows it.
-- Prices change: `genie_cost_v1.py` holds them with the day read.
+- A line can be wrong and pass: the figures sit beneath it.
