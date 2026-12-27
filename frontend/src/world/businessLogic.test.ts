@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { fetchBusinesses, sendBusiness, type Business } from "../api/businesses";
 import { businessWords as W } from "../data/words/business";
-import { OFF, UNREAD, afterRead, businessLabel, sourceLine, spokenLabel, withStored } from "./businessLogic";
+import { OFF, UNREAD, afterRead, businessLabel, sourceLine, spokenLabel, takeBackLabel, withStored } from "./businessLogic";
 
 const row = (over: Partial<Business> = {}): Business => ({ id: "a", business: "Consumer Staples", origin: "looked_up", on: "2026-12-20", old: false, looked_up: "Consumer Staples", ...over });
 const ready = (...rows: Business[]) => afterRead(UNREAD, { kind: "ok", companies: rows }, false);
@@ -46,6 +46,13 @@ describe("a tower's business", () => {
     expect(businessLabel(afterRead(withStored(ready(row()), picked), { kind: "failed" }, true), "a")).toBe("Energy");
     const afterFailed = withStored(afterRead(UNREAD, { kind: "failed" }, false), picked);
     expect([businessLabel(afterFailed, "a"), businessLabel(afterFailed, "b")]).toEqual(["Energy", "Business not read"]);
+  });
+  it("S323-AC5: a pick is taken back to the looked-up one, or only cleared when nothing was looked up", () => {
+    expect(takeBackLabel(row({ origin: "picked" }))).toBe("Use the looked-up one");
+    expect(takeBackLabel(row({ origin: "picked", looked_up: null }))).toBe("Clear my pick");
+    expect(takeBackLabel(row())).toBeNull();
+    expect(takeBackLabel(row({ business: null, origin: null, on: null, looked_up: null }))).toBeNull();
+    expect(takeBackLabel(undefined)).toBeNull();
   });
   it("S323-AC5: the twelve offered are the contract's twelve", () => {
     const contract = JSON.parse(readFileSync(resolve(__dirname, "../../../contract/openapi.json"), "utf8"));

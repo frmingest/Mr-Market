@@ -25,6 +25,8 @@ export const businessWords = {
   picked: "your pick, {day}",
   yahoo: "Yahoo Finance, {day}",
   useLookedUp: "Use the looked-up one",
+  /** The same press with nothing looked up to go back to. */
+  clearPick: "Clear my pick",
   notSaved: "Not saved. Try again.",
   back: "Back",
 } as const;

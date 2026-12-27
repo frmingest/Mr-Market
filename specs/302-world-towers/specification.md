@@ -126,7 +126,7 @@ mistakes the sample town for his holdings.
 
 - **S401**: the world address (S401-T5, #112) and its generated types (S401-T6, #114); S401-T7's lint guards AC2.
 - **S402**: the sample town, mode `sample` and its browser copy (S402-T4). **S901**: the session. **S601**: the demo stack.
-- **S301**: rev 2 adds S302's towers to the yard's word line and points its Plain view at S302-AC8.
+- **S301**: rev 2 adds S302's towers to the yard's word line and points its Plain view at S302-AC14.
 
 ## Checks every spec answers
 

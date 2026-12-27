@@ -376,5 +376,6 @@ def test_s323_ac4_who_imports_a_business() -> None:
         "jobs/business_step.py",
         "models/__init__.py",
         "records/businesses.py",
+        "records/my_data/copy_reader.py",  # the source name, to judge a copy
         "schemas/businesses_v1.py",
     }

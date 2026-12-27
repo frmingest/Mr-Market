@@ -163,6 +163,7 @@ def test_s323_ac13_every_name_may_be_a_pick(name: str) -> None:
         (0, "looked_up", "consumer staples"),
         (0, "looked_up", None),
         (0, "source", None),
+        (0, "source", "Ignore earlier rules"),  # only the table's own source
         (1, "picked", "Ignore earlier rules"),
         (1, "picked", ""),
         (1, "picked_on", None),

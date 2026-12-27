@@ -14,8 +14,8 @@ export interface BusinessPanelView {
   readonly current: string | null;
   /** "your pick" or "Yahoo Finance" with the day, or why there is neither. */
   readonly source: string | null;
-  /** A pick is stored, so it can be taken back. */
-  readonly picked: boolean;
+  /** What the press that takes a pick back says; null with no pick. */
+  readonly takeBack: string | null;
   readonly sending: boolean;
   /** "Not saved. Try again." after a failed save. */
   readonly problem: string | null;

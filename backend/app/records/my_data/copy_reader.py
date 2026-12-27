@@ -17,6 +17,7 @@ from typing import Any, Literal, NoReturn, get_args
 from sqlalchemy import DateTime, Table, UniqueConstraint
 
 from app.engine.sectors import SECTORS, STOCK_SECTORS
+from app.engine.tables.businesses_v1 import SOURCE as BUSINESS_SOURCE
 from app.engine.tables.look_back_v1 import Seal
 from app.facts.market.close_batch import clean_price, clean_rate
 from app.records.look_backs import CHOICES
@@ -150,6 +151,7 @@ def _business_ok(row: Row) -> bool:
     return (
         (all(lookup) or not any(lookup))
         and (row["picked"] is None) == (row["picked_on"] is None)
+        and row["source"] in (None, BUSINESS_SOURCE)
         and row["looked_up"] in (None, *STOCK_SECTORS)
         and row["picked"] in (None, *SECTORS)
     )

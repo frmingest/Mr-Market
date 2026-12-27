@@ -37,6 +37,12 @@ export function businessLabel(load: BusinessLoad, id: string): string | null {
 
 export const spokenLabel = (label: string): string => W.spoken.replace("{label}", () => label);
 
+/** What the press that takes a pick back says; null with no pick. With nothing looked up it only clears. */
+export function takeBackLabel(row: Business | undefined): string | null {
+  if (row?.origin !== "picked") return null;
+  return row.looked_up === null ? W.clearPick : W.useLookedUp;
+}
+
 /** Whose it is and its day, "your pick" or "Yahoo Finance"; null when nothing is known. */
 export function sourceLine(row: Business | undefined): string | null {
   if (row === undefined || row.business === null || row.origin === null) return null;

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchBusinesses, sendBusiness, type BusinessName } from "../api/businesses";
 import { businessWords as W } from "../data/words/business";
 import type { BusinessButtonView, BusinessPanelView } from "../hud/businessView";
-import { OFF, UNREAD, afterRead, businessLabel, sourceLine, spokenLabel, withStored, type BusinessLoad } from "./businessLogic";
+import { OFF, UNREAD, afterRead, businessLabel, sourceLine, spokenLabel, takeBackLabel, withStored, type BusinessLoad } from "./businessLogic";
 import type { WorldLoad } from "./worldLoad";
 
 export function useBusinesses(load: WorldLoad) {
@@ -83,7 +83,7 @@ export function useBusinesses(load: WorldLoad) {
       current: row?.business ?? null,
       // With nothing to say whose it is, the button's own words: unknown, or not read.
       source: sourceLine(row) ?? label,
-      picked: row?.origin === "picked",
+      takeBack: takeBackLabel(row),
       sending: saves.get(id) === "sending",
       problem: saves.get(id) === "failed" ? W.notSaved : null,
       pick: (b) => void pick(id, b),

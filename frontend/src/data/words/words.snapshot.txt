@@ -444,5 +444,6 @@ data/words/business.ts title: {name}: business
 data/words/business.ts picked: your pick, {day}
 data/words/business.ts yahoo: Yahoo Finance, {day}
 data/words/business.ts useLookedUp: Use the looked-up one
+data/words/business.ts clearPick: Clear my pick
 data/words/business.ts notSaved: Not saved. Try again.
 data/words/business.ts back: Back

@@ -80,7 +80,7 @@ After sign-in, Faiz walks the practice yard. CI stops heavy places; without 3D, 
 
 - **Given** WebGL off, or a forced error before ready on two starts
 - **When** the game page opens
-- **Then** the Plain page shows S319-AC1's name and "Nothing here yet" (towers: S302-AC8), with no console error
+- **Then** the Plain page shows S319-AC1's name and "Nothing here yet" (towers: S302-AC14), with no console error
 - **And** the canvas names the place and how to move; a polite live region says the name once
 - **And** with labels off (rule 50) the name plate hides; the canvas still names the place
 - **And** under reduced motion active loops are 0 and no fade runs; no audio context is created
@@ -92,7 +92,7 @@ After sign-in, Faiz walks the practice yard. CI stops heavy places; without 3D, 
 
 - **Given** any player in the town
 - **When** they press V (or tap the visible "Plain view" button), then do it again
-- **Then** the Plain view opens (S319-AC1's name, "Nothing here yet"; towers: S302-AC8), then the town returns; both input paths tested; one control in both views (rule 37; player-experience rule 32)
+- **Then** the Plain view opens (S319-AC1's name, "Nothing here yet"; towers: S302-AC14), then the town returns; both input paths tested; one control in both views (rule 37; player-experience rule 32)
 - Test level: e2e (desktop and phone)
 
 ### S301-AC8 (US4): the test hook

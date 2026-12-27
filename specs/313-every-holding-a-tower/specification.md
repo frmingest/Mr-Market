@@ -104,7 +104,7 @@ by itself when the fact arrives.
 | First visit and return visit | AC5 |
 | Phone, portrait | AC7, AC8 |
 | Reduced motion | Nothing moves |
-| Screen reader | Unchanged: the Plain view names both facts and reasons (S302-AC8) |
+| Screen reader | Unchanged: the Plain view names both facts and reasons (S302-AC14) |
 
 ## Constraints
 

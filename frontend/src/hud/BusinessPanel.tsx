@@ -31,9 +31,9 @@ export function BusinessPanel({ view }: { view: BusinessPanelView }) {
         {view.problem}
       </p>
       <div className="business-actions">
-        {view.picked ? (
+        {view.takeBack !== null ? (
           <button type="button" className="knock-button" aria-disabled={busy} onClick={() => view.pick(null)}>
-            {W.useLookedUp}
+            {view.takeBack}
           </button>
         ) : null}
         <button type="button" className="knock-button" onClick={view.close}>

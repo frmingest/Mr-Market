@@ -10,7 +10,7 @@ import { TowerCard } from "./TowerCard";
 const none = () => undefined;
 const line = (label: string): BusinessButtonView => ({ label, spoken: `${label}, change business`, press: none });
 const card = { id: "a", title: "Pip's Lemonade", walls: { head: "Granite walls, strong.", reason: "made up" }, size: { head: "A medium tower.", reason: "made up" }, cart: null };
-const panel = (over: Partial<BusinessPanelView> = {}): BusinessPanelView => ({ title: "Pip's Lemonade: business", current: "Energy", source: "your pick, 27 Dec 2026", picked: true, sending: false, problem: null, pick: none, close: none, ...over });
+const panel = (over: Partial<BusinessPanelView> = {}): BusinessPanelView => ({ title: "Pip's Lemonade: business", current: "Energy", source: "your pick, 27 Dec 2026", takeBack: W.useLookedUp, sending: false, problem: null, pick: none, close: none, ...over });
 const words = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").split(/\s+/).filter((w) => /[A-Za-z]/.test(w) && !/\d/.test(w));
 const town = (names: string[]) => ({ rows: names.map((name) => ({ id: name, name, text: `${name}: medium, granite`, why: null })), line: null, whysLine: null, showEmpty: false });
 
@@ -23,7 +23,7 @@ describe("the business button and panel", () => {
     expect(html.indexOf("change business")).toBeLessThan(html.indexOf("tower-card-walls"));
     expect(renderToStaticMarkup(<TowerCard card={card} onClose={none} />)).not.toContain("business");
   });
-  it("S323-AC12: the Plain view has the button for each company, each named for its company", () => {
+  it("S323-AC12, S302-AC14: the Plain view has the button for each company, each named for its company", () => {
     const html = renderToStaticMarkup(<TownPlain town={town(["One", "Two"])} emptyLine={null} businessOf={() => line("Energy")} />);
     expect(html).toContain('aria-label="Energy, change business: One"');
     expect(html).toContain('aria-label="Energy, change business: Two"');
@@ -45,11 +45,16 @@ describe("the business button and panel", () => {
     expect(html).toContain(W.useLookedUp);
   });
   it("S323-AC5: with no pick there is nothing to take back; a failed save says so", () => {
-    expect(renderToStaticMarkup(<BusinessPanel view={panel({ picked: false })} />)).not.toContain(W.useLookedUp);
+    expect(renderToStaticMarkup(<BusinessPanel view={panel({ takeBack: null })} />)).not.toContain(W.useLookedUp);
     expect(renderToStaticMarkup(<BusinessPanel view={panel({ problem: W.notSaved })} />)).toContain("Not saved. Try again.");
   });
+  it("S323-AC5: with nothing looked up the same press reads Clear my pick", () => {
+    const html = renderToStaticMarkup(<BusinessPanel view={panel({ takeBack: W.clearPick })} />);
+    expect(html).toContain(">Clear my pick</button>");
+    expect(html).not.toContain(W.useLookedUp);
+  });
   it("S323-AC12: the panel reads in 35 words or fewer at its fullest", () => {
-    const w = words(renderToStaticMarkup(<BusinessPanel view={panel({ problem: W.notSaved, source: "Yahoo Finance, 27 Dec 2026", picked: false })} />));
+    const w = words(renderToStaticMarkup(<BusinessPanel view={panel({ problem: W.notSaved, source: "Yahoo Finance, 27 Dec 2026", takeBack: null })} />));
     expect(w.length, w.join(" ")).toBeLessThanOrEqual(35);
     const picked = words(renderToStaticMarkup(<BusinessPanel view={panel()} />));
     expect(picked.length, picked.join(" ")).toBeLessThanOrEqual(35);

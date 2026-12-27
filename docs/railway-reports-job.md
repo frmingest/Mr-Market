@@ -23,7 +23,7 @@ that have an Oslo price symbol, and the price job finds those symbols.
 It sends Newsweb the short Oslo codes of your companies, a date range and announcement numbers.
 It sends Yahoo the ticker symbols of the companies with a report, to ask about share splits.
 It also sends Yahoo the price symbols of your held companies, Oslo or not, to ask for their business. It asks at most
-once a year for one that answers. It skips funds and any business you have picked yourself.
+once a year for one whose answer is a business the game knows. Others are asked again each run. It skips funds and any business you have picked yourself.
 Both also see the server's address. It never sends quantities, cash, account names or your name.
 
 ## When it runs
@@ -84,6 +84,7 @@ You do not need to start it by hand. A start by hand does a full run on any day,
 | `: failed,` and one word or `no database configured` | The job could not use the database. Check step 6, then send me the line |
 | `errors.` or `worth_not_judged=` above 0 | Something failed for some companies. Sunday tries again. If it stays, send me the line |
 | `business_failed=` above 0 | Yahoo did not answer for some businesses. The next run asks again. You can pick one yourself on the card |
+| `business_asked=` above 0 with `business_stored=0` | Yahoo gave no business the game knows, or did not answer. The next run asks again |
 | `refused=` or `failed=` above 0 | Some reports could not be read. Send me the line |
 | `not_asked` plus `fund` equals `companies` | No company has an Oslo price symbol yet. Check the price job first |
 | The run stops with no such line | It may have run out of memory. Send me the memory number |
