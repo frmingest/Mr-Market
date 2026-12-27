@@ -108,9 +108,13 @@ export const courtyardSolids: readonly Solid[] = Object.freeze([...wallPieces(),
 /** The stones on the wall's top stand this high above it. */
 const MERLON_H = 0.7;
 
-/** What the camera never goes into (S310-AC13): the wall with its stones, the corner towers and the castle. */
+/** The marketplace roof's ridge, a little above the hero. */
+const HALL_H = 2.9;
+
+/** What the camera never goes into (S310-AC13): the wall with its stones, corner towers, castle and marketplace hall. */
 export const courtyardTall: readonly Tall[] = Object.freeze([
   ...wallPieces().map((p) => ({ ...p, h: courtyardPlan.wall.height + MERLON_H })),
   ...cornerTowers().map((t) => ({ ...t, h: courtyardPlan.corner.h })),
   { ...boxOf(courtyardPlan.castle), h: courtyardPlan.castle.h },
+  { ...boxOf(HALL), h: HALL_H },
 ]);

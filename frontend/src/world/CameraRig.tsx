@@ -10,7 +10,7 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import { PerspectiveCamera } from "three";
 import { FOV, cameraOffset, focusHeight, lookUpHeight, placeCamera, type Vec3 } from "../engine/camera/cameraFit";
-import { clearShare, HIDE_HERO_M, holdShare } from "../engine/camera/cameraClear";
+import { clearShare, heroHiddenAt, holdShare } from "../engine/camera/cameraClear";
 import { keyView } from "../engine/camera/view";
 import { reducedMotion, shared } from "./hookBridge";
 
@@ -43,7 +43,7 @@ export function CameraRig() {
     const t = Math.max(0.02, first ? clear : holdShare(share.current, clear, delta, reduced));
     share.current = t;
     camera.position.set(head.x + (at.x - head.x) * t, head.y + (at.y - head.y) * t, head.z + (at.z - head.z) * t);
-    shared.heroHidden = t * Math.hypot(at.x - head.x, at.y - head.y, at.z - head.z) < HIDE_HERO_M;
+    shared.heroHidden = heroHiddenAt(t * Math.hypot(at.x - head.x, at.y - head.y, at.z - head.z));
     // The aim's lift shrinks with the line, so pulling in never turns the view.
     camera.lookAt(hero.x, focusY + lookUpHeight(v.pitch, v.distance) * t, hero.z);
     const cam = camera as PerspectiveCamera;

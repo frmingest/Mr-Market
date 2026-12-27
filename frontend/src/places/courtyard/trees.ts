@@ -40,11 +40,9 @@ function hillsAndMountains(): DressingPiece[] {
 
 export const HILLS_AND_MOUNTAINS: readonly DressingPiece[] = Object.freeze(hillsAndMountains());
 
-/** Grass tufts and bushes between these radii. All are walked through. */
+/** Bushes between these radii. All are walked through. */
 export const PLANT_RING = { inner: 60, outer: 100 } as const;
 const PLANTS = [
-  { node: "grass_1_a", count: 40, scale: [1.3, 2] },
-  { node: "grass_2_a", count: 40, scale: [0.8, 1.2] },
   { node: "bush_2_a", count: 14, scale: [1.2, 1.9] },
   { node: "bush_3_a", count: 14, scale: [1, 1.6] },
   { node: "bush_4_a", count: 12, scale: [1.2, 1.8] },

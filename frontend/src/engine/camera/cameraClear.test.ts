@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FOCUS_HEIGHT, type Vec3 } from "./cameraFit";
-import { CAMERA_MARGIN, clearShare, holdShare, type Tall } from "./cameraClear";
+import { CAMERA_MARGIN, clearShare, heroHiddenAt, holdShare, type Tall } from "./cameraClear";
 
 const head = (x: number, z: number): Vec3 => ({ x, y: FOCUS_HEIGHT, z });
 const at = (h: Vec3, cam: Vec3, t: number): Vec3 => ({ x: h.x + (cam.x - h.x) * t, y: h.y + (cam.y - h.y) * t, z: h.z + (cam.z - h.z) * t });
@@ -24,6 +24,11 @@ describe("S310-AC13: a wall, castle or tower brings the camera closer", () => {
     expect(clearShare(h, { x: 0, y: 1.5, z: -10 }, [wall])).toBe(1);
     expect(clearShare(h, { x: 0, y: 1.5, z: 10 }, [])).toBe(1);
     expect(clearShare(h, { x: 0, y: 1.5, z: 3 }, [wall])).toBe(1); // ends before it
+  });
+
+  it("S310-AC13: nearer than 1.2 m the hero is not drawn", () => {
+    expect(heroHiddenAt(1.19)).toBe(true);
+    expect(heroHiddenAt(1.2)).toBe(false);
   });
 
   it("S310-AC13: in at once, out eased; at once both ways under reduced or unknown motion", () => {

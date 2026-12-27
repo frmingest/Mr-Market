@@ -23,7 +23,7 @@ describe("S319-AC3: country outside", () => {
       const nodes = glbTopNodes(glbJson(MODEL_FILES[group].file));
       for (const p of list) expect(nodes).toContain(p.node);
     }
-    expect(COURTYARD_PLANTS).toHaveLength(120);
+    expect(COURTYARD_PLANTS).toHaveLength(40);
     for (const p of COURTYARD_PLANTS) {
       expect(far(p)).toBeGreaterThanOrEqual(PLANT_RING.inner - 0.02);
       expect(far(p)).toBeLessThanOrEqual(PLANT_RING.outer + 0.02);

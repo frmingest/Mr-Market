@@ -11,6 +11,12 @@ export type Tall = (Box | TurnedBox | Disc) & { readonly h: number };
 export const CAMERA_MARGIN = 0.25;
 /** Nearer his head than this, he is not drawn: he would fill the screen. */
 export const HIDE_HERO_M = 1.2;
+
+/** True when the camera, this many metres from his head, is too near to draw him. */
+export function heroHiddenAt(distance: number): boolean {
+  return distance < HIDE_HERO_M;
+}
+
 /** Coming back out, each frame closes 1 - e^(-4 dt) of the gap. */
 export const EASE_OUT_RATE = 4;
 

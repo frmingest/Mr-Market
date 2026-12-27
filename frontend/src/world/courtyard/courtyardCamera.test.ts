@@ -30,7 +30,15 @@ describe("S310-AC13: the courtyard's wall, castle and towers", () => {
       expect(pulled, `${x},${z}`).toBeGreaterThan(0);
     }
     expect(CAMERA_MARGIN).toBeLessThan(MOVER_RADIUS);
-    expect(courtyardTall.every((s) => s.h >= courtyardPlan.wall.height)).toBe(true);
+    expect(courtyardTall.filter((s) => s.h >= courtyardPlan.wall.height)).toHaveLength(courtyardTall.length - 1);
+  });
+
+  it("S310-AC13: just north of the marketplace its roof does not cover the view", () => {
+    const { x, z, d } = courtyardSpots.market;
+    const h = head(x, z - d / 2 - 0.6);
+    const cam = { x, y: 3, z: z + 2 };
+    const p = at(h, cam, clearShare(h, cam, courtyardTall));
+    expect(p.z).toBeLessThan(z - d / 2);
   });
 
   it("S310-AC13: cheap with 32 towers", () => {
