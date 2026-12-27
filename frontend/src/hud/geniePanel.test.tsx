@@ -35,11 +35,10 @@ describe("the lamp in the Menu", () => {
     expect(renderToStaticMarkup(<UploadHoldings show initiallyOpen />)).toContain(">Rub the lamp</button>");
     expect(renderToStaticMarkup(<UploadHoldings show={false} initiallyOpen />)).toBe("");
   });
-  it("S408-AC14: the panel is a dialog that can take focus, and is loaded only when asked for", () => {
+  it("S408-AC14: the panel is a dialog that can take focus", () => {
     const html = renderToStaticMarkup(<GeniePanel onClose={noop} />);
     expect(html).toMatch(/<dialog[^>]*role="dialog"[^>]*tabindex="-1"[^>]*data-testid="genie-panel"/i);
     expect(html).toContain('role="status"');
-    expect(readFileSync(new URL("./UploadHoldings.tsx", import.meta.url), "utf8")).toMatch(/lazy[^(]*\(\(\) => import\("\.\/GeniePanel"\)/);
   });
 });
 

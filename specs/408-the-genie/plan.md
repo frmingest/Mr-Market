@@ -58,7 +58,7 @@ A waiting panel asks every three seconds.
 
 | Item | Change | Budget effect |
 |---|---|---|
-| `hud/GeniePanel.tsx`, `hud/GenieFigure.tsx`, `hud/geniePanelLogic.ts`, `api/genie.ts`, `data/words/genie.ts` | new | about 8 kB, lazy |
+| `hud/GeniePanel.tsx`, `hud/GenieFigure.tsx`, `hud/geniePanelLogic.ts`, `api/genie.ts`, `data/words/genie.ts` | new | about 8 kB, bundled |
 | `hud/UploadHoldings.tsx`, `hud/OwnerMenu.tsx` | one Menu entry | none |
 | `world/courtyard/lampParts.ts`, a spot in S319's `TownSpots`, `world/knockables.ts`, `WorldPage.tsx` | lamp on a stand, after S319-T8 | at most 3,000 triangles, 3 draws |
 

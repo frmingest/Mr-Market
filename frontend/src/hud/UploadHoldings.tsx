@@ -1,27 +1,16 @@
 // "Upload your holdings file" in the owner menu (S404-T3, AC13): tap 1 the menu, tap 2 the item, which opens the system
 // file picker. The menu also holds "Your data" (S905, plan decision 14) and the Book (S108). DOM only: no draw call, no 3D. It only draws what uploadLogic returns; nothing here counts or judges.
 // Hidden unless the real town is loaded (signed out never reaches this page; sample mode takes no upload).
-import { lazy, Suspense, useCallback, useEffect, useRef, useState, type ComponentType } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { sendFile } from "../api/holdingsFile";
 import { genieWords } from "../data/words/genie";
 import { uploadWords } from "../data/words/upload";
 import { yourDataWords } from "../data/words/yourData";
+import { GeniePanel } from "./GeniePanel";
 import { OwnerMenu } from "./OwnerMenu";
 import { answerLine, askConfirm, escKeeps, redrawsTown, type UploadAnswer } from "./uploadLogic";
 import { YourDataPanel } from "./YourDataPanel";
 import "./hud.css";
-import "./buildings.css";
-// The panel's styles come with the page: a lazy stylesheet that failed once is not asked for again, and the retried panel had none.
-import "./genie.css";
-
-type LampProps = { onClose: () => void; onLost: () => void };
-// The Genie's panel is fetched on the first rub (S408 plan: lazy). A fetch that fails says so, and the next rub tries again.
-function Lost({ onLost }: LampProps) {
-  useEffect(onLost, [onLost]);
-  return null;
-}
-const loadLamp = () => lazy<ComponentType<LampProps>>(() => import("./GeniePanel").then((m) => ({ default: m.GeniePanel }), () => ({ default: Lost })));
-let GeniePanel = loadLamp();
 
 export function UploadHoldings({
   show,
@@ -44,7 +33,6 @@ export function UploadHoldings({
   const [data, setData] = useState(false);
   const dataItem = useRef<HTMLButtonElement>(null);
   const [lamp, setLamp] = useState(false);
-  const [lampLine, setLampLine] = useState(""); // said under the Menu button, which is shut once the lamp is rubbed
   const covered = show && (data || lamp);
   useEffect(() => {
     onCover?.(covered);
@@ -54,11 +42,6 @@ export function UploadHoldings({
     setData(false);
   };
   const closeLamp = useCallback(() => setLamp(false), []);
-  const lostLamp = useCallback(() => {
-    GeniePanel = loadLamp();
-    setLamp(false);
-    setLampLine(genieWords.lost);
-  }, []);
   const picker = useRef<HTMLInputElement>(null);
   // The menu item was disabled while the file was read, so focus is nowhere: the question takes it (S311-AC4).
   const question = useRef<HTMLDivElement>(null);
@@ -85,7 +68,6 @@ export function UploadHoldings({
   const rub = () => {
     menu.current?.focus();
     setOpen(false);
-    setLampLine("");
     setLamp(true);
   };
 
@@ -111,17 +93,7 @@ export function UploadHoldings({
 
   return (
     <>
-      <OwnerMenu
-        button={menu}
-        open={open}
-        onOpen={setOpen}
-        onBook={onBook}
-        said={
-          <p className="lamp-line" role="status" data-testid="lamp-line">
-            {lampLine}
-          </p>
-        }
-      >
+      <OwnerMenu button={menu} open={open} onOpen={setOpen} onBook={onBook}>
         <button type="button" disabled={busy} onClick={() => picker.current?.click()}>
           {uploadWords.item}
         </button>
@@ -161,11 +133,7 @@ export function UploadHoldings({
         </p>
       </OwnerMenu>
       {data ? <YourDataPanel onClose={closeData} /> : null}
-      {lamp ? (
-        <Suspense fallback={null}>
-          <GeniePanel onClose={closeLamp} onLost={lostLamp} />
-        </Suspense>
-      ) : null}
+      {lamp ? <GeniePanel onClose={closeLamp} /> : null}
     </>
   );
 }

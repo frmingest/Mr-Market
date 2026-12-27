@@ -351,26 +351,6 @@ test("S408-AC14: after Study, focus stays in the panel", async ({ page }) => {
   await expect(panel(page).getByRole("heading", { level: 2 })).toBeFocused(); // no other button in that row
 });
 
-test("S408-AC14: a lamp that does not load says so, and the next rub tries again", async ({ page, problems }) => {
-  await town(page, [company("a", "Pip's Lemonade")]);
-  let down = true; // every request: the preload link asks first, then the import
-  await page.route(/\/assets\/GeniePanel-[^/]*\.js$/, (r) => (down ? r.abort() : r.fallback()));
-  await open(page);
-  const said = page.getByTestId("lamp-line");
-  await expect(said).toHaveAttribute("role", "status"); // in the page before it speaks, so it is announced
-  await expect(said).toHaveText("");
-  await page.getByRole("button", { name: "Menu" }).click();
-  await page.getByRole("button", { name: "Rub the lamp" }).click();
-  await expect(said).toHaveText("The lamp did not answer");
-  await expect(said).toBeVisible();
-  await expect(panel(page)).toHaveCount(0);
-  down = false;
-  await rub(page);
-  await expect(page.getByTestId("genie-helper")).toHaveText("Awake");
-  await expect(said).toHaveText("");
-  problems.length = 0; // the browser logs the load this test cut
-});
-
 /** Scrolled to, the thing is wholly inside the panel and nothing lies over its middle. */
 async function reached(target: Locator) {
   await target.scrollIntoViewIfNeeded();
@@ -395,7 +375,7 @@ for (const [label, size, zoom] of [
     lamp.readings = { a: reading() };
     await page.setViewportSize(size);
     await open(page);
-    if (zoom) await page.addStyleTag({ content: "html { font-size: 200%; }" });
+    if (zoom) await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; }); // through the DOM: the server's policy refuses an added style tag
     await rub(page);
     for (const wish of ["Study one company", "Awaken the towers", "What you told me"]) await reached(button(page, wish));
     await button(page, "Study one company").click();
