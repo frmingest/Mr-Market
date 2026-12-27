@@ -19,14 +19,14 @@ export const marksWords = {
     no_money: "Cash covers all the money in the business.",
     tax_unclear: "A year's tax is unclear, and could decide it.",
   },
-  how: "How is this counted?",
+  how: "How counted?",
   /** The same question read aloud in the Plain view, where every tower has one. */
-  howOf: "How is this counted? {name}",
+  howOf: "How counted? {name}",
   yearEnd: "The last report year ended {day}.",
   rule: "Rule version: {rule}",
   leases: "Rented assets may be left out.",
   limits: "It can't say why, or if it will last.",
-  /** What the ring shapes mean, behind the same question (S112-AC13). */
+  /** What the ring shapes mean, behind the same question (S112-AC15). */
   wet: "Wide water: 5 good years. Narrow: 3 or 4.",
   dry: "Dry ditch: fewer. Posts: not known.",
   reading: "Reading the reports",

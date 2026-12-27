@@ -1,4 +1,4 @@
-// S112-AC13: the lines travel from the page to the tower card. Walking to a tower takes CI minutes (the @slow
+// S112-AC15: the lines travel from the page to the tower card. Walking to a tower takes CI minutes (the @slow
 // journey does it), so here the page is rendered with a card already knocked open and the marks already read.
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, describe, expect, it, vi } from "vitest";
@@ -26,7 +26,7 @@ vi.stubGlobal("localStorage", { getItem: () => null, setItem: () => undefined })
 afterAll(() => vi.unstubAllGlobals());
 
 describe("from the page to the card", () => {
-  it("S112-AC13, S112-AC2, S112-AC6: the page's card reads the raven's line and the record's, after the wall's", () => {
+  it("S112-AC15, S112-AC2, S112-AC14: the page's card reads the raven's line and the record's, after the wall's", () => {
     const html = renderToStaticMarkup(<WorldPage />).replace(/\u00a0/g, " ");
     const added = html.slice(html.indexOf('data-testid="tower-card-marks"'), html.indexOf("tower-card-buttons"));
     expect(added).toContain("New yearly report, published 20 Nov 2026");

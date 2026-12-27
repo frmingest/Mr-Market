@@ -4,7 +4,7 @@
 /* Room for the card's buttons, two rows of them on a phone, and for the company's name that stays at its head. */
 .tower-card .mark-how { scroll-margin-top: 2.75rem; scroll-margin-bottom: 8.5rem; }
 /* A short screen (a phone held sideways, a small window): the card takes the height there is, and with the answer
-   open the buttons follow the lines instead of lying over them (S112-AC13). */
+   open the buttons follow the lines instead of lying over them (S112-AC15). */
 @media (max-height: 34rem) {
   .tower-card:has(.mark-how) { max-height: calc(100vh - 4rem - 0.5rem - env(safe-area-inset-top, 0px)); }
   body:has(.guide-on) .tower-card:has(.mark-how) { max-height: calc(100vh - 6.75rem - 0.5rem - env(safe-area-inset-top, 0px)); }

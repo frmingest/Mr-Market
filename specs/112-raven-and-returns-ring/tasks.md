@@ -1,6 +1,6 @@
 # S112 tasks: A raven and a returns ring on the towers
 
-Spec: `specs/112-raven-and-returns-ring/specification.md`, rev 2. Plan: `specs/112-raven-and-returns-ring/plan.md`.
+Spec: `specs/112-raven-and-returns-ring/specification.md`, rev 3. Plan: `specs/112-raven-and-returns-ring/plan.md`.
 
 ## Tasks
 
@@ -29,6 +29,8 @@ One PR: T1 to T4 and T6. Alone: T5 (Faiz checks one).
 | S112-AC10 | T3 | e2e |
 | S112-AC13 | T4 | e2e |
 | S112-AC12 | T5 | manual |
+| S112-AC14 | T4 | unit, e2e |
+| S112-AC15 | T4 | e2e |
 
 ## Found while building
 

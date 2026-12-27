@@ -9,13 +9,13 @@
 
 ## In plain words
 
-When a company you own files a new yearly report, a raven sits on its tower for a month. Round each tower lies a ring for
-its record of good returns: wide water for strong, narrow for mixed, a dry ditch for thin. Not known: only marker posts.
+A new yearly report puts a raven on its tower for a month. Each tower's ring shows its
+returns: wide water strong, narrow mixed, a dry ditch thin. Not known: only marker posts.
 
 ## User stories
 
-- **S112-US1.** As the owner, I want to see that real business news arrived, so that I read reports, not prices.
-- **S112-US2.** As the owner, I want to see whether a company has earned good returns for years, so that I judge it, not its price.
+- **S112-US1.** As the owner, I want to see real business news, so I read reports, not prices.
+- **S112-US2.** As the owner, I want to see years of good returns, so I judge the company, not its price.
 
 ## Words used here
 
@@ -73,11 +73,13 @@ its record of good returns: wide water for strong, narrow for mixed, a dry ditch
 - **And** they differ without colour, no ring touches the next tower's, and he can walk over it
 - Test level: unit, headless 3D
 
-### S112-AC6 (US2): the ring says its number
+### S112-AC6: retired, see AC14
+
+### S112-AC14 (US2): the ring says its number
 
 - **Given** a known record
 - **When** he knocks, or reads the Plain view
-- **Then** the line is "Returns record (proxy): 4 of 5 years at 10% or better"; "How is this counted?" opens the last year's end,
+- **Then** the line is "Returns record (proxy): 4 of 5 years at 10% or better"; "How counted?" opens the last year's end,
   the rule's version and "Rented assets may be left out. It can't say why, or if it will last."
 - **And** an unknown one says "Returns record: not known", with its reason
 - Test level: unit, e2e
@@ -111,11 +113,13 @@ its record of good returns: wide water for strong, narrow for mixed, a dry ditch
 - **Then** 70 draws on a desktop, 45 on a phone and 100,000 triangles still hold
 - Test level: e2e
 
-### S112-AC13 (US1, US2): card, phone and screen reader
+### S112-AC13: retired, see AC15
+
+### S112-AC15 (US1, US2): card, phone and screen reader
 
 - **Given** a 390 x 844 phone or a screen reader
 - **When** a tower's card is open
-- **Then** at most the raven's line, the record's, its reason when not known and "How is this counted?" are added, after the wall's; opened, that also says what the ring shapes mean; the card still fits and scrolls
+- **Then** at most the raven's line, the record's, its reason when not known and "How counted?" are added, after the wall's; opened, that also says what the ring shapes mean; the card still fits and scrolls
 - Test level: e2e
 
 ### S112-AC12 [manual] (US1, US2): Faiz checks one
@@ -130,12 +134,12 @@ its record of good returns: wide water for strong, narrow for mixed, a dry ditch
 | State | Covered by |
 |---|---|
 | Empty | No mark |
-| Unknown data | AC4 to AC6 |
+| Unknown data | AC4, AC5, AC14 |
 | Error or offline | AC9 |
 | First and return visit | AC1 |
-| Phone | AC10, AC13 |
+| Phone | AC10, AC15 |
 | Reduced motion | Nothing moves |
-| Screen reader | AC13 |
+| Screen reader | AC15 |
 
 ## Constraints
 
@@ -144,7 +148,7 @@ its record of good returns: wide water for strong, narrow for mixed, a dry ditch
 ## Dependencies
 
 - **S407**, **S503**, **S107**, **S313**, **S104**.
-- Real marks need Railway's weekend job.
+- Needs Railway's job.
 
 ## Checks every spec answers
 
@@ -178,7 +182,7 @@ its record of good returns: wide water for strong, narrow for mixed, a dry ditch
 | 1 | 2026-12-25 | Tax is not stored. Assume one rate? | No: read it; oil and fish farms pay far more | open: Faiz confirms at spec PR | AC3, AC4 |
 | 2 | 2026-12-25 | How long does a raven stay? | 30 days from publishing: no chore | open: Faiz confirms at spec PR | AC1 |
 | 3 | 2026-12-25 | Use another return for banks? | No ring yet | open: Faiz confirms at spec PR | AC4 |
-| 4 | 2026-12-25 | One card can reach 43 fixed words, not 35. Accept? | Yes: Mr Market's own tower | open: Faiz confirms at code PR | AC13 |
+| 4 | 2026-12-25 | One card can reach 43 fixed words, not 35. Accept? | Yes: Mr Market's own tower | open: Faiz confirms at code PR | AC15 |
 
 ## Revisions
 
@@ -186,3 +190,4 @@ its record of good returns: wide water for strong, narrow for mixed, a dry ditch
 |---|---|---|---|---|
 | 1 | 2026-12-25 | First version | AC1 to AC12 added | the spec PR |
 | 2 | 2026-12-25 | The reason counted; shapes explained | AC11 retired, AC13 added | the code PR |
+| 3 | 2026-12-27 | Shorter question (S323) | AC6, AC13 out; AC14, AC15 added | the code PR |

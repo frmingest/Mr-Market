@@ -146,6 +146,7 @@ export default function WorldPage() {
         cardExtra={cardExtra}
         cardWhy={cardWhy}
         cardMarks={cardMarks}
+        cardBusiness={card ? own.business.of(card.id, card.title) : null}
         onWhy={writeWhy}
         fourDays={fourDays}
         onCloseFourDays={closeFourDays}

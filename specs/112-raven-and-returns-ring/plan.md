@@ -26,7 +26,7 @@ town gets made-up marks, so you see them at once. Your own need the weekend repo
 | 8 | In sample mode it answers from `world/fixtures/sample_marks_v1.json`, made up, for the sample town's own tower ids, judged on its own fixed day; tests check that ids match, that every kind of ring is there, and that each tier is what the rule gives its good years | Compute from sample reports | The sample town's file is frozen and holds no filed years | 3, 9 |
 | 9 | `world/markParts.ts` (pure) gives the parts: a raven of 3 boxes and 6 flat pieces on the south-west battlement, away from S104's flag; square rings, as the keeps are: from the tower's centre, wide is water 0.93 to 1.26 m and a pale bank to 1.36, narrow water 1.15 to 1.27; a brown rimmed ditch 0.95 to 1.32; unknown four posts, a dash before and behind. All stay inside the 1.4 m half pitch | A model | No file | 8 |
 | 10 | `world/TowerMarks.tsx` merges every part into one mesh with colours in the vertices, rebuilt only when the marks change | Instanced by kind | One draw instead of up to five | 8 |
-| 11 | The card and the Plain view take extra lines from pure `world/markLines.ts`. `TowerCard` and `TownPlain` each gain a `marks` prop; the details sit behind "How is this counted?" | A new panel | He reads it where he reads the wall | 8 |
+| 11 | The card and the Plain view take extra lines from pure `world/markLines.ts`. `TowerCard` and `TownPlain` each gain a `marks` prop; the details sit behind "How counted?" | A new panel | He reads it where he reads the wall | 8 |
 
 ## Data
 
@@ -62,12 +62,12 @@ No new table or migration. It reads `filings`, `filing_lines`, `financial_facts`
 | S112-AC3 | unit | `test_s112_ac3_...` | 0 to 5 good years; the spec's line at 200 and 199.99; tax of 78%, a refund, a wrong sign, a loss before tax; fish gains |
 | S112-AC4 | unit | `test_s112_ac4_...` | one case for each reason; a financial sector with a False flag |
 | S112-AC5 | unit, headless 3D | "S112-AC5: four shapes, none touching" | every tier, neighbours |
-| S112-AC6 | unit, e2e | "S112-AC6: the ring says its number" | practice marks |
+| S112-AC14 | unit, e2e | "S112-AC14: the ring says its number" | practice marks |
 | S112-AC7 | unit | `test_s112_ac7_...` | imports of the mood, size, wall, worth and card rules |
 | S112-AC8 | API | `test_s112_ac8_...` | no session; sample; real with sockets blocked |
 | S112-AC9 | unit, e2e | "S112-AC9: no answer: posts, no raven" | route refused |
 | S112-AC10 | e2e | "S112-AC10: under the caps with every mark" | fullest yards |
-| S112-AC13 | unit, e2e | "S112-AC13: the card on a phone" | 390 x 844; 844 x 390 |
+| S112-AC15 | unit, e2e | "S112-AC15: the card on a phone" | 390 x 844; 844 x 390 |
 | S112-AC12 | manual | look-and-judge | deployed app |
 
 ## Reviewers this plan needs

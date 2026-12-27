@@ -414,8 +414,8 @@ data/words/marks.ts reasons.two_currencies: The years use different currencies.
 data/words/marks.ts reasons.figure_missing: A needed number is missing.
 data/words/marks.ts reasons.no_money: Cash covers all the money in the business.
 data/words/marks.ts reasons.tax_unclear: A year's tax is unclear, and could decide it.
-data/words/marks.ts how: How is this counted?
-data/words/marks.ts howOf: How is this counted? {name}
+data/words/marks.ts how: How counted?
+data/words/marks.ts howOf: How counted? {name}
 data/words/marks.ts yearEnd: The last report year ended {day}.
 data/words/marks.ts rule: Rule version: {rule}
 data/words/marks.ts leases: Rented assets may be left out.
@@ -424,3 +424,25 @@ data/words/marks.ts wet: Wide water: 5 good years. Narrow: 3 or 4.
 data/words/marks.ts dry: Dry ditch: fewer. Posts: not known.
 data/words/marks.ts reading: Reading the reports
 data/words/marks.ts failed: The reports did not answer
+data/words/business.ts names.0: Energy
+data/words/business.ts names.1: Materials
+data/words/business.ts names.2: Industrials
+data/words/business.ts names.3: Consumer Discretionary
+data/words/business.ts names.4: Consumer Staples
+data/words/business.ts names.5: Health Care
+data/words/business.ts names.6: Financials
+data/words/business.ts names.7: Information Technology
+data/words/business.ts names.8: Communication Services
+data/words/business.ts names.9: Utilities
+data/words/business.ts names.10: Real Estate
+data/words/business.ts names.11: Diversified Fund
+data/words/business.ts unknown: Business unknown
+data/words/business.ts unread: Business not read
+data/words/business.ts old: {business}, old
+data/words/business.ts spoken: {label}, change business
+data/words/business.ts title: {name}: business
+data/words/business.ts picked: your pick, {day}
+data/words/business.ts yahoo: Yahoo Finance, {day}
+data/words/business.ts useLookedUp: Use the looked-up one
+data/words/business.ts notSaved: Not saved. Try again.
+data/words/business.ts back: Back
