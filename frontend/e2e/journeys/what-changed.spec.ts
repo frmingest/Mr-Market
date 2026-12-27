@@ -43,7 +43,7 @@ function sent(page: Page): string[] {
 async function openCard(page: Page, slot = 0, answer = { today: TODAY, since: LAST, cards: [card()] }) {
   await seedSave(page, "mm.lastLook", { day: LAST, slot });
   const asked = await serve(page, answer);
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await expect(page.getByRole("dialog", { name: /What changed\?/ })).toBeVisible();
   return asked;
@@ -68,7 +68,7 @@ test("S105-AC1: a counted change opens the card with focus on his line, the righ
 
 test("S105-AC2: no last look asks with no since, stores today and opens no card", async ({ page }) => {
   const asked = await serve(page, { today: TODAY, since: null, cards: [] });
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await expect.poll(() => lastLook(page)).not.toBeNull();
   expect(asked.map((u) => new URL(u).search)).toEqual([""]);
@@ -81,7 +81,7 @@ test("S105-AC2: no last look asks with no since, stores today and opens no card"
 test("S105-AC2: a change that does not count, or another tower's change, opens no card", async ({ page }) => {
   await seedSave(page, "mm.lastLook", { day: LAST, slot: 2 });
   await serve(page, { today: TODAY, since: LAST, cards: [card({ tower: "not-the-cart" })] });
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await expect.poll(() => lastLook(page)).toContain(TODAY);
   expect(JSON.parse((await lastLook(page))!), "the slot stays when no card opens").toEqual({ day: TODAY, slot: 2 });
@@ -92,7 +92,7 @@ test("S105-AC2: a change that does not count, or another tower's change, opens n
 test("S105-AC2: sample mode never asks and opens no card", async ({ page }) => {
   await seedSave(page, "mm.lastLook", { day: LAST, slot: 0 });
   const asked = await serve(page, { today: TODAY, since: LAST, cards: [card()] }, "sample");
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await expect.poll(() => cartLook(page)).toBe("gloomy");
   expect(asked, "no call to the route in sample mode").toEqual([]);

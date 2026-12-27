@@ -248,7 +248,7 @@ async function fullYard(page: Page) {
 }
 
 async function countTown(page: Page, info: import("@playwright/test").TestInfo, tier: Tier, towers = 30) {
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await expect(page.locator("canvas")).toHaveAttribute("data-tier", tier);
   // S313-AC7: counted at the start view (S310-AC7: 0.45 rad; 7 m wide, 11 m on the tall phone).
@@ -357,7 +357,7 @@ async function sameAtEveryHour(page: Page, name: "full" | "misty") {
   await (name === "full" ? fullYard : mistyYard)(page);
   const counts: Record<number, unknown> = {};
   for (const hour of [12, 7, 19, 22]) {
-    await page.goto(`/?hour=${hour}`);
+    await page.goto(`/?place=yard&hour=${hour}`);
     await worldReady(page);
     await expect.poll(() => towerCount(page)).toBe(32);
     await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");
@@ -388,7 +388,7 @@ test("S108-AC2: under the caps with 32 seals, desktop", async ({ page }, info) =
 
 test("S108-AC2: the seals are one draw", async ({ page }) => {
   const drawn = async () => {
-    await page.goto("/");
+    await page.goto("/?place=yard");
     await worldReady(page);
     await expect.poll(() => towerCount(page)).toBe(30);
     await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");
@@ -404,7 +404,7 @@ test("S108-AC2: the seals are one draw", async ({ page }) => {
 
 test("S104-AC6: the poles and the flags are two draws; the practice town, and whys that fail, draw none", async ({ page }) => {
   const drawn = async () => {
-    await page.goto("/");
+    await page.goto("/?place=yard");
     await worldReady(page);
     await expect.poll(() => towerCount(page)).toBe(30);
     await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");
@@ -427,7 +427,7 @@ test("S104-AC6: the poles and the flags are two draws; the practice town, and wh
 test("S109-AC12, S110-AC8: no marketplace and no library in practice: none stands and nothing is asked", async ({ page }) => {
   const urls: string[] = [];
   page.on("request", (r) => urls.push(new URL(r.url()).pathname));
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await expect.poll(() => towerCount(page)).toBe(30);
   expect(await stalls(page)).toBeNull();
@@ -479,7 +479,7 @@ test.describe("desktop at 720 x 450", () => {
   });
   test("S112-AC10: the ravens and rings are one draw, and the practice town has its own", async ({ page }) => {
     const drawn = async () => {
-      await page.goto("/");
+      await page.goto("/?place=yard");
       await worldReady(page);
       await expect.poll(() => towerCount(page)).toBe(30);
       await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");
@@ -497,7 +497,7 @@ test.describe("desktop at 720 x 450", () => {
   });
 
   test("S112-AC5: the practice yard draws each tower's ring and the one raven", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/?place=yard");
     await worldReady(page);
     await expect.poll(() => towerCount(page)).toBe(30);
     const mine = new Set(sampleAnswer().towers.map((t) => t.id));
@@ -508,7 +508,7 @@ test.describe("desktop at 720 x 450", () => {
   test("S112-AC9: no answer: posts, no raven", async ({ page, problems }) => {
     await page.route("**/api/marks", (r) => r.fulfill({ status: 503, json: { error: "made up" } }));
     const asked = page.waitForResponse("**/api/marks");
-    await page.goto("/");
+    await page.goto("/?place=yard");
     await worldReady(page);
     await asked;
     await expect.poll(() => towerCount(page)).toBe(30);
@@ -639,5 +639,83 @@ test.describe("phone at 390 px", () => {
     test.setTimeout(90_000); // four sides at software-WebGL speed: 42 s seen on CI against the 60 s default
     await countTown(page, info, "phone");
     await countEverySide(page, info, "phone");
+  });
+});
+
+/**
+ * S319-AC12: the courtyard, with the yard's fullest towns (32 towers with every mark, twelve stalls) served as the real
+ * town with no `?place=`, as live. Counted headless from every side: inside the wall by the bell, clear and then in the
+ * storm, and outside it south and east. The caps are perf/budgets.json's for the courtyard; these are headless counts.
+ */
+const courtyard = readBudgets(JSON.parse(readFileSync(new URL("../../perf/budgets.json", import.meta.url), "utf8"))).places.courtyard!;
+const BY_THE_BELL = "4.4,30.4";
+const OUTSIDE = [["south of the gate", "0,72"], ["east of the wall", "72,0"]] as const;
+const MODEL_BYTES = 3 * 1024 * 1024;
+
+async function courtyardStands(page: Page, at: string, rings: unknown) {
+  await page.goto(`/?at=${at}`);
+  await worldReady(page);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __mm: { place: string } }).__mm.place)).toBe("courtyard");
+  await expect.poll(() => towerCount(page)).toBe(32);
+  await expect.poll(() => modelsState(page), { message: "the models are drawn", timeout: 30_000 }).toBe("drawn");
+  await expect.poll(() => ringsDrawn(page)).toEqual(rings);
+  await expect.poll(async () => ((await stalls(page)) as { stalls: number } | null)?.stalls).toBe(12);
+  await settledStats(page);
+}
+
+/** Each of the four sides, lowest camera, furthest out; `storm` also rings the bell and counts the rain. */
+async function countCourtyard(page: Page, info: import("@playwright/test").TestInfo, where: string, storm: boolean) {
+  const within = (stats: { draws: number; triangles: number }, what: string) => {
+    info.annotations.push({ type: "draw-calls", description: `courtyard desktop ${what}: ${stats.draws} of ${courtyard.draws.desktop} draws, ${stats.triangles} of ${courtyard.triangles.desktop} triangles (headless count)` });
+    expect(stats.draws, `draws, ${what}`).toBeLessThanOrEqual(courtyard.draws.desktop);
+    expect(stats.triangles, `triangles, ${what}`).toBeLessThanOrEqual(courtyard.triangles.desktop);
+  };
+  await lowestAndFurthest(page, null);
+  for (const [side, reached] of SIDES) {
+    if (reached) await holdUntil(page, "KeyQ", reached, `Q turns the view to the ${side}`);
+    const clear = await restingStats(page);
+    within(clear, `${where}, view ${side}, clear`);
+    if (!storm) continue;
+    await page.keyboard.press("k");
+    const panel = page.getByTestId("storm-panel");
+    await panel.getByRole("button", { name: "35%", exact: true }).click();
+    await expect.poll(async () => (await drawStats(page))?.triangles ?? 0, { message: "the rain is drawn" }).toBeGreaterThan(clear.triangles);
+    within(await peakStats(page), `${where}, view ${side}, storm`);
+    await page.keyboard.press("Escape");
+    await expect(panel).toHaveCount(0);
+  }
+}
+
+test.describe("courtyard at 480 x 300", () => {
+  test.use({ viewport: { width: 480, height: 300 } });
+  for (const [name, serve, mark, rings] of [
+    ["mixed towers, flags, seals, ravens and ditches", fullYard, markEveryTower, EVERY_MARK],
+    ["nothing known, ravens and posts, all in mist", mistyYard, postEveryTower, EVERY_POST],
+  ] as const) {
+    test(`S319-AC12: budget inside the wall, clear and storm: 32 towers, ${name}`, async ({ page }, info) => {
+      test.setTimeout(90_000);
+      await serve(page);
+      await mark(page);
+      let bytes = 0;
+      const sized: Promise<void>[] = [];
+      page.on("response", (r) => {
+        if (r.url().endsWith(".glb")) sized.push(r.body().then((b) => void (bytes += b.length)));
+      });
+      await courtyardStands(page, BY_THE_BELL, rings);
+      await Promise.all(sized);
+      info.annotations.push({ type: "model-bytes", description: `courtyard desktop: ${bytes} bytes of models (headless count)` });
+      expect(bytes).toBeGreaterThan(0);
+      expect(bytes).toBeLessThanOrEqual(MODEL_BYTES);
+      await countCourtyard(page, info, "inside by the bell", true);
+    });
+  }
+  test("S319-AC12: budget outside the wall: 32 towers with every mark", async ({ page }, info) => {
+    test.setTimeout(90_000);
+    await fullYard(page);
+    await markEveryTower(page);
+    for (const [where, at] of OUTSIDE) {
+      await courtyardStands(page, at, EVERY_MARK);
+      await countCourtyard(page, info, `outside, ${where}`, false);
+    }
   });
 });

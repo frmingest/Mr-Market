@@ -182,7 +182,7 @@ for (const mood of MOODS) {
 }
 
 test("S101-AC26: sample mode, one Practice marker; the cart works as on real numbers", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await expect.poll(() => cartLook(page)).not.toBe("none");
   await page.getByRole("button", { name: "Weigh it" }).click();

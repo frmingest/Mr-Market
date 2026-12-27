@@ -3,8 +3,8 @@ import { COURTYARD_OPEN } from "./courtyardOpen";
 import { testPlace } from "./testPlace";
 
 describe("S319-AC1: who gets the courtyard", () => {
-  it("S319-AC1: the switch is shut until its browser tests stand, so nobody gets it live", () => {
-    expect(COURTYARD_OPEN).toBe(false);
+  it("S319-AC1: the switch is open, so a computer with the real town gets the courtyard", () => {
+    expect(COURTYARD_OPEN).toBe(true);
   });
 
   it("S319-AC1: a test may name a place and a start spot; unknown, stale or empty input asks for nothing", () => {

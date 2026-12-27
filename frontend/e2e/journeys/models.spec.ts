@@ -102,7 +102,7 @@ test("S303-AC11: a cold load fetches the yard's six model files and nothing else
 });
 
 test("S303-AC6: the sample town, an empty town and a failed answer are all dressed: the dressing never waits on the answer", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await expect.poll(() => towerCount(page)).toBe(30);
   await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");

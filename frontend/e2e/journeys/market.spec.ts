@@ -72,7 +72,7 @@ async function marketTown(page: Page) {
 /** Loads the real town and walks up to the marketplace, until its plate shows. */
 async function atMarket(page: Page) {
   const town = await marketTown(page);
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await expect.poll(() => stalls(page)).toEqual({ stalls: 0, boards: 0 });
   const hall = yardPlan.market;
@@ -203,7 +203,7 @@ async function tabTo(page: Page, target: Locator, fine: () => Promise<boolean> =
 
 test("S109-AC13: Plain view, keys and phone: find, follow and stop with the keys alone", async ({ page }) => {
   const town = await marketTown(page);
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await page.keyboard.press("v");
   const lookIn = page.getByRole("button", { name: "Look in: Marketplace" });
@@ -247,7 +247,7 @@ test.describe("on a large screen", () => {
       { id: "f-1", name: "Pip's Lemonade", symbol: "PIP.OL", market: "Oslo", held: false, price },
       { id: "f-2", name: "Quokka Kites", symbol: "KITE", market: "US", held: false, price: { ...price, amount: null, reason: "price is older than 10 days" } as unknown as typeof price },
     );
-    await page.goto("/");
+    await page.goto("/?place=yard");
     await worldReady(page);
     await page.keyboard.press("v");
     await page.getByRole("button", { name: "Look in: Marketplace" }).click();
@@ -274,7 +274,7 @@ test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   test("S109-AC13: Plain view, keys and phone: find, follow and stop by touch, with nothing cut off @phone", async ({ page }) => {
     await marketTown(page);
-    await page.goto("/");
+    await page.goto("/?place=yard");
     await worldReady(page);
     await page.getByRole("button", { name: "Plain view" }).tap();
     const lookIn = page.getByRole("button", { name: "Look in: Marketplace" });

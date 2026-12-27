@@ -73,7 +73,7 @@ async function fits(page: Page) {
 
 test("S905-AC13: a copy in three taps", { tag: "@phone" }, async ({ page, taps, isMobile }) => {
   await town(page);
-  await taps.coldLoad("/");
+  await taps.coldLoad("/?place=yard");
   const press = (t: Taps, name: string) => {
     const b = page.getByRole("button", { name });
     return isMobile ? t.tap(b, "copy") : t.click(b, "copy");
@@ -93,7 +93,7 @@ test("S905-AC13: a copy in three taps", { tag: "@phone" }, async ({ page, taps, 
 
 test("S905-AC13: the practice town has no Your data", { tag: "@phone" }, async ({ page }) => {
   await page.route("**/api/world", (r) => r.fulfill({ json: { ...sample, mode: "sample" } }));
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await expect(page.getByTestId("practice-badge")).toBeVisible();
   await expect(page.getByRole("button", { name: "Menu" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Your data" })).toHaveCount(0);
@@ -102,7 +102,7 @@ test("S905-AC13: the practice town has no Your data", { tag: "@phone" }, async (
 test("S905-AC15: a copy comes back", { tag: "@phone" }, async ({ page }) => {
   let restored = false;
   await town(page, () => real(restored ? sample.towers : []));
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await expect.poll(() => towerCount(page)).toBe(0);
   await openPanel(page);
   restored = true;
@@ -121,7 +121,7 @@ test("S905-AC16: a failed copy saves no file", async ({ page }) => {
   await answerItself(page, 500, { error: "failed" });
   let downloads = 0;
   page.on("download", () => downloads++);
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await openPanel(page);
   await page.getByRole("button", { name: "Save a copy" }).click();
   await expect(line(page)).toHaveText("No copy was saved. Try again.");
@@ -131,7 +131,7 @@ test("S905-AC16: a failed copy saves no file", async ({ page }) => {
 test("S905-AC16: a lost bring back reads not known, and closing reloads", async ({ page }) => {
   await town(page);
   await answerItself(page, "lost");
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await openPanel(page);
   await page.getByTestId("your-data-input").setInputFiles(copyFile);
   await expect(line(page)).toHaveText("Not known if restored. Close to reload.");
@@ -144,7 +144,7 @@ test("S905-AC16: a lost bring back reads not known, and closing reloads", async 
 
 test("S905-AC17: focus and Esc; typing walks no hero", async ({ page }) => {
   await town(page);
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await expect.poll(() => towerCount(page)).toBe(sample.towers.length);
   await openPanel(page);
   const before = await figureAt(page);
@@ -168,7 +168,7 @@ test("S905-AC17: focus and Esc; typing walks no hero", async ({ page }) => {
 
 test("S905-AC17: phone fit, 44 px, no stick, at most 35 words", { tag: "@phone" }, async ({ page, isMobile }) => {
   await town(page);
-  await page.goto("/");
+  await page.goto("/?place=yard");
   if (isMobile) await expect(page.getByTestId("touch-stick")).toBeVisible();
   await openPanel(page);
   await expect(page.getByTestId("touch-stick")).toHaveCount(0);
@@ -197,7 +197,7 @@ async function openDelete(page: Page) {
 test("S905-AC14: deleted, marks cleared, empty town", { tag: "@phone" }, async ({ page }) => {
   let deleted = false;
   await town(page, () => real(deleted ? [] : sample.towers));
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await expect.poll(() => towerCount(page)).toBe(sample.towers.length);
   await page.evaluate(() => {
     for (const store of [localStorage, sessionStorage]) {
@@ -239,7 +239,7 @@ test("S905-AC14: deleted, marks cleared, empty town", { tag: "@phone" }, async (
 test("S905-AC16: a lost delete reads not known and keeps the marks", async ({ page }) => {
   await town(page);
   await answerItself(page, "lost");
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await page.evaluate(() => localStorage.setItem("mm.made-up", "1"));
   await openDelete(page);
   await panel(page).getByLabel("Type DELETE").fill("DELETE");
@@ -250,7 +250,7 @@ test("S905-AC16: a lost delete reads not known and keeps the marks", async ({ pa
 
 test("S905-AC17: the delete step fits a phone, in at most 35 words", { tag: "@phone" }, async ({ page }) => {
   await town(page);
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await openDelete(page);
   await panel(page).getByRole("button", { name: "Save a copy" }).click();
   await expect(line(page)).toHaveText("Copy saved. Keep it private.");
