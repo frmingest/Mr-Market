@@ -1,6 +1,6 @@
 """S407-T6: the weekend job on throw-away SQLite with a fake Newsweb. No network, made-up names only (D-009).
 
-Criteria: S407-AC1, AC5, AC8, AC9 and AC11. Failures, hostile files and logs: test_s407_reports_job_failures.py.
+Criteria: S407-AC1, AC5, AC8, AC9 and AC17. Failures, hostile files and logs: test_s407_reports_job_failures.py.
 """
 
 from __future__ import annotations
@@ -208,12 +208,15 @@ def test_s407_ac9_newest_four_then_no_download(factory: sessionmaker[Session]) -
     assert job_rows(factory)[1].counts["read"] == 1
 
 
-def test_s407_ac11_who_is_asked(factory: sessionmaker[Session]) -> None:
+def test_s407_ac17_who_is_asked(factory: sessionmaker[Session]) -> None:
     hold(factory, DEMO1, DEMO2)
     hold(factory, PIP, DEMO1, AMERICAN, NO_SYMBOL, funds=("DEMO1",))
     newsweb = one_report()  # DEMO2 is no longer held
-    assert run(factory, newsweb) == 0
+    looked: list[str] = []
+    assert run(factory, newsweb, lookup=lambda s: looked.append(s)) == 0
     assert newsweb.signs() == {"PIP"}
+    # Yahoo may be asked for a business (S323): a US symbol too, never the fund.
+    assert sorted(looked) == ["DEMO-3", "PIP.OL"]
     (row,) = job_rows(factory)
     assert row.counts == {
         "companies": 4,
@@ -228,12 +231,15 @@ def test_s407_ac11_who_is_asked(factory: sessionmaker[Session]) -> None:
         "worth_ranges": 0,
         "worth_reasons": 4,
         "worth_not_judged": 0,
+        "business_asked": 2,
+        "business_stored": 0,
+        "business_failed": 0,
     }
     for name in ("Made Up Three", "Made Up Four"):
         assert wall(factory, name).reason == "no yearly report read yet"
 
 
-def test_s407_ac11_nobody_to_ask_calls_nothing(factory: sessionmaker[Session]) -> None:
+def test_s407_ac17_nobody_to_ask_calls_nothing(factory: sessionmaker[Session]) -> None:
     hold(factory, AMERICAN)
     newsweb = one_report()
     assert run(factory, newsweb) == 0

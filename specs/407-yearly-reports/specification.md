@@ -101,11 +101,14 @@ Made-up (D-009): PIP is held, symbol PIP.OL.
 - **Then** first: DEMO-1 stored, PIP keeps its older wall and date, success; then: nothing changed, failure exit code. Failures are tried again next run (Sunday after Saturday)
 - Checked by: integration
 
-### S407-AC11 (US2): who is asked about
+### S407-AC11 (US2): retired in rev 2, replaced by AC17
+
+### S407-AC17 (US2): who is asked about
 
 - **Given** DEMO-3 (US symbol), DEMO-4 (no symbol), a fund, and a company no longer held
 - **When** the job runs
-- **Then** none is looked up; the first two are counted and read "no yearly report read yet"
+- **Then** none is looked up at Newsweb (Yahoo may give a business, S323); the first two are counted and read
+  "no yearly report read yet"
 - Checked by: integration
 
 ### S407-AC12 (US4): a hostile or broken file
@@ -145,18 +148,11 @@ Made-up (D-009): PIP is held, symbol PIP.OL.
 
 ## States that are easy to forget
 
-| State | Covered by |
-|---|---|
-| Empty (no report) | AC4, AC11 |
-| Unknown, stale | AC5 to AC7, AC13 |
-| Error, offline, hostile text | AC10, AC12 |
-| First and return visit | AC9 |
-| Phone, motion, screen reader | no new screen |
+Empty: AC4, AC17. Stale: AC5 to AC7, AC13. Error, hostile text: AC10, AC12. Return: AC9. No new screen.
 
 ## Constraints
 
-- Rules 1, 2, 3, 5, 7, 8, 9; ET-1, ET-3 to ET-8, ET-10, ET-13.
-- Needs S401, S404, S405, S406.
+Rules 1, 2, 3, 5, 7, 8, 9; ET-1, ET-3 to ET-8, ET-10, ET-13. Needs S401, S404 to S406.
 
 ## Checks every spec answers
 
@@ -169,8 +165,7 @@ Made-up (D-009): PIP is held, symbol PIP.OL.
 
 ## Out of scope
 
-- Half-year and quarterly reports: usually only a PDF.
-- US filings; news headlines; worth ranges (S503).
+Half-year and quarterly reports (usually only a PDF), US filings, news headlines, worth ranges (S503).
 
 ## Clarifications log
 
@@ -186,3 +181,4 @@ Made-up (D-009): PIP is held, symbol PIP.OL.
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-22 | First version | Added AC1 to AC16 | the spec PR |
+| 2 | 2026-12-27 | S323 business lookup | AC11 retired, AC17 added | S323 |

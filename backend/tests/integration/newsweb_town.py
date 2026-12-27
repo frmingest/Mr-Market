@@ -21,6 +21,7 @@ from app.models.prices import JobRun
 from app.models.world_facts import Company
 from app.providers.base import SplitEvent
 from app.providers.newsweb_filing_provider import NewswebFilingProvider
+from app.providers.yfinance_business import Lookup
 from app.records.imports.positions import HeldRow, store_holdings
 from app.world.build import build_world
 from app.world.sources import RealSource
@@ -186,6 +187,7 @@ def run(
     now: datetime = SATURDAY,
     cfg: Mode = REAL,
     splits: Splits | None = None,
+    lookup: Lookup | None = None,
 ) -> int:
     client = httpx.Client(transport=httpx.MockTransport(newsweb))
     return reports_weekly.run(
@@ -194,6 +196,7 @@ def run(
         cfg,
         lambda: NewswebFilingProvider(client=client, pause_seconds=0),
         lambda: splits or Splits(),
+        lambda: lookup or (lambda _symbol: None),  # never Yahoo
     )
 
 

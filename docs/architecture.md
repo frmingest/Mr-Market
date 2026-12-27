@@ -221,8 +221,9 @@ start, and every weekend start, exits 0 with one log line. The job works out Osl
 no change. It keeps its one retry in `job_runs` (S405 plan decision 3). It needs `DATABASE_URL` only and sends
 ticker symbols and FX pairs to Yahoo.
 `reports-weekly` runs once per UTC date, on Saturday and again on Sunday, and skips every report it has read. It then
-works out worth ranges. It needs `DATABASE_URL` only. It sends issuer signs, a date range and announcement numbers to
-Newsweb, and ticker symbols to Yahoo for share splits.
+works out worth ranges. Its last step asks Yahoo for held companies' businesses (S323) and stores them in `businesses`;
+a failure there changes nothing else. It needs `DATABASE_URL` only. It sends issuer signs, a date range and announcement
+numbers to Newsweb, and ticker symbols to Yahoo for share splits and businesses.
 
 The `run-due` runner (every 15 minutes, with `job_runs` and an advisory lock) is not built. The other jobs are
 targets:
@@ -230,7 +231,7 @@ targets:
 | Job | When | What | Tier |
 |---|---|---|---|
 | `prices-daily` | Weekdays after the Oslo close | Prices for held and followed companies, FX for held ones (history and benchmarks later) | M1 |
-| `reports-weekly` | Saturday and Sunday | New ESEF yearly reports from Newsweb for held companies; walls and worth ranges | M1 |
+| `reports-weekly` | Saturday and Sunday | New ESEF yearly reports from Newsweb for held companies; walls and worth ranges; businesses from Yahoo | M1 |
 | `rates_daily` | Daily | Risk-free rate for the valuation | M1 |
 | `tripwires_nightly` | Daily, after prices | Fire or clear tripwires; record the check | M1 |
 | `catalogue_weekly` | Weekly | Oslo ticker list for the Market Quarter | M1 late |
