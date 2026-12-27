@@ -48,13 +48,14 @@ describe("the screens' colours", () => {
     for (const [ink, plate] of LABEL_PAIRS) expect(contrast(tokens[ink]!, tokens[plate]!), `${ink} on ${plate}`).toBeGreaterThanOrEqual(4.5);
   });
   it("S109-AC16: what stands in the yard and what is drawn on the screen share one colour", () => {
-    expect({ cloth: tokens.cloth, cream: tokens.cream, slate: tokens.slate, chalk: tokens.chalk, roof: tokens.roof, book: tokens.book, wood: tokens.wood, woodDark: tokens["wood-dark"] }).toEqual({
+    expect({ cloth: tokens.cloth, cream: tokens.cream, slate: tokens.slate, chalk: tokens.chalk, roof: tokens.roof, book: tokens.book, brass: tokens.brass, wood: tokens.wood, woodDark: tokens["wood-dark"] }).toEqual({
       cloth: colours.marketCloth,
       cream: colours.marketCream,
       slate: colours.slate,
       chalk: colours.sealPaper,
       roof: colours.libraryRoof,
       book: colours.bookCloth,
+      brass: colours.brass,
       wood: colours.scaffold,
       woodDark: colours.towerDoor,
     });

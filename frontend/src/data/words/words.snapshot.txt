@@ -420,3 +420,54 @@ data/words/marks.ts wet: Wide water: 5 good years. Narrow: 3 or 4.
 data/words/marks.ts dry: Dry ditch: fewer. Posts: not known.
 data/words/marks.ts reading: Reading the reports
 data/words/marks.ts failed: The reports did not answer
+data/words/genie.ts name: The Genie
+data/words/genie.ts rub: Rub the lamp
+data/words/genie.ts walkOn: Walk on
+data/words/genie.ts back: Back
+data/words/genie.ts wishes.one: Study one company
+data/words/genie.ts wishes.all: Awaken the towers
+data/words/genie.ts wishes.told: What you told me
+data/words/genie.ts awake: Awake
+data/words/genie.ts unheard: Not heard from yet
+data/words/genie.ts asleepWaiting: Your computer is asleep. The wish waits.
+data/words/genie.ts asleep: Your computer is asleep.
+data/words/genie.ts noOllama: Ollama is not running
+data/words/genie.ts noModel: The model is missing
+data/words/genie.ts cold: The lamp is cold. No helper is set up.
+data/words/genie.ts noHoldings: Upload holdings first
+data/words/genie.ts current: Studied. Nothing new since
+data/words/genie.ts nothingNew: Nothing new to study
+data/words/genie.ts nothingYet: Nothing yet
+data/words/genie.ts waitingFirst: {n} waiting. Nothing is read yet.
+data/words/genie.ts waiting: {n} waiting.
+data/words/genie.ts queued: Waiting
+data/words/genie.ts running: He is reading
+data/words/genie.ts studied: Studied: {name}.
+data/words/genie.ts fizzledFor: {name}: The magic fizzled.
+data/words/genie.ts fizzled: The magic fizzled
+data/words/genie.ts reasons.timeout: He took too long.
+data/words/genie.ts reasons.ollama_failed: Ollama failed.
+data/words/genie.ts reasons.cut_short: His answer was cut short.
+data/words/genie.ts reasons.bad_shape: His answer had the wrong shape.
+data/words/genie.ts reasons.restored: It was waiting in a copy.
+data/words/genie.ts whyUnknown: Why is not known.
+data/words/genie.ts study: Study
+data/words/genie.ts open: Open
+data/words/genie.ts parts.strong: Strong
+data/words/genie.ts parts.weak: Weak
+data/words/genie.ts parts.missing: Missing
+data/words/genie.ts parts.ask_next: Ask next
+data/words/genie.ts byAi: Written by AI on your computer
+data/words/genie.ts check: He can be wrong: check the figures
+data/words/genie.ts older: From older figures
+data/words/genie.ts none: Nothing said
+data/words/genie.ts nonePassed: Nothing he said passed the checks
+data/words/genie.ts leftOut: Left out: {n}
+data/words/genie.ts loading: Rubbing the lamp.
+data/words/genie.ts opening: Unrolling the scroll.
+data/words/genie.ts lost: The lamp did not answer
+data/words/genie.ts stale: No answer. This is the last look.
+data/words/genie.ts sending: Making the wish.
+data/words/genie.ts notSent: The wish did not arrive
+data/words/genie.ts cannot: That one cannot be studied now
+data/words/genie.ts notHeld: No longer held

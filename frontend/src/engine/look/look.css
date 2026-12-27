@@ -18,6 +18,11 @@
   --roof: #7462a3;
   --roof-dark: #54457d;
   --book: #a5478a;
+  /* S408: the Genie's lamp and smoke. */
+  --brass: #d8b154;
+  --brass-dark: #8a6a24;
+  --smoke: #d9cfc2;
+  --smoke-deep: #a3948a;
   --display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
   --shade: rgb(30 18 8 / 0.18);
   --dusk: rgb(30 18 8 / 0.55);
