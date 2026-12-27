@@ -9,7 +9,7 @@
 
 ## In plain words
 
-A newcomer lands in the yard with no tap. One guide line at the top says what to do now: walk up to a tower, learn height and colour, find the fog, open the Plain view. One tap on Skip hides it for good. Nothing is rewarded.
+A newcomer lands in the yard with no tap. One guide line at the top says what to do now: walk up to a tower, learn height and colour, find the fog, open the Plain view. One tap on Skip hides it for good. Nothing is counted, sent or rewarded.
 
 ## User stories
 
@@ -21,7 +21,7 @@ A newcomer lands in the yard with no tap. One guide line at the top says what to
 
 ## Acceptance criteria
 
-A **newcomer** is a browser that has not finished or skipped the guide. **Next to** a tower is within 2 m of its edge (S313-AC6). Taps: the committed tap script, desktop and 390 x 844 touch; holds apart. Retired criteria: Revisions.
+A **newcomer** is a browser that has not finished or skipped the guide. **Next to** a tower is within 2 m of its edge (S313-AC6). Taps: the committed tap script, desktop and 390 x 844 touch; holds apart.
 
 ### S201-AC1 (US1): retired in rev 3, replaced by S201-AC27
 

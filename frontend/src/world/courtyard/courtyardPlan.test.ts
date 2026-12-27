@@ -5,7 +5,7 @@ import { inView } from "../../engine/camera/inView";
 import { newView } from "../../engine/camera/view";
 import { MOVER_RADIUS } from "../../engine/move/mover";
 import { reachFrom } from "../../engine/move/reach";
-import type { Box, Solid, TurnedBox } from "../../engine/move/solids";
+import { isFree, type Box, type Solid, type TurnedBox } from "../../engine/move/solids";
 import { boxOf, footprintOf, type Spot, type TowerSpots } from "../../engine/place/townSpots";
 import { bellShape } from "../bellParts";
 import { cartBoxes } from "../cartParts";
@@ -177,6 +177,42 @@ describe("S319-AC6: helpers come along", () => {
   it("S319-AC6: the bookcase stands in front of the Hall of Records' place, facing the road", () => {
     expect(spots.library).toEqual({ x: 6.6, z: 92, w: 4.8, d: 1.8, quarter: 3 }); // quarter 3 faces west
     expect(footprintOf(spots.library)).toEqual({ x: 6.6, z: 92, w: 1.8, d: 4.8 });
+  });
+});
+
+describe("S319-AC3: the end of the ground", () => {
+  it("S319-AC3: he cannot stand past radius 104", () => {
+    expect(isFree(0, plan.edge - MOVER_RADIUS - 0.1, MOVER_RADIUS, courtyardSolids)).toBe(true);
+    expect(isFree(0, plan.edge + 1, MOVER_RADIUS, courtyardSolids)).toBe(false);
+  });
+});
+
+/** The least distance between two convex outlines; 0 when they share ground. */
+function gap(a: Pt[], b: Pt[]): number {
+  if (overlap(a, b)) return 0;
+  const toSide = ([x, z]: Pt, [px, pz]: Pt, [qx, qz]: Pt) => {
+    const t = Math.max(0, Math.min(1, ((x - px) * (qx - px) + (z - pz) * (qz - pz)) / ((qx - px) ** 2 + (qz - pz) ** 2 || 1)));
+    return Math.hypot(x - px - (qx - px) * t, z - pz - (qz - pz) * t);
+  };
+  const least = (p: Pt[], q: Pt[]) => Math.min(...p.flatMap((v) => q.map((from, i) => toSide(v, from, q[(i + 1) % q.length]!))));
+  return Math.min(least(a, b), least(b, a));
+}
+
+describe("S314-AC10, S111-AC13: nobody and no bell is in the way in the courtyard", () => {
+  it("S314-AC10, S111-AC13: the four people and the bell are at least 1 m from all that stands", () => {
+    const standing: Solid[] = [
+      ...courtyardSolids.filter((s) => !("kind" in s && s.kind === "edge")), // the wall, its towers and the castle
+      ...layout().boxes,
+      ...market().boxes,
+      ...library().boxes,
+      boxOf(spots.cart),
+    ];
+    const bell = bellShape(spots.bell).boxes;
+    const people = peopleBoxes(spots.people, true);
+    for (const [i, one] of [...people, ...bell].entries()) {
+      for (const [k, other] of standing.entries()) expect(gap(corners(one), corners(other)), `${i} and ${k}`).toBeGreaterThanOrEqual(1);
+    }
+    for (const p of people) for (const b of bell) expect(gap(corners(p), corners(b))).toBeGreaterThanOrEqual(1);
   });
 });
 

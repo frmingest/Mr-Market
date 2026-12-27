@@ -44,7 +44,7 @@ follows the view.
 
 ### S304-AC6 (US2): retired in rev 4, replaced by S310-AC5 (a finger turns the view while the stick walks)
 
-### S304-AC7 (US2): retired in rev 4, replaced by S310-AC6 (the wheel steps 0.8 m, 3 to 11 m)
+### S304-AC7 (US2): retired in rev 4, replaced by S310-AC13 (the wheel steps 0.8 m, 3 to 11 m)
 
 ### S304-AC8 (US2): retired in rev 2, replaced by S308-AC1 (the start view looks out over the town)
 

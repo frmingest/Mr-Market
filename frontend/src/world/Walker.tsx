@@ -103,6 +103,7 @@ export function Walker({ boxes, blobShadow, path }: { boxes: readonly Solid[]; b
       g.position.x = at.x;
       g.position.z = at.z;
       g.rotation.y = at.heading;
+      g.visible = !shared.heroHidden; // the camera came in to his head (S310-AC13)
     }
     if (lifted.current) lifted.current.position.y = at.y;
     if (shared.moving) resetStrides(strides); // being put somewhere else is not a stride

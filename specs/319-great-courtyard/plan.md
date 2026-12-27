@@ -133,4 +133,4 @@ Set `COURTYARD_OPEN` to false: computers open the yard; T7 tests it. Nothing is 
 
 - Towers 27 and 28 leave their ring's radius (AC4): at 29 m their doubled rings would touch their neighbours' (S112-AC5).
 - The south opening is Aladdin's: about 31 m wide, not a narrow gate.
-- The camera may pass through a wall or tower.
+- Tall solids are named for the camera (`engine/camera/cameraClear.ts`, S310-AC13), S321's rooms too.

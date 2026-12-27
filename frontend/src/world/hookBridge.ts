@@ -4,6 +4,7 @@
 import { newModelStatus } from "../engine/assets/modelStatus";
 import { newView, newViewKeys, releaseViewKeys, resetView } from "../engine/camera/view";
 import { newLoopCounter } from "../engine/motion/motion";
+import type { Tall } from "../engine/camera/cameraClear";
 import { drawnPose, newMover, placeMover, type Pose } from "../engine/move/mover";
 import { newFrameStats, readFrameStats } from "../engine/perf/frameStats";
 import type { FullPicture } from "../engine/perf/speedCheck";
@@ -32,6 +33,10 @@ export function screenAspect(): number {
 export const shared = {
   /** Put on the town's arrival by resetShared. */
   mover: newMover(0, 0),
+  /** The place's tall solids, which the camera stays out of (S310-AC13); none in the yard and on a land. */
+  sight: [] as readonly Tall[],
+  /** The camera is at his head, so he is not drawn: written by the camera, read by the Walker. */
+  heroHidden: false,
   /** Where the hero is drawn this frame (S310-AC12): written by the Walker, read by the camera. */
   drawn: { x: 0, y: 0, z: 0, heading: 0 } as Pose,
   /** The thumb stick's wish, written by hud/TouchStick, read by the Walker. */

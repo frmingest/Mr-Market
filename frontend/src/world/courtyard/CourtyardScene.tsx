@@ -13,12 +13,13 @@ import NodeClone from "../../engine/assets/NodeClone";
 import StaticBatch from "../../engine/assets/StaticBatch";
 import { colours } from "../../engine/look/gameTokens";
 import type { Tier } from "../../engine/tier/tier";
-import { cornerTowers, courtyardPlan, courtyardSolids } from "../../places/courtyard/plan";
+import { cornerTowers, courtyardPlan, courtyardSolids, courtyardTall } from "../../places/courtyard/plan";
 import { COURTYARD_PLANTS, HILLS_AND_MOUNTAINS } from "../../places/courtyard/trees";
 import { Daylight } from "../Daylight";
 import { PLACE_ID, reducedMotion, shared } from "../hookBridge";
 import { ModelGuard } from "../ModelGuard";
 import { Rain } from "../Rain";
+import { towersTall } from "../towerLayout";
 import { SkyDome } from "../SkyDome";
 import { CAMERA_FAR } from "../skyLook";
 import { rainFalls } from "../stormLook";
@@ -165,6 +166,13 @@ export default function CourtyardScene(town: TownThingsProps & { tier: Tier; sha
   const shadows = tier === "desktop";
   const standing = useTownSolids(town);
   const solids = useMemo(() => [...courtyardSolids, ...standing], [standing]);
+  // The camera stays out of the wall, the castle and every tower (S310-AC13).
+  const { placed } = town.towers;
+  const { scale } = town.spots.towers;
+  useEffect(() => {
+    shared.sight = [...courtyardTall, ...towersTall(placed, scale)];
+    return () => void (shared.sight = []);
+  }, [placed, scale]);
   // Said after PutHero's layout effect, which says "the yard" when he comes back from a company's land (S103).
   useEffect(() => void (shared.place = "courtyard"), []);
   useLayoutEffect(() => () => void (shared.place = PLACE_ID), []);

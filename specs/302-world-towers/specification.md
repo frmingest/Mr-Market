@@ -85,7 +85,7 @@ mistakes the sample town for his holdings.
 ### S302-AC8 (US3): towers in the Plain view
 
 - **Given** any world answer
-- **When** the Plain view opens (S301-AC11) or WebGL is off (S301-AC7)
+- **When** the Plain view opens (S301-AC15) or WebGL is off (S301-AC14)
 - **Then** one line per tower: company, size step, wall and its reason, in the answer's order; unknowns say
   "unknown" with the reason; "Practice" heads the list in sample mode; with no towers, S301's "Nothing here yet"
   stays, with the answer's note
@@ -110,7 +110,7 @@ mistakes the sample town for his holdings.
 | Error or offline; signed out | AC12 |
 | First visit and return visit | AC11 (S401-AC6's 304 draws the same towers) |
 | Phone, portrait | AC5, AC10 |
-| Reduced motion | Nothing moves (S301-AC7) |
+| Reduced motion | Nothing moves (S301-AC14) |
 | Screen reader | AC5, AC8 |
 
 ## Constraints

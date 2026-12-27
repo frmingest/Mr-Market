@@ -21,7 +21,10 @@ export function PlainPage({
   buildings,
   inside,
   marks,
+  opening = null,
 }: {
+  /** Said instead of any place while nobody knows which town it is (S319-AC1): no name and nothing about its towers. */
+  opening?: string | null;
   /** The towers' ravens and returns records (S112). */
   marks?: MarksPlainProps | null;
   placeId?: string;
@@ -50,6 +53,12 @@ export function PlainPage({
     const buttons = [...(page.current?.querySelectorAll<HTMLElement>("[data-land]") ?? [])];
     (now === null ? buttons.find((b) => b.dataset.land === from) : page.current?.querySelector<HTMLElement>("h1"))?.focus();
   }, [now]);
+  if (opening !== null)
+    return (
+      <main className="plain" ref={page}>
+        <h1>{opening}</h1>
+      </main>
+    );
   return (
     <main className="plain" ref={page}>
       {land !== null ? (

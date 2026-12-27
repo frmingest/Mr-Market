@@ -27,7 +27,7 @@ and press Talk for one short thought. Nothing is about today's price, buying or 
 
 ## Acceptance criteria
 
-### S314-AC1 (US1): retired in rev 2, replaced by S314-AC9
+### S314-AC1 (US1): retired in rev 3, replaced by S314-AC9
 
 ### S314-AC9 (US1): four people stand
 
@@ -38,7 +38,7 @@ and press Talk for one short thought. Nothing is about today's price, buying or 
 - **And** they look the same whatever the town, a price or a mood is
 - Test level: unit, headless 3D
 
-### S314-AC2 (US1): retired in rev 2, replaced by S314-AC10
+### S314-AC2 (US1): retired in rev 3, replaced by S314-AC10
 
 ### S314-AC10 (US1): nobody is in the way
 
@@ -170,4 +170,4 @@ and press Talk for one short thought. Nothing is about today's price, buying or 
 |---|---|---|---|---|
 | 1 | 2026-12-25 | First version | AC1 to AC8 added | the spec PR |
 | 2 | 2026-12-25 | No outline on the four (log 4) | none | S314's code PR |
-| 2 | 2026-12-27 | S319's courtyard | AC1, AC2 retired; AC9, AC10 added | S319 |
+| 3 | 2026-12-27 | S319's courtyard | AC1, AC2 retired; AC9, AC10 added | S319 |

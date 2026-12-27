@@ -1,6 +1,7 @@
 // Where each tower stands in a town (S302-AC11, plan decisions 1 and 5; S319 plan decision 3). Pure, no three. Metres.
 // The town gives the places; order is the answer's order. Past the last place the rest are not placed: the caller
 // shows how many more.
+import type { Tall } from "../engine/camera/cameraClear";
 import type { Box } from "../engine/move/mover";
 import { boxOf, type Spot, type TowerSpots } from "../engine/place/townSpots";
 import { towerRows, yardSpots } from "../places/practice-yard/plan";
@@ -46,4 +47,9 @@ export function towerLayout(towers: readonly TowerFacts[], at: TowerSpots = yard
  * draw inside it at the yard's own size, so each mark doubles untouched. In the yard, the list itself. */
 export function inDrawScale(placed: readonly PlacedTower[], scale: TowerSpots["scale"]): readonly PlacedTower[] {
   return scale === 1 ? placed : placed.map((p) => ({ ...p, x: p.x / scale, z: p.z / scale, side: p.side / scale }));
+}
+
+/** The towers as the camera meets them (S310-AC13): footprint and drawn height, with a little for scaffold poles. */
+export function towersTall(placed: readonly PlacedTower[], scale: TowerSpots["scale"]): readonly Tall[] {
+  return placed.map((p) => ({ ...boxOf({ x: p.x, z: p.z, w: p.side, d: p.side }), h: (p.height + 0.2) * scale }));
 }

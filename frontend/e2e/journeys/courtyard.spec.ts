@@ -3,6 +3,7 @@ import { courtyardSpots } from "../../src/places/courtyard/plan";
 import { courtyardWords as W } from "../../src/places/courtyard/words";
 import { yardSpots } from "../../src/places/practice-yard/plan";
 import { shellWords } from "../../src/data/words/shell";
+import { stormWords } from "../../src/data/words/storm";
 import { towerLayout } from "../../src/world/towerLayout";
 import { drawStats, expect, figureAt, modelsState, test, towerCount, worldReady } from "../support/fixtures";
 import { marksFor } from "../support/marks";
@@ -39,6 +40,13 @@ function requests(page: Page): string[] {
   page.on("request", (r) => urls.push(new URL(r.url()).pathname));
   return urls;
 }
+/** The Plain view before anyone knows the town: the waiting line, no place's name, nothing about towers. */
+async function onlyOpening(page: Page) {
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(W.opening);
+  await expect(page.getByRole("main")).toHaveText(W.opening);
+  await expect(page.getByText("Practice yard")).toHaveCount(0);
+  await expect(page.getByText(W.empty)).toHaveCount(0);
+}
 async function inTheCourtyard(page: Page, url = "/") {
   await page.goto(url);
   await worldReady(page);
@@ -62,6 +70,10 @@ test("S319-AC1, S319-AC13: a computer with the real town waits, then walks the C
   await page.goto("/");
   await expect(opening(page)).toHaveText(W.opening);
   await expect(page.locator("canvas"), "no town is drawn before the answer").toHaveCount(0);
+  // The Plain view names no town yet, and says nothing of its towers.
+  await page.keyboard.press("v");
+  await onlyOpening(page);
+  await page.keyboard.press("v");
   expect(urls.filter((u) => COURTYARD_FILE.test(u)), "nothing of the courtyard before the town is known").toEqual([]);
   answer();
   await worldReady(page);
@@ -82,6 +94,26 @@ test("S319-AC1, S319-AC13: a computer with the real town waits, then walks the C
   await page.keyboard.press("v");
   await worldReady(page);
   await expect(page.getByTestId("world-label")).toHaveText(W.name);
+});
+
+test("S319-AC1: without WebGL, a computer waiting for the answer reads the waiting line and no town", async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      return /webgl/i.test(kind) ? null : (real as (...a: unknown[]) => unknown).call(this, kind, ...rest);
+    } as typeof real;
+  });
+  let answer = () => {};
+  const held = new Promise<void>((done) => (answer = done));
+  await page.route("**/api/world", async (r) => {
+    await held;
+    await r.fulfill({ json: REAL });
+  });
+  await page.goto("/");
+  await onlyOpening(page);
+  answer();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(W.name);
+  await expect(page.getByTestId("town-plain").getByRole("listitem")).toHaveCount(sample.towers.length);
 });
 
 test("S319-AC1: the practice town and a failed answer open the yard and fetch no courtyard file", async ({ page }) => {
@@ -157,13 +189,46 @@ test("S319-AC5: the same answer drawn in yard and courtyard says the same of eve
   expect(courtyard).toEqual(yard);
 });
 
-test("S319-AC6: the cart, the bell, the advisors, the marketplace and the bookcase each work", async ({ page }) => {
+test("S319-AC5, S111-AC4: the storm reads the same groups in courtyard and yard", async ({ page }) => {
+  await realTown(page);
+  const groups = async (url: string, place: string) => {
+    await page.goto(url);
+    await worldReady(page);
+    await expect.poll(() => placeName(page)).toBe(place);
+    await expect(page.getByTestId("knock-plate")).toContainText(stormWords.name);
+    await page.keyboard.press("k");
+    const panel = page.getByTestId("storm-panel");
+    await panel.getByRole("button", { name: "35%", exact: true }).click();
+    await expect(panel.getByRole("heading")).toHaveText(stormWords.fell.replace("{fall}", "35%"));
+    await expect(panel.locator("details", { hasText: stormWords.groups.strong })).toContainText(" to ");
+    return panel.locator("details").allTextContents();
+  };
+  const beside = (s: typeof courtyardSpots) => `${s.bell.x},${(s.bell.z + 1.4).toFixed(2)}`;
+  const courtyard = await groups(`/?at=${beside(courtyardSpots)}`, "courtyard");
+  const yard = await groups(`/?place=yard&at=${beside(yardSpots)}`, "practice-yard");
+  expect(courtyard.length).toBeGreaterThan(1);
+  expect(courtyard).toEqual(yard);
+});
+
+test("S319-AC6, S319-AC13: the cart, the bell, the advisors, the marketplace and the bookcase each work by keyboard", async ({ page }) => {
   test.setTimeout(90_000);
   await realTown(page);
   await page.route("**/api/market", (r) =>
     r.fulfill({ json: { rules_version: "made up", as_of: "2026-12-02", followed: [{ id: "f", name: "Made Up", symbol: "F", market: "Oslo", held: false, price: { amount: null, currency: null, as_of: null, source: null, reason: "no price stored" } }] } }),
   );
   await page.route("**/api/library", (r) => r.fulfill({ json: { companies: [{ id: "c", name: "Made Up", state: "not_read", year: null, too_old: false, newer_refused: false }] } }));
+
+  // S101: Mr Market stands by the arrival, and "Weigh it" opens the worth panel, with no walk.
+  await inTheCourtyard(page);
+  await expect.poll(() => page.evaluate(() => (window as unknown as Mm).__mm.cart())).not.toBe("none");
+  const weigh = page.getByRole("button", { name: "Weigh it" });
+  await weigh.press("Enter");
+  const worth = page.getByRole("dialog", { name: "Weigh his price" });
+  await expect(worth.getByRole("heading", { name: "Weigh his price" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(worth).toHaveCount(0);
+  await expect(weigh).toBeFocused();
+
   const { bell, market, library, people } = courtyardSpots;
   const person = (id: string) => people.find((p) => p.id === id)!;
   const things = [
@@ -175,18 +240,29 @@ test("S319-AC6: the cart, the bell, the advisors, the marketplace and the bookca
     { at: [library.x - library.d / 2 - 1, library.z], name: "Library", panel: "library-list" },
   ] as const;
 
-  for (const [i, thing] of things.entries()) {
+  for (const thing of things) {
     await inTheCourtyard(page, `/?at=${thing.at[0].toFixed(2)},${thing.at[1].toFixed(2)}`);
-    if (i === 0) {
-      // Mr Market stands by, with no walk: his slate and his button.
-      await expect.poll(() => page.evaluate(() => (window as unknown as Mm).__mm.cart())).not.toBe("none");
-      await expect(page.getByRole("button", { name: "Weigh it" })).toBeVisible();
-    }
-    const plate = page.getByTestId("knock-plate");
-    await expect(plate, thing.name).toContainText(thing.name);
-    await plate.getByRole("button").click();
+    await expect(page.getByTestId("knock-plate"), thing.name).toContainText(thing.name);
+    await page.keyboard.press("k"); // every plate's key
     await expect(page.getByTestId(thing.panel), thing.name).toBeVisible();
   }
+});
+
+test("S319-AC11: with the courtyard's model files held back, he walks and every tower shows, then they arrive", async ({ page }) => {
+  await realTown(page);
+  let release = () => {};
+  const held = new Promise<void>((done) => (release = done));
+  await page.route(/\/assets\/(keep|horizon|forest)-[^/]+\.glb$/, async (r) => {
+    await held;
+    await r.continue();
+  });
+  await inTheCourtyard(page);
+  await expect.poll(() => towerCount(page)).toBe(30);
+  expect(await modelsState(page)).toBe("loading");
+  await walksWest(page);
+  await expect(townLine(page)).toHaveCount(0);
+  release();
+  await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");
 });
 
 test("S319-AC11: with the courtyard's model files failed, plain shapes stand in, he walks and every fact shows", async ({ page, problems }) => {

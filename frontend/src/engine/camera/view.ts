@@ -37,7 +37,7 @@ export const DISTANCE_MIN = 3;
 export const DISTANCE_MAX = 11;
 /** A mouse look turns and tilts the view by this many radians a pixel (S310-AC3). */
 export const LOOK_PER_PX = 0.0025;
-/** Each wheel notch moves the camera this many metres, whatever the notch's size (S310-AC6). */
+/** Each wheel notch moves the camera this many metres, whatever the notch's size (S310-AC13). */
 export const WHEEL_STEP_M = 0.8;
 export const START_YAW = 0;
 export const START_PITCH = 0.45;
@@ -167,7 +167,7 @@ export function keyView(v: View, k: ViewKeys, dt: number): View {
   return v;
 }
 
-/** One wheel event of `deltaY` (WheelEvent.deltaY): up (negative) comes 0.8 m closer, down steps 0.8 m back (S310-AC6). */
+/** One wheel event of `deltaY` (WheelEvent.deltaY): up (negative) comes 0.8 m closer, down steps 0.8 m back (S310-AC13). */
 export function wheelStep(v: View, deltaY: number): View {
   if (!Number.isFinite(deltaY) || deltaY === 0) return v;
   v.distance = clamp(v.distance + Math.sign(deltaY) * WHEEL_STEP_M, DISTANCE_MIN, DISTANCE_MAX);

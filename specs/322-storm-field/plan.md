@@ -99,8 +99,8 @@ If too much, the engines' shadows go first: about 3,500.
 
 | Old | New | Change |
 |---|---|---|
-| S310-AC6 | S310-AC13 | "always 3 to 11 m from the hero's head" gains "except in S322-AC4's storm view" |
-| S310-AC8 | S310-AC14 | the same exception |
+| S310-AC13 | S310-AC14 | "always 3 to 11 m from the hero's head" gains "except in S322-AC4's storm view" |
+| S310-AC8 | S310-AC15 | the same exception |
 
 S111-AC3, AC6, AC9 and S319's S111-AC13 hold: the bell stays.
 

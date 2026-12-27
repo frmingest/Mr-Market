@@ -1,6 +1,7 @@
 // The great courtyard as data (S319-AC2, AC4, AC6, AC9; plan decisions 3, 4 and 7). Pure, no three. Metres, origin at
 // the centre, +x east, +z south. Angles round the ring start at the south gate: (r sin a, r cos a).
 // Sizes and rings are Aladdin's at 7ced1af (layout.ts, outdoorPlan.ts, keepModelsLogic.ts, townPlan.ts, marketPieces.ts).
+import type { Tall } from "../../engine/camera/cameraClear";
 import type { Disc, Edge, Solid, TurnedBox } from "../../engine/move/solids";
 import { boxOf, type FootSpot, type Spot, type TownSpots } from "../../engine/place/townSpots";
 
@@ -103,3 +104,13 @@ const EDGE: Edge = Object.freeze({ kind: "edge", r: courtyardPlan.edge });
 
 /** What always stands: the wall, its towers, the castle and the end of the ground. Towers and helpers add their own. */
 export const courtyardSolids: readonly Solid[] = Object.freeze([...wallPieces(), ...cornerTowers(), Object.freeze(boxOf(courtyardPlan.castle)), EDGE]);
+
+/** The stones on the wall's top stand this high above it. */
+const MERLON_H = 0.7;
+
+/** What the camera never goes into (S310-AC13): the wall with its stones, the corner towers and the castle. */
+export const courtyardTall: readonly Tall[] = Object.freeze([
+  ...wallPieces().map((p) => ({ ...p, h: courtyardPlan.wall.height + MERLON_H })),
+  ...cornerTowers().map((t) => ({ ...t, h: courtyardPlan.corner.h })),
+  { ...boxOf(courtyardPlan.castle), h: courtyardPlan.castle.h },
+]);

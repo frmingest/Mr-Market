@@ -26,7 +26,7 @@ export interface TownPlace {
 }
 
 const YARD: TownPlace = Object.freeze({ id: "yard", name: yardWords.name, spots: yardSpots, round: ROUND });
-const COURTYARD: TownPlace = Object.freeze({ id: "courtyard", name: courtyardWords.name, spots: courtyardSpots, round: COURTYARD_ROUND });
+export const COURTYARD: TownPlace = Object.freeze({ id: "courtyard", name: courtyardWords.name, spots: courtyardSpots, round: COURTYARD_ROUND });
 
 /** The visit's two places. In a test build `?at=x,z` moves the arrival there, facing as before. */
 function visit() {

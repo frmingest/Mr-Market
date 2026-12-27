@@ -48,7 +48,7 @@ test("S310-AC5: a phone finger turns the view while the stick walks under anothe
   expect(await page.evaluate(() => [window.scrollX, window.scrollY]), "the page does not scroll").toEqual([0, 0]);
 });
 
-test("S310-AC6: two fingers pinching apart on the yard come closer @phone", async ({ page, taps }) => {
+test("S310-AC13: two fingers pinching apart on the yard come closer @phone", async ({ page, taps }) => {
   await taps.coldLoad("/");
   const cdp = await page.context().newCDPSession(page);
   const send = (type: "touchStart" | "touchMove" | "touchEnd", touchPoints: Point[]) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
