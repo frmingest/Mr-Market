@@ -110,7 +110,7 @@ describe("S317 what the towers are built of", () => {
     expect(shader.fragmentShader).toContain(MASONRY_GLSL);
     expect(shader.fragmentShader).toContain("shadeAt(int(");
     expect(shader.vertexShader).toContain("vMasonry = masonry");
-    expect(Object.keys(shader.uniforms)).toEqual(["windowFrame", "windowSlit"]);
+    expect(Object.keys(shader.uniforms)).toEqual(["windowFrame", "windowSlit", "windowLamp", "windowGlow"]);
     const g = crownGeometry("broken");
     const facing = g.getAttribute("ownFacing");
     for (let i = 0; i < facing.count; i += 1) expect(Math.max(Math.abs(facing.getX(i)), Math.abs(facing.getY(i)), Math.abs(facing.getZ(i)))).toBe(1);

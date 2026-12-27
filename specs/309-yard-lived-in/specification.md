@@ -30,16 +30,15 @@ and sacks. Nothing new is shown or stored.
 
 ## Acceptance criteria
 
-### S309-AC1 (US1): a sky overhead and a warm sun
+### S309-AC7 (US1): a sky overhead and a warm sun
 
 - **Given** the yard on either tier
 - **When** it draws
-- **Then** a sky dome surrounds it: pale at and below the horizon, deepening to blue straight overhead, shade rising
-  with height only and the same on every load; it is unlit, never hides anything in the yard and casts or takes no shadow
-- **And** the sun's light is a warm white (a little yellow, at intensity 1.5, was 1.4); its direction and the
-  hemisphere light are unchanged
-- **And** neither the sky nor the sun changes with the town, the cart's mood or the time: the sky shows no fact, and
-  there are no clouds (a cloud is Mr Market's gloomy sign)
+- **Then** a sky dome surrounds it, pale at and below the horizon and deepening straight overhead, shade rising with
+  height only; it is unlit, hides nothing and casts or takes no shadow
+- **And** by day the sky is blue, and the sun is warm white at intensity 1.5 from S301's direction; at other hours S318
+  gives the light
+- **And** neither changes with the town or the cart's mood, and there is no cloud (a cloud is Mr Market's gloomy sign)
 - Test level: unit
 
 ### S309-AC2 (US2): grass and pebbles on the open ground
@@ -84,8 +83,8 @@ and sacks. Nothing new is shown or stored.
 |---|---|
 | Empty (no towers) | AC2: the scatter stays out of the full 32-tower rows, so it is the same with none |
 | Unknown data | Not applicable: nothing here shows a fact; fog towers are unchanged |
-| Error or offline | AC3: the plain boxes draw while the file loads or after it fails; AC1 and AC2 need no new file |
-| First visit and return visit | AC1, AC2: the same sky and ground every load; nothing stored |
+| Error or offline | AC3: the plain boxes draw while the file loads or after it fails; AC7 and AC2 need no new file |
+| First visit and return visit | AC7, AC2: the same sky at the same hour, the same ground every load; nothing stored |
 | Phone, portrait | AC4 (phone caps); the same dressing on both tiers |
 | Reduced motion | Not applicable: nothing new moves |
 | Screen reader | Not applicable: no words change; the Plain view is unchanged |
@@ -125,7 +124,7 @@ and sacks. Nothing new is shown or stored.
 
 ## Out of scope
 
-- Clouds, birds, people or anything that moves; a day and night cycle; weather.
+- Clouds, birds, people or anything that moves; weather. The hours of the day: S318.
 - Moving or resizing S301's boxes, the towers, the cart or the path.
 - Distance fog: fog means unknown in this game.
 
@@ -143,3 +142,4 @@ and sacks. Nothing new is shown or stored.
 |---|---|---|---|---|
 | 1 | 2026-12-16 | First version | AC1 to AC5 added | the spec PR |
 | 2 | 2026-12-25 | S112 drew the north box back from z = -7.5 to -7, off two towers' rings | AC3 retired, AC6 added | S112's code PR |
+| 3 | 2026-12-27 | S318's light follows the hour, so the sky is no longer the same at every one | AC1 retired, AC7 added | S318's code PR |

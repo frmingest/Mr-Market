@@ -21,12 +21,12 @@ compares every wall in every light. Undo: revert the pull request.
 | 4 | `stormPaint.ts` paints from the current light in place of its fixed clear colours. A storm is a share of the light, not a fixed colour: each storm value over today's clear value, one share for each colour channel. In the day this gives exactly today's storm; at night it is darker than night | One storm for all hours | A fixed storm would brighten the night | 8 |
 | 5 | The dome keeps its rule in height (`skyShade`). Its corner colours are painted again only when the light changes, into the same array | A shader | About 560 corners, at most once a minute | 8 |
 | 6 | The sun moves to the light's direction. During a 30-minute mix it moves in steps of a minute. The day and morning sun stand east, the evening sun and the moon west. So from day to evening and from night to morning it changes side: the strength falls in a straight line to a tenth of the weaker light's by the middle of the mix, the side changes there, and it rises again. A test walks all 1,440 minutes | Swing across the sky | No shadow sweeps over the yard | |
-| 7 | Windows glow by one shared number in S317's shader (`uGlow`), 0 in the day and morning. The colour is a token | A light in each window | No light, no draw; the same for every tower | 2 |
+| 7 | Windows glow by one shared number in S317's shader (`windowGlow`), 0 in the day and morning. The colour is a token | A light in each window | No light, no draw; the same for every tower | 2 |
 | 8 | In test builds `?hour=0..23` pins the light, and with no `?hour` a test build shows day. Production ignores it, as the test hook's code is dropped there | Mock the clock in each test | Every older browser test and picture stays as it is | |
-| 9 | Night keeps the soft light at 0.95 (day 0.9), so walls stay readable while the sun falls to 0.95 (day 1.5). A headless test puts AC5's pairs side by side in each light and reads their colours; if mist sinks into the night, its material gets a small glow of its own at night | A darker night | AC5 | 2 |
+| 9 | Night has a little more soft light, 1.1 (day 0.9), in darker colours, and a low moon in the south-west: it lights the walls more than the ground, so walls stay readable. A headless test puts AC5's pairs side by side in each light and reads their colours; if mist sinks into the night, its material gets a small glow of its own at night | A darker night | AC5 | 2 |
 
-Trial values: evening sun `#ffb676` at 2.0 from (-13, 7, 9); night sun `#b9ccff` at 0.95 from (-8, 14, 6). They may move in the
-build, inside AC3 and AC5. Morning has had no trial.
+The values stand in `LIGHTS` and the token file. AC4's and AC5's tests moved the trial's night: under its high moon the
+scaffold, and a rotted tower's gaps, sank into the dark. A glow of the walls' own was tried and dropped: they looked like lanterns.
 
 ## Data
 
@@ -41,8 +41,8 @@ none.
 | Item | Change | Budget effect |
 |---|---|---|
 | `world/dayLight.ts`, `world/useDayLight.ts` | the table and the clock | none |
-| `world/Daylight.tsx`, `SkyDome.tsx`, `stormPaint.ts`, `stormLook.ts` | paint from the current light; both places use them | 0 draws, 0 triangles |
-| `world/masonry.ts`, `Towers.tsx` | the glow | none |
+| `world/Daylight.tsx`, `SkyDome.tsx`, `stormPaint.ts` | paint from the current light; both places use them | 0 draws, 0 triangles |
+| `world/masonryMaterial.ts` | the glow | none |
 | `engine/look/gameTokens.ts` | the lights' colours | none |
 | `specs/309-yard-lived-in/specification.md` | rev 3, below | none |
 
@@ -67,7 +67,7 @@ A trial on 2026-12-26 counted 36 draws and 72,141 triangles at the start view in
 | S318-AC2 | unit | "S318-AC2: day is today's yard" | today's tokens and storm values |
 | S318-AC3 | unit, headless 3D | "S318-AC3: evening, night and morning" | the table; three pictures |
 | S318-AC4 | unit, headless 3D | "S318-AC4: windows glow alike" | every wall word; a rotted wall at night |
-| S318-AC5 | headless 3D, unit | "S318-AC5: every wall can be told in every light" | AC5's pairs in four lights; label pairs |
+| S318-AC5 | headless 3D, unit | "S318-AC5: every fact can be told in every light" | AC5's pairs in four lights; label pairs |
 | S318-AC6 | unit | "S318-AC6: a storm darkens every light" | four lights, shades 0 to 1 |
 | S318-AC7 | unit | "S318-AC7: it follows the clock without a jump" | all 1,440 minutes; a broken clock |
 | S318-AC8 | unit, e2e | "S318-AC8: the hour is not kept or sent" | requests and storage at two hours |

@@ -1,13 +1,13 @@
 # S309 tasks: A yard that looks lived in
 
-Spec: `specs/309-yard-lived-in/specification.md`, rev 2. Plan: `specs/309-yard-lived-in/plan.md`.
+Spec: `specs/309-yard-lived-in/specification.md`, rev 3. Plan: `specs/309-yard-lived-in/plan.md`.
 
 ## Tasks
 
 One task is one branch and one PR against `main`. Each starts with its failing test, named `S309-ACn: ...`.
 A box is ticked in the task's own PR. No task edits `ci.yml` or `.claude/`.
 
-- [x] S309-T1 A sky overhead and a warm sun (S309-AC1) · after: none · 2 h · world-builder
+- [x] S309-T1 A sky overhead and a warm sun (S309-AC7) · after: none · 2 h · world-builder
   - `skyLook.ts` and its test; `SkyDome.tsx`; tokens `skyTop`, `skyHorizon`, `sunWarm` in `engine/look/gameTokens.ts`; `YardScene.tsx` draws the dome and tints the sun (decision 1).
 - [x] S309-T2 Grass and pebbles on the open ground (S309-AC2) · after: none · 2 h · world-builder
   - `GROUND_SCATTER`, `scatterClear`, `TOWER_ROWS_CLEAR` in `dressing.ts`; `scatter.test.ts`, `world/scatterRows.test.ts` (decision 2).
@@ -21,7 +21,7 @@ A box is ticked in the task's own PR. No task edits `ci.yml` or `.claude/`.
 
 | AC | Tasks | Test level |
 |---|---|---|
-| S309-AC1 | T1 | unit |
+| S309-AC7 | T1 | unit |
 | S309-AC2 | T2 | unit |
 | S309-AC6 | T3 | unit, e2e |
 | S309-AC4 | T3 | e2e |
