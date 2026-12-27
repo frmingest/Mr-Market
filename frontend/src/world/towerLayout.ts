@@ -41,3 +41,9 @@ export function towerLayout(towers: readonly TowerFacts[], at: TowerSpots = yard
   const boxes = placed.map((p) => boxOf({ x: p.x, z: p.z, w: p.side, d: p.side }));
   return { placed, overflow: Math.max(0, towers.length - at.places.length), boxes };
 }
+
+/** The same towers in the coordinates of a group `scale` times as large (S319 plan decision 4): towers and every mark
+ * draw inside it at the yard's own size, so each mark doubles untouched. In the yard, the list itself. */
+export function inDrawScale(placed: readonly PlacedTower[], scale: TowerSpots["scale"]): readonly PlacedTower[] {
+  return scale === 1 ? placed : placed.map((p) => ({ ...p, x: p.x / scale, z: p.z / scale, side: p.side / scale }));
+}

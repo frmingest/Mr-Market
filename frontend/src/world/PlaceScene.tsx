@@ -77,11 +77,9 @@ export function PlaceScene({
         >
           <scene.Land tier={yard.tier} shadowMapSize={yard.shadowMapSize} facts={facts} whys={whys} />
         </LandGuard>
-      ) : courtyard ? (
-        <Courtyard tier={yard.tier} shadowMapSize={yard.shadowMapSize} />
       ) : (
         <>
-          <YardScene {...yard} />
+          {courtyard ? <Courtyard {...yard} /> : <YardScene {...yard} />}
           <NearWatch placed={near} onChange={onNear} />
         </>
       )}

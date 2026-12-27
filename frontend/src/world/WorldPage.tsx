@@ -20,6 +20,7 @@ import { LANDS_OPEN } from "./landsOpen";
 import { LiveName } from "./LiveName";
 import { OwnerPanels } from "./OwnerPanels";
 import { PlaceCover } from "./PlaceCover";
+import { inDrawScale } from "./towerLayout";
 import { townPlain } from "./townPlainLogic";
 import { towerMarks } from "./markParts";
 import { useCardLines } from "./useCardLines";
@@ -53,11 +54,13 @@ export default function WorldPage() {
   // What he stands next to, the land, the tower card and what is open by it (S314 plan decision 8).
   const reach = useReach({ where: figureSpot, spots, load, town, plain, cart: cart.tower?.id ?? null });
   const { shapes, panels, storm, stands, land, onLand, near, inside, card, closeCard, knock, cardExtra, fourDays, closeFourDays, spotOpen, setSpotOpen, peopleDrawn, setPeopleDrawn, marks: reports } = reach;
-  const rings = useMemo(() => towerMarks(town.layout.placed, reports), [town, reports]); // S112
+  // S319: marks stand on the towers as they are drawn, inside a group of the town's scale.
+  const drawn = useMemo(() => inDrawScale(town.layout.placed, spots.towers.scale), [town, spots]);
+  const rings = useMemo(() => towerMarks(drawn, reports), [drawn, reports]); // S112
   useEffect(() => void (shared.cart = land.facts?.look ?? cart.look ?? "none"), [cart, land.facts]);
   const viewHint = tier === "phone" ? (onLand ? landWords : shellWords).viewHintPhone : shellWords.viewHintDesktop;
   const modal = own.anyOpen || covered || inside.open !== null; // over the yard and the Plain view alike: no other key acts
-  const { cardWhy, marks, cardMarks, reportRows, writeWhy, lookBack } = useCardLines({ whys, placed: town.layout.placed, card, reports, openWhy, openLook });
+  const { cardWhy, marks, cardMarks, reportRows, writeWhy, lookBack } = useCardLines({ whys, placed: drawn, card, reports, openWhy, openLook });
   useEffect(() => {
     shared.knocked = card?.id ?? null;
     shared.formOpen = modal;

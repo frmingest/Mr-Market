@@ -89,10 +89,12 @@ export const colours = {
   stormSun: "#d3dded",
   stormTint: "#8b868a",
   rain: "#dbe7f3",
-  // S319: the courtyard's cobbles, two near tones, and the roofs of the castle's plain shapes (the model's are blue).
+  // S319: the courtyard's paving, two near tones (dark enough that a pale post still reads in the evening), and the roofs of the castle's plain shapes (the model's are blue).
   cobble: "#b4b0a4",
-  cobbleDark: "#9b978c",
+  cobbleDark: "#9a9488",
   castleRoof: "#3f6291",
+  // S319: the courtyard's round wall, a light warm stone no wall word wears.
+  courtStone: "#dab79b",
   // S112: the returns ring and the raven (3D rule 14: blue water, brown earth, pale posts; no red or green, and no
   // colour stands alone: the shapes differ). The raven is the same on every tower.
   water: "#4f8fc4",

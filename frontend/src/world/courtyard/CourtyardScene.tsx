@@ -1,6 +1,7 @@
-// The great courtyard drawn from its plan (S319-AC2, AC8, AC11; plan decisions 8 and 9): ground, road, wall, castle,
-// corner towers, hills, mountains and low plants, under the yard's own sky and light. Scenery only: none of it reads
-// the world answer. A model that is slow or fails leaves plain shapes, and he walks the same solids either way.
+// The great courtyard drawn from its plan (S319-AC2, AC5, AC6, AC8, AC11; plan decisions 7 to 9): ground, road, wall,
+// castle, corner towers, hills, mountains and low plants, under the yard's own sky and light. That scenery reads nothing
+// of the world answer. The towers, stalls, bookcase and helpers are the yard's own, drawn by TownThings at the
+// courtyard's spots. A model that is slow or fails leaves plain shapes, and he walks the same solids either way.
 import { useLoader, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo } from "react";
 import { BoxGeometry, BufferAttribute, Color, type PerspectiveCamera, RingGeometry } from "three";
@@ -15,13 +16,18 @@ import type { Tier } from "../../engine/tier/tier";
 import { cornerTowers, courtyardPlan, courtyardSolids } from "../../places/courtyard/plan";
 import { COURTYARD_PLANTS, HILLS_AND_MOUNTAINS } from "../../places/courtyard/trees";
 import { Daylight } from "../Daylight";
-import { PLACE_ID, shared } from "../hookBridge";
+import { PLACE_ID, reducedMotion, shared } from "../hookBridge";
 import { ModelGuard } from "../ModelGuard";
+import { Rain } from "../Rain";
 import { SkyDome } from "../SkyDome";
 import { CAMERA_FAR } from "../skyLook";
+import { rainFalls } from "../stormLook";
+import { TownThings, type TownThingsProps, useTownSolids } from "../TownThings";
+import { StormContext } from "../useStormShade";
 import { Walker } from "../Walker";
 import { grassShade } from "../yardLook";
 import { COURTYARD_FAR, onStone, wallBlocks } from "./courtyardLook";
+import { keepStonePlace, PAVED_GROUND, WALL_STONEWORK } from "./stoneworkMaterial";
 
 /** Where the grass ends, under the far mountains. */
 const GROUND_EDGE = 190;
@@ -57,7 +63,7 @@ function Ground() {
   return (
     <>
       <mesh geometry={ground} receiveShadow>
-        <meshStandardMaterial vertexColors roughness={1} />
+        <meshStandardMaterial vertexColors roughness={1} {...PAVED_GROUND} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, (from + to) / 2]} receiveShadow>
         <planeGeometry args={[2 * halfWidth, to - from]} />
@@ -70,7 +76,7 @@ function Ground() {
 /** The wall and the stones along its top, in one draw. */
 function Wall({ shadows }: { shadows: boolean }) {
   const geometry = useMemo(() => {
-    const parts = wallBlocks().map(({ x, y, z, w, h, d, angle }) => new BoxGeometry(w, h, d).rotateY(angle).translate(x, y + h / 2, z));
+    const parts = wallBlocks().map(({ x, y, z, w, h, d, angle }, i) => keepStonePlace(new BoxGeometry(w, h, d), y + h / 2, i * 7.3).rotateY(angle).translate(x, y + h / 2, z));
     const one = mergeGeometries(parts);
     parts.forEach((p) => p.dispose());
     return one;
@@ -78,7 +84,7 @@ function Wall({ shadows }: { shadows: boolean }) {
   useEffect(() => () => geometry.dispose(), [geometry]);
   return (
     <mesh geometry={geometry} castShadow={shadows} receiveShadow={shadows}>
-      <meshStandardMaterial color={colours.yardStone} roughness={0.9} />
+      <meshStandardMaterial color={colours.courtStone} roughness={0.9} {...WALL_STONEWORK} />
     </mesh>
   );
 }
@@ -154,14 +160,16 @@ function FarView() {
   return null;
 }
 
-export default function CourtyardScene({ tier, shadowMapSize }: { tier: Tier; shadowMapSize: 0 | 1024 }) {
+export default function CourtyardScene(town: TownThingsProps & { tier: Tier; shadowMapSize: 0 | 1024 }) {
+  const { tier, shadowMapSize, storm = false } = town;
   const shadows = tier === "desktop";
-  useLayoutEffect(() => {
-    shared.place = "courtyard";
-    return () => void (shared.place = PLACE_ID);
-  }, []);
+  const standing = useTownSolids(town);
+  const solids = useMemo(() => [...courtyardSolids, ...standing], [standing]);
+  // Said after PutHero's layout effect, which says "the yard" when he comes back from a company's land (S103).
+  useEffect(() => void (shared.place = "courtyard"), []);
+  useLayoutEffect(() => () => void (shared.place = PLACE_ID), []);
   return (
-    <>
+    <StormContext.Provider value={storm}>
       <FarView />
       <SkyDome />
       <Ground />
@@ -175,9 +183,11 @@ export default function CourtyardScene({ tier, shadowMapSize }: { tier: Tier; sh
       <ModelGuard group="plants" fallback={null}>
         <Pieces group="plants" pieces={COURTYARD_PLANTS} shadows={shadows} />
       </ModelGuard>
-      <Walker boxes={courtyardSolids} blobShadow={tier === "phone"} path={onStone} />
+      <TownThings {...town} shadows={shadows} />
+      <Walker boxes={solids} blobShadow={tier === "phone"} path={onStone} />
       {/* After the walker, so the shadow box reads where he is drawn this frame. */}
       <Daylight shadowMapSize={shadowMapSize} follow />
-    </>
+      {rainFalls(storm, reducedMotion()) ? <Rain /> : null}
+    </StormContext.Provider>
   );
 }
