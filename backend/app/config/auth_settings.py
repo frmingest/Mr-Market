@@ -20,6 +20,8 @@ class AuthSettings(BaseSettings):
     owner_passphrase_hash: str | None = Field(default=None, repr=False)
     test_owner_passphrase: str | None = Field(default=None, repr=False)
     sample_mode: bool = False
+    # S408: the Genie helper's key. Unset or under 32 characters: its door is shut.
+    genie_helper_key: str | None = Field(default=None, repr=False)
 
     session_max_age_hours: int = 720
     session_idle_hours: int = 168

@@ -39,7 +39,7 @@ One block per feature, filled before it is built. Copy this empty table for a ne
 
 ### 3.1 The Genie (S408, issue #567)
 
-Written, not deployed. Only the step that builds the facts is in code (`backend/app/brain/facts_v1.py`). The rest below is what the S408 plan says will be built. A later task that differs must change this block.
+Written, not deployed. In code: the facts (`backend/app/brain/facts_v1.py`), the question and line check, the table, and the helper's door. The helper file, the other routes and the panel are not. The rest below is what the S408 plan says will be built. A later task that differs must change this block.
 
 | Question | Answer |
 |---|---|

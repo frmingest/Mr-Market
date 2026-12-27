@@ -200,6 +200,7 @@ Spec S401 holds the criteria.
 - Login attempts are rate-limited. The `login_failures` table keeps a keyed hash of each caller address for 24 hours.
 - Forgotten passphrase: `specs/901-owner-login/recovery.md`.
 - With `APP_ENV=production` and no auth settings, the api refuses to start.
+- One other door (S408-AC16): `POST /api/genie/helper/next` and `/api/genie/helper/{id}` take the helper's key in the header `X-Genie-Helper-Key`, never a session. The key opens nothing else. No `GENIE_HELPER_KEY`, or one under 32 characters: shut.
 
 ## 9. Jobs
 
@@ -252,6 +253,7 @@ Environment variables, by name only. Values live in Railway or a local `.env`, n
 | Where | Names |
 |---|---|
 | app, jobs | `DATABASE_URL`, `APP_ENV`, `LOG_LEVEL`, `SESSION_SECRET`, `OWNER_PASSPHRASE_HASH`, `SESSION_MAX_AGE_HOURS`, `MARKET_DATA_PROVIDER`, `FILINGS_PROVIDER`, `FRED_API_KEY` |
+| app, and the owner's computer (S408) | `GENIE_HELPER_KEY` (32 or more random characters, the same in both; unset shuts the helper's door) |
 | M2 | `LLM_PROVIDER`, `LLM_FALLBACK_PROVIDER`, `GOOGLE_AI_STUDIO_API_KEY`, `MISTRAL_API_KEY`, `LLM_DAILY_CALL_BUDGET` |
 | CI | `E2E_OWNER_PASSPHRASE` (secret), `SMOKE_BASE_URL` |
 

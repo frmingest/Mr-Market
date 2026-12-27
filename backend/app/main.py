@@ -20,6 +20,7 @@ from starlette.responses import JSONResponse
 from app.api import auth as auth_api
 from app.api import book as book_api
 from app.api import frames as frames_api
+from app.api import genie_helper as genie_helper_api
 from app.api import holdings as holdings_api
 from app.api import library as library_api
 from app.api import market as market_api
@@ -34,6 +35,7 @@ from app.api.health import build_router, commit_name
 from app.auth.gate import NO_STORE, SessionGate
 from app.auth.startup_check import enforce_auth_settings
 from app.config.auth_settings import AuthSettings
+from app.records.helper_word import HelperWord
 from app.timing import TimingMiddleware
 from app.web import pages
 from app.web.headers import SECURITY_HEADERS, SecurityHeaders
@@ -104,6 +106,10 @@ def create_app(
     application.include_router(library_api.router)
     application.include_router(storm_api.router)
     application.include_router(marks_api.router)
+    application.state.helper_word = HelperWord()
+    application.include_router(
+        genie_helper_api.build_router(cfg, now, application.state.helper_word)
+    )
     application.include_router(pages.build_router(dist))
     application.add_exception_handler(404, pages.not_found_handler(dist))
     application.add_middleware(SampleWriteGuard, enabled=cfg.sample_mode)

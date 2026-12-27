@@ -1,4 +1,4 @@
-"""Pages and static files (S901-AC2, plan decisions 3 and 10).
+"""Pages and static files (S901-AC13, plan decisions 3 and 10).
 
 The gate has already decided who may reach these routes: files inside dist/assets/ are open; a page request
 (GET or HEAD outside /api, Accept names text/html) reaches the router only with a session. Without one the gate

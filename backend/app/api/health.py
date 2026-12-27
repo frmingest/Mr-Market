@@ -1,4 +1,4 @@
-"""Open probes (S901-AC2): /health, /ready, /version. None reads owner data; /ready never shows error text."""
+"""Open probes (S901-AC13): /health, /ready, /version. None reads owner data; /ready never shows error text."""
 
 from __future__ import annotations
 
