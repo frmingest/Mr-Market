@@ -153,8 +153,8 @@ windowless. Nothing about a company changes.
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-26 | Can a window be read as "someone looks after this company"? | Every read tower has them alike, so they say only that the walls have been read, which the scaffold says too | open: Faiz confirms at spec PR | AC2, AC3 |
-| 2 | 2026-12-26 | Models from the free pack instead? | No: a model has one height and one wall, and the caps have no room for 32 | open: Faiz confirms at spec PR | AC1, AC6 |
+| 1 | 2026-12-26 | Can a window be read as "someone looks after this company"? | Every read tower has them alike, so they say only that the walls have been read, which the scaffold says too | Faiz, by merge | AC2, AC3 |
+| 2 | 2026-12-26 | Models from the free pack instead? | No: a model has one height and one wall, and the caps have no room for 32 | Faiz, by merge | AC1, AC6 |
 
 ## Revisions
 

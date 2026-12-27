@@ -36,6 +36,9 @@ export const colours = {
   // S307: a keep's plinth and door (plan decision 6).
   towerPlinth: "#77736b",
   towerDoor: "#4a3423",
+  // S317: a window's stone frame and its dark slit, the same on every read tower.
+  windowFrame: "#aca89f",
+  windowSlit: "#2a2622",
   // S313: a tower whose walls are not surveyed: bare chalk, and the scaffold round it.
   wallUnsurveyed: "#ddd3bd",
   scaffold: "#7a5230",
