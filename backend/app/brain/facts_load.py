@@ -7,6 +7,7 @@ same rule, no maths here. It reads no why, look back or Book table.
 from __future__ import annotations
 
 import uuid
+from collections.abc import Sequence
 from datetime import date
 
 from sqlalchemy import select
@@ -16,37 +17,54 @@ from app.brain.facts_v1 import Amount, Fact, build_facts
 from app.engine.world_rules.returns_record_v1 import returns_record
 from app.facts.filings.worth_store import filed_years_of
 from app.models.filings import FilingLine
-from app.records.library import LINES
-from app.records.library_read import read_book
+from app.records.library import LINES, YEARS_SHOWN
+from app.records.library_read import Place, read_places
+
+
+def load_facts_for(
+    db: Session, places: Sequence[Place], today: date
+) -> dict[uuid.UUID, tuple[Fact, ...]]:
+    """The facts of each company with a read report, in the same few queries for one or for all.
+    One with no read report is not in it."""
+    shown = {p.company.id: p.years[:YEARS_SHOWN] for p in places if p.years}
+    said: dict[tuple[uuid.UUID, date], dict[str, Amount]] = {}
+    for line in db.scalars(
+        select(FilingLine).where(
+            FilingLine.filing_id.in_(
+                {y.filing.id for years in shown.values() for y in years}
+            ),
+            FilingLine.line.in_(LINES),
+        )
+    ):
+        of_year = said.setdefault((line.filing_id, line.year_end), {})
+        of_year[line.line] = Amount(line.value, line.currency)
+    filed = filed_years_of(db, list(shown))
+    found = {}
+    for place in places:
+        company = place.company
+        years = shown.get(company.id)
+        if years is None:
+            continue
+        newest = years[0].filing.id
+        of_it = filed.get(company.id, [])
+        record = returns_record(
+            of_it,
+            instrument_type=company.instrument_type,
+            sector=company.sector,
+            today=today,
+        )
+        found[company.id] = build_facts(
+            [(y.year_end, said[y.filing.id, y.year_end]) for y in years],
+            of_it,
+            {end: lines for (filing, end), lines in said.items() if filing == newest},
+            record,
+        )
+    return found
 
 
 def load_facts(
     db: Session, company_id: uuid.UUID, today: date
 ) -> tuple[Fact, ...] | None:
     """None: not held, or no report of it is read."""
-    book = read_book(db, company_id, today)
-    if book is None:
-        return None
-    said: dict[tuple[uuid.UUID, date], dict[str, Amount]] = {}
-    for line in db.scalars(
-        select(FilingLine).where(
-            FilingLine.filing_id.in_([y.filing.id for y in book.years]),
-            FilingLine.line.in_(LINES),
-        )
-    ):
-        of_year = said.setdefault((line.filing_id, line.year_end), {})
-        of_year[line.line] = Amount(line.value, line.currency)
-    newest = book.years[0].filing.id
-    filed = filed_years_of(db, [company_id]).get(company_id, [])
-    record = returns_record(
-        filed,
-        instrument_type=book.company.instrument_type,
-        sector=book.company.sector,
-        today=today,
-    )
-    return build_facts(
-        [(y.year_end, said[y.filing.id, y.year_end]) for y in book.years],
-        filed,
-        {end: lines for (filing, end), lines in said.items() if filing == newest},
-        record,
-    )
+    places = [p for p in read_places(db, today) if p.company.id == company_id]
+    return load_facts_for(db, places, today).get(company_id)

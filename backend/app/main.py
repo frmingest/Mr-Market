@@ -20,6 +20,7 @@ from starlette.responses import JSONResponse
 from app.api import auth as auth_api
 from app.api import book as book_api
 from app.api import frames as frames_api
+from app.api import genie as genie_api
 from app.api import genie_helper as genie_helper_api
 from app.api import holdings as holdings_api
 from app.api import library as library_api
@@ -107,6 +108,7 @@ def create_app(
     application.include_router(storm_api.router)
     application.include_router(marks_api.router)
     application.state.helper_word = HelperWord()
+    application.include_router(genie_api.router)
     application.include_router(
         genie_helper_api.build_router(cfg, now, application.state.helper_word)
     )

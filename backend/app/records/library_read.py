@@ -16,17 +16,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.facts.filings.newest_report import newest_first
-from app.facts.filings.store import filing_for_each_year
+from app.facts.filings.store import filings_for_each_year
 from app.models.filings import Filing, FilingLine
 from app.models.world_facts import Company
 from app.records.library import LINES, YEARS_SHOWN, Report, Shelf, shelf
 from app.world.gather import held_quantities
-
-
-@dataclass(frozen=True)
-class Place:
-    company: Company
-    shelf: Shelf
 
 
 @dataclass(frozen=True)
@@ -35,6 +29,13 @@ class Year:
     currency: str | None  # None: the report gave no money line for this year
     filing: Filing  # the report that speaks for it
     values: dict[str, Decimal]  # a line that is not here was not found
+
+
+@dataclass(frozen=True)
+class Place:
+    company: Company
+    shelf: Shelf
+    years: tuple[Year, ...] = ()  # every year with a figure, newest first
 
 
 @dataclass(frozen=True)
@@ -66,27 +67,35 @@ def _reports(filings: list[Filing], years: list[Year]) -> list[Report]:
     return [Report(message, when, message in gave) for message, when in at.items()]
 
 
-def _years(session: Session, company_id: uuid.UUID) -> list[Year]:
-    """Every year with a figure, newest first, each whole from the one report that speaks for it."""
-    speaks = filing_for_each_year(session, company_id)
+def _years_of(
+    session: Session, company_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, list[Year]]:
+    """Every year with a figure, newest first, each whole from the one report that speaks for it.
+    Three queries, however many companies."""
+    speaks = filings_for_each_year(session, company_ids)
     lines: dict[tuple[uuid.UUID, date], list[FilingLine]] = defaultdict(list)
     for line in session.scalars(
         select(FilingLine).where(
-            FilingLine.filing_id.in_([f.id for f in speaks.values()]),
+            FilingLine.filing_id.in_(
+                {f.id for years in speaks.values() for f in years.values()}
+            ),
             FilingLine.line.in_(LINES),
         )
     ):
         lines[line.filing_id, line.year_end].append(line)
-    return [
-        Year(
-            year_end=year_end,
-            currency=next((x.currency for x in found if x.currency), None),
-            filing=filing,
-            values={x.line: x.value for x in found},
-        )
-        for year_end, filing in sorted(speaks.items(), reverse=True)
-        if (found := lines[filing.id, year_end])
-    ]
+    return {
+        company_id: [
+            Year(
+                year_end=year_end,
+                currency=next((x.currency for x in found if x.currency), None),
+                filing=filing,
+                values={x.line: x.value for x in found},
+            )
+            for year_end, filing in sorted(of_it.items(), reverse=True)
+            if (found := lines[filing.id, year_end])
+        ]
+        for company_id, of_it in speaks.items()
+    }
 
 
 def _held(session: Session) -> list[Company]:
@@ -111,11 +120,12 @@ def read_places(session: Session, today: date) -> list[Place]:
     """Every held company in name order, with what the library has of it."""
     companies = _held(session)
     filings = _filings(session, [c.id for c in companies])
+    years = _years_of(session, [c.id for c in companies])
     places = []
     for c in companies:
-        of_it = filings.get(c.id, [])
-        years = _years(session, c.id) if of_it else []
-        places.append(Place(c, _shelf(c, of_it, years, today)))
+        found = years.get(c.id, [])
+        shelf_of = _shelf(c, filings.get(c.id, []), found, today)
+        places.append(Place(c, shelf_of, tuple(found)))
     return places
 
 
@@ -125,7 +135,7 @@ def read_book(session: Session, company_id: uuid.UUID, today: date) -> Book | No
     if company is None:
         return None
     filings = _filings(session, [company_id]).get(company_id, [])
-    years = _years(session, company_id)
+    years = _years_of(session, [company_id]).get(company_id, [])
     if not years:
         return None
     newest = newest_first(r for r in _reports(filings, years) if r.read)[0]

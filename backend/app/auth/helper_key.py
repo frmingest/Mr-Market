@@ -18,11 +18,16 @@ HEADER: Final = "X-Genie-Helper-Key"
 MIN_KEY_CHARS: Final = 32
 
 
+def is_set(configured: str | None) -> bool:
+    """A key long enough to open the door: the Genie is on. Spaces around it (a pasted line end) do not count."""
+    return len((configured or "").strip()) >= MIN_KEY_CHARS
+
+
 def opens(configured: str | None, given: bytes | None) -> bool:
-    """`given` is the header's raw value. Spaces around the setting (a pasted line end) do not count."""
-    key = (configured or "").strip()
-    if len(key) < MIN_KEY_CHARS or given is None:
+    """`given` is the header's raw value."""
+    if not is_set(configured) or given is None:
         return False
+    key = (configured or "").strip()
     return hmac.compare_digest(
         hashlib.sha256(key.encode()).digest(), hashlib.sha256(given).digest()
     )

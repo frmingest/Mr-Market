@@ -72,6 +72,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/genie": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Genie */
+        get: operations["get_genie_api_genie_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/genie/wishes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Wish */
+        post: operations["post_wish_api_genie_wishes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/genie/{company_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Reading */
+        get: operations["get_reading_api_genie__company_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/library": {
         parameters: {
             query?: never;
@@ -414,6 +465,95 @@ export interface components {
              */
             frame_version: "frame_v1";
             rules_version: components["schemas"]["FrameRules"];
+        };
+        /** GenieAskedV1 */
+        GenieAskedV1: {
+            /** Asked */
+            asked: number;
+        };
+        /** GenieCompanyV1 */
+        GenieCompanyV1: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Reading On */
+            reading_on: string | null;
+            /** Reason */
+            reason: ("not_read" | "refused" | "not_oslo" | "fund" | "exchange_unknown" | "too_old") | ("timeout" | "ollama_failed" | "cut_short" | "bad_shape" | "restored") | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "can" | "cannot" | "current" | "asked" | "running" | "failed";
+            /** Year */
+            year: number | null;
+        };
+        /** GenieFactV1 */
+        GenieFactV1: {
+            /** Known */
+            known: boolean;
+            /** Number */
+            number: number;
+            /** Text */
+            text: string;
+        };
+        /** GenieLineV1 */
+        GenieLineV1: {
+            /** Facts */
+            facts: number[];
+            /** Text */
+            text: string;
+        };
+        /** GeniePartsV1 */
+        GeniePartsV1: {
+            /** Ask Next */
+            ask_next: components["schemas"]["GenieLineV1"][];
+            /** Missing */
+            missing: components["schemas"]["GenieLineV1"][];
+            /** Strong */
+            strong: components["schemas"]["GenieLineV1"][];
+            /** Weak */
+            weak: components["schemas"]["GenieLineV1"][];
+        };
+        /** GenieReadingV1 */
+        GenieReadingV1: {
+            /** Current */
+            current: boolean;
+            /** Facts */
+            facts: components["schemas"]["GenieFactV1"][];
+            /** Left Out */
+            left_out: number;
+            /**
+             * Made On
+             * Format: date
+             */
+            made_on: string;
+            /** Model */
+            model: string;
+            /** Older */
+            older: boolean;
+            parts: components["schemas"]["GeniePartsV1"];
+        };
+        /** GenieRefusedV1 */
+        GenieRefusedV1: {
+            /**
+             * Error
+             * @enum {string}
+             */
+            error: "off" | "cannot" | "nothing_new" | "not_held" | "no_reading" | "too_big" | "not_valid" | "failed";
+        };
+        /** GenieV1 */
+        GenieV1: {
+            /** Companies */
+            companies: components["schemas"]["GenieCompanyV1"][];
+            /**
+             * Helper
+             * @enum {string}
+             */
+            helper: "unknown" | "asleep" | "ready" | "busy" | "no_ollama" | "no_model";
+            /** On */
+            on: boolean;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -934,6 +1074,143 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_genie_api_genie_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenieV1"];
+                };
+            };
+            /** @description No Genie in sample mode */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    post_wish_api_genie_wishes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Company */
+                    company: string;
+                } | {
+                    /**
+                     * All
+                     * @constant
+                     * @enum {boolean}
+                     */
+                    all: true;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenieAskedV1"];
+                };
+            };
+            /** @description The company is not held */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenieRefusedV1"];
+                };
+            };
+            /** @description Off, cannot, or nothing new */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenieRefusedV1"];
+                };
+            };
+            /** @description Over 1 KB */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenieRefusedV1"];
+                };
+            };
+            /** @description Not one company or all */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenieRefusedV1"];
+                };
+            };
+        };
+    };
+    get_reading_api_genie__company_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenieReadingV1"];
+                };
+            };
+            /** @description Not held, or no reading */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenieRefusedV1"];
+                };
             };
             /** @description Validation Error */
             422: {

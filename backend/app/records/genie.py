@@ -12,13 +12,13 @@ import uuid
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from datetime import UTC, date, datetime, timedelta
-from typing import Any, Final, Literal, cast
+from typing import Any, Final, Literal
 
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.brain.answer_v1 import SCHEMA, Answer, parse_answer
-from app.brain.facts_load import load_facts
+from app.brain.facts_load import load_facts_for
 from app.brain.facts_v1 import Fact, facts_text, fingerprint
 from app.brain.lines_v1 import (
     LINES_VERSION,
@@ -67,7 +67,8 @@ class Reading:
     left_out: int  # on arrival and by today's check together
     answer: Answer  # only the lines that pass today
     facts: tuple[Fact, ...]  # as they were sent
-    current: bool  # today's facts and question, with a Strong or Weak line
+    older: bool  # from other facts or another question, or the report is past 18 months
+    current: bool  # not older, with a Strong or Weak line
 
 
 @dataclass(frozen=True)
@@ -153,24 +154,14 @@ def _newest(db: Session, company_id: uuid.UUID, *where: Any) -> GenieReading | N
     ).first()
 
 
-def newest_reading(db: Session, company_id: uuid.UUID, today: date) -> Reading | None:
-    """None: no answer is stored. Raises if the banned-words list or the question is missing."""
-    row = _newest(db, company_id, GenieReading.state == "ready")
-    if row is None:
-        return None
+def _reading(row: GenieReading, today_facts: Sequence[Fact] | None) -> Reading:
+    """`today_facts`: what would be sent now; None if the company cannot be studied."""
     # The table and the copy reader hold a ready row to all of these.
     assert row.finished_at is not None and row.model is not None
     assert row.left_out is not None
     facts = _facts(row.facts)
     checked = check_answer(parse_answer(row.lines), facts)
-    current = False
-    if checked.answer.strong or checked.answer.weak:
-        place = next(
-            (p for p in read_places(db, today) if p.company.id == company_id), None
-        )
-        if place is not None and can_be_studied(place.shelf):
-            now_said = load_facts(db, company_id, today)
-            current = now_said is not None and _hash(now_said) == row.facts_hash
+    older = today_facts is None or _hash(today_facts) != row.facts_hash
     return Reading(
         asked_at=_utc(row.asked_at),
         made_at=_utc(row.finished_at),
@@ -178,24 +169,79 @@ def newest_reading(db: Session, company_id: uuid.UUID, today: date) -> Reading |
         left_out=row.left_out + checked.left_out,
         answer=checked.answer,
         facts=facts,
-        current=current,
+        older=older,
+        current=not older and bool(checked.answer.strong or checked.answer.weak),
     )
 
 
+def _readings(
+    db: Session,
+    rows: dict[uuid.UUID, GenieReading],
+    places: Sequence[Place],
+    today: date,
+) -> dict[uuid.UUID, Reading]:
+    studiable = [p for p in places if p.company.id in rows and can_be_studied(p.shelf)]
+    facts = load_facts_for(db, studiable, today) if studiable else {}
+    return {cid: _reading(row, facts.get(cid)) for cid, row in rows.items()}
+
+
+def newest_reading(db: Session, company_id: uuid.UUID, today: date) -> Reading | None:
+    """None: no answer is stored. Raises if the banned-words list or the question is missing."""
+    row = _newest(db, company_id, GenieReading.state == "ready")
+    if row is None:
+        return None
+    places = [p for p in read_places(db, today) if p.company.id == company_id]
+    return _readings(db, {company_id: row}, places, today)[company_id]
+
+
+def one_reading(
+    db: Session, company_id: uuid.UUID, today: date
+) -> Reading | Literal["not_held"] | None:
+    """`newest_reading`, of a company held now."""
+    places = [p for p in read_places(db, today) if p.company.id == company_id]
+    if not places:
+        return "not_held"
+    row = _newest(db, company_id, GenieReading.state == "ready")
+    if row is None:
+        return None
+    return _readings(db, {company_id: row}, places, today)[company_id]
+
+
 def studies(db: Session, today: date, now: datetime) -> tuple[Study, ...]:
-    """Every held company, in name order."""
+    """Every held company, in name order. The panel polls this, so the number of queries does not grow
+    with the companies or their readings."""
+    places = read_places(db, today)
+    newest: dict[uuid.UUID, tuple[State, Reason | None, datetime | None]] = {}
+    ready: dict[uuid.UUID, uuid.UUID] = {}  # company to its newest answered row
+    for row in db.execute(
+        select(
+            GenieReading.id,
+            GenieReading.company_id,
+            GenieReading.state,
+            GenieReading.reason,
+            GenieReading.started_at,
+        )
+        .where(GenieReading.company_id.in_([p.company.id for p in places]))
+        .order_by(GenieReading.asked_at.desc(), GenieReading.id)
+    ):
+        newest.setdefault(row.company_id, (row.state, row.reason, row.started_at))
+        if row.state == "ready":
+            ready.setdefault(row.company_id, row.id)
+    answered = {
+        r.company_id: r
+        for r in db.scalars(
+            select(GenieReading)
+            .where(GenieReading.id.in_(list(ready.values())))
+            .execution_options(populate_existing=True)
+        )
+    }
+    readings = _readings(db, answered, places, today)
     found = []
-    for place in read_places(db, today):
-        row = _newest(db, place.company.id)
+    for place in places:
         state: State | None = None
         reason: Reason | None = None
-        if row is not None:
-            state, reason = shown_state(
-                cast(State, row.state),
-                cast("Reason | None", row.reason),
-                row.started_at,
-                now,
-            )
+        if place.company.id in newest:
+            state, reason = shown_state(*newest[place.company.id], now)
         found.append(
             Study(
                 company=place.company,
@@ -203,7 +249,7 @@ def studies(db: Session, today: date, now: datetime) -> tuple[Study, ...]:
                 studiable=can_be_studied(place.shelf),
                 state=state,
                 reason=reason,
-                reading=newest_reading(db, place.company.id, today),
+                reading=readings.get(place.company.id),
             )
         )
     return tuple(found)
@@ -226,12 +272,12 @@ def _ask(db: Session, place: Place, today: date, now: datetime) -> Asked:
         return "waiting"
     if not can_be_studied(place.shelf):
         return "cannot"
-    reading = newest_reading(db, company_id, today)
-    if reading is not None and reading.current:
-        return "nothing_new"
-    facts = load_facts(db, company_id, today)
+    facts = load_facts_for(db, [place], today).get(company_id)
     if facts is None:
         return "cannot"
+    row = _newest(db, company_id, GenieReading.state == "ready")
+    if row is not None and _reading(row, facts).current:
+        return "nothing_new"
     try:
         build_messages(facts)  # nothing is stored that could not be sent
     except MessagesTooLong:

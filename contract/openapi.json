@@ -454,6 +454,300 @@
         "title": "FrameV1",
         "type": "object"
       },
+      "GenieAskedV1": {
+        "additionalProperties": false,
+        "properties": {
+          "asked": {
+            "title": "Asked",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "asked"
+        ],
+        "title": "GenieAskedV1",
+        "type": "object"
+      },
+      "GenieCompanyV1": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reading_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reading On"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "not_read",
+                  "refused",
+                  "not_oslo",
+                  "fund",
+                  "exchange_unknown",
+                  "too_old"
+                ],
+                "type": "string"
+              },
+              {
+                "enum": [
+                  "timeout",
+                  "ollama_failed",
+                  "cut_short",
+                  "bad_shape",
+                  "restored"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "state": {
+            "enum": [
+              "can",
+              "cannot",
+              "current",
+              "asked",
+              "running",
+              "failed"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "state",
+          "reason",
+          "year",
+          "reading_on"
+        ],
+        "title": "GenieCompanyV1",
+        "type": "object"
+      },
+      "GenieFactV1": {
+        "additionalProperties": false,
+        "properties": {
+          "known": {
+            "title": "Known",
+            "type": "boolean"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "text",
+          "known"
+        ],
+        "title": "GenieFactV1",
+        "type": "object"
+      },
+      "GenieLineV1": {
+        "additionalProperties": false,
+        "properties": {
+          "facts": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Facts",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "facts"
+        ],
+        "title": "GenieLineV1",
+        "type": "object"
+      },
+      "GeniePartsV1": {
+        "additionalProperties": false,
+        "properties": {
+          "ask_next": {
+            "items": {
+              "$ref": "#/components/schemas/GenieLineV1"
+            },
+            "title": "Ask Next",
+            "type": "array"
+          },
+          "missing": {
+            "items": {
+              "$ref": "#/components/schemas/GenieLineV1"
+            },
+            "title": "Missing",
+            "type": "array"
+          },
+          "strong": {
+            "items": {
+              "$ref": "#/components/schemas/GenieLineV1"
+            },
+            "title": "Strong",
+            "type": "array"
+          },
+          "weak": {
+            "items": {
+              "$ref": "#/components/schemas/GenieLineV1"
+            },
+            "title": "Weak",
+            "type": "array"
+          }
+        },
+        "required": [
+          "strong",
+          "weak",
+          "missing",
+          "ask_next"
+        ],
+        "title": "GeniePartsV1",
+        "type": "object"
+      },
+      "GenieReadingV1": {
+        "additionalProperties": false,
+        "properties": {
+          "current": {
+            "title": "Current",
+            "type": "boolean"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/GenieFactV1"
+            },
+            "title": "Facts",
+            "type": "array"
+          },
+          "left_out": {
+            "title": "Left Out",
+            "type": "integer"
+          },
+          "made_on": {
+            "format": "date",
+            "title": "Made On",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "older": {
+            "title": "Older",
+            "type": "boolean"
+          },
+          "parts": {
+            "$ref": "#/components/schemas/GeniePartsV1"
+          }
+        },
+        "required": [
+          "made_on",
+          "model",
+          "current",
+          "older",
+          "left_out",
+          "parts",
+          "facts"
+        ],
+        "title": "GenieReadingV1",
+        "type": "object"
+      },
+      "GenieRefusedV1": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "enum": [
+              "off",
+              "cannot",
+              "nothing_new",
+              "not_held",
+              "no_reading",
+              "too_big",
+              "not_valid",
+              "failed"
+            ],
+            "title": "Error",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "GenieRefusedV1",
+        "type": "object"
+      },
+      "GenieV1": {
+        "additionalProperties": false,
+        "properties": {
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/GenieCompanyV1"
+            },
+            "title": "Companies",
+            "type": "array"
+          },
+          "helper": {
+            "enum": [
+              "unknown",
+              "asleep",
+              "ready",
+              "busy",
+              "no_ollama",
+              "no_model"
+            ],
+            "title": "Helper",
+            "type": "string"
+          },
+          "on": {
+            "title": "On",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "on",
+          "helper",
+          "companies"
+        ],
+        "title": "GenieV1",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1821,6 +2115,177 @@
           }
         },
         "summary": "Get Frame"
+      }
+    },
+    "/api/genie": {
+      "get": {
+        "operationId": "get_genie_api_genie_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenieV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No Genie in sample mode"
+          }
+        },
+        "summary": "Get Genie"
+      }
+    },
+    "/api/genie/wishes": {
+      "post": {
+        "operationId": "post_wish_api_genie_wishes_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "company": {
+                        "title": "Company",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "company"
+                    ],
+                    "title": "WishCompanyV1",
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "all": {
+                        "const": true,
+                        "enum": [
+                          true
+                        ],
+                        "title": "All",
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "all"
+                    ],
+                    "title": "WishAllV1",
+                    "type": "object"
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenieAskedV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenieRefusedV1"
+                }
+              }
+            },
+            "description": "The company is not held"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenieRefusedV1"
+                }
+              }
+            },
+            "description": "Off, cannot, or nothing new"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenieRefusedV1"
+                }
+              }
+            },
+            "description": "Over 1 KB"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenieRefusedV1"
+                }
+              }
+            },
+            "description": "Not one company or all"
+          }
+        },
+        "summary": "Post Wish"
+      }
+    },
+    "/api/genie/{company_id}": {
+      "get": {
+        "operationId": "get_reading_api_genie__company_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company_id",
+            "required": true,
+            "schema": {
+              "title": "Company Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenieReadingV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenieRefusedV1"
+                }
+              }
+            },
+            "description": "Not held, or no reading"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Reading"
       }
     },
     "/api/library": {
