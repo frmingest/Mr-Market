@@ -1,4 +1,4 @@
-// Where the four people stand (S314-AC1, AC2; plan decision 3). Pure, no three, and it reads no world answer: the
+// Where the four people stand (S314-AC9, AC10; plan decision 3). Pure, no three, and it reads no world answer: the
 // same places in every town. Metres, yard axes; `turn` is radians about the vertical, 0 facing south (+z).
 import type { Box } from "../../engine/move/mover";
 

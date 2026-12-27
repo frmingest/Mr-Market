@@ -116,7 +116,7 @@ export async function heightOf(page: Page): Promise<number | null> {
   return page.evaluate(() => (window as unknown as { __mm: Required<MmHook> }).__mm.height());
 }
 
-/** Towers the yard drew (S302-AC1); null before the world answer arrives or before the hook is installed. */
+/** Towers the yard drew (S302-AC11); null before the world answer arrives or before the hook is installed. */
 export async function towerCount(page: Page): Promise<number | null> {
   return page.evaluate(() => (window as unknown as { __mm?: MmHook }).__mm?.towerCount?.() ?? null);
 }
@@ -131,7 +131,7 @@ export async function cardState(page: Page): Promise<string> {
   return page.evaluate(() => (window as unknown as { __mm?: MmHook }).__mm?.card?.() ?? "none");
 }
 
-/** The yard's models (S303-AC7): "loading", "drawn" or "failed"; null before the hook is installed. */
+/** The yard's models (S303-AC12): "loading", "drawn" or "failed"; null before the hook is installed. */
 export async function modelsState(page: Page): Promise<string | null> {
   return page.evaluate(() => (window as unknown as { __mm?: MmHook }).__mm?.models?.() ?? null);
 }

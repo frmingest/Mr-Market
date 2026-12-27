@@ -9,14 +9,13 @@
 
 ## In plain words
 
-Four people stand in the yard. A guard and a scout keep watch by the path. Two advisors, the Oracle and the Partner,
-stand near the start. Walk up to an advisor and press Talk: they say one short thing worth thinking about. Nothing they
-say is about today's price, or about buying or selling.
+Four people stand in the yard: a guard, a scout and two advisors. Walk up to an advisor
+and press Talk for one short thought. Nothing is about today's price, buying or selling.
 
 ## User stories
 
-- **S314-US1.** As the owner, I want people in my yard, so that it feels lived in from the first look.
-- **S314-US2.** As a newcomer, I want someone to talk to, so that I learn one idea at a time, when I ask.
+- **S314-US1.** As the owner, I want people in my yard, so it feels lived in.
+- **S314-US2.** As a newcomer, I want to talk and learn one idea.
 
 ## Words used here
 
@@ -28,19 +27,23 @@ say is about today's price, or about buying or selling.
 
 ## Acceptance criteria
 
-### S314-AC1 (US1): four people stand
+### S314-AC1 (US1): retired in rev 2, replaced by S314-AC9
 
-- **Given** the yard, in the practice town or the real town
+### S314-AC9 (US1): four people stand
+
+- **Given** the yard or the courtyard, in the practice town or the real town
 - **When** the people's model file has loaded
-- **Then** a guard, a scout, the Oracle and the Partner each stand in one fixed place, the same on every load and in both
+- **Then** a guard, a scout, the Oracle and the Partner each stand in one fixed place in each, the same on every load and in both
   towns; both advisors are in the first view on a desktop and at least one of them on a phone
 - **And** they look the same whatever the town, a price or a mood is
 - Test level: unit, headless 3D
 
-### S314-AC2 (US1): nobody is in the way
+### S314-AC2 (US1): retired in rev 2, replaced by S314-AC10
+
+### S314-AC10 (US1): nobody is in the way
 
 - **Given** their places
-- **When** they are checked against the yard's plan
+- **When** they are checked against that place's plan
 - **Then** each keeps clear of the path's walking width, the start, the cart, the 32 tower places, both buildings, all
   twelve stalls, every solid piece and the wall, with at least 1 m to walk past
 - **And** the hero cannot walk through them, and no grass tuft stands where they stand
@@ -109,11 +112,11 @@ say is about today's price, or about buying or selling.
 
 | State | Covered by |
 |---|---|
-| Empty (no towers) | AC1: the people do not depend on the town |
+| Empty (no towers) | AC9: the people do not depend on the town |
 | Unknown data | Not applicable: they show and say no fact |
 | Error or offline | AC5 |
-| First visit and return visit | AC1, AC3: the same people and the same first line; nothing stored |
-| Phone, portrait | AC1, AC6, AC7 |
+| First visit and return visit | AC9, AC3: the same people and the same first line; nothing stored |
+| Phone, portrait | AC9, AC6, AC7 |
 | Reduced motion | Nothing new moves |
 | Screen reader | AC7 |
 
@@ -121,7 +124,7 @@ say is about today's price, or about buying or selling.
 
 - Rules 2, 6, 8 and 9. The figures are KayKit's, CC0, from files Aladdin uses; the new file gets its credit row.
 - One plate and one key for everything in reach (S107, S109).
-- People stand in the yard only, not on a company's land.
+- None on lands.
 
 ## Dependencies
 
@@ -167,3 +170,4 @@ say is about today's price, or about buying or selling.
 |---|---|---|---|---|
 | 1 | 2026-12-25 | First version | AC1 to AC8 added | the spec PR |
 | 2 | 2026-12-25 | No outline on the four (log 4) | none | S314's code PR |
+| 2 | 2026-12-27 | S319's courtyard | AC1, AC2 retired; AC9, AC10 added | S319 |

@@ -24,7 +24,7 @@ export function knockLabel(name: string): string {
   return plateButton("tower", name, false).spoken;
 }
 
-/** What the plate can name: a tower is knocked on, a building looked into, a person talked with (S314-AC3), the bell rung (S111-AC1). */
+/** What the plate can name: a tower is knocked on, a building looked into, a person talked with (S314-AC3), the bell rung (S111-AC13). */
 export type PlateKind = "tower" | "market" | "library" | "person" | "bell";
 
 const named = (words: string, name: string): string => words.replace("{name}", () => name);

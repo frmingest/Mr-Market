@@ -1,4 +1,4 @@
-// Where each tower stands in a town (S302-AC1, plan decisions 1 and 5; S319 plan decision 3). Pure, no three. Metres.
+// Where each tower stands in a town (S302-AC11, plan decisions 1 and 5; S319 plan decision 3). Pure, no three. Metres.
 // The town gives the places; order is the answer's order. Past the last place the rest are not placed: the caller
 // shows how many more.
 import type { Box } from "../engine/move/mover";
@@ -24,7 +24,7 @@ export interface PlacedTower extends TowerLook {
 
 export interface TowerLayout {
   readonly placed: readonly PlacedTower[];
-  /** Towers in the answer past the yard's 32: listed only in the Plain view (S302-AC1). */
+  /** Towers in the answer past the yard's 32: listed only in the Plain view (S302-AC11). */
   readonly overflow: number;
   /** Mover boxes, one per placed tower, so the figure walks around them. */
   readonly boxes: readonly Box[];

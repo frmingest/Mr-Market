@@ -1,4 +1,4 @@
-// One call for the world answer (S302-AC6, plan decision 6). Same-origin, cookie only.
+// One call for the world answer (S302-AC12, plan decision 6). Same-origin, cookie only.
 // The answer's shape is S401's fixed contract (types.gen.ts). The browser judges nothing in it.
 import type { components } from "./types.gen";
 

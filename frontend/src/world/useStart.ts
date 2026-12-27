@@ -1,10 +1,10 @@
-// The start policy around the canvas (S301-AC1, AC2, AC7; S312-AC6), for the page: the world or the Plain page, a
+// The start policy around the canvas (S301-AC13, AC2, AC14; S312-AC6), for the page: the world or the Plain page, a
 // failed start's second try, a lost picture, and the quality step. It wires; the rules sit in engine/start.
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { TownSpots } from "../engine/place/townSpots";
 import { newStartPolicy, type StartPolicy } from "../engine/start/startPolicy";
 import { nextView, type View } from "../hud/plainViewLogic";
-import { installTestHook, resetShared, shared } from "./hookBridge";
+import { installTestHook, movePlace, resetShared, shared } from "./hookBridge";
 import { webglSupported } from "./StartGuard";
 import { useLostPicture } from "./useLostPicture";
 
@@ -19,7 +19,14 @@ export function useStart(arrival: TownSpots["arrival"]) {
   const toggle = useCallback(() => setOpen(nextView), []);
   const forced = view === "world" && armed && open === "yard" && shared.failStart;
 
+  // The first town is a fresh visit. A town that moves to another place (S319-AC1) moves the hero and forgets only what
+  // the old picture held: the counts and facts said by the page stand.
+  const stoodAt = useRef<TownSpots["arrival"] | null>(null);
   useEffect(() => {
+    if (stoodAt.current === arrival) return;
+    const first = stoodAt.current === null;
+    stoodAt.current = arrival;
+    if (!first) return movePlace(arrival);
     resetShared(arrival);
     void installTestHook().then(() => setArmed(true));
   }, [arrival]);
@@ -44,7 +51,7 @@ export function useStart(arrival: TownSpots["arrival"]) {
   }, []);
   const picture = useLostPicture(view === "world" && open === "yard", giveUp);
 
-  // A test can ask for a failed start: it counts as a failed start and draws no frame (S301-AC7, "two starts").
+  // A test can ask for a failed start: it counts as a failed start and draws no frame (S301-AC14, "two starts").
   useEffect(() => {
     if (forced) failed();
   }, [forced, attempt, failed]);

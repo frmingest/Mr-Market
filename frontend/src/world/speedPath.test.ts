@@ -32,7 +32,7 @@ function walk(still: boolean) {
 }
 
 describe("the speed check's walk in the yard", () => {
-  it("S312-AC7: nothing stands in its way, and it ends at the start", () => {
+  it("S312-AC10: nothing stands in its way, and it ends at the start", () => {
     const { m, metres, farthest } = walk(false);
     expect(metres).toBeGreaterThan(6 * 30 * 0.99);
     expect(m.x).toBeCloseTo(yardPlan.spawn.x, 0);

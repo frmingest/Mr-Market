@@ -1,5 +1,5 @@
 // The Plain page: the place's facts as words, with no 3D. It is the page for no WebGL and for two failed starts, and
-// the Plain view the player opens from the yard (S301-AC7, AC11). The Plain view button is not here: it lives in the
+// the Plain view the player opens from the yard (S301-AC14, AC15). The Plain view button is not here: it lives in the
 // world page, so one control serves both views.
 import { useEffect, useRef } from "react";
 import { LandPlain, type LandPlainProps } from "./LandPlain";
@@ -39,7 +39,7 @@ export function PlainPage({
   inside?: PlainBuildingsProps["inside"];
 }) {
   // A move inside this page takes the button away with it, so focus goes to the new page's name, and back to the
-  // company's own button. Opening the page moves no focus: the Plain view button keeps it (S301-AC11).
+  // company's own button. Opening the page moves no focus: the Plain view button keeps it (S301-AC15).
   const page = useRef<HTMLElement>(null);
   const was = useRef(land?.id ?? null);
   const now = land?.id ?? null;

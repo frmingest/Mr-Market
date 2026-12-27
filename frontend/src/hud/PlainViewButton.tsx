@@ -1,4 +1,4 @@
-// The one Plain view control, in the yard and in the Plain view (S301-AC11; player-experience rule 12 and 32).
+// The one Plain view control, in the yard and in the Plain view (S301-AC15; player-experience rule 12 and 32).
 // V and a tap both call `onToggle`. It stays in one place in the tree, so keyboard focus survives the switch.
 import { useEffect } from "react";
 import { shellWords } from "../data/words/shell";

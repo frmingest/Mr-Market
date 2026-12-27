@@ -2,19 +2,19 @@ import { describe, it, expect } from "vitest";
 import { newLoopCounter, fadeMs, loopsAllowed } from "./motion";
 
 describe("motion", () => {
-  it("S301-AC7: under reduced motion no loop may start and no fade runs", () => {
+  it("S301-AC14: under reduced motion no loop may start and no fade runs", () => {
     expect(loopsAllowed(true)).toBe(false);
     expect(fadeMs(true, 300)).toBe(0);
   });
-  it("S301-AC7: without reduced motion loops and fades are allowed", () => {
+  it("S301-AC14: without reduced motion loops and fades are allowed", () => {
     expect(loopsAllowed(false)).toBe(true);
     expect(fadeMs(false, 300)).toBe(300);
   });
-  it("S301-AC7: an unknown preference is treated as reduced (the safe side)", () => {
+  it("S301-AC14: an unknown preference is treated as reduced (the safe side)", () => {
     expect(loopsAllowed(undefined)).toBe(false);
     expect(fadeMs(undefined, 300)).toBe(0);
   });
-  it("S301-AC7: the counter counts loops and refuses one under reduced motion", () => {
+  it("S301-AC14: the counter counts loops and refuses one under reduced motion", () => {
     const c = newLoopCounter(() => true);
     expect(c.start("sway")).toBe(false);
     expect(c.count()).toBe(0);
@@ -30,7 +30,7 @@ describe("motion", () => {
     c.stop("a");
     expect(c.count()).toBe(1);
   });
-  it("S301-AC7: if the preference turns on later, loops are dropped to 0", () => {
+  it("S301-AC14: if the preference turns on later, loops are dropped to 0", () => {
     let reduced = false;
     const c = newLoopCounter(() => reduced);
     c.start("a");

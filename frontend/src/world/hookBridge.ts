@@ -47,7 +47,7 @@ export const shared = {
   resting: false,
   /** The browser dropped the 3D picture (S312-AC6): written by useLostPicture, read by the probe. */
   pictureLost: false,
-  /** Milliseconds from opening the page to the first frame with every model in (S312-AC7). */
+  /** Milliseconds from opening the page to the first frame with every model in (S312-AC10). */
   fullPictureMs: null as FullPicture,
   /** True only when a test asked for a failed start (set by the gated hook module; always false in production). */
   failStart: false,
@@ -58,7 +58,7 @@ export const shared = {
   /** Shapes and pictures the 3D library holds (S103 plan decision 14): written by the probe; -1 before a frame. */
   memory: { geometries: -1, textures: -1 },
   loops: newLoopCounter(reducedMotion),
-  /** Towers drawn (S302-AC1): null before the world answer. */
+  /** Towers drawn (S302-AC11): null before the world answer. */
   towerCount: null as number | null,
   /** The yard's models (S303 plan decision 10): loading, drawn or failed. */
   models: newModelStatus(),
@@ -86,8 +86,8 @@ export function putOnArrival({ x, z, heading }: TownSpots["arrival"]): void {
   shared.mover.heading = shared.mover.fromHeading = heading;
 }
 
-/** A fresh visit to a town: the figure at its arrival, no frame known yet. */
-export function resetShared(arrival: TownSpots["arrival"]): void {
+/** The town moves to another place (S319): the figure at that arrival, no frame or model known yet. */
+export function movePlace(arrival: TownSpots["arrival"]): void {
   putOnArrival(arrival);
   drawnPose(shared.mover, shared.drawn);
   shared.stick.x = 0;
@@ -95,12 +95,18 @@ export function resetShared(arrival: TownSpots["arrival"]): void {
   resetView(shared.view, screenAspect());
   releaseViewKeys(shared.viewKeys);
   shared.frameStats.reset();
+  shared.models.reset();
+  shared.place = PLACE_ID; // the courtyard's scene says otherwise as it mounts
+}
+
+/** A fresh visit to a town: the figure at its arrival, nothing known yet. */
+export function resetShared(arrival: TownSpots["arrival"]): void {
+  movePlace(arrival);
   shared.quality = null;
   shared.resting = false;
   shared.pictureLost = false;
   shared.fullPictureMs = null;
   shared.towerCount = null;
-  shared.models.reset();
   shared.cart = "none";
   shared.card = "none";
   shared.knocked = null;
@@ -109,7 +115,6 @@ export function resetShared(arrival: TownSpots["arrival"]): void {
   shared.marks = null;
   shared.market = null;
   shared.library = null;
-  shared.place = PLACE_ID;
   shared.moving = false;
   shared.memory.geometries = shared.memory.textures = -1;
 }

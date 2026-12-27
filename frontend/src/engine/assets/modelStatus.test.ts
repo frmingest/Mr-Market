@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { newModelStatus } from "./modelStatus";
 
 describe("modelStatus", () => {
-  it("S303-AC7: nothing mounted yet is loading, never drawn", () => {
+  it("S303-AC12: nothing mounted yet is loading, never drawn", () => {
     expect(newModelStatus().state()).toBe("loading");
   });
-  it("S303-AC7: drawn only when every mounted group is in", () => {
+  it("S303-AC12: drawn only when every mounted group is in", () => {
     const s = newModelStatus();
     s.mount("hero");
     s.mount("horizon");
@@ -14,7 +14,7 @@ describe("modelStatus", () => {
     s.drawn("horizon");
     expect(s.state()).toBe("drawn");
   });
-  it("S303-AC7: one failed group makes the whole failed, and a late draw does not hide it", () => {
+  it("S303-AC12: one failed group makes the whole failed, and a late draw does not hide it", () => {
     const s = newModelStatus();
     s.mount("hero");
     s.mount("stall");
@@ -23,7 +23,7 @@ describe("modelStatus", () => {
     s.drawn("hero");
     expect(s.state()).toBe("failed");
   });
-  it("S303-AC7: a fresh visit starts loading again", () => {
+  it("S303-AC12: a fresh visit starts loading again", () => {
     const s = newModelStatus();
     s.mount("hero");
     s.drawn("hero");

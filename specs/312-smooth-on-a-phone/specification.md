@@ -9,15 +9,15 @@
 
 ## In plain words
 
-The game loads with under half the data. It stops flickering between sharp and soft, rests when you do, and
-redraws itself if the phone drops the picture. A 30-second speed check tells you how fast your phone runs it.
+The game loads with under half the data, stops flickering, rests when you do and redraws
+a dropped picture. A speed check tells you how fast your phone runs it.
 
 ## User stories
 
-- **S312-US1.** As the owner on mobile data, I want a small first load, so that a look starts fast.
+- **S312-US1.** As the owner on mobile data, I want a small first load.
 - **S312-US2.** As the owner on my phone, I want steady sharpness and a cool phone, so that walking is calm.
 - **S312-US3.** As the owner coming back from another app, I want the yard there.
-- **S312-US4.** As the owner, I want my phone's own numbers, so that we judge on facts.
+- **S312-US4.** As the owner, I want my phone's own numbers.
 
 ## Words used here
 
@@ -91,11 +91,13 @@ redraws itself if the phone drops the picture. A 30-second speed check tells you
   rest of the visit
 - Test level: unit, e2e
 
-### S312-AC7 (US4): the speed check
+### S312-AC7 (US4): retired in rev 2, replaced by S312-AC10
+
+### S312-AC10 (US4): the speed check
 
 - **Given** the developer view is open (P, or `?debug` on a phone)
 - **When** the player presses "Speed check"
-- **Then** the hero and view go to the start, and for 30 seconds the hero walks one fixed path on the ground while the
+- **Then** the hero and view go to the start, and for 30 seconds the hero walks one fixed path for each place while the
   view turns a full circle
 - **And** then a plain list shows: average frames a second, the slowest-5 % frame time, the longest frame, level
   changes, sharpness at the end, most draws and triangles, seconds to the first full picture, data fetched, screen size
@@ -125,12 +127,12 @@ redraws itself if the phone drops the picture. A 30-second speed check tells you
 
 | State | Covered by |
 |---|---|
-| Empty, unknown data | AC7 ("?") |
+| Empty, unknown data | AC10 ("?") |
 | Error or offline | AC6 |
 | First and return visit | AC2; a return visit reads the cache |
-| Phone, portrait | AC2, AC5, AC7 |
+| Phone, portrait | AC2, AC5, AC10 |
 | Reduced motion | AC8 |
-| Screen reader | AC6's line; AC7's button and list are text |
+| Screen reader | AC6's line; AC10's button and list are text |
 
 ## Constraints
 
@@ -150,8 +152,8 @@ redraws itself if the phone drops the picture. A 30-second speed check tells you
 
 ## Out of scope
 
-- A lighter yard (fewer triangles, smaller textures): only after Faiz's numbers say it is needed.
-- Landscape layout, an installable app, offline play.
+- A lighter yard: only after Faiz's numbers ask for it.
+- Landscape, installing, offline play.
 
 ## Clarifications log
 
@@ -166,3 +168,4 @@ redraws itself if the phone drops the picture. A 30-second speed check tells you
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-23 | First version, clarify included | AC1 to AC9 added | the spec PR |
+| 2 | 2026-12-27 | S319: each place has its path | AC7 retired; AC10 added | S319 |

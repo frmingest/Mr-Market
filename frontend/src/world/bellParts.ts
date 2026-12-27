@@ -1,4 +1,4 @@
-// The storm bell as plain parts (S111-AC1, plan decision 6): two posts on stone feet, a beam and a bell with its
+// The storm bell as plain parts (S111-AC13, plan decision 6): two posts on stone feet, a beam and a bell with its
 // clapper. Pure, no three. Metres. It joins the yard's one solid piece, so the real town draws nothing more. It says
 // nothing about any company and is the same in every town.
 import { boxOf, type FootSpot } from "../engine/place/townSpots";

@@ -1,4 +1,4 @@
-// The four still people (S314-AC1, plan decision 4): one file, one batch, one draw, the same in every town. They carry
+// The four still people (S314-AC9, plan decision 4): one file, one batch, one draw, the same in every town. They carry
 // no fact. Behind their own guard, so a slow or failed file leaves no figure, and `onDrawn` says when they stand: only
 // then are they solid (S314-AC5).
 import { useLoader } from "@react-three/fiber";

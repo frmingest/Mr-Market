@@ -27,11 +27,13 @@ After sign-in, Faiz walks the practice yard. CI stops heavy places; without 3D, 
 
 ## Acceptance criteria
 
-### S301-AC1 (US1): signed in, the root opens the yard
+### S301-AC1 (US1): retired in rev 4, replaced by S301-AC13
+
+### S301-AC13 (US1): signed in, the root opens the town
 
 - **Given** the signed-in demo stack (S601, S901's test passphrase), cold
 - **When** the root address opens
-- **Then** with 0 taps the hook reports ready and draws above 0, "Practice yard" shows, and "hello" is gone
+- **Then** with 0 taps the hook reports ready and draws above 0, the name of the place S319-AC1 names shows, and "hello" is gone
 - Test level: e2e
 
 ### S301-AC2 (US1): moving
@@ -72,21 +74,25 @@ After sign-in, Faiz walks the practice yard. CI stops heavy places; without 3D, 
 - **Then** it is 500 KB gzip or less (rule 5), replacing S001's interim 80 kB check; the plan may set lower from a measurement, never higher
 - Test level: CI size gate
 
-### S301-AC7 (US3): no 3D, still a way in; access
+### S301-AC7 (US3): retired in rev 4, replaced by S301-AC14
+
+### S301-AC14 (US3): no 3D, still a way in; access
 
 - **Given** WebGL off, or a forced error before ready on two starts
 - **When** the game page opens
-- **Then** the Plain page shows "Practice yard" and "Nothing here yet" (towers: S302-AC8), with no console error
+- **Then** the Plain page shows S319-AC1's name and "Nothing here yet" (towers: S302-AC8), with no console error
 - **And** the canvas names the place and how to move; a polite live region says the name once
 - **And** with labels off (rule 50) the name plate hides; the canvas still names the place
 - **And** under reduced motion active loops are 0 and no fade runs; no audio context is created
 - Test level: e2e (no-WebGL project included)
 
-### S301-AC11 (US3): the Plain view from the yard
+### S301-AC11 (US3): retired in rev 4, replaced by S301-AC15
 
-- **Given** any player in the yard
+### S301-AC15 (US3): the Plain view from the town
+
+- **Given** any player in the town
 - **When** they press V (or tap the visible "Plain view" button), then do it again
-- **Then** the Plain view opens ("Practice yard", "Nothing here yet"; towers: S302-AC8), then the yard returns; both input paths tested; one control in both views (rule 37; player-experience rule 32)
+- **Then** the Plain view opens (S319-AC1's name, "Nothing here yet"; towers: S302-AC8), then the town returns; both input paths tested; one control in both views (rule 37; player-experience rule 32)
 - Test level: e2e (desktop and phone)
 
 ### S301-AC8 (US4): the test hook
@@ -114,8 +120,8 @@ After sign-in, Faiz walks the practice yard. CI stops heavy places; without 3D, 
 
 | State | Covered by |
 |---|---|
-| Empty; unknown; return visit | AC1, AC7, AC11; facts: S302 |
-| Error; reduced motion; screen reader; labels off | AC7 |
+| Empty; unknown; return visit | AC13, AC14, AC15; facts: S302 |
+| Error; reduced motion; screen reader; labels off | AC14 |
 | Phone, portrait | 390 x 844, landscape untested: AC2, AC3, AC5, AC9 |
 
 ## Constraints
@@ -140,7 +146,7 @@ After sign-in, Faiz walks the practice yard. CI stops heavy places; without 3D, 
 | Real fact shown visually | None yet |
 | Identity score target (0 to 3) | 0: a shell (clarification 4) |
 | Main task and taps from a cold load | Walk: 0 taps after sign-in |
-| Plain view | AC7, AC11 |
+| Plain view | AC14, AC15 |
 | Key labels in game voice | "Practice yard"; "Nothing here yet"; "Plain view"; "Walk with the arrow keys or the stick." |
 
 ## Out of scope
@@ -166,3 +172,4 @@ After sign-in, Faiz walks the practice yard. CI stops heavy places; without 3D, 
 | 1 | 2026-12-06 | First version, clarify included | AC1 to AC12 added | the spec PR |
 | 2 | 2026-12-09 | Pointers to S302 | none | S302's |
 | 3 | 2026-12-23 | Quality steps learn within a visit (S312) | AC3 retired | S312-T2's |
+| 4 | 2026-12-27 | S319's courtyard | AC1, AC7, AC11 retired; AC13, AC14, AC15 added | S319 |

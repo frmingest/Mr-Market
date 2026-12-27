@@ -41,8 +41,8 @@ export function WorldCanvas({
   name: string;
   viewHint: string;
   practice: boolean;
-  /** Set while a speed check runs: where its path starts, and who hears how it ended. */
-  speedCheck: { start: TownSpots["arrival"]; onEnd: ComponentProps<typeof SpeedRunner>["onEnd"] } | null;
+  /** Set while a speed check runs: where its path starts, the path, and who hears how it ended. */
+  speedCheck: { start: TownSpots["arrival"]; round: ComponentProps<typeof SpeedRunner>["round"]; onEnd: ComponentProps<typeof SpeedRunner>["onEnd"] } | null;
   scene: Omit<ComponentProps<typeof PlaceScene>, "tier" | "shadowMapSize">;
 }) {
   const settings = tierSettings(tier, step, window.devicePixelRatio);

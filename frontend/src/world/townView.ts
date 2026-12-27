@@ -1,4 +1,4 @@
-// What the yard shows for the world answer (S302-AC1, AC6, AC7). Pure, no three, no React.
+// What the yard shows for the world answer (S302-AC11, AC12, AC13). Pure, no three, no React.
 // The towers to draw, the one plain line under the yard (or none), and the count the test hook reports.
 import { shellWords } from "../data/words/shell";
 import type { TowerSpots } from "../engine/place/townSpots";

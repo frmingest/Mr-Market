@@ -9,7 +9,7 @@
 
 ## In plain words
 
-A newcomer lands in the yard with no tap. One guide line at the top says what to do now: walk up to a tower, learn height and colour, find the fog, open the Plain view. One tap on Skip hides it for good. Nothing is counted, sent or rewarded.
+A newcomer lands in the yard with no tap. One guide line at the top says what to do now: walk up to a tower, learn height and colour, find the fog, open the Plain view. One tap on Skip hides it for good. Nothing is rewarded.
 
 ## User stories
 
@@ -23,11 +23,13 @@ A newcomer lands in the yard with no tap. One guide line at the top says what to
 
 A **newcomer** is a browser that has not finished or skipped the guide. **Next to** a tower is within 2 m of its edge (S313-AC6). Taps: the committed tap script, desktop and 390 x 844 touch; holds apart. Retired criteria: Revisions.
 
-### S201-AC1 (US1): the bare address opens the yard
+### S201-AC1 (US1): retired in rev 3, replaced by S201-AC27
+
+### S201-AC27 (US1): the bare address opens the town
 
 - **Given** a browser with no saved state
 - **When** the player opens the bare address
-- **Then** the practice yard is drawn and named, after 0 taps
+- **Then** S319-AC1's place is drawn and named, after 0 taps
 - Test level: e2e
 
 ### S201-AC15 [manual] (US1): a stranger understands it
@@ -119,7 +121,7 @@ A **newcomer** is a browser that has not finished or skipped the guide. **Next t
 | State | Covered by |
 |---|---|
 | Empty (no towers) | S201-AC17 (no line; "Nothing here yet" speaks) |
-| Unknown data (shows as fog, never a made-up number) | S201-AC17 (the fog step teaches fog) |
+| Unknown data | S201-AC17 (the fog step teaches fog) |
 | Error or offline | S201-AC17, S201-AC22 |
 | First visit and return visit | S201-AC16, S201-AC21 |
 | Phone, portrait | S201-AC19, S201-AC24 |
@@ -153,8 +155,8 @@ A **newcomer** is a browser that has not finished or skipped the guide. **Next t
 
 ## Out of scope
 
-- Practice beats, Book pages, the hand-over to a real land, doors: a later revision, once their specs exist.
-- A cart step: a revision after S101-T2. The Map, keys, words catalogue, Plain view shell (S202 to S205).
+- Practice beats, Book pages, land hand-over, doors: a later revision.
+- A cart step; the Map, keys, words catalogue, Plain shell (S202 to S205).
 
 ## Clarifications log
 
@@ -171,3 +173,4 @@ A **newcomer** is a browser that has not finished or skipped the guide. **Next t
 |---|---|---|---|---|
 | 1 | 2026-12-03 | First version | | seed |
 | 2 | 2026-12-11 | Scoped to today's yard: guide line, Skip, return visit | Retired AC2 to AC14; added AC16 to AC26 | the spec PR |
+| 3 | 2026-12-27 | S319's courtyard | AC1 retired; AC27 added | S319 |

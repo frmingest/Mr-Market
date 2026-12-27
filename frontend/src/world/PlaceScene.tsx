@@ -11,8 +11,7 @@ import { NearWatch } from "./NearWatch";
 import { YardScene } from "./YardScene";
 
 // Held so a failed fetch can be asked for again: a lazy scene remembers its failure for good.
-const scene = { Land: lazy(loadLandScene) };
-const Courtyard = lazy(loadCourtyardScene);
+const scene = { Land: lazy(loadLandScene), Courtyard: lazy(loadCourtyardScene) };
 type LandScene = (typeof scene)["Land"];
 
 /** Puts the hero on his spot as the scene mounts, before its first frame. */
@@ -41,6 +40,7 @@ type LandProps = ComponentProps<LandScene>;
 
 export function PlaceScene({
   courtyard,
+  onCourtyardFail,
   land,
   facts,
   whys,
@@ -54,6 +54,8 @@ export function PlaceScene({
 }: YardProps & {
   /** The town is the great courtyard, not the small yard (S319). */
   courtyard: boolean;
+  /** The courtyard's scene could not be fetched or drawn (S319-AC11). */
+  onCourtyardFail: () => void;
   /** The land to draw and what its company puts on it; null is the town. */
   land: string | null;
   facts: LandProps["facts"] | null;
@@ -79,7 +81,18 @@ export function PlaceScene({
         </LandGuard>
       ) : (
         <>
-          {courtyard ? <Courtyard {...yard} /> : <YardScene {...yard} />}
+          {courtyard ? (
+            <LandGuard
+              onFail={() => {
+                scene.Courtyard = lazy(loadCourtyardScene);
+                onCourtyardFail();
+              }}
+            >
+              <scene.Courtyard {...yard} />
+            </LandGuard>
+          ) : (
+            <YardScene {...yard} />
+          )}
           <NearWatch placed={near} onChange={onNear} />
         </>
       )}

@@ -1,4 +1,4 @@
-// The sky (S309-AC7, plan decision 1): one ball drawn from the inside, coloured per vertex by skyShade. Unlit, writes no
+// The sky (S309-AC8, plan decision 1): one ball drawn from the inside, coloured per vertex by skyShade. Unlit, writes no
 // depth and takes no fog or shadow, so everything in the yard draws in front of it. One draw. Shows no fact.
 // It stands on the camera each frame (a copy, no allocation), so a far zoom on a tall phone never reaches its edge.
 import { useFrame } from "@react-three/fiber";

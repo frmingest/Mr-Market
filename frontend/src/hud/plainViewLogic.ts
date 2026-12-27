@@ -1,4 +1,4 @@
-// The Plain view control's rules (S301-AC11): which key toggles, and where a toggle goes. Pure.
+// The Plain view control's rules (S301-AC15): which key toggles, and where a toggle goes. Pure.
 
 export type View = "yard" | "plain";
 

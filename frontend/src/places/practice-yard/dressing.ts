@@ -158,7 +158,7 @@ const TUFT_SCALE: Record<(typeof TUFT_NODES)[number], number> = { grass_1_a: 1.6
 /** The storm bell's ground (S111): bare, so no tuft stands in it. */
 const BELL_CLEAR = rectOf(yardPlan.bell);
 
-/** Where the four people stand (S314-AC2): bare, whether or not their file draws. */
+/** Where the four people stand (S314-AC10): bare, whether or not their file draws. */
 const PEOPLE_CLEAR = peopleBoxes(PEOPLE, true);
 
 /** A whole-number hash to [0, 1): same input, same output, on every machine. */

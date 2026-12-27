@@ -17,14 +17,14 @@ const overlaps = (a: { minX: number; maxX: number; minZ: number; maxZ: number },
   a.minX < b.maxX && b.minX < a.maxX && a.minZ < b.maxZ && b.minZ < a.maxZ;
 
 describe("tower layout", () => {
-  it("S302-AC1: one placed tower per company, in the answer's order", () => {
+  it("S302-AC11: one placed tower per company, in the answer's order", () => {
     const l = towerLayout(town(30));
     expect(l.placed.map((p) => p.id)).toEqual(town(30).map((t) => t.id));
     expect(l.boxes).toHaveLength(30);
     expect(l.overflow).toBe(0);
   });
 
-  it("S302-AC1: past 32, the first 32 stand and the overflow count names the rest", () => {
+  it("S302-AC11: past 32, the first 32 stand and the overflow count names the rest", () => {
     const l = towerLayout(town(41));
     expect(CAPACITY).toBe(32);
     expect(l.placed).toHaveLength(32);
@@ -32,7 +32,7 @@ describe("tower layout", () => {
     expect(l.overflow).toBe(9);
   });
 
-  it("S302-AC1: an empty town places nothing", () => {
+  it("S302-AC11: an empty town places nothing", () => {
     expect(towerLayout([])).toEqual({ placed: [], overflow: 0, boxes: [] });
   });
 

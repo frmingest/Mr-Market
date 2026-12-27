@@ -14,32 +14,32 @@ const withTowers = (n: number): WorldState => ({
 });
 
 describe("town view", () => {
-  it("S302-AC1: the sample town draws 30 towers and needs no line", () => {
+  it("S302-AC11: the sample town draws 30 towers and needs no line", () => {
     const v = townView({ kind: "ready", world: sample }, yardSpots.towers);
     expect(v.towerCount).toBe(30);
     expect(v.layout.placed).toHaveLength(30);
     expect(v.line).toBeNull();
   });
 
-  it("S302-AC1: past 32, 32 stand and one line says how many more are in the Plain view", () => {
+  it("S302-AC11: past 32, 32 stand and one line says how many more are in the Plain view", () => {
     const v = townView({ kind: "ready", world: withTowers(35) }, yardSpots.towers);
     expect(v.towerCount).toBe(32);
     expect(v.line).toBe("3 more in the Plain view");
   });
 
-  it("S302-AC6: pending draws no tower, shows no line and no count yet", () => {
+  it("S302-AC12: pending draws no tower, shows no line and no count yet", () => {
     expect(townView({ kind: "pending" }, yardSpots.towers)).toMatchObject({ towerCount: null, line: null, practice: false });
     expect(townView({ kind: "pending" }, yardSpots.towers).layout.placed).toHaveLength(0);
   });
 
-  it("S302-AC6: failed draws no tower and shows the plain line", () => {
+  it("S302-AC12: failed draws no tower and shows the plain line", () => {
     const v = townView({ kind: "failed" }, yardSpots.towers);
     expect(v.line).toBe("The town could not be fetched");
     expect(v.towerCount).toBe(0);
     expect(v.layout.placed).toHaveLength(0);
   });
 
-  it("S302-AC7: an empty town shows the answer's note as the one line", () => {
+  it("S302-AC13: an empty town shows the answer's note as the one line", () => {
     const v = townView({ kind: "ready", world: { ...sample, mode: "real", towers: [], note: "No holdings are stored yet, so there are no towers." } }, yardSpots.towers);
     expect(v.towerCount).toBe(0);
     expect(v.line).toBe("No holdings are stored yet, so there are no towers.");

@@ -9,13 +9,12 @@
 
 ## In plain words
 
-The yard stops looking like a test scene. A hooded hero replaces the capsule, hills and mountains ring the walls,
-plants and props dress the edges, and a stall stands in one corner. It is all dressing: it shows no
-fact and never hides a tower.
+A hooded hero replaces the capsule. Hills, plants, props and a stall dress the yard.
+It is all dressing: it shows no fact and never hides a tower.
 
 ## User stories
 
-- **S303-US1.** As the owner, I want the yard to look like a place, so that it feels like a game.
+- **S303-US1.** As the owner, I want the yard to look like a place.
 - **S303-US2.** As the owner, I want dressing with no fact, so that nothing pretty reads as news about what I own.
 
 ## Words used here
@@ -77,11 +76,13 @@ fact and never hides a tower.
   models are loading, drawn or failed
 - Test level: unit, e2e
 
-### S303-AC7 (US1): models never hold the yard back
+### S303-AC7 (US1): retired in rev 3, replaced by S303-AC12
+
+### S303-AC12 (US1): models never hold the town back
 
 - **Given** a cold load, or a model file that is slow or fails
-- **When** the yard opens
-- **Then** the shapes draw and walk at once, ready in 0 taps as S301-AC1; models replace them when
+- **When** the place opens
+- **Then** the shapes draw and walk as soon as the place's code is there, in 0 taps as S301-AC13; models replace them when
   loaded; a failed file keeps that part's shapes, with no line and no page error
 - Test level: e2e (held and blocked model files)
 
@@ -118,8 +119,8 @@ fact and never hides a tower.
 |---|---|
 | Empty | AC6 (an empty town is dressed the same) |
 | Unknown data | AC3, AC6 (no haze; fog stays the unknown look) |
-| Error or offline | AC7 (model fails), AC6 (answer fails) |
-| First visit and return visit | AC7 (cold load), AC11 |
+| Error or offline | AC12 (model fails), AC6 (answer fails) |
+| First visit and return visit | AC12 (cold load), AC11 |
 | Phone, portrait | AC1, AC10, AC11 |
 | Reduced motion | AC2 |
 | Screen reader | Not applicable: the dressing has no words; the Plain view is unchanged (AC6) |
@@ -159,7 +160,7 @@ fact and never hides a tower.
 
 ## Out of scope
 
-- Models on towers, Mr Market's cart, other characters.
+- Tower models, the cart, other characters.
 - Sound, particles, weather.
 - The practice yard's beats and Pip's Lemonade (the Sprint 2 practice-yard spec).
 
@@ -180,3 +181,4 @@ fact and never hides a tower.
 |---|---|---|---|---|
 | 1 | 2026-12-11 | First version | AC1 to AC10 added | the spec PR |
 | 2 | 2026-12-25 | S314 adds a sixth model file | AC8 retired; AC11 added | S314 |
+| 3 | 2026-12-27 | S319's courtyard | AC7 retired; AC12 added | S319 |

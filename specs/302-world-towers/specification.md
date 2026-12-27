@@ -31,13 +31,15 @@ mistakes the sample town for his holdings.
 
 ## Acceptance criteria
 
-### S302-AC1 (US1): one tower per company
+### S302-AC1 (US1): retired in rev 4, replaced by S302-AC11
+
+### S302-AC11 (US1): one tower per company
 
 - **Given** the signed-in demo stack and a world answer with N towers (the sample town: 30)
-- **When** the yard opens
+- **When** the yard or the courtyard opens
 - **Then** the hook reports N towers drawn and still holds no fact (a count is not one; S301-AC8); the yard's ground, walls, boxes and
   figure are unchanged
-- **And** above 32 towers, the yard draws the first 32 in the answer's order and one plain line says how many more
+- **And** above 32 towers, the yard or the courtyard draws the first 32 in the answer's order and one plain line says how many more
   are in the Plain view
 - Test level: e2e
 
@@ -60,19 +62,23 @@ mistakes the sample town for his holdings.
 - **Then** "Practice" is on screen at all times and the canvas name says it; with mode `real` it never shows
 - Test level: e2e (both modes)
 
-### S302-AC6 (US1): waiting for, or losing, the world answer
+### S302-AC6 (US1): retired in rev 4, replaced by S302-AC12
+
+### S302-AC12 (US1): waiting for, or losing, the world answer
 
 - **Given** the answer is pending, fails, takes over 10 s, or the session ends
-- **When** the yard opens
-- **Then** while pending, the figure walks and no tower or "Practice" shows; a failure or timeout retries once, then
+- **When** the yard or the courtyard opens
+- **Then** while pending, a phone walks the yard with no tower or "Practice"; a computer shows S319-AC1's line; a failure or timeout retries once, then
   the yard and the Plain view show one plain line, "The town could not be fetched"; an ended session goes to sign-in
   (S901); no tower from an older answer is drawn
 - Test level: e2e
 
-### S302-AC7 (US1): empty town
+### S302-AC7 (US1): retired in rev 4, replaced by S302-AC13
+
+### S302-AC13 (US1): empty town
 
 - **Given** a world answer with no towers (S401-AC8)
-- **When** the yard opens
+- **When** the yard or the courtyard opens
 - **Then** no towers stand and the answer's note shows as one plain line
 - Test level: e2e
 
@@ -99,10 +105,10 @@ mistakes the sample town for his holdings.
 
 | State | Covered by |
 |---|---|
-| Empty | AC7 |
+| Empty | AC13 |
 | Unknown data | S313-AC1 to AC4; AC8 |
-| Error or offline; signed out | AC6 |
-| First visit and return visit | AC1 (S401-AC6's 304 draws the same towers) |
+| Error or offline; signed out | AC12 |
+| First visit and return visit | AC11 (S401-AC6's 304 draws the same towers) |
 | Phone, portrait | AC5, AC10 |
 | Reduced motion | Nothing moves (S301-AC7) |
 | Screen reader | AC5, AC8 |
@@ -161,3 +167,4 @@ mistakes the sample town for his holdings.
 | 1 | 2026-12-09 | First version | AC1 to AC10 added | the spec PR |
 | 2 | 2026-12-11 | Models raise the draw count (S303) | AC9 retired | S303-T2's |
 | 3 | 2026-12-23 | An unknown shows on its own part of a tower, no more haze box (S313) | AC3, AC4 retired | S313-T1's |
+| 4 | 2026-12-27 | S319's courtyard | AC1, AC6, AC7 retired; AC11, AC12, AC13 added | S319 |

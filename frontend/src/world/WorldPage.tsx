@@ -1,4 +1,4 @@
-// The world page: the town on a canvas, the start policy around it (S301-AC1, AC2, AC7 floor).
+// The world page: the town on a canvas, the start policy around it (S301-AC13, AC2, AC14 floor).
 // It wires; the rules sit in engine/ and the drawing in the other files here. No file in world/ holds a number
 // that is a fact. Under 300 lines (3D standard rule 40).
 import { useEffect, useMemo, useState } from "react";
@@ -10,6 +10,7 @@ import { PracticeBadge } from "../hud/PracticeBadge";
 import { PlainPage } from "../plain/PlainPage";
 import { UploadHoldings } from "../hud/UploadHoldings";
 import { showUpload } from "../hud/uploadLogic";
+import { courtyardWords } from "../places/courtyard/words";
 import { landWords } from "../places/holding-land/words";
 import { BuildingPanel } from "./BuildingPanel";
 import { DevTools } from "./DevTools";
@@ -40,10 +41,10 @@ import "./world.css";
 const figureSpot = () => ({ x: shared.mover.x, z: shared.mover.z });
 
 export default function WorldPage() {
-  const { place, load, refetch, town } = useTownPlace();
+  const tier = useMemo(() => chooseTier({ coarsePointer: window.matchMedia("(pointer: coarse)").matches }), []);
+  const { place, name, waiting, failed: shut, cannotDraw, load, refetch, town } = useTownPlace(tier); // S319: yard or courtyard
   const { spots } = place;
   const { view, open, toggle, plain, armed, attempt, failed, ready, step, setStep, picture, gaveUp } = useStart(spots.arrival);
-  const tier = useMemo(() => chooseTier({ coarsePointer: window.matchMedia("(pointer: coarse)").matches }), []);
   const own = useOwnerPanels(load); // S104, S108: his whys, the Book and the look back
   const { whys, open: openWhy } = own.why;
   const { open: openLook } = own.look;
@@ -67,19 +68,25 @@ export default function WorldPage() {
     // A phone's stick hides under a card or a panel; its wish is let go so the hero stops (plan decision 7).
     if (card !== null || fourDays || spotOpen || modal) shared.stick.x = shared.stick.z = 0;
   }, [card, fourDays, spotOpen, modal]);
-  const check = useSpeedCheck({ plain, away: onLand || land.busy, form: modal });
+  const check = useSpeedCheck({ plain, away: onLand || land.busy || waiting, form: modal });
 
   const yard = (
     <main className={`world${onLand ? " world-land" : ""}${land.busy ? " world-moving" : ""}`}>
-      <WorldLabel name={land.name ?? place.name} />
+      {land.name === null && name === "" ? null : <WorldLabel name={land.name ?? name} />}
       {/* The picture-lost line stands where the hints are, and they say nothing useful without a picture or behind a land's card. */}
-      {picture.lost || land.failed || spotOpen ? null : <WorldHint view={near === null && land.spot === null ? viewHint : null} />}
-      {town.line && !onLand ? (
+      {picture.lost || land.failed || spotOpen || waiting ? null : <WorldHint view={near === null && land.spot === null ? viewHint : null} />}
+      {(town.line || shut) && !onLand ? (
         <p className="world-town-line" data-testid="town-line">
+          {shut ? <span role="status">{courtyardWords.failed} </span> : null}
           {town.line}
         </p>
       ) : null}
-      {armed && !shared.failStart ? (
+      {waiting ? (
+        <p className="world-town-line" role="status" data-testid="opening-line">
+          {courtyardWords.opening}
+        </p>
+      ) : null}
+      {armed && !shared.failStart && !waiting ? (
         <WorldCanvas
           guardKey={`${attempt}-${picture.drawing}`}
           onFail={failed}
@@ -88,10 +95,10 @@ export default function WorldPage() {
           step={step}
           onStep={setStep}
           watch={picture.watch}
-          name={land.name ?? place.name}
+          name={land.name ?? name}
           viewHint={viewHint}
           practice={town.practice}
-          speedCheck={check.speed === "running" ? { start: spots.arrival, onEnd: check.end } : null}
+          speedCheck={check.speed === "running" ? { start: spots.arrival, round: place.round, onEnd: check.end } : null}
           scene={{
             spots,
             towers: town.layout,
@@ -103,6 +110,7 @@ export default function WorldPage() {
             peopleDrawn,
             onPeopleDrawn: setPeopleDrawn,
             courtyard: place.id === "courtyard",
+            onCourtyardFail: cannotDraw,
             land: land.id,
             facts: land.facts,
             whys,
@@ -151,7 +159,7 @@ export default function WorldPage() {
   // One tree shape for every view, so the control keeps focus and the live region keeps its one announcement.
   return (
     <>
-      {plain ? <PlainPage town={plainTown} marks={reportRows} cart={plainCart} fourDays={town.practice} onWhy={openWhy} onLookBack={openLook} buildings={stands} inside={inside} land={land.tower ? landPage(land.tower) : null} onLand={LANDS_OPEN ? land.goIn : undefined} onBack={land.goOut} /> : yard}
+      {plain ? <PlainPage placeId={name === courtyardWords.name ? "courtyard" : "practice-yard"} town={plainTown} marks={reportRows} cart={plainCart} fourDays={town.practice} onWhy={openWhy} onLookBack={openLook} buildings={stands} inside={inside} land={land.tower ? landPage(land.tower) : null} onLand={LANDS_OPEN ? land.goIn : undefined} onBack={land.goOut} /> : yard}
       {inside.open ? <BuildingPanel building={inside.open} panels={panels} storm={storm} phone={tier === "phone"} onClose={inside.close} /> : null}
       {view === "world" && !onLand ? <GuideLine town={guideSees} nearNow={nearNow} watchNear={watchNear} plainOpen={open === "plain"} /> : null}
       {view === "world" ? <PlainViewButton open={open === "plain"} onToggle={toggle} keysOff={modal} /> : null}
@@ -164,7 +172,7 @@ export default function WorldPage() {
       </p>
       <PracticeBadge show={town.practice} />
       <DevTools check={check} plain={plain} />
-      <LiveName name={land.name ?? place.name} place={land.id ?? ""} />
+      <LiveName name={land.name ?? name} place={land.id ?? ""} />
     </>
   );
 }

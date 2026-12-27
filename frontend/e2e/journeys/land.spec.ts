@@ -12,7 +12,7 @@ import { sampleAnswer } from "../support/walk";
  * S103-AC1, AC2, AC15 and AC14 in a browser (S103-T5): go in from a tower's card and come back. The sample town puts no
  * tower near the start, and CI's software renderer walks slowly, so these tests serve the sample town with the wanted
  * company moved to the nearest place in the row closest to the start, hold the model files back (the shapes draw, as
- * S303-AC7 allows), and run there with Shift. One walk with the models, and the walk to a land's keep, are @slow.
+ * S303-AC12 allows), and run there with Shift. One walk with the models, and the walk to a land's keep, are @slow.
  */
 
 test.beforeEach(async ({ page, isMobile }) => {
@@ -200,7 +200,7 @@ test("S103-AC1: under reduced motion the move is a cut, with the name shown, and
   await expect(page.getByTestId("world-label")).toHaveText(tower.name);
   await expect(cover(page)).toHaveCSS("transition-duration", "0s");
 
-  // S312-AC7: the speed check walks the yard's own path, so a land shows the developer view without its button.
+  // S312-AC10: the speed check walks the yard's own path, so a land shows the developer view without its button.
   await page.keyboard.press("p");
   await expect(page.getByTestId("dev-overlay")).toBeVisible();
   await expect(page.getByTestId("speed-check")).toHaveCount(0);

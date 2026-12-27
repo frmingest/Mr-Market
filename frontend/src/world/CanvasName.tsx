@@ -1,4 +1,4 @@
-// Keeps the canvas's accessible name current (S301-AC7, S302-AC5): "Practice" joins it once the answer says sample.
+// Keeps the canvas's accessible name current (S301-AC14, S302-AC5): "Practice" joins it once the answer says sample.
 import { useThree } from "@react-three/fiber";
 import { useEffect } from "react";
 

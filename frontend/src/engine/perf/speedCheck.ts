@@ -1,4 +1,4 @@
-// The speed check's rules (S312-AC7, AC8; plan decision 8). Pure: times in, a path and numbers out. The same path every
+// The speed check's rules (S312-AC10, AC8; plan decision 8). Pure: times in, a path and numbers out. The same path every
 // time, so two runs compare. It never judges: it only counts.
 
 export const CHECK_MS = 30_000;
@@ -10,8 +10,11 @@ export interface RouteStep {
   yaw: number;
 }
 
-/** One round of the path: seconds and direction. It ends where it began, and three rounds fill the check. */
-export const ROUND: readonly { readonly s: number; readonly x: number; readonly z: number }[] = [
+/** One round of a path: seconds and direction. It ends where it began, and whole rounds fill the check. */
+export type Round = readonly { readonly s: number; readonly x: number; readonly z: number }[];
+
+/** The yard's path: three rounds. */
+export const ROUND: Round = [
   { s: 2, x: 0, z: -1 },
   { s: 1, x: -1, z: 0 },
   { s: 2, x: 1, z: 0 },
@@ -20,18 +23,25 @@ export const ROUND: readonly { readonly s: number; readonly x: number; readonly 
   { s: 1, x: -1, z: 0 },
   { s: 1, x: 1, z: 0 },
 ];
-const ROUND_S = ROUND.reduce((sum, leg) => sum + leg.s, 0);
+/** The courtyard's path (S319-AC14): two rounds, from the arrival south through the gate, 45 m down the village road. */
+export const COURTYARD_ROUND: Round = [
+  { s: 7.5, x: 0, z: 1 },
+  { s: 7.5, x: 0, z: -1 },
+];
 
 /** Writes the step for `tMs` into `out`, so the frame loop allocates nothing. With `still` the view does not turn. */
-export function speedRoute(tMs: number, still: boolean, out: RouteStep): RouteStep {
+export function speedRoute(tMs: number, still: boolean, out: RouteStep, round: Round = ROUND): RouteStep {
   const t = Math.min(Math.max(tMs, 0), CHECK_MS);
   out.x = 0;
   out.z = 0;
   out.yaw = still ? 0 : (t / CHECK_MS) * 2 * Math.PI;
   if (t >= CHECK_MS) return out;
-  let left = (t / 1000) % ROUND_S;
-  for (let i = 0; i < ROUND.length; i++) {
-    const leg = ROUND[i]!;
+  // Summed in place: the frame loop allocates nothing.
+  let whole = 0;
+  for (let i = 0; i < round.length; i++) whole += round[i]!.s;
+  let left = (t / 1000) % whole;
+  for (let i = 0; i < round.length; i++) {
+    const leg = round[i]!;
     if (left < leg.s) {
       out.x = leg.x;
       out.z = leg.z;
