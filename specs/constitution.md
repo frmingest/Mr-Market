@@ -79,4 +79,4 @@ Dates live here, not in rules. One line per change: date, rule number, what chan
 
 - 2026-12-02: first version, from the Mr Market starter kit (issue #578 in Aladdin).
 - 2026-12-24: rule 11 and section 4, a PR may carry all tasks of one feature instead of one task (issue #503), PR #504.
-- 2026-12-27: rules 4 and 9 and section 3, a model on Faiz's own computer for the Genie (issue #583), PR #598.
+- 2026-12-27: rules 4 and 9 and section 3, a model on Faiz's own computer for the Genie (issue #583), PR #644.
