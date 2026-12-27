@@ -2,11 +2,13 @@
 // (towerShape.ts); an unread wall adds a scaffold and foot mist, an unknown size a cloud. Every part is instanced across
 // all towers, so 32 towers cost one draw per part kind, not one per tower: shafts, base (plinth and door), one per crown
 // kind in use, scaffolds and the two mists: at most nine. A broken crown is built leaning (S308-AC3), in the same batch.
-// Wall colour rides on each instance (setColorAt). Matrices are set once per layout, never per frame.
+// Wall colour rides on each instance (setColorAt), and so do its pattern and its windows (S317, masonryMaterial.ts). Matrices are set once per layout, never per frame.
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { BoxGeometry, BufferAttribute, type BufferGeometry, Color, Matrix4, type InstancedMesh, SphereGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { colours, type ColourToken } from "../engine/look/gameTokens";
+import { masonryOf } from "./masonry";
+import { keepOwnAxes, layMasonry, MASONRY_KEY, setMasonry, withMasonry } from "./masonryMaterial";
 import type { PlacedTower } from "./towerLayout";
 import { BAND, CROWN_KINDS, CLOUD, crownBatch, type CrownBatch, type CrownKind, crownLean, DOOR, FOOT_MIST, keepBatches, keepParts, MERLON, merlons, MIST_ALPHA, PLINTH, type Puff, PUFF_FLAT, PUFF_SIDES, SCAFFOLD, SHAFT_SIDE } from "./towerShape";
 
@@ -24,7 +26,7 @@ export function part(w: number, h: number, d: number, x: number, y: number, z: n
 
 /** Shaft: a unit box standing on y = 0, scaled per tower. */
 function shaftGeometry(): BufferGeometry {
-  return part(1, 1, 1, 0, 0, 0, null);
+  return keepOwnAxes(part(1, 1, 1, 0, 0, 0, null));
 }
 
 /** Plinth and door: the same for every keep, so one merged piece. The door is a slab on the south (+z) face. */
@@ -39,7 +41,7 @@ function baseGeometry(): BufferGeometry {
 export function crownGeometry(kind: CrownKind): BufferGeometry {
   const pieces = [part(BAND.side, BAND.height, BAND.side, 0, 0, 0, null)];
   for (const [x, z] of merlons(kind)) pieces.push(part(MERLON.side, MERLON.height, MERLON.side, x, BAND.height, z, null));
-  const g = mergeGeometries(pieces)!;
+  const g = keepOwnAxes(mergeGeometries(pieces)!);
   // A broken crown leans, west high, and is shifted so its top and centre stay put (S308-AC3); the others are level.
   const lean = crownLean(kind);
   if (lean.angle !== 0) g.rotateZ(-lean.angle).translate(lean.dx, lean.dy, 0);
@@ -87,8 +89,15 @@ interface Item {
   readonly matrix: Matrix4;
   readonly colour: ColourToken | null;
 }
+/** A piece of wall: its pattern's row in the table, and its windows. */
+interface WallItem extends Item {
+  readonly row: number;
+  readonly windows: number;
+}
 
-function Batch({ geometry, items, shadows, fog = false }: { geometry: BufferGeometry; items: readonly Item[]; shadows: boolean; fog?: boolean }) {
+const WALL_MATERIAL = { onBeforeCompile: layMasonry, customProgramCacheKey: () => MASONRY_KEY };
+
+function Batch({ geometry, items, shadows, fog = false, walls = false }: { geometry: BufferGeometry; items: readonly Item[]; shadows: boolean; fog?: boolean; walls?: boolean }) {
   const mesh = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
     const m = mesh.current;
@@ -111,9 +120,22 @@ function Batch({ geometry, items, shadows, fog = false }: { geometry: BufferGeom
         roughness={0.9}
         transparent={fog}
         depthWrite={!fog}
+        {...(walls ? WALL_MATERIAL : {})}
       />
     </instancedMesh>
   );
+}
+
+/** Shafts and crowns: the same batch, with each wall's pattern laid on by the shader. One key is one count, so the copy fits. */
+function WallBatch({ piece, items, shadows }: { piece: BufferGeometry; items: readonly WallItem[]; shadows: boolean }) {
+  const count = items.length;
+  const geometry = useMemo(() => withMasonry(piece, count), [piece, count]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  useLayoutEffect(() => {
+    items.forEach((it, i) => setMasonry(geometry, i, it.row, it.windows));
+    geometry.getAttribute("masonry").needsUpdate = true;
+  }, [geometry, items]);
+  return <Batch geometry={geometry} items={items} shadows={shadows} walls />;
 }
 
 export function Towers({ placed, shadows }: { placed: readonly PlacedTower[]; shadows: boolean }) {
@@ -138,15 +160,16 @@ export function Towers({ placed, shadows }: { placed: readonly PlacedTower[]; sh
   // matrices and colours are set again, keyed by kind and count.
   const batches = useMemo(() => {
     const b = keepBatches(placed);
-    const shafts: Item[] = [];
+    const shafts: WallItem[] = [];
     const bases: Item[] = [];
-    const crowns: Record<CrownBatch, Item[]> = { whole: [], gapped: [], broken: [], flat: [] };
+    const crowns: Record<CrownBatch, WallItem[]> = { whole: [], gapped: [], broken: [], flat: [] };
     for (const t of b.shafts) {
       const k = keepParts(t);
       const wall = t.look as ColourToken;
-      shafts.push({ matrix: new Matrix4().makeScale(SHAFT_SIDE, k.shaft.height, SHAFT_SIDE).setPosition(t.x, k.shaft.bottom, t.z), colour: wall });
+      const { row, windows } = masonryOf(t);
+      shafts.push({ matrix: new Matrix4().makeScale(SHAFT_SIDE, k.shaft.height, SHAFT_SIDE).setPosition(t.x, k.shaft.bottom, t.z), colour: wall, row, windows });
       bases.push({ matrix: new Matrix4().makeTranslation(t.x, 0, t.z), colour: null });
-      crowns[crownBatch(t.look)].push({ matrix: new Matrix4().makeTranslation(t.x, k.band.bottom, t.z), colour: wall });
+      crowns[crownBatch(t.look)].push({ matrix: new Matrix4().makeTranslation(t.x, k.band.bottom, t.z), colour: wall, row, windows: 0 });
     }
     const scaffolds = b.unread.map((t): Item => ({ matrix: new Matrix4().makeScale(1, t.height, 1).setPosition(t.x, 0, t.z), colour: "scaffold" }));
     const footMist = b.unread.map((t): Item => ({ matrix: new Matrix4().makeTranslation(t.x, 0, t.z), colour: "fog" }));
@@ -156,11 +179,11 @@ export function Towers({ placed, shadows }: { placed: readonly PlacedTower[]; sh
   return (
     <>
       {/* A new count is a new answer: remount the batch so the instance buffer is sized for it. */}
-      {batches.shafts.length > 0 && <Batch key={`shaft-${batches.shafts.length}`} geometry={geo.shaft} items={batches.shafts} shadows={shadows} />}
+      {batches.shafts.length > 0 && <WallBatch key={`shaft-${batches.shafts.length}`} piece={geo.shaft} items={batches.shafts} shadows={shadows} />}
       {batches.bases.length > 0 && <Batch key={`base-${batches.bases.length}`} geometry={geo.base} items={batches.bases} shadows={shadows} />}
       {CROWN_KINDS.map((k) =>
         batches.crowns[k].length > 0 ? (
-          <Batch key={`crown-${k}-${batches.crowns[k].length}`} geometry={geo.crowns[k]} items={batches.crowns[k]} shadows={shadows} />
+          <WallBatch key={`crown-${k}-${batches.crowns[k].length}`} piece={geo.crowns[k]} items={batches.crowns[k]} shadows={shadows} />
         ) : null,
       )}
       {batches.scaffolds.length > 0 && <Batch key={`scaffold-${batches.scaffolds.length}`} geometry={geo.scaffold} items={batches.scaffolds} shadows={shadows} />}

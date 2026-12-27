@@ -332,6 +332,26 @@ test("S303-AC11, S313-AC7: practice-yard with models and the sample town's keeps
   await countTown(page, info, "desktop");
 });
 
+/** The fullest yard and the one all in mist at the start view, before the walls had patterns: S316's numbers. */
+const PLAIN_WALLS = {
+  desktop: { full: { draws: 43, triangles: 83141 }, misty: { draws: 38, triangles: 97637 } },
+  phone: { full: { draws: 41, triangles: 76837 }, misty: { draws: 36, triangles: 91333 } },
+} as const;
+/** S317-AC6: the start view counts no more than it did. */
+async function asBefore(page: Page, info: import("@playwright/test").TestInfo, tier: Tier, name: "full" | "misty") {
+  await (name === "full" ? fullYard : mistyYard)(page);
+  await countTown(page, info, tier, 32);
+  const { draws, triangles } = await restingStats(page);
+  expect.soft(draws, "draws").toBeLessThanOrEqual(PLAIN_WALLS[tier][name].draws);
+  expect.soft(triangles, "triangles").toBeLessThanOrEqual(PLAIN_WALLS[tier][name].triangles);
+}
+for (const name of ["full", "misty"] as const) {
+  test(`S317-AC6: no draw and no triangle more for patterns and windows, the ${name} yard, desktop`, async ({ page }, info) => {
+    await page.setViewportSize({ width: 480, height: 300 });
+    await asBefore(page, info, "desktop", name);
+  });
+}
+
 test("S104-AC6: a pole and a flag on every tower stay under the caps, desktop", async ({ page }, info) => {
   await flagEveryTower(page);
   await countTown(page, info, "desktop");
@@ -518,6 +538,11 @@ test.describe("phone at 390 px", () => {
   test("S303-AC11, S313-AC7: practice-yard with models and the sample town's keeps at the start view, phone", async ({ page }, info) => {
     await countTown(page, info, "phone");
   });
+  for (const name of ["full", "misty"] as const) {
+    test(`S317-AC6: no draw and no triangle more for patterns and windows, the ${name} yard, phone`, async ({ page }, info) => {
+      await asBefore(page, info, "phone", name);
+    });
+  }
   test("S313-AC7: under the caps with mixed facts, phone", async ({ page }, info) => {
     await mixTheFacts(page);
     await countTown(page, info, "phone");
