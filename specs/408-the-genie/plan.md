@@ -58,7 +58,7 @@ While something waits, the panel asks the first route every three seconds.
 |---|---|---|
 | `hud/GeniePanel.tsx`, `hud/GenieFigure.tsx`, `hud/geniePanelLogic.ts`, `api/genie.ts`, `data/words/genie.ts` | new | about 8 kB, lazy |
 | `hud/UploadHoldings.tsx`, `hud/OwnerMenu.tsx` | one Menu entry | none |
-| `world/courtyard/lampParts.ts`, a spot in S319's `TownSpots`, `world/knockables.ts`, `WorldPage.tsx` | lamp on a stand, after S319-T8; the place's score is unchanged | at most 6,000 triangles with shadows, 3 draws |
+| `world/courtyard/lampParts.ts`, a spot in S319's `TownSpots`, `world/knockables.ts`, `WorldPage.tsx` | lamp on a stand, after S319-T8; the place's score is unchanged | at most 3,000 triangles with shadows, 3 draws |
 
 ## Reuse from Aladdin
 

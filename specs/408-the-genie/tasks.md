@@ -16,7 +16,7 @@ Alone: T10 (Faiz looks). Each task writes its failing test first, the hostile on
 - [ ] S408-T6 The three routes: who can be studied, a reading, a wish; off, signed out, sample town, logs, world unchanged (S408-AC2, S408-AC9, S408-AC11, S408-AC12) · after: T5 · 4 h
 - [ ] S408-T7 The lamp in the Menu, the Genie's picture, the panel with its three wishes, readings and each state's words (S408-AC1, S408-AC2, S408-AC5, S408-AC6, S408-AC7, S408-AC9, S408-AC10, S408-AC11, S408-AC14) · after: T6 · 4 h
 - [ ] S408-T8 The browser tests: wish, reading, hostile text, cold lamp, keys and phone; the setup steps for Faiz (S408-AC1, S408-AC5, S408-AC6, S408-AC8, S408-AC11, S408-AC14) · after: T7 · 4 h
-- [ ] S408-T9 The brass lamp on its stand in the courtyard, opening the panel through the page, with counts; none in the sample town (S408-AC11, S408-AC15) · after: T8, S319-T8 · 4 h
+- [ ] S408-T9 The brass lamp on its stand at x 8, z 33 in the courtyard (agreed with S319: clear of the path, cart and bell), opening the panel through the page, with counts; none in the sample town (S408-AC11, S408-AC15) · after: T8, S319-T8 · 4 h
 - [ ] S408-T10 [manual] Faiz has two companies studied and compares the bill; one `evidence.md` line, no names (S408-AC16) · after: T8, deploy, S407-T8, his key · 1 h
 
 ## AC coverage
