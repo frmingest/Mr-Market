@@ -20,7 +20,7 @@ only your check can tell. The way back is one switch that sends computers to the
 | 2 | `WorldPage.tsx` (265 of 300 lines on `main`) first gives its canvas to `WorldCanvas.tsx`, its choice to `useTownPlace.ts` | | Room | 8 |
 | 3 | Positions become data: type `TownSpots` in `engine/place/townSpots.ts` (arrival, cart, bell, market, stalls, library, people, towers). `yardPlan` and `courtyardPlan` each fill one. Every reader of `yardPlan` in `world/` takes it as an argument; constants (`BELL_SHAPE`, `MARKET`, `LIBRARY`, `HOME`, `PEOPLE`) become functions of it. `places/courtyard` imports no other place; `world/` adds people's ids and words | Copies | One truth | 2, 8 |
 | 4 | Towers and marks draw inside one group of scale 2, given positions divided by 2. Footprints and solids are doubled in the layout; reach stays 2 m from the edge | Doubled numbers in each file | As the land's keep does; every mark doubles untouched | 2 |
-| 5 | The land's keep stays 1.5 times the yard's tower: S103-AC14 holds, unrevised. | Three times | Its view is tested at 1.5; lands are shut live today | |
+| 5 | The land's keep stays 1.5 times the yard's tower: S103-AC14 holds, unrevised. | Three times | Its view is tested at 1.5; lands are shut in the live build | |
 | 6 | The mover knows only square-on boxes. It gains a turned box (29 wall pieces), a disc (trunks, rocks, corner towers) and one outer edge (radius 104). River, fields and lane are drawn only | A physics engine | Same circle, same step | 8 |
 | 7 | Helpers stand as in the yard, moved 26 m south: all within 15 m. Hall and stalls move as one group. The bookcase turns a quarter, so its box stays square | New places | Known to fit | |
 | 8 | The sun's shadow box (48 m, 1024) follows the hero in whole shadow dots, its lamp 60 m off; the yard's stays fixed | A larger box | Sharp, steady, clears the castle | |
@@ -127,7 +127,7 @@ aiming for 5 minutes in all. A shard past 7 minutes means one more shard, with F
 
 ## Rollback
 
-Set `COURTYARD_OPEN` to false: computers open the yard; tested. Nothing is stored.
+Set `COURTYARD_OPEN` to false: computers open the yard; T7 tests it. Nothing is stored.
 
 ## Risks
 
