@@ -9,7 +9,7 @@ the first Faiz sees: walls, castle, ground, road, hills, towers, every helper an
 opens in T8, so nothing half-built goes live. **Country and village PR:** T10 and T11. Alone: T9 and T12 (Faiz looks).
 Each task writes its failing test first.
 
-- [ ] S319-T1 The rule: 3D standard rule 4 lets a computer open a place before a phone is measured, decision row D-078, the roadmap (setup) · after: none · 1 h
+- [x] S319-T1 The rule: 3D standard rule 4 lets a computer open a place before a phone is measured, decision row D-078, the roadmap (setup) · after: none · 1 h
 - [ ] S319-T2 Make room: canvas and place choice out of the page, every position a parameter; nothing looks different (setup) · after: T1, S317-T3, S318-T3 · 4 h
 - [ ] S319-T3 The mover learns turned walls, round trunks and an outer edge (S319-AC3, S319-AC9) · after: T2 · 3 h
 - [ ] S319-T4 The courtyard's plan: walls, castle, 32 tower places, helpers' spots, a way to each (S319-AC2, S319-AC4, S319-AC6, S319-AC9) · after: T3 · 4 h

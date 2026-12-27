@@ -32,6 +32,17 @@ holding**, and **the Book of Wisdom**. A place not on this list needs a new deci
 **Added on 2026-12-23 (D-072).** The practice yard also holds two buildings, the marketplace (S109) and the library (S110).
 Each opens a panel. They are not places of their own.
 
+**Widened on 2026-12-27 (D-078).** Faiz asked for Aladdin's world. It comes in this order, each part with its own spec:
+
+1. The great courtyard, with its meadow and village (S319).
+2. The Market Quarter, a street you walk (S320).
+3. The buildings you walk into (S321).
+4. The storm field, themed company buildings and walking townsfolk (S322).
+5. The Genie and AI analysis (S408), and the returns scoreboard, standing levels and duel (S113). S113 waits for a decision
+   on constitution rule 6.
+
+New places open on computers first. A phone keeps the yard until its speed is measured.
+
 ## The Architect's tiers (`handbook/04-architecture/README.md`)
 
 | Tier | What it is | Sprints | Status |
@@ -150,7 +161,7 @@ answers "did spec-driven work save Faiz time?" with numbers and names one ritual
 
 ## Not on this roadmap
 
-- No LLM features in v1 (R10, D-T1). The Brain is tier M2, with its own spec.
-- A fifth place, or a place outside the four above (R12, D-G1).
+- No LLM feature before its own spec is merged (R10, D-T1; S408).
+- A place outside the lists above (R12, D-G1, D-078).
 - No normal app pages and no flat game (`workroom/BRIEF.md` section 1).
 - Anything without a spec.
