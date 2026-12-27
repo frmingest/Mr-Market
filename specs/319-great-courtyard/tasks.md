@@ -18,7 +18,7 @@ Each task writes its failing test first.
 - [ ] S319-T7 Who gets it: waiting line, failure line, the switch, the speed check's path, the older specs' revisions (S319-AC1, S319-AC11, S319-AC13) · after: T6 · 4 h
 - [ ] S319-T8 Browser tests and counts, older real-town tests held in the yard, the switch opened (S319-AC1, S319-AC5, S319-AC6, S319-AC11, S319-AC12) · after: T7 · 4 h
 - [ ] S319-T9 [manual] Faiz runs the speed check twice; two rows in the performance table (S319-AC14) · after: T8, deploy · 1 h
-- [ ] S319-T10 The country: river, lane, fields, trees and rocks, none on S322-AC1's ground, with counts (S319-AC3, S319-AC9, S319-AC12) · after: T8 · 4 h
+- [ ] S319-T10 The country: river, lane, fields, trees and rocks, none on the storm field's ground (#565), with counts (S319-AC3, S319-AC9, S319-AC12) · after: T8 · 4 h
 - [ ] S319-T11 The village: seven houses, closed lines, plates, Plain view, keys and reader, with counts (S319-AC7, S319-AC8, S319-AC9, S319-AC12, S319-AC13) · after: T10 · 4 h
 - [ ] S319-T12 [manual] Faiz walks from castle to road's end and runs the speed check twice again (S319-AC14, S319-AC15) · after: T11, deploy · 1 h
 
