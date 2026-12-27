@@ -18,7 +18,7 @@ paste its key into Railway.
 | 2 | No company name or sector is sent | Send the name | No outside text | 5, 9 |
 | 3 | One blind pass | Aladdin's second | Whys stay home | 4 |
 | 4 | `brain/facts_v1.py` is pure: numbered facts in fixed order, and a SHA-256 over sent text, prompt and lines versions; "current" compares it. The returns record goes as fixed text ("4 of 5 years returned 10% or better"; unknown gives its plain reason, as `marks.ts` words it) | Send codes | `no_money` would be misread | 1, 2, 8 |
-| 5 | Direction is for the newest year only, both years from the report that speaks for it (`filing_lines` holds its comparative), next to each other by `fiscal_years`, same currency; shares need none. "Same" is judged at the shown rounding. No pair, a year claimed twice, a stand-in share count or shares across a stored split: "not known" | Two reports | A split or restatement would look like a change | 1, 2 |
+| 5 | Direction is for the newest year only, both years from the report that speaks for it (`filing_lines` holds its comparative), next to each other by `fiscal_years`, same currency. "Same" is judged at the shown rounding. No pair, a year claimed twice, and share counts always (no split date is stored; the question says a split can change them): "not known" | Two reports | Restatements look like changes | 1, 2 |
 | 6 | Structured output, a Pydantic shape: four lists of `{text, facts}`, extra fields refused, six lines a part kept | Free text | Checkable | 5 |
 | 7 | `engine/tables/genie_lines_v1.py` holds limits, amount and advice words; `brain/lines_v1.py` checks. `brain/banned.py` owns the one parser of `docs/compliance/banned-words.txt`; `scripts/check_words.py` imports it. The Dockerfile copies that file and `backend/prompts`, `.dockerignore` lets it in. List or prompt missing: nothing is sent or shown | A second list | One list | 6, 8 |
 | 8 | Lines are folded (NFKC) first; any numeric character is a digit; hidden characters or non-Latin letters drop the line | 0 to 9 only | "５", "½" | 1, 5 |
@@ -70,8 +70,8 @@ While something waits, the panel asks the first route every three seconds.
 
 ## Dependencies
 
-- First: the constitution PR (T1, #583). S407's job on Railway before a live reading.
-- New library: `anthropic` 2.25.0 (Apache-2.0). It works with our pydantic 2.9.2 (tried). It brings `httpx2`, `httpcore2`,
+- First: the constitution PR (T1; decision #583). S407's job on Railway before a live reading.
+- New library: `anthropic` 2.25.0 (Apache-2.0). It works with our pydantic 2.9.2 (installed together). It brings `httpx2`, `httpcore2`,
   `jiter`, `docstring-parser`, `opentelemetry-api`, `sniffio`, `truststore`; the licence job checks each.
 - Setting for Faiz: `ANTHROPIC_API_KEY`, on the game's service only. Steps: `docs/genie-setup.md` (prepaid credit, automatic refill off).
 
@@ -85,7 +85,7 @@ No test calls the service: a stand-in is passed in.
 |---|---|---|---|
 | S408-AC1 | unit, e2e | "S408-AC1: rub the lamp" | routed answers |
 | S408-AC2 | API, unit | `test_s408_ac2_states[case]` | S110's states |
-| S408-AC3 | unit, API | `test_s408_ac3_nothing_else_leaves`, `test_s408_ac3_unknown[case]` | planted values; split, gap year, two currencies, stand-in, unclear bank flag |
+| S408-AC3 | unit, API | `test_s408_ac3_nothing_else_leaves`, `test_s408_ac3_unknown[case]` | planted values; shares, gap year, two currencies, unclear bank flag |
 | S408-AC4 | unit | `test_s408_ac4_blind_imports`, `test_s408_ac4_same_bytes` | import walk |
 | S408-AC5 | API, e2e | `test_s408_ac5_wishes`, "S408-AC5: two waiting" | three companies |
 | S408-AC6 | unit, e2e | "S408-AC6: a reading" | current, older, past 18 months, no Strong or Weak line |

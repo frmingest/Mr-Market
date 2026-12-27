@@ -164,7 +164,7 @@ Rub the lamp and an AI studies a company's yearly figures. It says what looks st
 
 ## Constraints
 
-- First, a constitution PR (#583) wakes rule 4 and lets rule 9 send unnamed public figures.
+- First, a constitution PR (T1, answering decision #583) wakes rule 4 and lets rule 9 send unnamed public figures.
 
 ## Dependencies
 
