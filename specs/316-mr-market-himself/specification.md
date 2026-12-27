@@ -160,8 +160,8 @@ moods mean, and what he says, stay as they are.
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-26 | A figure from the free pack, or our own? | Our own: the pack has no crier, and its figures cannot take six poses without a file and four or more draws | open: Faiz confirms at spec PR | AC1 |
-| 2 | 2026-12-26 | S101's plan keeps his poses still. May he move now? | Yes, a little: S101's plan left motion to a later spec. Its AC27 (still poses) is replaced; the page cannot tell that a screen reader is on, so reduced motion decides | open: Faiz confirms at spec PR | AC5 |
+| 1 | 2026-12-26 | A figure from the free pack, or our own? | Our own: the pack has no crier, and its figures cannot take six poses without a file and four or more draws | Faiz, by merge | AC1 |
+| 2 | 2026-12-26 | S101's plan keeps his poses still. May he move now? | Yes, a little: S101's plan left motion to a later spec. Its AC27 (still poses) is replaced; the page cannot tell that a screen reader is on, so reduced motion decides | Faiz, by merge | AC5 |
 
 ## Revisions
 

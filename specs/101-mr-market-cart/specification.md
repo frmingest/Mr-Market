@@ -5,7 +5,7 @@
 | Spec issue | #172 |
 | Area | game |
 | Roadmap sprint | Sprint 2 |
-| Written by | Game Director (seed); rev 3 main session |
+| Written by | Game Director; main session |
 
 ## In plain words
 
@@ -120,11 +120,12 @@ Moods, labels, spoken text, reasons, edges and ages are **S501**'s; tests copy n
 - **Then** the cart works as on real numbers; S302's "Practice" badge is the only sample marker
 - Test level: e2e
 
-### S101-AC27 (US1): reduced motion and screen reader
+### S101-AC30 (US1): reduced motion and screen reader
 
-- **Given** reduced motion is on, or a screen reader is used
+- **Given** reduced motion is on, or that wish is unknown, or a screen reader is used
 - **When** the cart is in view
-- **Then** poses are still; the cart reads "Mr Market", the tower's name, then S501's spoken text
+- **Then** under reduced or unknown motion the poses are still, and otherwise he moves only as S316-AC5 allows; the cart reads "Mr Market",
+  the tower's name, then S501's spoken text
 - Test level: e2e
 
 ### S101-AC28 (US1): one tower at a time
@@ -150,7 +151,7 @@ Moods, labels, spoken text, reasons, edges and ages are **S501**'s; tests copy n
 | Error or offline | AC15 |
 | First and return visit | AC22, AC18; the card: S105 |
 | Phone, portrait | AC21, AC23 |
-| Reduced motion, screen reader | AC27 |
+| Reduced motion, screen reader | AC30 |
 
 ## Constraints
 
@@ -161,9 +162,9 @@ Moods, labels, spoken text, reasons, edges and ages are **S501**'s; tests copy n
 
 | Check | Answer |
 |---|---|
-| **Nudge check** | No: no notice, count, sound or price change |
+| **Nudge check** | No notice, count, sound or price change |
 | **Data check** | Shows the world answer's price, guesses, dates, mood; stores and sends nothing |
-| **Truth check** | Yes: S501's rule; Masked, Asleep, mist are unknown |
+| **Truth check** | S501's rule; Masked, Asleep, mist are unknown |
 | **Name check** | "Mr Market" (a parable's name); an original crier from plain shapes |
 
 **Game page fields:**
@@ -173,7 +174,7 @@ Moods, labels, spoken text, reasons, edges and ages are **S501**'s; tests copy n
 | Visual verb + scene | *Weigh his shout*, where you arrive; Gloomy and Glum tip the scale to worth, Cheery and Giddy to price |
 | Identity score | 3: the cart identifies the yard |
 | Plain view | "Mr Market, plain": the worth panel's lines |
-| Key labels | "Weigh it", "Let him talk". Lines (example numbers): "Doom! Gloom! 7 a piece!", "Meh. 9 a piece.", "Lovely day! 11 a piece!", "Whee! 13 a piece!", "A price? 9. Its worth? Who knows!", "Zzz. Back soon." |
+| Key labels | "Weigh it", "Let him talk". One line per look, such as "Meh. 9 a piece." (example number) |
 
 ## Out of scope
 
@@ -184,11 +185,11 @@ Moods, labels, spoken text, reasons, edges and ages are **S501**'s; tests copy n
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 to 4 | | Card questions | To S105; no price-move line here | main session | AC25 |
+| 1 to 4 | | Card questions | To S105 | main session | AC25 |
 | 5 | 2026-12-10 | S501's cart rules? | AC18 to AC21 | S501 rev 2 | AC18 to AC21 |
 | 6 | 2026-12-11 | Over budget? | Card split to S105 | S701 | rev 3 |
-| 7 | 2026-12-11 | Which tower? | One a day, name order | recommended; Faiz to confirm | AC28 |
-| 8 | 2026-12-11 | A "Sample" board? | No: S302's badge | recommended; Faiz to confirm | AC26 |
+| 7 | 2026-12-11 | Which tower? | One a day, name order | Faiz, by merge | AC28 |
+| 8 | 2026-12-11 | A "Sample" board? | No: S302's badge | Faiz, by merge | AC26 |
 | 9 | 2026-12-11 | Old price on Asleep? | S401 drops it; the reason shows | S401 | AC29 |
 
 ## Revisions
@@ -197,4 +198,5 @@ Moods, labels, spoken text, reasons, edges and ages are **S501**'s; tests copy n
 |---|---|---|---|---|
 | 1 | | First version | | seed |
 | 2 | 2026-12-10 | Cart rules from S501 | Added AC18 to AC21 | the S501 spec PR |
-| 3 | 2026-12-11 | Card to S105; yard, marker, spoken text, tower pick | Retired AC3, AC4, AC6 to AC11, AC14, AC16, AC20; added AC22, AC23, AC25 to AC29 | the spec PR |
+| 3 | 2026-12-11 | Card to S105 | Retired AC3, AC4, AC6 to AC11, AC14, AC16, AC20; added AC22, AC23, AC25 to AC29 | the spec PR |
+| 4 | 2026-12-26 | S316's motion; words trimmed | Retired AC27; added AC30 | S316's code PR |

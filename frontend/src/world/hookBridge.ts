@@ -12,8 +12,16 @@ import { yardPlan } from "../places/practice-yard/plan";
 
 export const PLACE_ID = "practice-yard";
 
+/** The one question asked of the browser, kept with who answered it: it is read in the frame, where nothing is made. */
+const motionWish: { from: unknown; answer: MediaQueryList | null } = { from: null, answer: null };
+
 export function reducedMotion(): boolean | undefined {
-  return typeof window.matchMedia === "function" ? window.matchMedia("(prefers-reduced-motion: reduce)").matches : undefined;
+  if (typeof window.matchMedia !== "function") return undefined;
+  if (motionWish.from !== window.matchMedia) {
+    motionWish.from = window.matchMedia;
+    motionWish.answer = window.matchMedia("(prefers-reduced-motion: reduce)");
+  }
+  return motionWish.answer?.matches; // live: it changes when the player changes the setting
 }
 
 /** The screen's width over height, read once per visit for the start distance (S310-AC7); 1 when unknown. */

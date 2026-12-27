@@ -1,4 +1,4 @@
-// Mr Market's slate and the worth panel (S101-AC5, AC27, AC28; plan decisions 7 and 8). HTML over the canvas, no 3D.
+// Mr Market's slate and the worth panel (S101-AC5, AC30, AC28; plan decisions 7 and 8). HTML over the canvas, no 3D.
 // It only draws the words it is handed: the world page builds them from plain/cartLines.ts. No live region: the slate
 // changes only when the page loads a new world answer (AC18).
 import { useCallback, useEffect, useRef, useState } from "react";

@@ -53,7 +53,7 @@ describe("cartLines", () => {
       "Worth guesses: low 8, middle 10, high 12, on 2026-10-15",
     );
   });
-  it("S101-AC27: the spoken text is the name, then S501's label, then the line when there is no reason", () => {
+  it("S101-AC30, S316-AC8: the spoken text is the name, then S501's label, then the line when there is no reason", () => {
     expect(spokenText(tower())).toBe(`Mr Market, Pip's Lemonade: ${moodWords.glum.label}. ${moodWords.glum.line}`);
   });
   it("S101-AC25: no line holds a price change or a percentage", () => {
@@ -81,7 +81,7 @@ describe("cartLines", () => {
     expect(s.weigh![1]).toBe("Price: no price stored");
     expect(`${s.line} ${s.weigh![1]}`).not.toMatch(/\d/);
   });
-  it("S101-AC27: the slate's spoken sentence is the spoken text", () => {
+  it("S101-AC30: the slate's spoken sentence is the spoken text", () => {
     expect(slateFor("glum", tower())!.spoken).toBe(spokenText(tower()));
   });
   it("S101-AC5: the Plain view repeats the worth panel's lines under Mr Market, plain", () => {

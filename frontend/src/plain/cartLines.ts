@@ -1,5 +1,5 @@
 // Mr Market's words for one tower: his shouted line, the screen reader's sentence, and the worth panel's lines, which
-// the Plain view repeats (S101-AC5, AC27; plan decisions 2, 7 and 8). Pure. Every value is shown as the world answer
+// the Plain view repeats (S101-AC5, AC30; plan decisions 2, 7 and 8). Pure. Every value is shown as the world answer
 // stored it: nothing is compared, converted or formatted here (S401-AC4).
 import { cartWords } from "../data/words/cart";
 import { moodWords, type MoodValue } from "../data/words/mood";
@@ -55,7 +55,7 @@ export function shoutLine(t: CartTowerFacts): string {
   return price === null ? cartWords.shout.maskedNoPrice : fill(cartWords.shout[v], { price });
 }
 
-/** AC27: "Mr Market", the tower's name, then S501's spoken text: the label, then the reason, else the line. */
+/** AC30: "Mr Market", the tower's name, then S501's spoken text: the label, then the reason, else the line. */
 export function spokenText(t: CartTowerFacts): string {
   const w = moodWords[moodOf(t.mood.value)];
   const tail = present(t.mood.reason) ? t.mood.reason : w.line;
@@ -82,7 +82,7 @@ export interface SlateWords {
   readonly name: string | null;
   /** His shouted line, or the empty or unreachable line. */
   readonly line: string;
-  /** The screen reader's sentence (AC27): "Mr Market", the name, then S501's spoken text. */
+  /** The screen reader's sentence (AC30): "Mr Market", the name, then S501's spoken text. */
   readonly spoken: string;
   /** The worth panel's lines (AC5); null when there is nothing to weigh. */
   readonly weigh: readonly string[] | null;

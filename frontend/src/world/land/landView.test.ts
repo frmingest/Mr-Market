@@ -8,6 +8,7 @@ import { landPlan } from "../../places/holding-land/plan";
 import { STALL_GOODS } from "../../places/practice-yard/dressing";
 import { PIP_ID } from "../../places/practice-yard/fourDays";
 import { cartParts } from "../cartParts";
+import { partGeometry } from "../partGeometry";
 import { FOG_FOOTPRINT, FOOTPRINT } from "../towerLayout";
 import { FOG_HEIGHT, SIZE_HEIGHTS } from "../towerLooks";
 import { stoneParts, WALL_ORDER, wallStone } from "./wallStone";
@@ -35,28 +36,19 @@ const stone = (word: string | null): Vec3[] =>
     box(landPlan.stone.x + p.at[0], landPlan.stone.z + p.at[2], p.size[0] / 2, p.size[2] / 2, p.at[1] - p.size[1] / 2, p.at[1] + p.size[1] / 2),
   );
 
-/** Everything the cart and Mr Market draw, for every look. A flat disc is bounded by its rim; a turned or round part by
- * its longest reach. */
-const cart: Vec3[] = (["gloomy", "glum", "cheery", "giddy", "masked", "asleep", "empty", "unreachable"] as const).flatMap((look) =>
-  cartParts(look).flatMap((p) => {
-    const [a, b, c] = p.size;
-    const [x, z] = [landPlan.cart.x + p.at[0], landPlan.cart.z + p.at[2]];
-    const flat = p.turn.every((t) => t === 0);
-    if (p.shape === "cylinder" && flat) {
-      return Array.from({ length: 16 }, (_, i) => (i * Math.PI) / 8).flatMap((t) =>
-        [-b / 2, b / 2].map((dy) => ({ x: x + a * Math.cos(t), y: p.at[1] + dy, z: z + a * Math.sin(t) })),
-      );
-    }
-    const r = p.shape === "sphere" ? a : p.shape === "cylinder" ? Math.hypot(a, b / 2) : Math.hypot(a, b, c) / 2;
-    const [hx, hy, hz] = p.shape === "box" && flat ? [a / 2, b / 2, c / 2] : [r, r, r];
-    return box(x, z, hx, hz, p.at[1] - hy, p.at[1] + hy);
-  }),
-);
+/** Every corner the cart and Mr Market draw, for every look, his small movements on top (S316-AC5, AC6). */
+const cart: Vec3[] = (["gloomy", "glum", "cheery", "giddy", "masked", "asleep", "empty", "unreachable"] as const).flatMap((look) => {
+  const g = partGeometry(cartParts(look))!;
+  const p = g.getAttribute("position");
+  const corners = Array.from({ length: p.count }, (_, i) => ({ x: landPlan.cart.x + p.getX(i), y: p.getY(i), z: landPlan.cart.z + p.getZ(i) }));
+  g.dispose();
+  return corners.flatMap((c) => (c.y > 1 ? [c, { ...c, y: c.y + 0.2 }] : [c]));
+});
 
 const arrival = (aspect: number) => resetView(newView(), aspect, landPlan.startPitch);
 
 describe("S103 arrival view", () => {
-  it("S103-AC14: all in view at three screens, for every size", () => {
+  it("S103-AC14, S316-AC6: all in view at three screens, for every size", () => {
     for (const [w, h] of SCREENS) {
       const aspect = w / h;
       const sees = (points: readonly Vec3[]) => inView(points, landPlan.spawn, arrival(aspect), aspect);
@@ -81,9 +73,10 @@ describe("S103 arrival view", () => {
       expect(flags).toHaveLength(2);
       for (const thing of [stone("brick"), stone(null), cart]) {
         const across = thing.map(bearing);
+        const [west, east] = [across.reduce((m, v) => Math.min(m, v)), across.reduce((m, v) => Math.max(m, v))];
         for (const f of flags) {
           const [a, b] = [bearing({ x: f.x - 0.6, z: f.z }), bearing({ x: f.x + 0.6, z: f.z })];
-          expect(b < Math.min(...across) || a > Math.max(...across), `${f.node} at ${w}x${h}`).toBe(true);
+          expect(b < west || a > east, `${f.node} at ${w}x${h}`).toBe(true);
         }
       }
     }

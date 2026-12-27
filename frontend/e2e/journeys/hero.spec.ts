@@ -1,9 +1,9 @@
 import { FAKE_API } from "../../playwright.auth";
-import { expect, figureAt, modelsState, test, worldReady } from "../support/fixtures";
+import { cartLook, expect, figureAt, modelsState, test, worldReady } from "../support/fixtures";
 
 /**
  * S303-AC1 and S303-AC2 against the built yard: the hero model loads and is drawn, it walks with the keys, and its resting
- * loop is the only loop it adds (none under reduced motion). The clip choice itself is unit-tested (heroClip.test.ts).
+ * loop is the only loop it adds to Mr Market's (S316-AC5) (none under reduced motion). The clip choice itself is unit-tested (heroClip.test.ts).
  */
 
 test.beforeEach(() => {
@@ -23,11 +23,12 @@ test("S303-AC1: the hero loads and is drawn, and it still walks", async ({ page 
   await page.keyboard.up("ArrowUp");
 });
 
-test("S303-AC2: standing, the hero's resting clip is the one loop", async ({ page }) => {
+test("S303-AC2: standing, the hero's resting clip is the one loop beside Mr Market's", async ({ page }) => {
   await page.goto("/");
   await worldReady(page);
   await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");
-  await expect.poll(() => loops(page), { message: "the resting loop runs" }).toBe(1);
+  const his = ["asleep", "empty", "unreachable"].includes((await cartLook(page)) ?? "") ? 0 : 1; // he moves only where he stands
+  await expect.poll(() => loops(page), { message: "the resting loop runs" }).toBe(1 + his);
 });
 
 test.describe("reduced motion", () => {

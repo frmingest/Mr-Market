@@ -20,6 +20,7 @@ import type { CartLook } from "./cartLogic";
 import { Daylight } from "./Daylight";
 import { Dressing } from "./Dressing";
 import { SkyDome } from "./SkyDome";
+import { cartBoxes } from "./cartParts";
 import { MrMarket } from "./MrMarket";
 import { People } from "./People";
 import type { BuildingShape } from "./marketParts";
@@ -36,12 +37,6 @@ const BOX_HEIGHT = 1.5;
 const PIECES: readonly DressingPiece[] = [...DRESSING, ...CARGO];
 const NO_MARKS: readonly WhyMark[] = [];
 const NO_TOWER_MARKS: readonly Mark[] = [];
-
-/** The cart's footprint from the yard plan (S101 plan decision 6), as a mover box. */
-function cartCollider() {
-  const c = yardPlan.cart;
-  return { minX: c.x - c.w / 2, maxX: c.x + c.w / 2, minZ: c.z - c.d / 2, maxZ: c.z + c.d / 2 };
-}
 
 /** S301's two boxes as plain shapes: drawn only while the props file loads or after it fails (S309-AC6). */
 function PlainBoxes({ boxes, shadows }: { boxes: readonly Box[]; shadows: boolean }) {
@@ -103,8 +98,7 @@ export function YardScene({
   storm?: boolean;
 }) {
   const boxes = useMemo(() => yardBoxes(yardPlan), []);
-  const cartBox = cart !== null && cart !== "unreachable";
-  const walkBoxes = useMemo(() => [...boxes, ...towers.boxes, ...dressingBoxes(), ...peopleBoxes(peopleDrawn), ...(cartBox ? [cartCollider()] : []), ...(buildings?.boxes ?? [])], [boxes, towers, peopleDrawn, cartBox, buildings]);
+  const walkBoxes = useMemo(() => [...boxes, ...towers.boxes, ...dressingBoxes(), ...peopleBoxes(peopleDrawn), ...cartBoxes(cart, yardPlan.cart), ...(buildings?.boxes ?? [])], [boxes, towers, peopleDrawn, cart, buildings]);
   const solid = boxes.length - 4; // the plan's own boxes come first; the four walls follow
   const walls = useMemo(() => boxes.slice(solid), [boxes, solid]);
   return (
