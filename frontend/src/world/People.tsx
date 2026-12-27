@@ -7,10 +7,12 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { MODEL_FILES } from "../engine/assets/modelFiles";
 import NodeClone from "../engine/assets/NodeClone";
 import StaticBatch from "../engine/assets/StaticBatch";
-import { PEOPLE } from "../places/practice-yard/people";
+import type { PersonSpot } from "../engine/place/townSpots";
 import { ModelGuard } from "./ModelGuard";
 
 interface PeopleProps {
+  /** Who stands where. */
+  people: readonly PersonSpot[];
   /** Desktop only: a phone has no shadow map. */
   shadows: boolean;
   /** True once the figures have drawn, false when they leave. */
@@ -18,7 +20,7 @@ interface PeopleProps {
 }
 
 /** No outline, unlike the hero: the phone's fullest yard has no draw left for one (S314 spec, log 4). */
-function Figures({ shadows, onDrawn }: PeopleProps) {
+function Figures({ people, shadows, onDrawn }: PeopleProps) {
   const gltf = useLoader(GLTFLoader, MODEL_FILES.people.url);
   useEffect(() => {
     onDrawn(true);
@@ -26,7 +28,7 @@ function Figures({ shadows, onDrawn }: PeopleProps) {
   }, [onDrawn]);
   return (
     <StaticBatch>
-      {PEOPLE.map((p) => (
+      {people.map((p) => (
         <NodeClone key={p.id} source={gltf.scene} name={p.id} scale={1} position={[p.x, 0, p.z]} rotation={[0, p.turn, 0]} castShadow={shadows} receiveShadow={shadows} />
       ))}
     </StaticBatch>

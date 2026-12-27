@@ -27,7 +27,7 @@ describe("S309-AC7: a sky overhead and a warm sun", () => {
   });
   it("S309-AC7: the dome stands on the camera and sits inside its far plane", () => {
     expect(SKY.radius).toBeLessThan(CAMERA_FAR);
-    const page = readFileSync(new URL("./WorldPage.tsx", import.meta.url), "utf8");
+    const page = readFileSync(new URL("./WorldCanvas.tsx", import.meta.url), "utf8");
     expect(page).toMatch(new RegExp(`far: ${CAMERA_FAR}\\b`));
     const dome = readFileSync(new URL("./SkyDome.tsx", import.meta.url), "utf8");
     expect(dome).toContain("position.copy(camera.position)");

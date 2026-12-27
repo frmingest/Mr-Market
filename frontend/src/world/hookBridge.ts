@@ -7,8 +7,8 @@ import { newLoopCounter } from "../engine/motion/motion";
 import { drawnPose, newMover, placeMover, type Pose } from "../engine/move/mover";
 import { newFrameStats, readFrameStats } from "../engine/perf/frameStats";
 import type { FullPicture } from "../engine/perf/speedCheck";
+import type { TownSpots } from "../engine/place/townSpots";
 import type { QualityState } from "../engine/tier/quality";
-import { yardPlan } from "../places/practice-yard/plan";
 
 export const PLACE_ID = "practice-yard";
 
@@ -30,9 +30,10 @@ export function screenAspect(): number {
 }
 
 export const shared = {
-  mover: newMover(yardPlan.spawn.x, yardPlan.spawn.z),
+  /** Put on the town's arrival by resetShared. */
+  mover: newMover(0, 0),
   /** Where the hero is drawn this frame (S310-AC12): written by the Walker, read by the camera. */
-  drawn: { x: yardPlan.spawn.x, y: 0, z: yardPlan.spawn.z, heading: 0 } as Pose,
+  drawn: { x: 0, y: 0, z: 0, heading: 0 } as Pose,
   /** The thumb stick's wish, written by hud/TouchStick, read by the Walker. */
   stick: { x: 0, z: 0 },
   /** The player's view round the hero (S304 plan decision 9): changed by input, read by the camera and the Walker. */
@@ -79,9 +80,15 @@ export const shared = {
   library: null as { places: number; books: number } | null,
 };
 
-/** A fresh visit to the yard: the figure at the spawn, no frame known yet. */
-export function resetShared(): void {
-  placeMover(shared.mover, yardPlan.spawn.x, yardPlan.spawn.z);
+/** Puts the hero on a town's arrival spot, standing, facing as it says. */
+export function putOnArrival({ x, z, heading }: TownSpots["arrival"]): void {
+  placeMover(shared.mover, x, z);
+  shared.mover.heading = shared.mover.fromHeading = heading;
+}
+
+/** A fresh visit to a town: the figure at its arrival, no frame known yet. */
+export function resetShared(arrival: TownSpots["arrival"]): void {
+  putOnArrival(arrival);
   drawnPose(shared.mover, shared.drawn);
   shared.stick.x = 0;
   shared.stick.z = 0;

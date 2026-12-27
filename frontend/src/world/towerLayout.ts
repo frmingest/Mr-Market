@@ -1,15 +1,14 @@
-// Where each tower stands in the yard (S302-AC1, plan decisions 1 and 5). Pure, no three. Metres, yard axes.
-// Rows of 8 on a 2.8 m pitch, from z = -17 southward every 2.8 m: four rows hold 32 and stay clear of the yard's
-// north box. Order is the answer's order. Past 32 the rest are not placed: the caller shows how many more.
+// Where each tower stands in a town (S302-AC1, plan decisions 1 and 5; S319 plan decision 3). Pure, no three. Metres.
+// The town gives the places; order is the answer's order. Past the last place the rest are not placed: the caller
+// shows how many more.
 import type { Box } from "../engine/move/mover";
+import { boxOf, type Spot, type TowerSpots } from "../engine/place/townSpots";
+import { towerRows, yardSpots } from "../places/practice-yard/plan";
 import { type TowerFacts, type TowerLook, towerLook } from "./towerLooks";
 
-export const PER_ROW = 8;
-export const ROWS = 4;
+/** The yard's rows, for what speaks of the yard. */
+export const { perRow: PER_ROW, rows: ROWS, pitchX: PITCH_X, pitchZ: PITCH_Z, firstZ: FIRST_ROW_Z } = towerRows;
 export const CAPACITY = PER_ROW * ROWS;
-export const PITCH_X = 2.8;
-export const PITCH_Z = 2.8;
-export const FIRST_ROW_Z = -17;
 /** Square footprint: a known tower 1.6 m, one with an unknown 1.8 m (its scaffold and mist; S313-AC6). */
 export const FOOTPRINT = 1.6;
 export const FOG_FOOTPRINT = 1.8;
@@ -31,25 +30,14 @@ export interface TowerLayout {
   readonly boxes: readonly Box[];
 }
 
-export function towerLayout(towers: readonly TowerFacts[]): TowerLayout {
-  const startX = -((PER_ROW - 1) * PITCH_X) / 2;
-  const placed = towers.slice(0, CAPACITY).map((t, i): PlacedTower => {
-    const look = towerLook(t);
-    return {
-      ...look,
-      id: t.id,
-      name: t.name ?? t.id,
-      x: round(startX + (i % PER_ROW) * PITCH_X),
-      z: FIRST_ROW_Z + Math.floor(i / PER_ROW) * PITCH_Z,
-      side: look.fog ? FOG_FOOTPRINT : FOOTPRINT,
-    };
-  });
-  const boxes = placed.map((p) => {
-    const h = p.side / 2;
-    return { minX: p.x - h, maxX: p.x + h, minZ: p.z - h, maxZ: p.z + h };
-  });
-  return { placed, overflow: Math.max(0, towers.length - CAPACITY), boxes };
+/** One company's tower standing at a spot. */
+export function towerAt(t: TowerFacts, { x, z }: Spot, scale: TowerSpots["scale"] = 1): PlacedTower {
+  const look = towerLook(t);
+  return { ...look, id: t.id, name: t.name ?? t.id, x, z, side: (look.fog ? FOG_FOOTPRINT : FOOTPRINT) * scale };
 }
 
-/** Removes float noise such as -9.799999999 so positions read and compare cleanly. */
-const round = (n: number): number => Math.round(n * 1000) / 1000;
+export function towerLayout(towers: readonly TowerFacts[], at: TowerSpots = yardSpots.towers): TowerLayout {
+  const placed = towers.slice(0, at.places.length).map((t, i) => towerAt(t, at.places[i]!, at.scale));
+  const boxes = placed.map((p) => boxOf({ x: p.x, z: p.z, w: p.side, d: p.side }));
+  return { placed, overflow: Math.max(0, towers.length - at.places.length), boxes };
+}

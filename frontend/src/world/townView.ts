@@ -1,6 +1,7 @@
 // What the yard shows for the world answer (S302-AC1, AC6, AC7). Pure, no three, no React.
 // The towers to draw, the one plain line under the yard (or none), and the count the test hook reports.
 import { shellWords } from "../data/words/shell";
+import type { TowerSpots } from "../engine/place/townSpots";
 import { towerLayout, type TowerLayout } from "./towerLayout";
 import type { Town } from "../places/practice-yard/guide";
 import type { WorldLoad } from "./worldLoad";
@@ -19,7 +20,7 @@ export interface TownView {
 
 const NONE = towerLayout([]);
 
-export function townView(load: WorldLoad): TownView {
+export function townView(load: WorldLoad, spots: TowerSpots): TownView {
   switch (load.kind) {
     case "pending":
     case "signedOut":
@@ -27,7 +28,7 @@ export function townView(load: WorldLoad): TownView {
     case "failed":
       return { layout: NONE, line: shellWords.townFailed, towerCount: 0, practice: false, anyClear: false, anyFog: false };
     case "ready": {
-      const layout = towerLayout(load.world.towers);
+      const layout = towerLayout(load.world.towers, spots);
       const line =
         load.world.towers.length === 0
           ? load.world.note

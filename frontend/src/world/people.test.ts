@@ -78,23 +78,23 @@ describe("S314-AC1: four people stand", () => {
 
 describe("S314-AC2: nobody is in the way", () => {
   it("S314-AC2: each footprint is a 0.8 m square", () => {
-    expect(peopleBoxes(true)).toEqual(PEOPLE.map((p) => rect({ x: p.x, z: p.z, w: 0.8, d: 0.8 })));
+    expect(peopleBoxes(PEOPLE, true)).toEqual(PEOPLE.map((p) => rect({ x: p.x, z: p.z, w: 0.8, d: 0.8 })));
   });
 
   it("S314-AC2: at least 1 m clear of every tower place, building, stall, solid piece, the cart and the wall", () => {
     const all = obstacles();
-    peopleBoxes(true).forEach((b, i) => {
+    peopleBoxes(PEOPLE, true).forEach((b, i) => {
       for (const [what, o] of all) expect(gap(b, o), `${PEOPLE[i].id} to ${what}`).toBeGreaterThanOrEqual(1);
     });
   });
 
   it("S314-AC2: at least 1 m from each other", () => {
-    const boxes = peopleBoxes(true);
+    const boxes = peopleBoxes(PEOPLE, true);
     boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => expect(gap(a, b)).toBeGreaterThanOrEqual(1)));
   });
 
   it("S314-AC2: clear of the path's walking width and of the start", () => {
-    for (const b of peopleBoxes(true)) {
+    for (const b of peopleBoxes(PEOPLE, true)) {
       const inner = b.minX > 0 ? b.minX : -b.maxX;
       expect(inner).toBeGreaterThan(PATH.halfWidth + PATH.edge);
       expect(gap(b, { minX: 0, maxX: 0, minZ: yardPlan.spawn.z, maxZ: yardPlan.spawn.z })).toBeGreaterThanOrEqual(SPAWN_CLEAR - 0.5);
@@ -103,12 +103,12 @@ describe("S314-AC2: nobody is in the way", () => {
 
   it("S314-AC2: no grass tuft stands where they stand", () => {
     expect(GROUND_SCATTER.length).toBeGreaterThan(100);
-    for (const b of peopleBoxes(true)) for (const t of GROUND_SCATTER) expect(gap(b, { minX: t.x, maxX: t.x, minZ: t.z, maxZ: t.z }), `${t.node} at ${t.x}, ${t.z}`).toBeGreaterThanOrEqual(0.4);
+    for (const b of peopleBoxes(PEOPLE, true)) for (const t of GROUND_SCATTER) expect(gap(b, { minX: t.x, maxX: t.x, minZ: t.z, maxZ: t.z }), `${t.node} at ${t.x}, ${t.z}`).toBeGreaterThanOrEqual(0.4);
   });
 });
 
 describe("S314-AC5: the file fails", () => {
   it("S314-AC5: no figures drawn, no obstacle", () => {
-    expect(peopleBoxes(false)).toEqual([]);
+    expect(peopleBoxes(PEOPLE, false)).toEqual([]);
   });
 });

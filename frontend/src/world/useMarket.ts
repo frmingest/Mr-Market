@@ -3,12 +3,13 @@
 // server's own answer; a press with no answer reads the list again.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchMarket, type Followed } from "../api/market";
+import type { TownSpots } from "../engine/place/townSpots";
 import { shared } from "./hookBridge";
 import { FAILED, OFF, UNREAD, hasMarket, listOf, withFollowed, withoutFollowed, type MarketLoad } from "./marketLogic";
 import { marketShape } from "./marketParts";
 import type { WorldLoad } from "./worldLoad";
 
-export function useMarket(load: WorldLoad) {
+export function useMarket(load: WorldLoad, spots: TownSpots) {
   const [market, setMarket] = useState<MarketLoad>(OFF);
   const asked = useRef(0); // only the newest ask is drawn, and none that a press overtook
   const reread = useCallback(() => {
@@ -40,7 +41,7 @@ export function useMarket(load: WorldLoad) {
     },
     [reread],
   );
-  const hall = useMemo(() => marketShape(market), [market]);
+  const hall = useMemo(() => marketShape(market, spots), [market, spots]);
   useEffect(() => {
     shared.market = hall?.counts ?? null;
   }, [hall]);

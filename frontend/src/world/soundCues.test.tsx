@@ -4,7 +4,7 @@ import { STEP_S, placeMover, type Box } from "../engine/move/mover";
 import { BookPanel } from "../hud/BookPanel";
 import { turnsAPage } from "../hud/bookLogic";
 import { TowerCard } from "../hud/TowerCard";
-import { yardPlan } from "../places/practice-yard/plan";
+import { yardPlan, yardSpots } from "../places/practice-yard/plan";
 import { resetShared, shared } from "./hookBridge";
 import { Walker } from "./Walker";
 
@@ -34,7 +34,7 @@ beforeEach(() => {
   hooks.cleanups.length = 0;
   vi.stubGlobal("window", { addEventListener: (name: string, f: (e: unknown) => void) => void (keys[name] = f), removeEventListener() {} });
   vi.stubGlobal("document", { addEventListener() {}, removeEventListener() {}, activeElement: null, body: null, visibilityState: "visible" });
-  resetShared();
+  resetShared(yardSpots.arrival);
 });
 
 /** A Walker on the ground, as the yard or a land mounts it. */

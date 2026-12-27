@@ -13,8 +13,8 @@ const STAYS_OUT = { noBatch: true };
 /** Every part in one geometry, its colour in the vertices; null when there is nothing to draw. */
 export function solidGeometry(parts: readonly Part[]): BufferGeometry | null {
   if (parts.length === 0) return null;
-  const pieces = parts.map(({ size: [w, h, d], at: [x, y, z], colour, tilt = 0, round }) =>
-    (round ? roundPart(w, h, round, colour) : part(w, h, d, 0, -h / 2, 0, colour)).rotateX(tilt).translate(x, y + h / 2, z),
+  const pieces = parts.map(({ size: [w, h, d], at: [x, y, z], colour, tilt = 0, turn = 0, round }) =>
+    (round ? roundPart(w, h, round, colour) : part(w, h, d, 0, -h / 2, 0, colour)).rotateX(tilt).rotateY(turn).translate(x, y + h / 2, z),
   );
   const joined = mergeGeometries(pieces);
   for (const p of pieces) p.dispose();
@@ -41,9 +41,9 @@ export function mistPieces({ mist, veils = [] }: Pick<BuildingShape, "mist" | "v
   return joined;
 }
 
-function veilGeometry({ x, y, z, w, h }: Veil): BufferGeometry {
+function veilGeometry({ x, y, z, w, h, turn = 0 }: Veil): BufferGeometry {
   const g = new CircleGeometry(0.5, 8);
-  g.scale(w, h, 1).translate(x, y, z);
+  g.scale(w, h, 1).rotateY(turn).translate(x, y, z);
   const n = g.getAttribute("position").count;
   const rgba = new Float32Array(n * 4);
   for (let i = 0; i < n; i += 1) rgba.set([1, 1, 1, i === 0 ? 1 : 0], i * 4); // the first point is the middle

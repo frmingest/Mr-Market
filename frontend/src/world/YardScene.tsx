@@ -4,6 +4,7 @@
 import { useEffect, useMemo } from "react";
 import type { Box } from "../engine/move/mover";
 import { colours } from "../engine/look/gameTokens";
+import type { TownSpots } from "../engine/place/townSpots";
 import type { Tier } from "../engine/tier/tier";
 import { CARGO, DRESSING, dressingBoxes, type DressingPiece } from "../places/practice-yard/dressing";
 import { peopleBoxes } from "../places/practice-yard/people";
@@ -69,6 +70,7 @@ function Walls({ walls, shadows }: { walls: readonly Box[]; shadows: boolean }) 
 }
 
 export function YardScene({
+  spots,
   tier,
   shadowMapSize,
   towers,
@@ -80,6 +82,8 @@ export function YardScene({
   onPeopleDrawn,
   storm = false,
 }: {
+  /** Where the cart, the people and the rest stand. The walls, ground and path are the yard's own. */
+  spots: TownSpots;
   tier: Tier;
   shadowMapSize: 0 | 1024;
   towers: TowerLayout;
@@ -98,7 +102,7 @@ export function YardScene({
   storm?: boolean;
 }) {
   const boxes = useMemo(() => yardBoxes(yardPlan), []);
-  const walkBoxes = useMemo(() => [...boxes, ...towers.boxes, ...dressingBoxes(), ...peopleBoxes(peopleDrawn), ...cartBoxes(cart, yardPlan.cart), ...(buildings?.boxes ?? [])], [boxes, towers, peopleDrawn, cart, buildings]);
+  const walkBoxes = useMemo(() => [...boxes, ...towers.boxes, ...dressingBoxes(), ...peopleBoxes(spots.people, peopleDrawn), ...cartBoxes(cart, spots.cart), ...(buildings?.boxes ?? [])], [spots, boxes, towers, peopleDrawn, cart, buildings]);
   const solid = boxes.length - 4; // the plan's own boxes come first; the four walls follow
   const walls = useMemo(() => boxes.slice(solid), [boxes, solid]);
   return (
@@ -112,8 +116,8 @@ export function YardScene({
       <TowerMarks marks={towerMarks} shadows={tier === "desktop"} />
       <YardBuildings shapes={buildings} />
       <Dressing pieces={PIECES} shadows={tier === "desktop"} boxes={<PlainBoxes boxes={boxes.slice(0, solid)} shadows={tier === "desktop"} />} />
-      <People shadows={tier === "desktop"} onDrawn={onPeopleDrawn} />
-      <MrMarket look={cart} shadows={tier === "desktop"} />
+      <People people={spots.people} shadows={tier === "desktop"} onDrawn={onPeopleDrawn} />
+      <MrMarket look={cart} shadows={tier === "desktop"} at={spots.cart} />
       <Walker boxes={walkBoxes} blobShadow={tier === "phone"} path={yardPlan} />
       {rainFalls(storm, reducedMotion()) ? <Rain /> : null}
     </StormContext.Provider>

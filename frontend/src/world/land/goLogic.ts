@@ -11,7 +11,7 @@ import { HORIZON } from "../../places/practice-yard/dressing";
 import { besideCart } from "../cartParts";
 import { knownMood, type CartLook } from "../cartLogic";
 import { towerById } from "../knockLogic";
-import { towerLayout, type PlacedTower } from "../towerLayout";
+import { towerAt, type PlacedTower } from "../towerLayout";
 import type { TowerFacts } from "../towerLooks";
 import { whyMarks, type WhyMark } from "../whyMarks";
 import type { WhysLoad } from "../whysLogic";
@@ -53,9 +53,8 @@ export function arrive(m: MoverState, v: View, aspect: number): void {
 
 /** The company's tower as the yard draws it, standing where the land's keep stands, its side 1.5 times (S103-AC14). */
 export function keepTower(t: TowerFacts): PlacedTower {
-  const p = towerLayout([t]).placed[0]!;
-  const { x, z, scale } = landPlan.keep;
-  return { ...p, x, z, side: p.side * scale };
+  const p = towerAt(t, { x: landPlan.keep.x, z: landPlan.keep.z });
+  return { ...p, side: p.side * landPlan.keep.scale };
 }
 
 /** A company as its land needs it: the tower's facts and Mr Market's mood for it, as the answer gives them. */

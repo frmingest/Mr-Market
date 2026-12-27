@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { fetchMarket, type Followed } from "../api/market";
 import { newMover, advanceMover, MOVER_RADIUS, type Box } from "../engine/move/mover";
 import { dressingBoxes, GROUND_SCATTER, PATH_CLEAR, SPAWN_CLEAR } from "../places/practice-yard/dressing";
-import { yardPlan } from "../places/practice-yard/plan";
+import { yardPlan, yardSpots } from "../places/practice-yard/plan";
 import { yardBoxes } from "./colliders";
-import { knockables, MARKET, nearestKnockable } from "./knockables";
+import { knockables, nearestKnockable, townThings } from "./knockables";
 import { FAILED, hasMarket, listOf, OFF, stallsOf, UNREAD, withFollowed, withoutFollowed, type MarketLoad } from "./marketLogic";
 import { marketShape, STALL_PLACES, stallParts, placeStalls } from "./marketParts";
 import { REACH } from "./nearestTower";
@@ -13,6 +13,8 @@ import { towerLayout } from "./towerLayout";
 import { looksIn } from "./useNear";
 import type { WorldLoad } from "./worldLoad";
 import { solidGeometry } from "./YardBuildings";
+
+const { market: MARKET } = townThings(yardSpots);
 
 const followed = (id: string, close: string | null, held = false): Followed => ({
   id,
@@ -25,26 +27,26 @@ const followed = (id: string, close: string | null, held = false): Followed => (
 const ready = (...f: Followed[]): MarketLoad => ({ kind: "ready", followed: f });
 const many = (n: number, amount: string | null = "40") => ready(...Array.from({ length: n }, (_, i) => followed(`c${i}`, amount)));
 const overlap = (a: Box, b: Box, gap = 0) => a.minX < b.maxX + gap && a.maxX > b.minX - gap && a.minZ < b.maxZ + gap && a.maxZ > b.minZ - gap;
-const full = marketShape(many(12))!;
+const full = marketShape(many(12), yardSpots)!;
 
 describe("the marketplace's stalls", () => {
   it("S109-AC7: one stall each, mist when no fresh price or no answer", () => {
-    for (const n of [0, 1, 12]) expect(marketShape(many(n))!.counts).toEqual({ stalls: n, boards: n });
-    const mixed = marketShape(ready(followed("a", "40"), followed("b", null), followed("c", "7")))!;
+    for (const n of [0, 1, 12]) expect(marketShape(many(n), yardSpots)!.counts).toEqual({ stalls: n, boards: n });
+    const mixed = marketShape(ready(followed("a", "40"), followed("b", null), followed("c", "7")), yardSpots)!;
     expect(mixed.counts).toEqual({ stalls: 3, boards: 2 });
-    const [, b] = placeStalls(stallsOf(ready(followed("a", "40"), followed("b", null))));
+    const [, b] = placeStalls(stallsOf(ready(followed("a", "40"), followed("b", null))), yardSpots.stalls);
     expect(mixed.mist.length).toBeGreaterThan(0);
     for (const p of mixed.mist) expect(Math.abs(p.x - b!.x)).toBeLessThan(0.55); // only on the one with no fresh price
-    expect(marketShape(many(3))!.mist).toEqual([]);
+    expect(marketShape(many(3), yardSpots)!.mist).toEqual([]);
     for (const none of [UNREAD, FAILED]) {
-      const s = marketShape(none)!;
+      const s = marketShape(none, yardSpots)!;
       expect(s.counts).toEqual({ stalls: 0, boards: 0 });
       expect(s.mist.length).toBeGreaterThan(0);
-      expect(s.solid).toEqual(marketShape(many(0))!.solid); // the hall alone
+      expect(s.solid).toEqual(marketShape(many(0), yardSpots)!.solid); // the hall alone
     }
   });
   it("S109-AC7: stalls stand in the answer's order, from the hall's end of the south row", () => {
-    const placed = placeStalls(stallsOf(many(12)));
+    const placed = placeStalls(stallsOf(many(12)), yardSpots.stalls);
     expect(placed.map((s) => s.id)).toEqual(Array.from({ length: 12 }, (_, i) => `c${i}`));
     for (let i = 1; i < 6; i += 1) expect(placed[i]!.x).toBeLessThan(placed[i - 1]!.x);
     expect(new Set(placed.slice(0, 6).map((s) => s.z)).size).toBe(1);
@@ -53,7 +55,7 @@ describe("the marketplace's stalls", () => {
     expect(STALL_PLACES).toBe(12);
   });
   it("S109-AC7: whatever the price, the stall is the same; only a missing one changes it", () => {
-    const at = (amount: string | null) => stallParts(placeStalls(stallsOf(ready(followed("a", amount))))[0]!);
+    const at = (amount: string | null) => stallParts(placeStalls(stallsOf(ready(followed("a", amount))), yardSpots.stalls)[0]!, yardSpots.stalls);
     expect(at("0.01")).toEqual(at("98765.4"));
     expect(at(null)).not.toEqual(at("40"));
   });
@@ -80,7 +82,7 @@ describe("the marketplace's stalls", () => {
     expect(hasMarket(load("real"))).toBe(true);
     expect(hasMarket(load("sample"))).toBe(false);
     for (const kind of ["pending", "failed", "signedOut"]) expect(hasMarket({ kind } as WorldLoad)).toBe(false);
-    expect(marketShape(OFF)).toBeNull();
+    expect(marketShape(OFF, yardSpots)).toBeNull();
     expect(knockables([])).toEqual([]);
   });
   it("S109-AC7: a bad or failed answer is a failure, never none followed", async () => {
@@ -151,9 +153,9 @@ describe("the marketplace's place", () => {
     expect(nearestKnockable({ x: NaN, z: 0 }, all)).toBeNull();
   });
   it("S109-AC7: hall and stalls are one solid piece and one of mist, under 4,000 triangles together", () => {
-    const worst = marketShape(many(12, null))!;
+    const worst = marketShape(many(12, null), yardSpots)!;
     const triangles = (s: typeof worst) => solidGeometry(s.solid)!.getAttribute("position").count / 3 + s.mist.length * 42;
-    for (const s of [full, worst, marketShape(FAILED)!]) expect(triangles(s)).toBeLessThan(4000);
+    for (const s of [full, worst, marketShape(FAILED, yardSpots)!]) expect(triangles(s)).toBeLessThan(4000);
     expect(solidGeometry([])).toBeNull();
   });
 });
