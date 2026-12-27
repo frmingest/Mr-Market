@@ -173,7 +173,7 @@ test("S104-AC6: whys that cannot be read say so, with no pin button", { tag: "@s
   await knock(page);
   await expect(page.getByTestId("tower-card-why")).toHaveText(W.unreadable);
   // No pin button: only the door (S103) and Walk on.
-  await expect(card(page).getByRole("button")).toHaveText(["Go in", "Walk on"]);
+  await expect(card(page).getByRole("button")).toHaveText([/^Business /, "Go in", "Walk on"]);
 });
 
 test("S104-AC8, S104-AC10: a slow save survives closing and opening again; Tab and a press reach nothing behind the form", { tag: "@slow" }, async ({ page }) => {
@@ -303,7 +303,7 @@ test("S104-AC9, S104-AC6: in the Plain view, whys that cannot be read say so onc
   await page.route("**/api/whys", (r) => r.fulfill({ json: { odd: true } }));
   await openPlain(page);
   await expect(page.getByText(W.unreadable)).toHaveCount(1);
-  await expect(page.getByTestId("town-plain").locator("button:not([data-land])")).toHaveCount(0);
+  await expect(page.getByTestId("town-plain").locator("button:not([data-land], .business-button)")).toHaveCount(0);
 });
 
 test("S104-AC9: the practice town's Plain view has no whys", async ({ page }) => {

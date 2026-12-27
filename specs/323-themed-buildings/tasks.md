@@ -13,7 +13,7 @@ Alone: T11 (Faiz looks). Each task writes its failing test first.
 - [x] S323-T3 The two routes, every refusal, and the proof that no fact moves (S323-AC4, S323-AC5) · after: T1 · 4 h
 - [x] S323-T4 The card's button and panel, "How counted?", S112's two criteria revised, words counted (S323-AC5, S323-AC6) · after: T3 · 4 h
 - [x] S323-T5 The Plain view's line, keys, reader and phone, no counting by business, S302-AC8 revised (S323-AC8, S323-AC12) · after: T4 · 3 h
-- [ ] S323-T6 Browser tests: a pick, a failed save, the practice town without the line (S323-AC5, S323-AC6, S323-AC12) · after: T2, T5 · 3 h
+- [x] S323-T6 Browser tests: a pick, a failed save, the practice town without the line (S323-AC5, S323-AC6, S323-AC12) · after: T2, T5 · 3 h
 - [ ] S323-T7 The 32 patches as data, with the proof for all of them, the arch, field and people included if there (S323-AC9) · after: T6, S319-T11 · 3 h
 - [ ] S323-T8 The scenes' file: nine kinds and the "?" stone, at most 400 triangles each, no water, coins, red or green, credit rows (S323-AC7, S323-AC8, S323-AC10) · after: T6, S319-T11 · 4 h
 - [ ] S323-T9 Scenes drawn and solid beside their towers, following a pick, gone cleanly when the file fails (S323-AC5, S323-AC7, S323-AC8) · after: T7, T8 · 3 h
