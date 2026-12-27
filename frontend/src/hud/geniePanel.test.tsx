@@ -149,5 +149,8 @@ describe("a reading", () => {
     expect(count([W.walkOn, W.back, W.asleepWaiting, W.waitingFirst, W.study, W.open, W.current])).toBeLessThanOrEqual(35);
     // The fullest reading; the company's name is data.
     expect(count([W.walkOn, W.back, W.byAi, W.check, W.older, ...Object.values(W.parts), W.none, W.nonePassed, W.leftOut, W.study])).toBeLessThanOrEqual(35);
+    // An older reading whose new wish failed: each reason in turn.
+    for (const reason of Object.values(W.reasons))
+      expect(count([W.walkOn, W.back, W.byAi, W.check, W.older, ...Object.values(W.parts), W.none, W.leftOut, W.study, W.fizzled, reason])).toBeLessThanOrEqual(35);
   });
 });

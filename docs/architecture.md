@@ -216,6 +216,7 @@ Only `ready` gets a wish. It asks Ollama's `/api/chat`, says `busy` every 30 sec
 a fixed failure code. It gives up on Ollama after 25 minutes. It takes an https app address and a loopback Ollama address
 only, follows no redirect and refuses cloud and remote models. Its settings are environment variables:
 `GENIE_APP_URL`, `GENIE_HELPER_KEY`, and optionally `GENIE_OLLAMA_MODEL` and `GENIE_OLLAMA_URL`. Written, not set up.
+Steps: `docs/genie-setup.md`.
 
 ## 9. Jobs
 
