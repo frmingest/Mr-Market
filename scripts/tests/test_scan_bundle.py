@@ -75,10 +75,15 @@ class Credentials(unittest.TestCase):
     def test_s901_ac8_each_credential_setting_name(self):
         self.assertEqual(
             set(CREDENTIAL_NAMES),
-            {"OWNER_PASSPHRASE", "OWNER_PASSPHRASE_HASH", "SESSION_SECRET", "DATABASE_URL", "TEST_OWNER_PASSPHRASE", "E2E_OWNER_PASSPHRASE"},
+            {"OWNER_PASSPHRASE", "OWNER_PASSPHRASE_HASH", "SESSION_SECRET", "DATABASE_URL", "TEST_OWNER_PASSPHRASE", "E2E_OWNER_PASSPHRASE", "GENIE_HELPER_KEY"},
         )
         for name in CREDENTIAL_NAMES:
             self.assertIn(f"forbidden name: {name}", scan_text(f"x={name}", A, CREDENTIAL_NAMES), name)
+
+    def test_s408_ac11_the_browser_holds_no_helper_key_name(self):
+        code, out = scan_dir({"a.js": "const k='GENIE_HELPER_KEY'"}, {})
+        self.assertEqual(code, 1)
+        self.assertIn("forbidden name: GENIE_HELPER_KEY", out)
 
     def test_s901_ac8_passphrase_value_found_never_printed(self):
         value = "plain-fake-value"

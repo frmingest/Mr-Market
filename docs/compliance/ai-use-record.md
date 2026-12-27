@@ -39,16 +39,16 @@ One block per feature, filled before it is built. Copy this empty table for a ne
 
 ### 3.1 The Genie (S408, issue #567)
 
-Written, not deployed. In code: the facts (`backend/app/brain/facts_v1.py`), the question and line check, the table, and the helper's door. The helper file, the other routes and the panel are not. The rest below is what the S408 plan says will be built. A later task that differs must change this block.
+Written, not deployed. In code: the facts (`backend/app/brain/facts_v1.py`), the question and line check, the table, the helper's door and the helper file (`tools/genie_helper.py`, tried against a fake Ollama only). The other routes and the panel are not. The rest below is what the S408 plan says will be built. A later task that differs must change this block.
 
 | Question | Answer |
 |---|---|
 | What does it do, in one sentence | When Faiz presses for it, a model on his own computer reads one company's figures and answers Strong, Weak, Missing and Ask next. |
-| Vendor and model | No vendor service. Ollama runs `qwen3:14b` on Faiz's computer. A helper file there fetches the question from the app and hands back the answer. Licences (Ollama MIT, model Apache-2.0) are still to be checked (S408-T11). |
+| Vendor and model | No vendor service. Ollama runs `qwen3:14b` on Faiz's computer. A helper file there fetches the question from the app and hands back the answer. Licences checked on 2026-12-27: Ollama MIT, Qwen3 Apache-2.0 (`third-party-register.md` section 1a). |
 | Role of the vendor | None. No outside company receives the question or the answer. The app's host (Railway) stores them, as it stores the other data. |
 | What data is sent | Our fixed question, the answer's shape, and numbered facts. The facts: up to four years of nine figures from yearly reports (operating profit, interest paid, profit to the owners, equity, everything it has, cash, borrowings, spent on equipment, shares), each with its year and currency; up, down, same or not known for the newest year; the returns record; bank or insurer. A missing figure says "not found". |
 | What is never sent | Company name, sector, any id, quantity, cost, cash he holds, worth, price, why, look back, Book page or document. The figures are public, but someone who saw them could work out the company. Faiz allowed this for his own computer only (constitution rule 9, PR #644). |
-| Where it goes | From his server to the helper over HTTPS, then to Ollama on the same computer. The helper refuses any other Ollama address and any cloud model. |
+| Where it goes | From his server to the helper over HTTPS, then to Ollama on the same computer. The helper refuses any Ollama address off that computer, a model name ending in `cloud`, and a model or answer that Ollama marks with `remote_host` or `remote_model`; it looks before every question. The setup steps also set `OLLAMA_NO_CLOUD=1`. |
 | Free tier or paid | Free. No account and no key with a model company, so no free tier that could train on the input. |
 | Risk class (EU AI Act) | Expected minimal risk. It scores and decides nothing about people. My reading, not a legal answer. |
 | Transparency | The panel says "Written by AI on your computer", the model, the day and "He can be wrong: check the figures". |

@@ -7,7 +7,7 @@ Owner of the data and of this file: Faiz. Not legal advice.
 
 - Controller: Faiz, for his own private use. If anyone else ever uses the app, stop and get a real legal answer (GDPR Art. 2(2)(c) household exemption no longer holds).
 - No real holdings, amounts or documents in git, tests, fixtures, screenshots or docs. Use made-up data (Pip's Lemonade).
-- No LLM and no uploaded documents in v1.
+- No uploaded documents in v1. The one language model is the Genie's (S408), on the owner's own computer (`ai-use-record.md`).
 
 ## 2. What is stored
 
@@ -25,7 +25,7 @@ Owner of the data and of this file: Faiz. Not legal advice.
 | followed company: which company, and when the follow began; no quantity, no reason (S109) | `followed` | personal (what he studies) | yes (the marketplace's stalls) | yes; owner-only, never logged | until he stops following, or deletes everything (S905, kind `mine`); the company and its stored prices stay after a stop. `yfinance` also keeps the symbol and its time zone in a cache file on the server's disk; neither act clears it (how long it lives there: UNKNOWN - owner: Faiz) |
 | other notes, analysis or journal text | none | private opinion | no for v1 | no | n/a |
 | uploaded documents and extracted text | none | financial documents | no | **not in v1** | n/a |
-| LLM prompts and responses | none | evidence copies | no | **not in v1** | n/a |
+| the Genie's wishes and readings (S408): company id, times, state and fixed reason, the facts sent (public report figures), a fingerprint of them, the answer's lines that passed, how many were left out, the model and versions; no name, quantity or words of his | `genie_readings` (`JSON`) | public figures and AI text, personal (what Faiz owns, by company id) | yes (the Genie's panel) | yes; owner-only, never logged | until deleted; a copy and a full delete cover it (S905, kind `mine`) |
 | owner login: passphrase hash | none: a setting (`OWNER_PASSPHRASE_HASH`, in Railway, not in the database) | credential | yes | yes | until Faiz changes it (`specs/901-owner-login/recovery.md`) |
 | owner session: keyed hash of the cookie token, passphrase tag, created and last-used times | `owner_sessions` | credential | yes | yes | until sign-out, 30 days after sign-in, 7 days unused, or the passphrase hash or `SESSION_SECRET` changes (the row stays, but no longer works) |
 | failed login: keyed hash of the caller address, time, passphrase tag | `login_failures` | personal (an address, hashed) | yes (the guessing limit) | yes | 24 hours, then removed at the next failed login |
@@ -53,6 +53,8 @@ S401-T4 (migration `0002`) adds the seven world tables above. No real rows are w
 |---|---|---|---|---|
 | Price request | Yahoo Finance data via `yfinance` (unlicensed, owner-only, replace before sharing: D-045; see `third-party-register.md`) | ticker symbols and FX pairs; for the ISIN search (S406), ISINs of held companies on Oslo and US markets that have no price symbol yet; for the marketplace (S109), the words he types in the search and the symbol of a company he follows; for share splits (S503), symbols of Oslo companies with a yearly report. Never quantity, cost, account or name; search news unread. The vendor sees the server IP | once per weekday at 18:30 Oslo, with one retry at 19:30 after an outage, from the price job (S405, for held and followed companies; the ISIN search from S406-T4), once per weekend run for splits (S503), and once per press of Find or Follow (S109; at most 20 of each in ten minutes). Never on a page load, a keystroke or an upload. The price job is scheduled by the Railway cron service `mr-market-prices` (`railway.prices.json`), which is given `DATABASE_URL` only; written, not set up in Railway | yes |
 | Yearly report request | Oslo Newsweb (undocumented address, owner-only, terms not confirmed; see `third-party-register.md`) | issuer signs of held Oslo companies, a date range and announcement numbers, nothing else. Never quantity, cost, account or name. The site sees the server IP | Saturday and Sunday at 06:00 UTC, from the weekend job only (S407). The job is scheduled by the Railway cron service `mr-market-reports` (`railway.reports.json`), which is given `DATABASE_URL` only; written, not set up in Railway | yes |
+| The Genie's question (S408) | the helper on Faiz's own computer (`tools/genie_helper.py`), from the app over HTTPS | a fixed question, the answer's shape, numbered facts from public yearly reports and returns records, and a wish's id. No company name, sector, company id, quantity, cost, cash he holds, worth, price or why. Back to the app: the answer or a fixed failure code, the helper's state and the model's name. The helper's key goes in a header | only after a press, when the helper asks (every 30 seconds). Written, not deployed or set up | yes |
+| The Genie's answer (S408) | Ollama on the same computer (loopback only) | the question, the shape and the facts, nothing else. Never a cloud or remote model | once a wish. The helper stores and prints none of it; what Ollama itself logs: not checked | yes |
 | Page load | host of the frontend (Railway or self-hosted) | visitor IP, browser details | each visit | yes |
 | Fonts | none (self-hosted) | nothing | n/a | n/a |
 | Everything else | none | nothing | n/a | n/a |
@@ -64,6 +66,7 @@ Rule: a new flow out needs a row here, a row in `third-party-register.md`, and a
 | Store | What | Region | Backup |
 |---|---|---|---|
 | Postgres on the host | all tables above | UNKNOWN - owner: Faiz (check Railway dashboard) | UNKNOWN - owner: Faiz |
+| The owner's computer (S408) | Ollama and its model. The helper writes no file; its settings, the key among them, are environment variables there. What Ollama keeps or logs: not checked | owner's device | UNKNOWN - owner: Faiz |
 | Browser local storage | UI settings only, no holdings. `mm.guide` (S201): the newcomer guide's finished step names and a skipped flag; never sent, kept until the browser clears it or "Delete everything" (S905) does. `mm.lastLook` (S105): the last day the yard loaded and the "What changed?" card's answer slot (0 to 2); its day is sent only as the `since` date of one read, kept until the browser clears it or "Delete everything" does | owner's device | n/a |
 | Logs | no request bodies, no holdings, no tokens | host | UNKNOWN - owner: Faiz |
 | Git | made-up name list and sample town file, no real data | the repository | n/a |
@@ -74,7 +77,7 @@ Planned in S905; each act arrives with its own task. All three follow one list, 
 
 | Kind | Tables | Save a copy | Delete everything | Bring a copy back |
 |---|---|---|---|---|
-| `mine` | companies, accounts, snapshots, positions, prices, statement lines, worth ranges, yearly reports read and their lines, whys, Book pages, look backs, followed companies | in it | deleted | only when all are empty |
+| `mine` | companies, accounts, snapshots, positions, prices, statement lines, worth ranges, yearly reports read and their lines, whys, Book pages, look backs, followed companies, the Genie's readings | in it | deleted | only when all are empty |
 | `game` | exchange rates, job runs, nightly frames | in it | deleted | replaced by the copy's |
 | `sign_in` | owner sessions, failed logins | left out, and the copy says so | stay, so the owner is not locked out | untouched |
 

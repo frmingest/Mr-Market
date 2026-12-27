@@ -28,7 +28,11 @@ flowchart LR
     YF["yfinance<br/>prices, FX, history"]
     NW["Oslo Newsweb<br/>ESEF reports"]
     FR["FRED<br/>risk-free rate"]
-    LLM["Gemini, Mistral fallback<br/>(M2 only)"]
+  end
+
+  subgraph HOME["Owner's computer (S408)"]
+    H["genie_helper.py"]
+    OL["Ollama, qwen3:14b<br/>loopback only"]
   end
 
   B -- "HTTPS + session cookie" --> W
@@ -36,7 +40,8 @@ flowchart LR
   A --> P
   J --> P
   J --> YF & NW & FR
-  J -. "M2" .-> LLM
+  H -- "HTTPS + helper key, calls out" --> A
+  H -- "loopback" --> OL
   A -- "Find or Follow pressed" --> YF
 ```
 
@@ -173,6 +178,7 @@ All routes sit under `/api` behind the session, except `/health`.
 | `POST /desk/positions/import`, `PATCH /desk/accounts/{id}`, `POST /desk/filings/{company_id}/fetch`, `GET /desk/status` | Owner chores | M1 |
 | `GET /catalogue`, `POST /watchlist`, `PATCH /watchlist/{id}` | Find shops | M1 late |
 | `POST /brain/companies/{id}/queue`, `GET /brain/companies/{id}` | The Brain | M2 |
+| `POST /genie/helper/next`, `POST /genie/helper/{id}` | The Genie helper's two, by its key, never a session (S408) | S408 |
 
 A delete needs `confirm=true`. A test compares this table with the app's routes.
 
@@ -201,6 +207,15 @@ Spec S401 holds the criteria.
 - Forgotten passphrase: `specs/901-owner-login/recovery.md`.
 - With `APP_ENV=production` and no auth settings, the api refuses to start.
 - One other door (S408-AC16): `POST /api/genie/helper/next` and `/api/genie/helper/{id}` take the helper's key in the header `X-Genie-Helper-Key`, never a session. The key opens nothing else. No `GENIE_HELPER_KEY`, or one under 32 characters: shut.
+
+### The Genie's helper (S408)
+
+`tools/genie_helper.py` runs on the owner's computer, not on Railway: one file, Python 3.10 or newer, standard library only.
+It opens no port. Every 30 seconds it looks at Ollama (`/api/tags`) and tells the app `ready`, `no_ollama` or `no_model`.
+Only `ready` gets a wish. It asks Ollama's `/api/chat`, says `busy` every 30 seconds meanwhile, and hands in the answer or
+a fixed failure code. It gives up on Ollama after 25 minutes. It takes an https app address and a loopback Ollama address
+only, follows no redirect and refuses cloud and remote models. Its settings are environment variables:
+`GENIE_APP_URL`, `GENIE_HELPER_KEY`, and optionally `GENIE_OLLAMA_MODEL` and `GENIE_OLLAMA_URL`. Written, not set up.
 
 ## 9. Jobs
 
@@ -254,6 +269,7 @@ Environment variables, by name only. Values live in Railway or a local `.env`, n
 |---|---|
 | app, jobs | `DATABASE_URL`, `APP_ENV`, `LOG_LEVEL`, `SESSION_SECRET`, `OWNER_PASSPHRASE_HASH`, `SESSION_MAX_AGE_HOURS`, `MARKET_DATA_PROVIDER`, `FILINGS_PROVIDER`, `FRED_API_KEY` |
 | app, and the owner's computer (S408) | `GENIE_HELPER_KEY` (32 or more random characters, the same in both; unset shuts the helper's door) |
+| the owner's computer only (S408) | `GENIE_APP_URL`, `GENIE_OLLAMA_MODEL` and `GENIE_OLLAMA_URL` (both optional); `OLLAMA_NO_CLOUD=1` is Ollama's own |
 | M2 | `LLM_PROVIDER`, `LLM_FALLBACK_PROVIDER`, `GOOGLE_AI_STUDIO_API_KEY`, `MISTRAL_API_KEY`, `LLM_DAILY_CALL_BUDGET` |
 | CI | `E2E_OWNER_PASSPHRASE` (secret), `SMOKE_BASE_URL` |
 
