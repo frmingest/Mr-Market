@@ -21,7 +21,7 @@ Rub the lamp and an AI studies a company's yearly figures. It says what looks st
 
 | Word | Meaning |
 |---|---|
-| Facts | S110-AC4's figures, each one's direction since the year before, S112's returns record, and whether it is a bank or insurer |
+| Facts | S110-AC4's figures, the newest year's directions, S112's returns record, and whether it is a bank or insurer |
 | Reading | A stored answer: Strong, Weak, Missing, Ask next |
 | Can be studied | Held, with a read report not past 18 months (S407) |
 | Current | Made from today's facts and question, with a Strong or Weak line |
@@ -49,7 +49,7 @@ Rub the lamp and an AI studies a company's yearly figures. It says what looks st
 - **Given** a company with every private field filled, and a why
 - **When** it is studied
 - **Then** the request holds only our fixed question and its facts with year and currency
-- **And** a missing figure is sent as "not found"; a direction that cannot be compared as "not known"
+- **And** a missing figure is sent as "not found"; an unclear direction or bank flag as "not known"
 - Test level: unit, API
 
 ### S408-AC4 (US1): blind to the owner's view
@@ -74,7 +74,7 @@ Rub the lamp and an AI studies a company's yearly figures. It says what looks st
 - **When** he opens it
 - **Then** its four parts show, each line above the figures it was made from; also "Written by AI (Claude)", the
   day, "He can be wrong: check the figures"
-- **And** one not current says "From older figures" and may be asked again if it can be studied; an empty part: "Nothing said"
+- **And** one from other facts or question, or past 18 months, says "From older figures"; one not current may be asked again if it can be studied; an empty part: "Nothing said"
 - Test level: unit, e2e
 
 ### S408-AC7 (US2): only lines that pass
@@ -114,7 +114,7 @@ Rub the lamp and an AI studies a company's yearly figures. It says what looks st
 
 - **Given** no service key; then no session; then the sample town
 - **When** the lamp or its routes are used
-- **Then** "The lamp is cold. No key is set.", stored readings still open; then 401; then no lamp, and 404; logs hold no company, fact, answer or key; the browser gets no key
+- **Then** "The lamp is cold. No key is set.", stored readings still open; then 401; then no lamp, reads 404, writes 403; logs hold no company, fact, answer or key; the browser gets no key
 - Test level: API, e2e
 
 ### S408-AC12 (US1): an opinion, never a fact
@@ -160,13 +160,11 @@ Rub the lamp and an AI studies a company's yearly figures. It says what looks st
 |---|---|
 | Empty | "Upload holdings first" |
 | Unknown data | AC3 |
-| Error | AC10 |
 | First visit, return | AC5, AC6 |
-| Phone, motion | AC14 |
 
 ## Constraints
 
-- Rules 1 to 9. First, a constitution PR (#583) wakes rule 4 and lets rule 9 send unnamed public figures.
+- First, a constitution PR (#583) wakes rule 4 and lets rule 9 send unnamed public figures.
 
 ## Dependencies
 
@@ -181,7 +179,7 @@ Rub the lamp and an AI studies a company's yearly figures. It says what looks st
 | **Truth check.** | Code computes every number; AI lines hold none |
 | **Name check.** | Ours, from no film |
 
-**Game page fields:** Verb: rub. Identity target: no new place. Main task: open a reading from the lamp, 2 taps.
+**Game page fields:** Verb: rub. Identity target: no new place. Main task: study all from the lamp, 2 taps.
 
 ## Out of scope
 
