@@ -7,14 +7,14 @@
 
 ## In plain words
 
-Your server asks Claude about one company at a time, with figures it already holds. Each line of the answer is checked. Nothing can be sent until you make an Anthropic account, buy credit and
+Your server asks Google's Gemini about one company at a time, with figures it holds. Each line is checked. Nothing is sent until you make a Google project with billing and
 paste its key into Railway.
 
 ## Decisions
 
 | # | Decision | Options weighed | Why this one | Rule |
 |---|---|---|---|---|
-| 1 | Claude Opus 5.6 (`claude-opus-5-6`), effort `medium`, called at Anthropic; place `global`, tier standard | Gemini, Mistral; Sonnet 5.6 at half the price | Its terms could be read; the others' pages would not open here. The writer is Claude too: Faiz decides | 7 |
+| 1 | Gemini Neon (`gemini-4-neon`), by Google, thinking `medium`, standard tier | Claude, turned down by Faiz; Mistral Large 4, cheaper, but its API is for business customers only | No free tier; no training. Google's terms say professional, not consumer, use: Faiz judges | 7 |
 | 2 | No company name or sector is sent | Send the name | No outside text | 5, 9 |
 | 3 | One blind pass | Aladdin's second | Whys stay home | 4 |
 | 4 | `brain/facts_v1.py` is pure: numbered facts in fixed order, and a SHA-256 over sent text, prompt and lines versions; "current" compares it. The returns record goes as fixed text ("4 of 5 years returned 10% or better"; unknown gives its plain reason, as `marks.ts` words it) | Send codes | `no_money` would be misread | 1, 2, 8 |
@@ -22,12 +22,12 @@ paste its key into Railway.
 | 6 | Structured output, a Pydantic shape: four lists of `{text, facts}`, extra fields refused, six lines a part kept | Free text | Checkable | 5 |
 | 7 | `engine/tables/genie_lines_v1.py` holds limits, amount and advice words; `brain/lines_v1.py` checks. `brain/banned.py` owns the one parser of `docs/compliance/banned-words.txt`; `scripts/check_words.py` imports it. The Dockerfile copies that file and `backend/prompts`, `.dockerignore` lets it in. List or prompt missing: nothing is sent or shown | A second list | One list | 6, 8 |
 | 8 | Lines are folded (NFKC) first; any numeric character is a digit; hidden characters or non-Latin letters drop the line | 0 to 9 only | "５", "½" | 1, 5 |
-| 9 | Cost in micro-dollars: input tokens x 4 + output x 20 (list price a million: 4 and 20 dollars). No caching, no paid tools | Floats | Exact | 1 |
-| 10 | Ceiling: a whole request body over 16,000 bytes is refused; at one byte a token or more, plus 2,000 for wrapping, 18,000 x 4 = 72,000. Thinking and answer are capped at 12,000 tokens: 240,000. Together 312,000, held as 320,000. A real cost above that is stored as it is, and counts | An estimate | Estimates vary | 1 |
+| 9 | Cost in micro-dollars: input tokens x 3 + output and thinking tokens x 15 (list price a million: 3 and 15 dollars). No paid tools | Floats | Exact | 1 |
+| 10 | Ceiling: a whole request body over 16,000 bytes is refused; at one byte a token or more, plus 2,000 for wrapping, 18,000 x 3 = 54,000. `max_output_tokens`, a hard stop that counts thinking, is 12,000: 180,000. Together 234,000, held as 240,000. A real cost above that is stored as it is, and counts | An estimate | Estimates vary | 1 |
 | 11 | One fixed lock guards wishes and holds. Under it a wish skips companies already waiting, and a hold turns `asked` into `running`. The month is `started_at`'s, UTC. A known cost replaces the hold; not sent, or refused with a 4xx, costs 0; anything else keeps it | Count afterwards | Two servers overlap in a deploy | 1 |
-| 12 | The SDK's retries and fallback model are off; key and address are passed in code | Defaults | One row, one request, one place | 7, 9 |
+| 12 | A plain `httpx` POST to Google's Interactions address, fixed in code; key in a header; `store` false; no retry | Google's `google-genai` library | It needs a newer `pydantic`; `store` is on by default | 7, 9 |
 | 13 | One background thread works through the rows. Another run's row over five minutes old shows as stopped, never resent. The thread writes only to its own row, still there and running | A Railway cron | Money moves only on a press | 8 |
-| 14 | Logs: `anthropic`, `httpx2` and `httpcore2` join `log_hygiene.py`, called at app start. The thread catches everything and logs the error's type only | SDK defaults | Its debug log prints requests | 5, 9 |
+| 14 | Logs: `log_hygiene.py`, which holds `httpx`, runs at app start. The thread catches everything and logs the error's type only | | A traceback can hold the reply | 5, 9 |
 | 15 | Table kind `mine` (S905). A full delete clears the month's count too; a restored waiting row comes back stopped | Keep the count | "Delete everything" stays true | |
 | 16 | The panel mounts in `UploadHoldings`, which owns the Menu. Only T9 passes "open the lamp" through `WorldPage.tsx` | | That file is busy | 8 |
 | 17 | The Genie is our own SVG: smoke and brass, not blue | Aladdin's | Too close to a film | 9 |
@@ -71,9 +71,8 @@ While something waits, the panel asks the first route every three seconds.
 ## Dependencies
 
 - First: the constitution PR (T1; decision #583). S407's job on Railway before a live reading.
-- New library: `anthropic` 2.25.0 (Apache-2.0). It works with our pydantic 2.9.2 (installed together). It brings `httpx2`, `httpcore2`,
-  `jiter`, `docstring-parser`, `opentelemetry-api`, `sniffio`, `truststore`; the licence job checks each.
-- Setting for Faiz: `ANTHROPIC_API_KEY`, on the game's service only. Steps: `docs/genie-setup.md` (prepaid credit, automatic refill off).
+- No new library: we have `httpx` 0.28.1.
+- Setting for Faiz: `GEMINI_API_KEY`, on the game's service only. Steps: `docs/genie-setup.md` (a project of its own, prepaid, automatic refill off, monthly spend cap 5 dollars; Google's cap can lag ten minutes).
 
 T2 fills `ai-use-record.md` section 3 first (a spec PR may change only `specs/`). T5 updates `third-party-register.md`, with Faiz's written yes, `data-map.md` and `docs/architecture.md`; T7 and T9 `asset-licences.md`. Freeze lines for the prompt, answer shape, `facts_v1.py`, `lines_v1.py`, `genie_lines_v1.py` and `engine/tables/genie_cost_v1.py` go in the PR for Faiz.
 
@@ -91,7 +90,7 @@ No test calls the service: a stand-in is passed in.
 | S408-AC6 | unit, e2e | "S408-AC6: a reading" | current, older, past 18 months, no Strong or Weak line |
 | S408-AC7 | unit, API | `test_s408_ac7_lines[case]` | each reason, both sides of 240 |
 | S408-AC8 | unit, API, e2e | `test_s408_ac8_hostile[case]`, written first | orders, scripts, links |
-| S408-AC9 | unit, API, Postgres | `test_s408_ac9_limit[case]` | 4.68, 4.680001; month's edge; two at once; two presses |
+| S408-AC9 | unit, API, Postgres | `test_s408_ac9_limit[case]` | 4.76, 4.760001; month's edge; two at once; two presses |
 | S408-AC10 | API, unit | `test_s408_ac10_fails[case]` | each failure; restart |
 | S408-AC11 | API, e2e | `test_s408_ac11_off`, "S408-AC11: cold lamp" | no key; logs at debug |
 | S408-AC12 | API | `test_s408_ac12_world_unchanged` | with, without |

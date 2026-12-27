@@ -72,7 +72,7 @@ Rub the lamp and an AI studies a company's yearly figures. It says what looks st
 
 - **Given** a stored reading
 - **When** he opens it
-- **Then** its four parts show, each line above the figures it was made from; also "Written by AI (Claude)", the
+- **Then** its four parts show, each line above the figures it was made from; also "Written by AI (Gemini)", the
   day, "He can be wrong: check the figures"
 - **And** one from other facts or question, or past 18 months, says "From older figures"; one not current may be asked again if it can be studied; an empty part: "Nothing said"
 - Test level: unit, e2e
@@ -96,11 +96,11 @@ Rub the lamp and an AI studies a company's yearly figures. It says what looks st
 
 ### S408-AC9 (US3): the spending limit
 
-- **Given** a limit of 5.00 US dollars a calendar month (UTC), at most 0.32 a request
+- **Given** a limit of 5.00 US dollars a calendar month (UTC), at most 0.24 a request
 - **When** one is due
-- **Then** it goes only if the month's spending plus 0.32 is at most 5.00; else all waiting say "The month's limit is reached"
-- **And** spending is the service's own token count at list price; an unknown cost counts as 0.32; two at once cannot share it; AC13 can lower
-  the count, so prepaid credit is the second lock
+- **Then** it goes only if the month's spending plus 0.24 is at most 5.00; else all waiting say "The month's limit is reached"
+- **And** spending is the service's own token count at list price; an unknown cost counts as 0.24; two at once cannot share it; AC13 can lower
+  the count, so Google's own monthly cap is the second lock
 - Test level: unit, API, also on Postgres in CI
 
 ### S408-AC10 (US1): when it fails
@@ -175,7 +175,7 @@ Rub the lamp and an AI studies a company's yearly figures. It says what looks st
 | Check | Answer |
 |---|---|
 | **Nudge check.** | No: no rating or price goes in or out; AC7 stops advice |
-| **Data check.** | New: the facts go to Anthropic (US), kept about 30 days, not trained on. It could tell from them which companies he holds |
+| **Data check.** | New: the facts go to Google, kept 55 days in any country, not trained on. It could tell from them which companies he holds |
 | **Truth check.** | Code computes every number; AI lines hold none |
 | **Name check.** | Ours, from no film |
 
@@ -189,7 +189,7 @@ Rub the lamp and an AI studies a company's yearly figures. It says what looks st
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-27 | Which service? | Recommended: Claude Opus 5.6, by Anthropic | open: Faiz | all |
+| 1 | 2026-12-27 | Which service? | Not Claude (Faiz). Recommended: Gemini Neon, by Google | open: Faiz | all |
 | 2 | 2026-12-27 | It sees? | Recommended: public figures, no name | open: Faiz | AC3 |
 | 3 | 2026-12-27 | Spending limit? | Recommended: 5 US dollars a month | open: Faiz | AC9 |
 
