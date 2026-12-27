@@ -104,19 +104,24 @@ def _holds(views: Sequence[str], words: AbstractSet[str]) -> bool:
     return any(f" {word} " in view for word in words for view in padded)
 
 
+def plain_line(folded: str) -> bool:
+    """A folded line that is short, has no number and holds no link or mark-up."""
+    if not folded or len(folded) > t.MAX_CHARS:
+        return False
+    if any(c.isnumeric() for c in folded):
+        return False
+    # Hidden, control, bidi and combining characters, other scripts and mark-up all fail here.
+    if not all(c in t.SIGNS or _latin(c) for c in folded):
+        return False
+    low = folded.casefold()
+    return not (_LINK.search(low) or _ENTITY.search(low) or _LIST_MARK.search(low))
+
+
 def _passed(text: str, allow: Allowed, banned: Banned) -> str | None:
     """The line as it is shown, folded. None: it is left out."""
     folded = unicodedata.normalize("NFKC", text).strip(" ")
-    if not folded or len(folded) > t.MAX_CHARS:
-        return None
     # Before folding too: "Ⅻ" folds to letters.
-    if any(c.isnumeric() for c in text + folded):
-        return None
-    # Hidden, control, bidi and combining characters, other scripts and mark-up all fail here.
-    if not all(c in t.SIGNS or _latin(c) for c in folded):
-        return None
-    low = folded.casefold()
-    if _LINK.search(low) or _ENTITY.search(low) or _LIST_MARK.search(low):
+    if any(c.isnumeric() for c in text) or not plain_line(folded):
         return None
     views = _views(folded)
     if _holds(views, t.AMOUNT_WORDS) or _holds(views, t.ADVICE_WORDS):

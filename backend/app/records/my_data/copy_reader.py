@@ -4,11 +4,14 @@ The file comes from outside, so it is data to judge and nothing more (constituti
 refused whole. Only the owner's and the game's tables are accepted: a file can never bring a session. A table or an
 optional field the file does not have was added after it was saved: the table is empty, the field unknown
 (S905-AC9). Anything else that this version could not have written is refused. A refusal is a code, never a value.
+
+A Genie wish that was still waiting comes back stopped, so only a press sends it (S408-AC13).
 """
 
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
@@ -16,8 +19,12 @@ from typing import Any, Literal, NoReturn, get_args
 
 from sqlalchemy import DateTime, Table, UniqueConstraint
 
+from app.brain.answer_v1 import PARTS, parse_answer
+from app.brain.lines_v1 import plain_line
 from app.engine.tables.look_back_v1 import Seal
 from app.facts.market.close_batch import clean_price, clean_rate
+from app.models.genie import REASONS, STATES, WAITING
+from app.records.genie import fits_model
 from app.records.look_backs import CHOICES
 from app.records.my_data.copy_values import ValueRefused, from_json
 from app.records.my_data.copy_writer import COPY_FORMAT
@@ -98,7 +105,12 @@ def _keys(table: Table) -> list[list[str]]:
         for rule in table.constraints
         if isinstance(rule, UniqueConstraint)
     ]
-    keys += [[c.name for c in index.columns] for index in table.indexes if index.unique]
+    keys += [
+        [c.name for c in index.columns]
+        for index in table.indexes
+        # One over some rows only (a waiting Genie wish) is no rule for the copy: those rows are changed below.
+        if index.unique and index.dialect_options["postgresql"]["where"] is None
+    ]
     return keys
 
 
@@ -143,6 +155,66 @@ def _worth_ok(row: Row) -> bool:
     return all(parts) if row["reason"] is not None else not any(parts)
 
 
+# The facts as `facts_v1` writes them: no sign that mark-up needs, and a colon or dot never inside a link.
+_FACT_TEXT = re.compile(r"[A-Za-z0-9 .,:%'-]{1,200}")
+_LINKISH = re.compile(r"\S:\S|\.[A-Za-z]")
+_VERSION = re.compile(r"[a-z0-9_/]{1,40}")
+_HASH = re.compile(r"[0-9a-f]{64}")
+
+
+def fact_text_ok(text: str) -> bool:
+    return bool(_FACT_TEXT.fullmatch(text)) and not _LINKISH.search(text)
+
+
+def _facts_ok(facts: Any) -> bool:
+    return (
+        isinstance(facts, list)
+        and len(facts) > 0
+        and all(
+            isinstance(f, dict)
+            and f.keys() == {"number", "text", "known"}
+            and type(f["number"]) is int
+            and f["number"] == n
+            and type(f["known"]) is bool
+            and isinstance(f["text"], str)
+            and fact_text_ok(f["text"])
+            for n, f in enumerate(facts, start=1)
+        )
+    )
+
+
+def _lines_ok(lines: Any) -> bool:
+    """The answer's shape, and no link or mark-up. The words are checked again on every read."""
+    try:
+        answer = parse_answer(lines if isinstance(lines, dict) else None)
+    except ValueError:  # pydantic's message quotes the input
+        return False
+    return answer.model_dump() == lines and all(  # seven lines are not six
+        plain_line(line.text) for part in PARTS for line in getattr(answer, part)
+    )
+
+
+def _genie_ok(row: Row) -> bool:
+    ready = row["state"] == "ready"
+    return (
+        row["state"] in STATES
+        and (row["reason"] in REASONS) == (row["state"] == "failed")
+        and (row["reason"] is None) == (row["state"] != "failed")
+        and bool(_HASH.fullmatch(row["facts_hash"]))
+        and bool(_VERSION.fullmatch(row["prompt_version"]))
+        and bool(_VERSION.fullmatch(row["lines_version"]))
+        and (row["model"] is None or fits_model(row["model"]))
+        and _facts_ok(row["facts"])
+        and (_lines_ok(row["lines"]) if ready else row["lines"] is None)
+        and (
+            row["left_out"] is not None and row["left_out"] >= 0
+            if ready
+            else row["left_out"] is None
+        )
+        and (not ready or None not in (row["model"], row["finished_at"]))
+    )
+
+
 # What the app's own writers refuse, a copy may not bring in by the back door.
 _ROW_RULES: dict[str, Callable[[Row], bool]] = {
     "world_frames": _frame_ok,
@@ -153,6 +225,7 @@ _ROW_RULES: dict[str, Callable[[Row], bool]] = {
     "filings": lambda r: r["url"].startswith("https://"),  # shown as a link
     "price_points": lambda r: clean_price(r["value"]) == r["value"],
     "fx_rates": lambda r: clean_rate(r["rate"], r["base"], r["quote"]) == r["rate"],
+    "genie_readings": _genie_ok,
 }
 
 
@@ -183,4 +256,7 @@ def read_copy(data: bytes) -> Copy:
         rule = _ROW_RULES.get(table.name)
         if rule is not None and not all(rule(r) for r in rows[table.name]):
             _broken()
+    for wish in rows["genie_readings"]:
+        if wish["state"] in WAITING:
+            wish.update(state="failed", reason="restored")
     return Copy(made_at, rows)
