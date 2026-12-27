@@ -27,6 +27,7 @@ from starlette.responses import JSONResponse, Response
 from app.auth.gate import NO_STORE, require_helper
 from app.config.auth_settings import AuthSettings
 from app.records import genie
+from app.records.genie_model import fits_model
 from app.records.helper_word import SAID, HelperWord, Said
 from app.web.body import read_capped
 from app.world.sample_guard import REFUSED
@@ -64,7 +65,7 @@ def _word(data: bytes) -> tuple[Said, str] | None:
     if not isinstance(body, dict) or set(body) != {"state", "model"}:
         return None
     state, model = body["state"], body["model"]
-    if state not in SAID or not isinstance(model, str) or not genie.fits_model(model):
+    if state not in SAID or not isinstance(model, str) or not fits_model(model):
         return None
     return state, model
 

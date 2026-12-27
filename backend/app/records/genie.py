@@ -7,7 +7,6 @@ read. A read writes nothing. Nothing here logs.
 
 from __future__ import annotations
 
-import re
 import uuid
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
@@ -18,7 +17,6 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.brain.answer_v1 import SCHEMA, Answer, parse_answer
-from app.brain.banned import lint_string, load_banned
 from app.brain.facts_load import load_facts_for
 from app.brain.facts_v1 import Fact, facts_text, fingerprint
 from app.brain.lines_v1 import (
@@ -30,16 +28,13 @@ from app.brain.lines_v1 import (
 )
 from app.models.genie import REASONS, WAITING, GenieReading, Reason, State
 from app.models.world_facts import Company
+from app.records.genie_model import fits_model
 from app.records.library import Shelf
 from app.records.library_read import Place, read_places
 
 GIVE_UP_AFTER: Final = timedelta(minutes=30)
 # What a helper may say went wrong. "restored" is only ever written by a bring back.
 HELPER_REASONS: Final[tuple[Reason, ...]] = tuple(r for r in REASONS if r != "restored")
-
-# A short name such as "qwen3:14b". No slash, and no dot before two letters: never an address.
-_PART = r"[A-Za-z0-9](?:[A-Za-z0-9_-]|\.(?![A-Za-z]{2}))"
-_MODEL = re.compile(_PART + r"{0,39}(?::" + _PART + r"{0,38})?")
 
 Asked = Literal["asked", "waiting", "nothing_new", "cannot", "not_held"]
 Finished = Literal["ready", "bad_shape", "refused"]
@@ -86,16 +81,6 @@ class Study:
     @property
     def current(self) -> bool:
         return self.reading is not None and self.reading.current
-
-
-def fits_model(name: str) -> bool:
-    """A short name with no banned word, read split at signs: a stolen key cannot show "sell-now".
-    Raises if the banned-words list is missing."""
-    if _MODEL.fullmatch(name) is None:
-        return False
-    allow, banned = load_banned()
-    split = " ".join(re.findall(r"[^\W\d_]+", name))
-    return not any(lint_string(said, allow, banned) for said in (name, split))
 
 
 def can_be_studied(shelf: Shelf) -> bool:

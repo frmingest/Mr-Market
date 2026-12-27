@@ -119,13 +119,26 @@ def _figure(
 
 
 def _year_before(newest: date, filed: Sequence[ReportedYear]) -> date | None:
-    """The year end next before the newest by fiscal name. None: a gap, or a year claimed twice."""
+    """The year end next before the newest by fiscal name, when both years are of one length.
+    None: a gap, a year claimed twice, or a longer or shorter year. The older year's length shows only
+    when the year end before it is stored; when none is, it is not checked."""
     named = fiscal_years(filed)
     for name, year in named.items():
-        if year is not None and year.year_end == newest:
-            before = named.get(name - 1)
-            return None if before is None else before.year_end
+        if year is None or year.year_end != newest:
+            continue
+        before = named.get(name - 1)
+        if before is None or not _a_year_apart(newest, before.year_end):
+            return None
+        if name - 2 in named:
+            earlier = named[name - 2]
+            if earlier is None or not _a_year_apart(before.year_end, earlier.year_end):
+                return None
+        return before.year_end
     return None
+
+
+def _a_year_apart(later: date, earlier: date) -> bool:
+    return (later - earlier).days in _YEAR_DAYS
 
 
 def _direction(
@@ -134,10 +147,10 @@ def _direction(
     before: date | None,
     report_years: Mapping[date, Mapping[str, Amount]],
 ) -> tuple[str, bool]:
-    """Both figures from the one report that speaks for the newest year, a year apart."""
+    """Both figures from the one report that speaks for the newest year."""
     unknown = f"{_LABELS[line]}, change to {newest.isoformat()}: not known", False
     # No split date is stored, so two share counts are never compared.
-    if line == SHARES or before is None or (newest - before).days not in _YEAR_DAYS:
+    if line == SHARES or before is None:
         return unknown
     now = _known(report_years.get(newest, {}), line)
     then = _known(report_years.get(before, {}), line)

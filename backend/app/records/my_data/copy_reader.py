@@ -24,7 +24,7 @@ from app.brain.lines_v1 import plain_line
 from app.engine.tables.look_back_v1 import Seal
 from app.facts.market.close_batch import clean_price, clean_rate
 from app.models.genie import REASONS, STATES, WAITING
-from app.records.genie import fits_model
+from app.records.genie_model import fits_model
 from app.records.look_backs import CHOICES
 from app.records.my_data.copy_values import ValueRefused, from_json
 from app.records.my_data.copy_writer import COPY_FORMAT

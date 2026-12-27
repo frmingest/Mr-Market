@@ -289,6 +289,23 @@ def test_s408_ac3_unknown_direction_needs_two_years_of_one_length(
     assert directions(got)[0] == want
 
 
+@pytest.mark.parametrize(
+    ("ends", "known"),
+    [
+        ((Y25, Y24, date(2024, 6, 30)), False),  # the older year has six months
+        ((Y25, Y24, date(2023, 6, 30)), False),  # it has 18 months
+        ((Y25, Y24, date(2023, 12, 31)), True),
+        ((Y25, Y24, date(2022, 12, 31)), True),  # a gap before it: not checked
+        ((Y25, Y24), True),  # no year end before it: not checked
+    ],
+)
+def test_s408_ac3_unknown_direction_needs_a_whole_older_year(
+    ends: tuple[date, ...], known: bool
+) -> None:
+    got = built(lines(operating_profit="2"), lines(operating_profit="1"), ends=ends)
+    assert directions(got)[0] == (UP if known else UNKNOWN)
+
+
 def test_s408_ac3_unknown_reasons_are_the_ones_the_game_words() -> None:
     words = (BACKEND.parent / "frontend/src/data/words/marks.ts").read_text("utf-8")
     block = words.split("reasons: {")[1].split("},")[0]

@@ -57,7 +57,7 @@ MAX_TAGS_BYTES = 4 * 1024 * 1024
 MAX_CHAT_BYTES = 1024 * 1024
 OPTIONS = {"num_ctx": 16384, "num_predict": 4000, "temperature": 0}
 
-# The app's own rule for a model's name (backend/app/records/genie.py).
+# The app's own rule for a model's name (backend/app/records/genie_model.py).
 _PART = r"[A-Za-z0-9](?:[A-Za-z0-9_-]|\.(?![A-Za-z]{2}))"
 _MODEL = re.compile(_PART + r"{0,39}(?::" + _PART + r"{0,38})?")
 _WISH_ID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
