@@ -1,14 +1,11 @@
 // The mover (S301-AC2, S301-AC10, S310-AC1, S310-AC2; 3D standard rules 6 and 29; S301 plan decision 14, S310 plan
-// decision 1). A 0.35 m circle against boxes in XZ, a fixed 1/60 s step, at most 3 steps per drawn frame.
+// decision 1). A 0.35 m circle against the solids of `solids.ts` in XZ, a fixed 1/60 s step, at most 3 steps per drawn frame.
 // As in Aladdin: the speed is the wish from the first step and 0 on the first step without one; the facing turns
 // a fifth of the gap each step while moving. A jump (S311) changes only the height: boxes block at every height. Pure and allocation free: it writes into the state it is given. No three.js here.
 
-export interface Box {
-  readonly minX: number;
-  readonly maxX: number;
-  readonly minZ: number;
-  readonly maxZ: number;
-}
+import { depthIn, pushOut, type Solid } from "./solids";
+
+export type { Box } from "./solids";
 
 export interface MoverState {
   x: number;
@@ -62,6 +59,10 @@ export const TURN_SHARE = Math.min(1, ALADDIN_TURN_RATE * STEP_S);
 
 const EPS = 1e-9;
 const PASSES = 4;
+/** Turned and round things meet at any angle, so their pushes take more rounds to settle. */
+const ANGLED_PASSES = 16;
+/** A step that leaves him deeper than this in something, and deeper than before, is not taken. */
+const MAX_DEPTH = 0.02;
 
 export function newMover(x: number, z: number): MoverState {
   return { x, y: 0, z, heading: 0, accum: 0, vx: 0, vz: 0, vy: 0, fromX: x, fromY: 0, fromZ: z, fromHeading: 0 };
@@ -129,41 +130,13 @@ export function drawnPose(s: Readonly<MoverState>, out: Pose): Pose {
   return out;
 }
 
-/** Pushes the circle out of one box. Returns true if it moved. */
-function pushOut(s: MoverState, b: Box): boolean {
-  const cx = s.x < b.minX ? b.minX : s.x > b.maxX ? b.maxX : s.x;
-  const cz = s.z < b.minZ ? b.minZ : s.z > b.maxZ ? b.maxZ : s.z;
-  const dx = s.x - cx;
-  const dz = s.z - cz;
-  const d2 = dx * dx + dz * dz;
-  if (d2 >= MOVER_RADIUS * MOVER_RADIUS) return false;
-  if (d2 > EPS) {
-    const d = Math.sqrt(d2);
-    const k = MOVER_RADIUS / d;
-    s.x = cx + dx * k;
-    s.z = cz + dz * k;
-    return true;
-  }
-  // Centre is inside the box: leave by the nearest face.
-  const toMinX = s.x - b.minX;
-  const toMaxX = b.maxX - s.x;
-  const toMinZ = s.z - b.minZ;
-  const toMaxZ = b.maxZ - s.z;
-  const m = Math.min(toMinX, toMaxX, toMinZ, toMaxZ);
-  if (m === toMinX) s.x = b.minX - MOVER_RADIUS;
-  else if (m === toMaxX) s.x = b.maxX + MOVER_RADIUS;
-  else if (m === toMinZ) s.z = b.minZ - MOVER_RADIUS;
-  else s.z = b.maxZ + MOVER_RADIUS;
-  return true;
-}
-
-/** Returns true if any box pushed the circle. */
-function resolve(s: MoverState, boxes: readonly Box[]): boolean {
+/** Returns true if anything pushed the circle. */
+function resolve(s: MoverState, solids: readonly Solid[], passes: number): boolean {
   let any = false;
-  for (let pass = 0; pass < PASSES; pass++) {
+  for (let pass = 0; pass < passes; pass++) {
     let moved = false;
-    for (let i = 0; i < boxes.length; i++) {
-      if (pushOut(s, boxes[i])) moved = true;
+    for (let i = 0; i < solids.length; i++) {
+      if (pushOut(s, MOVER_RADIUS, solids[i])) moved = true;
     }
     if (!moved) return any;
     any = true;
@@ -171,9 +144,17 @@ function resolve(s: MoverState, boxes: readonly Box[]): boolean {
   return any;
 }
 
+/** How deep the circle at (x, z) is in the solid it is deepest in. */
+function deepest(x: number, z: number, solids: readonly Solid[]): number {
+  let most = 0;
+  for (let i = 0; i < solids.length; i++) most = Math.max(most, depthIn(x, z, MOVER_RADIUS, solids[i]));
+  return most;
+}
+
 /**
  * Spends `dt` seconds of frame time: whole 1/60 s steps, at most MAX_STEPS; the rest is dropped.
  * `wishX`, `wishZ` is the wanted way, length 0 to 1 (longer is cut to 1; not finite counts as none).
+ * `solids` is read afresh on every step, so a caller may pass other ones, or move them, from one call to the next.
  * `held` jumps on every step that starts on the ground; `tap` only on the frame's first, so a tap in the air is lost (S311-AC2).
  * Returns the number of steps run. The state is changed in place.
  */
@@ -182,7 +163,7 @@ export function advanceMover(
   wishX: number,
   wishZ: number,
   dt: number,
-  boxes: readonly Box[],
+  solids: readonly Solid[],
   speed: number = WALK_SPEED,
   held = false,
   tap = false,
@@ -212,6 +193,9 @@ export function advanceMover(
   const ux = moving ? wx / strength : 0;
   const uz = moving ? wz / strength : 0;
   const want = strength * speed;
+  // Square boxes alone (the yard) keep their own rule, unchanged.
+  let angled = false;
+  for (let i = 0; i < solids.length; i++) if ("kind" in solids[i]) angled = true;
 
   for (let i = 0; i < steps; i++) {
     // The velocity is the wish at once, and 0 with none (S310-AC1).
@@ -224,8 +208,16 @@ export function advanceMover(
     s.x += s.vx * STEP_S;
     s.z += s.vz * STEP_S;
     if (moving) s.heading = turnToward(s.heading, target, TURN_SHARE);
-    if (resolve(s, boxes)) {
-      // A box cut the step: velocity becomes the real move, never more, so the clip's pace reads the real speed.
+    if (resolve(s, solids, angled ? ANGLED_PASSES : PASSES)) {
+      // Squeezed where the pushes cannot settle (a sharp wedge, a gap too narrow): stay put, never creep through.
+      if (angled) {
+        const depth = deepest(s.x, s.z, solids);
+        if (depth > MAX_DEPTH && depth > deepest(x0, z0, solids)) {
+          s.x = x0;
+          s.z = z0;
+        }
+      }
+      // A solid cut the step: velocity becomes the real move, never more, so the clip's pace reads the real speed.
       const rx = (s.x - x0) / STEP_S;
       const rz = (s.z - z0) / STEP_S;
       const before = Math.hypot(s.vx, s.vz);
