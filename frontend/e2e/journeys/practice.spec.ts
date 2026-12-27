@@ -25,7 +25,7 @@ test("S302-AC5: Practice shows in sample mode, in the yard and the Plain view @p
   await expect(button).toHaveAttribute("aria-pressed", "true");
   await expect(badge, "still there in the Plain view").toHaveText("Practice");
   await expect(page.getByText("Practice", { exact: true }), "one Practice, never a second").toHaveCount(1);
-  await expect(page.getByTestId("town-plain"), "above the town's lines (S302-AC8)").toBeVisible();
+  await expect(page.getByTestId("town-plain"), "above the town's lines (S302-AC14)").toBeVisible();
 
   await button.click();
   await worldReady(page);

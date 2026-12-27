@@ -54,7 +54,7 @@ test("S302-AC13: an empty town shows the answer's note as one plain line", async
   await expect.poll(() => towerCount(page)).toBe(0);
 });
 
-test("S302-AC8: the Plain view lists every tower in order, unknowns with their reasons", async ({ page }) => {
+test("S302-AC14: the Plain view lists every tower in order, unknowns with their reasons", async ({ page }) => {
   await page.goto("/");
   await worldReady(page);
   await expect.poll(() => towerCount(page)).toBe(30);
@@ -72,7 +72,7 @@ test("S302-AC8: the Plain view lists every tower in order, unknowns with their r
   await expect(page.getByText("Nothing here yet")).toHaveCount(0);
 });
 
-test("S302-AC8: with no towers the Plain view keeps Nothing here yet and shows the answer's note", async ({ page }) => {
+test("S302-AC14: with no towers the Plain view keeps Nothing here yet and shows the answer's note", async ({ page }) => {
   const note = "No holdings are stored yet, so there are no towers.";
   await serve(page, { ...sample, mode: "real", towers: [], note });
   await page.goto("/?place=yard");

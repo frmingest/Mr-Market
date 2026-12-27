@@ -82,13 +82,16 @@ mistakes the sample town for his holdings.
 - **Then** no towers stand and the answer's note shows as one plain line
 - Test level: e2e
 
-### S302-AC8 (US3): towers in the Plain view
+### S302-AC8 (US3): retired in rev 5, replaced by AC14
+
+### S302-AC14 (US3): towers in the Plain view
 
 - **Given** any world answer
 - **When** the Plain view opens (S301-AC15) or WebGL is off (S301-AC14)
 - **Then** one line per tower: company, size step, wall and its reason, in the answer's order; unknowns say
   "unknown" with the reason; "Practice" heads the list in sample mode; with no towers, S301's "Nothing here yet"
   stays, with the answer's note
+- **And** in the real town each tower's line also has its business, as a button (S323-AC6, AC12)
 - Test level: e2e
 
 ### S302-AC9 (US1): retired in rev 2, replaced by S303-AC8 (the yard with its models)
@@ -106,12 +109,12 @@ mistakes the sample town for his holdings.
 | State | Covered by |
 |---|---|
 | Empty | AC13 |
-| Unknown data | S313-AC1 to AC4; AC8 |
+| Unknown data | S313-AC1 to AC4; AC14 |
 | Error or offline; signed out | AC12 |
 | First visit and return visit | AC11 (S401-AC6's 304 draws the same towers) |
 | Phone, portrait | AC5, AC10 |
 | Reduced motion | Nothing moves (S301-AC14) |
-| Screen reader | AC5, AC8 |
+| Screen reader | AC5, AC14 |
 
 ## Constraints
 
@@ -142,7 +145,7 @@ mistakes the sample town for his holdings.
 | Real fact shown visually | Size step and wall state per company |
 | Identity score target (0 to 3) | 1: a shape per company, no character yet |
 | Main task and taps from a cold load | Look at the towers: 0 taps after sign-in |
-| Plain view | AC8 |
+| Plain view | AC14 |
 | Key labels in game voice | "Practice"; "The town could not be fetched"; size and wall names as S401 writes them |
 
 ## Out of scope
@@ -168,3 +171,4 @@ mistakes the sample town for his holdings.
 | 2 | 2026-12-11 | Models raise the draw count (S303) | AC9 retired | S303-T2's |
 | 3 | 2026-12-23 | An unknown shows on its own part of a tower, no more haze box (S313) | AC3, AC4 retired | S313-T1's |
 | 4 | 2026-12-27 | S319's courtyard | AC1, AC6, AC7 retired; AC11, AC12, AC13 added | S319 |
+| 5 | 2026-12-27 | The tower's line gains its business (S323) | AC8 retired; AC14 added | the code PR |

@@ -4,7 +4,7 @@
 import { useEffect, useRef } from "react";
 import { LandPlain, type LandPlainProps } from "./LandPlain";
 import { PlainBuildings, type PlainBuildingsProps } from "./PlainBuildings";
-import type { MarksPlainProps, TownPlainProps } from "./TownPlain";
+import type { BusinessOf, MarksPlainProps, TownPlainProps } from "./TownPlain";
 import { YardPlain, type CartPlainProps } from "./YardPlain";
 import "./plain.css";
 
@@ -22,9 +22,12 @@ export function PlainPage({
   inside,
   marks,
   opening = null,
+  businessOf,
 }: {
   /** Said instead of any place while nobody knows which town it is (S319-AC1): no name and nothing about its towers. */
   opening?: string | null;
+  /** Each company's business button (S323-AC12). */
+  businessOf?: BusinessOf;
   /** The towers' ravens and returns records (S112). */
   marks?: MarksPlainProps | null;
   placeId?: string;
@@ -64,7 +67,7 @@ export function PlainPage({
       {land !== null ? (
         <LandPlain key={land.id} land={land} onBack={() => onBack?.()} />
       ) : (
-        <YardPlain placeId={placeId} town={town} cart={cart} fourDays={fourDays} onWhy={onWhy} onLookBack={onLookBack} onLand={onLand} marks={marks}>
+        <YardPlain placeId={placeId} town={town} cart={cart} fourDays={fourDays} onWhy={onWhy} onLookBack={onLookBack} onLand={onLand} marks={marks} businessOf={businessOf}>
           {buildings && inside ? <PlainBuildings buildings={buildings} inside={inside} /> : null}
         </YardPlain>
       )}
