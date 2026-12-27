@@ -1,6 +1,6 @@
 # S319 tasks: The great courtyard
 
-Spec: `specs/319-great-courtyard/specification.md`, rev 1. Plan: `specs/319-great-courtyard/plan.md`.
+Spec: `specs/319-great-courtyard/specification.md`, rev 2. Plan: `specs/319-great-courtyard/plan.md`.
 
 ## Tasks
 

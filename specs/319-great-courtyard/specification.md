@@ -182,10 +182,10 @@ target: 2. Main task: see your towers, 0 taps.
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-27 | Computers before a phone is measured (#563)? | Recommended: yes | open: Faiz | AC1 |
+| 1 | 2026-12-27 | Computers first? | Yes | Faiz, PR 564 | AC1 |
 | 2 | 2026-12-27 | Towers 19 to 32? | Midpoints | this spec | AC4 |
-| 3 | 2026-12-27 | Show six closed houses now? | Recommended: yes | open: Faiz | AC7 |
-| 4 | 2026-12-27 | Towers twice the yard's size? Aladdin's are 15, 11, 8 m | Recommended: yes | open: Faiz | AC5 |
+| 3 | 2026-12-27 | Show six closed houses now? | Yes | Faiz, PR 564 | AC7 |
+| 4 | 2026-12-27 | Towers twice as large? | Yes | Faiz, PR 564 | AC5 |
 | 5 | 2026-12-27 | Back from a land? | S103-AC2 holds | S103 | AC10 out |
 
 ## Revisions
@@ -193,3 +193,4 @@ target: 2. Main task: see your towers, 0 taps.
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-27 | First version | AC1 to AC9, AC11 to AC15 | spec PR |
+| 2 | 2026-12-27 | Stones, plants, ids | none | courtyard PR |

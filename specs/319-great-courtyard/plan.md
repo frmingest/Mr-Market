@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Spec | `specs/319-great-courtyard/specification.md`, rev 1 |
+| Spec | `specs/319-great-courtyard/specification.md`, rev 2 |
 | Spec issue | #560 (decision #563) |
 
 ## In plain words
@@ -88,6 +88,7 @@ Each is the old text with this change, made in the first visible PR.
 | S111-AC1 | S111-AC13 | one fixed place in the yard, one in the courtyard |
 | S312-AC7 | S312-AC10 | one fixed path for each place |
 | S314-AC1, AC2 | S314-AC9, AC10 | fixed places in each; clear of that place's plan |
+| S310-AC6 | S310-AC13 | a wall between brings the camera closer |
 
 Elsewhere, what older criteria say of controls, cards, panels, guide, sound and light in the yard holds in the courtyard too.
 Yard sizes, positions, scenery and caps stay the small yard's; S319-AC12 caps the courtyard.
@@ -133,4 +134,3 @@ Set `COURTYARD_OPEN` to false: computers open the yard; T7 tests it. Nothing is 
 
 - Towers 27 and 28 leave their ring's radius (AC4): at 29 m their doubled rings would touch their neighbours' (S112-AC5).
 - The south opening is Aladdin's: about 31 m wide, not a narrow gate.
-- Tall solids are named for the camera (`engine/camera/cameraClear.ts`, S310-AC13), S321's rooms too.
