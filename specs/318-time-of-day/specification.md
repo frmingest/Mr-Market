@@ -165,9 +165,9 @@ In the day it looks as it does now. The light says nothing about your companies 
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-26 | S309 left out a day and night. Now? | Yes: Faiz put design first, and it costs no draw | open: Faiz confirms at spec PR | AC1 |
-| 2 | 2026-12-26 | The real sunset where he lives? | No: that needs his place, and a Norwegian winter would be night by mid-afternoon | open: Faiz confirms at spec PR | AC1, AC8 |
-| 3 | 2026-12-26 | A switch to keep it day? | Not yet: ask after his look | open: Faiz confirms at spec PR | AC10 |
+| 1 | 2026-12-26 | S309 left out a day and night. Now? | Yes: Faiz put design first, and it costs no draw | Faiz, by merge | AC1 |
+| 2 | 2026-12-26 | The real sunset where he lives? | No: that needs his place, and a Norwegian winter would be night by mid-afternoon | Faiz, by merge | AC1, AC8 |
+| 3 | 2026-12-26 | A switch to keep it day? | Not yet: ask after his look | Faiz, by merge | AC10 |
 
 ## Revisions
 

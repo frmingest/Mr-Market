@@ -352,6 +352,27 @@ for (const name of ["full", "misty"] as const) {
   });
 }
 
+/** S318-AC9: the light draws nothing: the fullest yards count the same at every hour (`?hour` pins it in a test build). */
+async function sameAtEveryHour(page: Page, name: "full" | "misty") {
+  await (name === "full" ? fullYard : mistyYard)(page);
+  const counts: Record<number, unknown> = {};
+  for (const hour of [12, 7, 19, 22]) {
+    await page.goto(`/?hour=${hour}`);
+    await worldReady(page);
+    await expect.poll(() => towerCount(page)).toBe(32);
+    await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");
+    await settledStats(page);
+    counts[hour] = await restingStats(page);
+  }
+  for (const hour of [7, 19, 22]) expect(counts[hour], `${hour}:00 against noon`).toEqual(counts[12]);
+}
+for (const name of ["full", "misty"] as const) {
+  test(`S318-AC9: the same counts in every light, the ${name} yard, desktop`, async ({ page }) => {
+    await page.setViewportSize({ width: 480, height: 300 });
+    await sameAtEveryHour(page, name);
+  });
+}
+
 test("S104-AC6: a pole and a flag on every tower stay under the caps, desktop", async ({ page }, info) => {
   await flagEveryTower(page);
   await countTown(page, info, "desktop");
@@ -541,6 +562,11 @@ test.describe("phone at 390 px", () => {
   for (const name of ["full", "misty"] as const) {
     test(`S317-AC6: no draw and no triangle more for patterns and windows, the ${name} yard, phone`, async ({ page }, info) => {
       await asBefore(page, info, "phone", name);
+    });
+  }
+  for (const name of ["full", "misty"] as const) {
+    test(`S318-AC9: the same counts in every light, the ${name} yard, phone`, async ({ page }) => {
+      await sameAtEveryHour(page, name);
     });
   }
   test("S313-AC7: under the caps with mixed facts, phone", async ({ page }, info) => {

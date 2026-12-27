@@ -1,27 +1,29 @@
-// The sky's colour and the two lights, the same in the yard and on a land. Draws nothing of its own. In a storm (S111,
-// the yard only) they darken; with none they hold exactly these values.
-import { useRef } from "react";
+// The sky's colour and the two lights, the same in the yard and on a land. Draws nothing of its own. They follow the hour
+// on his device (S318), and so do the towers' windows. In a storm (S111, the yard only) the lights darken.
+import { useLayoutEffect, useRef } from "react";
 import type { Color, DirectionalLight, HemisphereLight } from "three";
-import { colours } from "../engine/look/gameTokens";
-import { SUN } from "./skyLook";
+import { WINDOW_GLOW } from "./masonryMaterial";
 import { paintLight } from "./stormPaint";
+import { useDayLight } from "./useDayLight";
 import { useStormShade } from "./useStormShade";
 
 export function Daylight({ shadowMapSize }: { shadowMapSize: 0 | 1024 }) {
   const background = useRef<Color>(null);
   const hemi = useRef<HemisphereLight>(null);
   const sun = useRef<DirectionalLight>(null);
-  useStormShade((shade) => paintLight(shade, background.current, hemi.current, sun.current));
+  const light = useDayLight();
+  const repaint = useStormShade((shade) => paintLight(light, shade, background.current, hemi.current, sun.current));
+  useLayoutEffect(() => {
+    WINDOW_GLOW.value = light.glow;
+    repaint();
+  }, [light, repaint, shadowMapSize]); // a new shadow size makes a new sun
   return (
     <>
-      <color ref={background} attach="background" args={[colours.sky]} />
-      <hemisphereLight ref={hemi} args={[colours.sky, colours.ground, 0.9]} />
+      <color ref={background} attach="background" />
+      <hemisphereLight ref={hemi} />
       <directionalLight
         ref={sun}
         key={shadowMapSize}
-        position={[8, 14, 6]}
-        color={colours.sunWarm}
-        intensity={SUN.intensity}
         castShadow={shadowMapSize > 0}
         shadow-mapSize={[shadowMapSize || 1, shadowMapSize || 1]}
         shadow-camera-left={-24}

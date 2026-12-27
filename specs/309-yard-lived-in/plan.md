@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Spec | `specs/309-yard-lived-in/specification.md`, rev 2 |
+| Spec | `specs/309-yard-lived-in/specification.md`, rev 3 |
 | Spec issue | #292 |
 
 ## In plain words
@@ -49,7 +49,7 @@ No new asset, so no licence row; every piece passed the colour audit in S303.
 
 | AC | Level | Test name | Fixture or data |
 |---|---|---|---|
-| S309-AC1 | unit | "S309-AC1: the sky is pale at and below the horizon and blue overhead", "S309-AC1: shade only rises with height", "S309-AC1: the dome stands on the camera and sits inside its far plane", "S309-AC1: sky and sun colours are tokens and the sun is 1.5" in `world/skyLook.test.ts` | none |
+| S309-AC7 | unit | "S309-AC7: the sky is pale at and below the horizon and blue overhead", "S309-AC7: shade only rises with height", "S309-AC7: the dome stands on the camera and sits inside its far plane", "S309-AC7: sky and sun colours are tokens and the sun is 1.5" in `world/skyLook.test.ts` | none |
 | S309-AC2 | unit | "S309-AC2: ..." in `places/practice-yard/scatter.test.ts` (count 60 to 160, the same twice, every clear zone, size and no solid) and `world/scatterRows.test.ts` (clear of the 32-tower rows by 1.4 m) | `glbJson` sizes |
 | S309-AC6 | unit, e2e | "S309-AC6: every cargo piece is inside its box and at most 2 m tall", "S309-AC6: the colliders are S301's boxes" in `places/practice-yard/cargo.test.ts`; e2e "S309-AC6: with the props file failing the yard draws and the figure still stops at the box" in `e2e/journeys/models.spec.ts` | sample town |
 | S309-AC4 | e2e | S304-AC11's four-side tests, renamed "S304-AC11, S309-AC4: ..." | sample town |
@@ -66,4 +66,4 @@ Revert the task PRs. Nothing is stored; nothing to migrate.
 ## Risks and open questions
 
 - Grass near the camera at low tilt is big on screen; Faiz judges at AC5. Scale is one constant per piece.
-- The sky could read as a mood if it ever changed: it never does (AC1).
+- The sky could read as a mood if it changed with one: it never does (AC7). It follows the hour only (S318).
