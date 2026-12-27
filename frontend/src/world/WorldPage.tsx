@@ -99,6 +99,7 @@ export default function WorldPage() {
             storm: storm.on,
             peopleDrawn,
             onPeopleDrawn: setPeopleDrawn,
+            courtyard: place.id === "courtyard",
             land: land.id,
             facts: land.facts,
             whys,

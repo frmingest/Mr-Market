@@ -1,7 +1,8 @@
-// The place registry: the practice yard and a company's land (S103). The Book is a panel, zeros in the budget file,
+// The place registry: the practice yard, the great courtyard (S319) and a company's land (S103). The Book is a panel, zeros in the budget file,
 // unregistered.
 import budgetsRaw from "../../perf/budgets.json";
 import { readBudgets, type PlaceBudget, type Metric, type TierLimits } from "../engine/perf/budgets";
+import { courtyardWords } from "./courtyard/words";
 import { landWords } from "./holding-land/words";
 import { yardWords } from "./practice-yard/words";
 
@@ -31,6 +32,13 @@ export const places: readonly Place[] = [
     name: yardWords.name,
     ...fromFile("practice-yard"),
     plainView: { title: yardWords.name, empty: yardWords.empty },
+  },
+  {
+    // The great courtyard (S319): a computer's town, once its switch opens.
+    id: "courtyard",
+    name: courtyardWords.name,
+    ...fromFile("courtyard"),
+    plainView: { title: courtyardWords.name, empty: courtyardWords.empty },
   },
   {
     // One land per company; its screen is named by the company, its Plain view by these (S103 plan decision 12).
