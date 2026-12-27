@@ -237,8 +237,6 @@ def _record(
             "Returns record: not known. No yearly report is read.",
             False,
         ),
-        (_record("not_applicable", "bank"), "No returns record for a bank", False),
-        (_record("not_applicable", "fund"), "No returns record for a fund", False),
     ],
 )
 def test_s408_ac3_unknown_returns_record(
@@ -246,6 +244,49 @@ def test_s408_ac3_unknown_returns_record(
 ) -> None:
     facts = build_facts([(Y25, {})], [filed(Y25)], {}, record)
     assert facts[-2] == Fact(19, text, known)
+
+
+@pytest.mark.parametrize(
+    ("reason", "bank", "kind"),
+    [
+        ("bank", True, "a bank or insurer"),
+        ("bank", False, "this kind of company"),  # only its sector says so
+        ("bank", None, "this kind of company"),
+        ("fund", True, "a fund"),
+        ("fund", False, "a fund"),
+        ("fund", None, "a fund"),
+    ],
+)
+def test_s408_ac3_unknown_no_record_agrees_with_the_bank_flag(
+    reason: str, bank: bool | None, kind: str
+) -> None:
+    record = _record("not_applicable", reason)
+    facts = build_facts([(Y25, {})], [filed(Y25, bank)], {}, record)
+    assert facts[-2] == Fact(19, f"No returns record for {kind}", False)
+
+
+@pytest.mark.parametrize(
+    ("days", "known"),
+    [
+        (184, False),  # a six month year
+        (349, False),
+        (350, True),
+        (364, True),
+        (371, True),
+        (380, True),
+        (381, False),
+        (549, False),  # an 18 month year
+    ],
+)
+def test_s408_ac3_unknown_direction_needs_two_years_of_one_length(
+    days: int, known: bool
+) -> None:
+    before = Y25 - timedelta(days=days)
+    got = built(
+        lines(operating_profit="2"), lines(operating_profit="1"), ends=(Y25, before)
+    )
+    want = UP.replace("2024-12-31", before.isoformat()) if known else UNKNOWN
+    assert directions(got)[0] == want
 
 
 def test_s408_ac3_unknown_reasons_are_the_ones_the_game_words() -> None:
@@ -517,6 +558,11 @@ def _reachable(start: str, not_followed: str | None = None) -> set[str]:
 
 
 def test_s408_ac4_blind_imports() -> None:
+    for module in ("app.brain.lines_v1", "app.records.genie"):
+        asks = _reachable(module, not_followed=_REGISTRY)
+        assert "app.brain.facts_v1" in asks, module  # the walk does follow
+        assert not {m for m in asks if _PRIVATE.search(m)}, module
+        assert not {m for m in asks if m.startswith("app.api")}, module
     pure = _reachable("app.brain.facts_v1")
     assert not {m for m in pure if _PRIVATE.search(m)}
     assert not {

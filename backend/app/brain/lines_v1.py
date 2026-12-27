@@ -36,6 +36,7 @@ _LINK = re.compile(
 )
 _ENTITY = re.compile(r"&(#\w+|\w+);")
 _LIST_MARK = re.compile(r"^[-+]\s")
+_ROMAN = re.compile(t.ROMAN_NUMERAL)
 
 
 class MessagesTooLong(ValueError):
@@ -122,6 +123,9 @@ def _passed(text: str, allow: Allowed, banned: Banned) -> str | None:
     folded = unicodedata.normalize("NFKC", text).strip(" ")
     # Before folding too: "Ⅻ" folds to letters.
     if any(c.isnumeric() for c in text) or not plain_line(folded):
+        return None
+    # Before the views, which lower the case.
+    if _ROMAN.search("".join(map(_plain, folded))):
         return None
     views = _views(folded)
     if _holds(views, t.AMOUNT_WORDS) or _holds(views, t.ADVICE_WORDS):

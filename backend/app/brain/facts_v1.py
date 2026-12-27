@@ -26,6 +26,8 @@ from app.engine.world_rules.worth_for_v1 import ReportedYear
 from app.records.library import LINES, SHARES
 
 _EXACT = Context(prec=60)  # more digits than the column holds
+# Two year ends this far apart close two years of one length. A 6 or 18 month year does not.
+_YEAR_DAYS: Final = range(350, 381)
 
 _LABELS: Final[dict[str, str]] = {
     "operating_profit": "Operating profit",
@@ -132,10 +134,10 @@ def _direction(
     before: date | None,
     report_years: Mapping[date, Mapping[str, Amount]],
 ) -> tuple[str, bool]:
-    """Both figures from the one report that speaks for the newest year."""
+    """Both figures from the one report that speaks for the newest year, a year apart."""
     unknown = f"{_LABELS[line]}, change to {newest.isoformat()}: not known", False
     # No split date is stored, so two share counts are never compared.
-    if line == SHARES or before is None:
+    if line == SHARES or before is None or (newest - before).days not in _YEAR_DAYS:
         return unknown
     now = _known(report_years.get(newest, {}), line)
     then = _known(report_years.get(before, {}), line)
@@ -147,10 +149,18 @@ def _direction(
     return f"{head}, {now.currency}: {word}", True
 
 
-def _returns(record: ReturnsRecord) -> tuple[str, bool]:
+def _bank_flag(newest: date, filed: Sequence[ReportedYear]) -> bool | None:
+    return next((y.bank_or_insurer for y in filed if y.year_end == newest), None)
+
+
+def _returns(record: ReturnsRecord, bank: bool | None) -> tuple[str, bool]:
+    """`bank` is the flag the next fact states, so the two never disagree and no sector shows."""
     if record.tier == t.NOT_APPLICABLE:
-        kind = "fund" if record.reason == t.FUND else "bank"
-        return f"No returns record for a {kind}", False
+        if record.reason == t.FUND:
+            kind = "a fund"
+        else:
+            kind = "a bank or insurer" if bank else "this kind of company"
+        return f"No returns record for {kind}", False
     head = "Returns record"
     if record.year_end is not None:
         head += f" to {record.year_end.isoformat()}"
@@ -161,8 +171,7 @@ def _returns(record: ReturnsRecord) -> tuple[str, bool]:
     return f"{head}: {count} returned {percent} or better", True
 
 
-def _bank(newest: date, filed: Sequence[ReportedYear]) -> tuple[str, bool]:
-    flag = next((y.bank_or_insurer for y in filed if y.year_end == newest), None)
+def _bank(newest: date, flag: bool | None) -> tuple[str, bool]:
     word = "not known" if flag is None else "yes" if flag else "no"
     return f"Bank or insurer, year to {newest.isoformat()}: {word}", flag is not None
 
@@ -180,7 +189,8 @@ def build_facts(
     before = _year_before(newest, filed)
     said = [_figure(line, end, figures) for end, figures in shown for line in LINES]
     said += [_direction(line, newest, before, report_years) for line in LINES]
-    said += [_returns(record), _bank(newest, filed)]
+    bank = _bank_flag(newest, filed)
+    said += [_returns(record, bank), _bank(newest, bank)]
     return tuple(Fact(n, text, known) for n, (text, known) in enumerate(said, start=1))
 
 

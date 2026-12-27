@@ -37,15 +37,17 @@ _BIG = _words("hundred thousand million billion trillion")
 # "one" is in, though "no one" is lost with it. "quarter" and "third" are in as parts of a whole.
 _PARTS = _words(
     "half halves halved halving third thirds quarter quarters fourth fifth sixth "
-    "seventh eighth ninth tenth tenths hundredth hundredths halfway"
+    "seventh eighth ninth tenth tenths eleventh twelfth twentieth hundredth hundredths "
+    "thousandth thousandths millionth millionths billionth billionths trillionth "
+    "trillionths halfway couple couples"
 )
 _TIMES = _words(
     "double doubles doubled doubling triple triples tripled tripling treble trebled "
     "quadruple quadrupled twice thrice twofold manyfold"
 )
 _OTHER = _words(
-    "zero nil dozen dozens percent percentage percentages pct decade decades century "
-    "centuries"
+    "zero nil zilch nought noughts naught dozen dozens percent percentage percentages "
+    "pct decade decades century centuries"
 )
 
 AMOUNT_WORDS: Final = frozenset(
@@ -56,8 +58,12 @@ AMOUNT_WORDS: Final = frozenset(
     + ["per cent", "per cents"]
 )
 
+# A Roman numeral of two or more letters in capitals: "XII times". "CD" and its like are lost.
+ROMAN_NUMERAL: Final = r"(?<![^\W\d_])[IVXLCDM]{2,}(?:st|nd|rd|th|x|fold)?(?![^\W\d_])"
+
 # Kept on purpose: "holds", "held", "holding", "holdings" and "investment(s)" describe a company.
-# "hold" alone is a rating or an order, so "hold cash" is lost with it.
+# "hold" alone is a rating or an order, so "hold cash" is lost with it. In the same way "keep" and "add"
+# are out and "keeps" and "adds" pass. "stock" is lost even where it means goods in store.
 ADVICE_WORDS: Final = frozenset(
     _words(
         "should shouldn shouldnt must mustn mustnt ought oughtn oughtnt "
@@ -65,7 +71,24 @@ ADVICE_WORDS: Final = frozenset(
         "cheap cheaper cheapest cheaply expensive pricey overpriced underpriced "
         "undervalued overvalued attractive unattractive opportunity opportunities worth "
         "worthwhile hold invest invests invested investing investor investors "
-        "purchase purchases purchasing consider avoid wait exit entry wise unwise"
+        "purchase purchases purchasing consider avoid wait exit entry wise unwise "
+        "price prices priced pricing stock stocks stake stakes position positions "
+        "deal deals steal steals bargains gem keep add load loads loading "
+        "unload unloads unloading dump dumps dumped dumping grab grabs grabbing "
+        "offload ditch shun skip scoop lighten bet bets gamble "
+        "advised advisable recommends recommended"
     )
     + ["under valued", "over valued", "under priced", "over priced", "fair value"]
+    + ["good value", "great value"]
+    # Plain orders that hold no word above.
+    + ["now is", "good time", "right time", "great time", "time to", "time for"]
+    + ["get in", "get into", "get out", "get more", "get some", "get rid"]
+    + ["jump in", "go in", "go for it", "go all in", "go long", "short it"]
+    + ["stay in", "stay out", "stay away", "walk away", "run away", "steer clear"]
+    + ["stand aside", "sit tight", "hang on", "hang onto", "stick with", "leave it"]
+    + ["let it go", "let go", "pass on it", "pass on this", "own it", "own more"]
+    + ["pick it up", "pick some up", "pick up some", "snap up", "snap it up"]
+    + ["top up", "top it up", "cash out", "take profit", "take profits", "take gains"]
+    + ["lock in", "cut losses", "reduce exposure", "increase exposure", "put money"]
+    + ["better to", "best to", "do not miss", "let us", "let s"]
 )

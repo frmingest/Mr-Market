@@ -135,6 +135,8 @@ body:has(.guide-on) .four-days { top: calc(6.75rem + env(safe-area-inset-top, 0p
 .upload-menu button { min-width: 2.75rem; min-height: 2.75rem; padding: 0.5rem 0.75rem; font: inherit; }
 .upload-menu-list { display: flex; flex-direction: column; gap: 0.25rem; padding: 0.5rem; border: 2px solid var(--wood); border-radius: 0.5rem; background: var(--paper); color: var(--ink); }
 .upload-menu-list p { margin: 0; }
+.lamp-line { margin: 0; padding: 0.35rem 0.6rem; border: 2px solid var(--wood); border-radius: 0.5rem; background: var(--paper); color: var(--ink); font-weight: 700; }
+.lamp-line:empty { padding: 0; border: 0; } /* stays in the tree, so its line is said */
 /* S104: the why on the tower card, and the form that pins one. The form sits where the four days do (it shares their
    box, scroll and guide offset). Boxes are 1rem or more, so a phone does not zoom in; buttons 44 px or more; no motion. */
 .tower-card-why { margin: 0 0 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--wood); }

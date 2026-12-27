@@ -18,6 +18,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.brain.answer_v1 import SCHEMA, Answer, parse_answer
+from app.brain.banned import lint_string, load_banned
 from app.brain.facts_load import load_facts_for
 from app.brain.facts_v1 import Fact, facts_text, fingerprint
 from app.brain.lines_v1 import (
@@ -88,7 +89,13 @@ class Study:
 
 
 def fits_model(name: str) -> bool:
-    return _MODEL.fullmatch(name) is not None
+    """A short name with no banned word, read split at signs: a stolen key cannot show "sell-now".
+    Raises if the banned-words list is missing."""
+    if _MODEL.fullmatch(name) is None:
+        return False
+    allow, banned = load_banned()
+    split = " ".join(re.findall(r"[^\W\d_]+", name))
+    return not any(lint_string(said, allow, banned) for said in (name, split))
 
 
 def can_be_studied(shelf: Shelf) -> bool:

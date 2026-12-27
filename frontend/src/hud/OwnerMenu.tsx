@@ -10,6 +10,7 @@ export function OwnerMenu({
   open,
   onOpen,
   onBook,
+  said,
   children,
 }: {
   /** The Menu button is never disabled or removed, so focus can always go back to it. */
@@ -18,6 +19,8 @@ export function OwnerMenu({
   onOpen: (open: boolean) => void;
   onBook?: () => void;
   children: ReactNode;
+  /** Shown under the button whether the list is open or not. */
+  said?: ReactNode;
 }) {
   const openBook = () => {
     button.current?.focus(); // the list closes with its button, so the Book hands focus back to Menu
@@ -29,6 +32,7 @@ export function OwnerMenu({
       <button ref={button} type="button" className="upload-menu-button" aria-expanded={open} onClick={() => onOpen(!open)}>
         {uploadWords.menu}
       </button>
+      {said}
       {open ? (
         <div className="upload-menu-list">
           {children}

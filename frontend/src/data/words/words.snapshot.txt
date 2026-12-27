@@ -448,8 +448,8 @@ data/words/genie.ts fizzled: The magic fizzled
 data/words/genie.ts reasons.timeout: Too slow.
 data/words/genie.ts reasons.ollama_failed: Ollama failed.
 data/words/genie.ts reasons.cut_short: Cut short.
-data/words/genie.ts reasons.bad_shape: Wrong shape.
-data/words/genie.ts reasons.restored: Restored copy.
+data/words/genie.ts reasons.bad_shape: Answer unreadable.
+data/words/genie.ts reasons.restored: Lost on restore.
 data/words/genie.ts whyUnknown: Why is not known.
 data/words/genie.ts study: Study
 data/words/genie.ts open: Open

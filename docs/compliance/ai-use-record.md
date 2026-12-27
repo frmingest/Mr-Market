@@ -39,7 +39,7 @@ One block per feature, filled before it is built. Copy this empty table for a ne
 
 ### 3.1 The Genie (S408, issue #567)
 
-Written, not deployed. In code: the facts (`backend/app/brain/facts_v1.py`), the question and line check, the table, the helper's door and the helper file (`tools/genie_helper.py`, tried against a fake Ollama only). The other routes and the panel are not. The rest below is what the S408 plan says will be built. A later task that differs must change this block.
+Written, not deployed. In code: the facts, the question and line check, the table, the helper and its door, the owner's routes and the panel in the Menu. Tried only against a stand-in for Ollama, never yet with a real model.
 
 | Question | Answer |
 |---|---|

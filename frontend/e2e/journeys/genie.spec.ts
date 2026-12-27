@@ -138,7 +138,7 @@ test("S408-AC6: a reading", async ({ page }) => {
   await open(page);
   await rub(page);
   await button(page, "Study one company").click();
-  await expect(rows(page).first()).toContainText("Studied. Nothing new since");
+  await expect(rows(page).first()).toContainText("Studied. Nothing new since 20 Dec 2026");
   await button(page, "Open: Pip's Lemonade").click();
 
   const scroll = page.getByTestId("genie-reading");
@@ -152,6 +152,8 @@ test("S408-AC6: a reading", async ({ page }) => {
   const figure = (await weak.locator(".genie-figures li").first().boundingBox())!;
   expect(said.y + said.height).toBeLessThanOrEqual(figure.y);
   await expect(page.getByTestId("genie-part-missing")).toHaveText("MissingNothing said");
+  const edge = (i: number) => weak.locator(".genie-figures li").nth(i).evaluate((el) => getComputedStyle(el).borderLeftStyle);
+  expect([await edge(0), await edge(1)]).toEqual(["dashed", "solid"]); // not found does not look like a figure
   await expect(scroll).not.toContainText("From older figures");
   await expect(panel(page).getByRole("button", { name: /^Study: / })).toHaveCount(0);
 
@@ -332,3 +334,77 @@ test.describe("on a small screen", () => {
     await expect.poll(() => running(page)).toBe(0);
   });
 });
+
+test("S408-AC14: after Study, focus stays in the panel", async ({ page }) => {
+  const lamp = await town(page, [company("a", "Pip's Lemonade", { reading_on: "2026-12-20" }), company("b", "Kite Works")]);
+  lamp.wish = (body) => {
+    const id = (body as { company: string }).company;
+    lamp.genie = { ...lamp.genie, companies: lamp.genie.companies.map((c) => (c.id === id ? { ...c, state: "asked" } : c)) };
+    return { status: 202, json: { asked: 1 } };
+  };
+  await open(page);
+  await rub(page);
+  await button(page, "Study one company").click();
+  await button(page, "Study: Pip's Lemonade").press("Enter");
+  await expect(button(page, "Open: Pip's Lemonade")).toBeFocused(); // the row's next button
+  await button(page, "Study: Kite Works").press("Enter");
+  await expect(panel(page).getByRole("heading", { level: 2 })).toBeFocused(); // no other button in that row
+});
+
+test("S408-AC14: a lamp that does not load says so, and the next rub tries again", async ({ page, problems }) => {
+  await town(page, [company("a", "Pip's Lemonade")]);
+  let down = true; // every request: the preload link asks first, then the import
+  await page.route(/\/assets\/GeniePanel-[^/]*\.js$/, (r) => (down ? r.abort() : r.fallback()));
+  await open(page);
+  const said = page.getByTestId("lamp-line");
+  await expect(said).toHaveAttribute("role", "status"); // in the page before it speaks, so it is announced
+  await expect(said).toHaveText("");
+  await page.getByRole("button", { name: "Menu" }).click();
+  await page.getByRole("button", { name: "Rub the lamp" }).click();
+  await expect(said).toHaveText("The lamp did not answer");
+  await expect(said).toBeVisible();
+  await expect(panel(page)).toHaveCount(0);
+  down = false;
+  await rub(page);
+  await expect(page.getByTestId("genie-helper")).toHaveText("Awake");
+  await expect(said).toHaveText("");
+  problems.length = 0; // the browser logs the load this test cut
+});
+
+/** Scrolled to, the thing is wholly inside the panel and nothing lies over its middle. */
+async function reached(target: Locator) {
+  await target.scrollIntoViewIfNeeded();
+  expect(
+    await target.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const frame = el.closest("dialog")!.getBoundingClientRect();
+      const top = document.elementFromPoint(box.x + box.width / 2, box.y + Math.min(box.height, frame.height) / 2);
+      return box.top >= frame.top - 1 && top !== null && el.contains(top);
+    }),
+  ).toBe(true);
+}
+
+for (const [label, size, zoom] of [
+  ["320 x 256", { width: 320, height: 256 }, false],
+  ["390 x 844 with 200% text", { width: 390, height: 844 }, true],
+  ["844 x 390", { width: 844, height: 390 }, false],
+] as const) {
+  test(`S408-AC14: at ${label} the header scrolls away and nothing is swallowed`, async ({ page }) => {
+    const name = "Pip's Lemonade and Elderflower Cordial Company of the Northern Harbour";
+    const lamp = await town(page, [company("a", name, { state: "current", reading_on: "2026-12-20" })]);
+    lamp.readings = { a: reading() };
+    await page.setViewportSize(size);
+    await open(page);
+    if (zoom) await page.addStyleTag({ content: "html { font-size: 200%; }" });
+    await rub(page);
+    for (const wish of ["Study one company", "Awaken the towers", "What you told me"]) await reached(button(page, wish));
+    await button(page, "Study one company").click();
+    await panel(page).getByRole("button", { name: `Open: ${name}` }).click();
+    const first = page.getByTestId("genie-part-strong").locator("p").first();
+    await reached(first);
+    await reached(page.getByTestId("genie-part-ask_next").locator("p").first());
+    expect(await panel(page).locator(".market-head").evaluate((el) => getComputedStyle(el).position)).toBe("static");
+    await reached(button(page, "Back"));
+    await reached(button(page, "Walk on"));
+  });
+}

@@ -99,6 +99,7 @@ BROKEN: dict[str, dict[str, Any]] = {
     "waiting_with_lines": {"state": "asked"},
     "model_is_a_link": {"model": "evil.com/x"},
     "model_is_markup": {"model": "<b>"},
+    "model_is_banned": {"model": "sell-now"},
     "hash_is_a_word": {"facts_hash": "x"},
     "version_is_markup": {"prompt_version": "<i>"},
     "lines_version_is_markup": {"lines_version": "<i>"},

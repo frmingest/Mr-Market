@@ -86,7 +86,7 @@ describe("the list", () => {
   it("S408-AC2: a button only where one may press; a current one says so and opens; markup is text", () => {
     const html = draw({ step: "study", list });
     expect(html).toContain("A fund: no report");
-    expect(html).toContain("Studied. Nothing new since");
+    expect(html).toContain("Studied. Nothing new since 20 Dec 2026");
     expect(html).toContain('aria-label="Study: Can Co"');
     expect(html).toContain('aria-label="Open: Current Co"');
     expect(html).not.toContain('aria-label="Study: Current Co"');
@@ -117,6 +117,13 @@ describe("a reading", () => {
     for (const t of ["Written by AI on your computer", "qwen3:14b", "27 Dec 2026", "He can be wrong: check the figures"]) expect(html).toContain(t);
     expect(html).not.toContain("From older figures");
     expect(html).not.toContain('aria-label="Study:');
+  });
+  it("S408-AC6: a figure that is not found does not look like a known one", () => {
+    const html = book();
+    expect(html).toMatch(/<li data-known="false">Borrowings, year to 2025-12-31: not found</);
+    expect(html).toMatch(/<li data-known="true">Cash, year/);
+    const css = readFileSync(new URL("./genie.css", import.meta.url), "utf8");
+    expect(css).toMatch(/\.genie-figures li\[data-known="false"\] \{[^}]*dashed/);
   });
   it("S408-AC6: an older one says so and may be asked again", () => {
     const html = book({ older: true, current: false }, { list: genie([company("a", { name: "Pip's Lemonade", reading_on: "2026-12-27" })]) });

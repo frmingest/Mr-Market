@@ -1,7 +1,7 @@
 // The Genie's panel (S408-T7): the three wishes, the held companies and one stored reading. A modal dialog like the
 // library's; no draw call. It only draws what geniePanelLogic returns. Every line is plain text: React escapes it, and
 // nothing here makes a link from it.
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { fetchGenie, fetchReading, sendWish, type Company, type Genie, type Reading, type WishTarget } from "../api/genie";
 import { dayText } from "../data/format";
 import { genieWords as W } from "../data/words/genie";
@@ -145,8 +145,18 @@ function Companies({ genie, told, sending, actions }: { genie: Genie; told: bool
 }
 
 function StudyButton({ company, sending, actions }: { company: Company; sending: boolean; actions: GenieActions }) {
+  // The button goes once its wish is in: focus it held moves to the row's next button, else to the panel's title.
+  const key = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const node = key.current!;
+    return () => {
+      if (document.activeElement !== node) return;
+      const next = node.parentElement?.querySelector<HTMLElement>("button:not(.genie-study)");
+      (next ?? node.closest("dialog")?.querySelector<HTMLElement>("#genie-title"))?.focus();
+    };
+  }, []);
   return (
-    <button type="button" className="knock-button genie-study" aria-label={`${W.study}: ${company.name}`} aria-disabled={sending} onClick={() => actions.wish({ company: company.id })}>
+    <button ref={key} type="button" className="knock-button genie-study" aria-label={`${W.study}: ${company.name}`} aria-disabled={sending} onClick={() => actions.wish({ company: company.id })}>
       {W.study}
     </button>
   );
@@ -201,7 +211,9 @@ function PartOf({ reading, part }: { reading: Reading; part: Part }) {
               {line.figures.length === 0 ? null : (
                 <ul className="genie-figures">
                   {line.figures.map((f, j) => (
-                    <li key={j}>{f}</li>
+                    <li key={j} data-known={f.known}>
+                      {f.text}
+                    </li>
                   ))}
                 </ul>
               )}

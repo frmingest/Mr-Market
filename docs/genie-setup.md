@@ -8,7 +8,7 @@ Nothing here has been tried on your computer or Railway yet. Button names may di
 
 - The Genie must be merged and the game redeployed. Open the game: **Menu** should show **Rub the lamp**.
 - The weekend report job must have read your companies' yearly reports (`docs/railway-reports-job.md`).
-  The Genie can only study a company with a read report, at most 18 months old.
+  The Genie can only study a company with a read report whose year ended at most 18 months ago.
 - Use a graphics card with about 12 GB of memory. The model is about a 9 GB download.
 
 ## Windows

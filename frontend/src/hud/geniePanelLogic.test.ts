@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fetchGenie, fetchReading, sendWish, type Company, type Genie, type ListFetch, type Reading, type WishAnswer } from "../api/genie";
 import { genieWords as W } from "../data/words/genie";
 import { libraryWords } from "../data/words/library";
-import { createGenieSession, genieMood, helperLine, linesOf, mayStudy, rowLine, waitingCount, type GenieApi } from "./geniePanelLogic";
+import { dayText } from "../data/format";
+import { createGenieSession, genieMood, helperLine, linesOf, mayStudy, rowLine, statusText, waitingCount, type GenieApi } from "./geniePanelLogic";
 
 const company = (id: string, over: Partial<Company> = {}): Company => ({ id, name: `Pip ${id}`, state: "can", reason: null, year: 2025, reading_on: null, ...over });
 const genie = (companies: Company[], over: Partial<Genie> = {}): Genie => ({ on: true, helper: "ready", companies, ...over });
@@ -43,7 +44,7 @@ describe("what the panel says", () => {
     const line = (over: Partial<Company>) => rowLine(company("a", over));
     for (const reason of ["not_read", "refused", "not_oslo", "fund", "exchange_unknown"] as const) expect(line({ state: "cannot", reason })).toBe(libraryWords.states[reason]);
     expect(line({ state: "cannot", reason: "too_old", year: 2023 })).toBe("2023, too old");
-    expect(line({ state: "current" })).toBe("Studied. Nothing new since");
+    expect(line({ state: "current", reading_on: "2026-12-27" })).toBe(`Studied. Nothing new since ${dayText("2026-12-27")}`);
     expect(line({ state: "asked" })).toBe(W.queued);
     expect(line({ state: "running" })).toBe(W.running);
     expect(line({ state: "can" })).toBe("2025");
@@ -62,8 +63,23 @@ describe("what the panel says", () => {
     expect(mayStudy(genie([], { on: false }), company("a"))).toBe(false);
   });
   it("S408-AC6: each line carries its own figures, in the order it names them; a number not sent gives nothing", () => {
-    expect(linesOf(reading, "strong")).toEqual([{ text: "Cash grew.", figures: ["Cash two", "Cash one"] }]);
+    expect(linesOf(reading, "strong")).toEqual([{ text: "Cash grew.", figures: [{ text: "Cash two", known: true }, { text: "Cash one", known: true }] }]);
     expect(linesOf({ ...reading, parts: { ...reading.parts, weak: [{ text: "x", facts: [9] }] } }, "weak")).toEqual([{ text: "x", figures: [] }]);
+  });
+  it("S408-AC6: a figure that is not known is told apart, and so is one that does not say", () => {
+    const facts = [{ number: 1, text: "Borrowings: not found", known: false }, { number: 2, text: "Cash" }] as Reading["facts"];
+    expect(linesOf({ ...reading, facts }, "strong")[0]!.figures.map((f) => f.known)).toEqual([false, false]);
+  });
+  it("S408-AC2: a current one with no day says ?, never a sentence cut off", () => {
+    expect(rowLine(company("a", { state: "current" }))).toBe("Studied. Nothing new since ?");
+  });
+  it("S408-AC5: beside an open scroll or the stored ones it does not say nothing is read", () => {
+    const list = genie([company("a", { state: "asked" })]);
+    const at = (step: "study" | "reading" | "told") => statusText({ list, step, book: null, notice: "", sending: false, stale: false, resulted: false, signedOut: false });
+    expect([at("study"), at("reading"), at("told")]).toEqual(["1 waiting. Nothing is read yet.", "1 waiting.", "1 waiting."]);
+  });
+  it("S408-AC10: the failure words", () => {
+    expect([W.reasons.bad_shape, W.reasons.restored]).toEqual(["Answer unreadable.", "Lost on restore."]);
   });
   it("S408-AC5: waiting counts wishes asked and at work", () => {
     expect(waitingCount(genie([company("a", { state: "asked" }), company("b", { state: "running" }), company("c")]))).toBe(2);
@@ -140,6 +156,16 @@ describe("the panel's flow", () => {
     await tick();
     expect(empty.status()).toBe("Upload holdings first");
     expect(state.wishes).toHaveLength(1);
+  });
+  it("S408-AC2: a single wish for one already current says the reading's day", async () => {
+    const { api, state } = fake(genie([company("a", { reading_on: "2026-12-20" })]));
+    const s = createGenieSession(api);
+    s.start();
+    await tick();
+    state.wish = { kind: "refused", error: "nothing_new" };
+    s.wish({ company: "a" });
+    await tick();
+    expect(s.status()).toBe(`Studied. Nothing new since ${dayText("2026-12-20")}`);
   });
   it("S408-AC11: a wish refused as off says the lamp is cold; a lost one says it did not arrive", async () => {
     const { api, state } = fake(genie([company("a")]));

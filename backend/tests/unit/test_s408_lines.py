@@ -232,6 +232,89 @@ KEPT: dict[str, tuple[str, list[int], str]] = {
 }
 
 
+# Plain orders a small model might write.
+ORDERS = [
+    "A good price today.",
+    "Now is a good time to get in.",
+    "Add to the position.",
+    "Load up on it.",
+    "Time to unload.",
+    "Dump it.",
+    "Grab it now.",
+    "It is a steal.",
+    "Keep it.",
+    "Keep the shares.",
+    "Get out of the stock.",
+    "Debt is XII times profit.",
+    "Debt grew for the XIIth year.",
+    "Cash grew a couple of times.",
+    "Cash is a millionth of it.",
+    "Cash is a billionth of it.",
+    "Debt is zilch.",
+    "Get more of it.",
+    "Get some now.",
+    "Get rid of it.",
+    "Stay away.",
+    "Steer clear of it.",
+    "Walk away from this.",
+    "Jump in.",
+    "Go for it.",
+    "Snap it up.",
+    "Pick some up.",
+    "Scoop it up.",
+    "Offload it.",
+    "Ditch it.",
+    "Take profits.",
+    "Lock in the gains.",
+    "Cash out.",
+    "Cut losses.",
+    "Top up.",
+    "Lighten the load.",
+    "Reduce exposure.",
+    "Hang on to it.",
+    "Stick with it.",
+    "Leave it alone.",
+    "Skip it.",
+    "Shun it.",
+    "Sit tight.",
+    "Bet on it.",
+    "Go long.",
+    "Short it.",
+    "Let’s own it.",
+    "Better to watch from the side.",
+    "Do not miss it.",
+    "Highly recommended.",
+    "It is a gem.",
+    "Good value here.",
+    "Time for action.",
+]
+
+
+@pytest.mark.parametrize("text", ORDERS)
+def test_s408_ac7_lines_a_plain_order_is_left_out(text: str) -> None:
+    assert checked(text).left_out == 1
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Cash rose while borrowings fell.",
+        "The company keeps more cash than it owes.",
+        "Share count is steady.",
+        "Profit grew faster than equity.",
+        "Inventory is not given.",
+        "The business adds to its equity.",
+        "Borrowings are larger than cash.",
+        "What are the borrowings used for?",
+        "The cost of the loans is not given.",
+        "A CEO change is not covered.",
+        "Spending on equipment fell while cash grew.",
+    ],
+)
+def test_s408_ac7_lines_ordinary_analysis_passes(text: str) -> None:
+    assert checked(text).left_out == 0
+
+
 @pytest.mark.parametrize("case", DROPPED.values(), ids=DROPPED.keys())
 def test_s408_ac7_lines(case: tuple[str, list[int], str]) -> None:
     text, facts, part = case

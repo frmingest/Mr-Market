@@ -285,6 +285,13 @@ def test_s408_ac9_waits_an_odd_model_name_takes_nothing(town: Town, model: str) 
 
 
 @pytest.mark.parametrize(
+    "model", ["sell-now", "sell_now", "BUY:latest", "qwen3:buy", "buy2", "act-now"]
+)
+def test_s408_ac9_waits_a_banned_word_is_not_a_model_name(model: str) -> None:
+    assert not genie.fits_model(model)
+
+
+@pytest.mark.parametrize(
     "model", [MODEL, "llama3.2", "qwen2.5:7b-instruct-q4_K_M", "mistral:latest"]
 )
 def test_s408_ac9_waits_a_real_model_name_fits(model: str) -> None:

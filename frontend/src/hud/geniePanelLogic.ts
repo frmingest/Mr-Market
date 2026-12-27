@@ -1,6 +1,7 @@
 // The Genie's panel (S408-T7): what it says and when it looks again. Pure, no React and no DOM; the api and the clock
 // are the only things it touches. It counts waiting wishes and nothing else: every figure is the server's own text.
 import type { Company, Genie, ListFetch, Reading, ReadingFetch, WishAnswer, WishTarget } from "../api/genie";
+import { dayText } from "../data/format";
 import { genieWords as W } from "../data/words/genie";
 import { libraryWords } from "../data/words/library";
 
@@ -42,13 +43,16 @@ export function genieMood(list: GenieList): Mood {
 
 const own = <T extends object>(table: T, key: unknown): T[keyof T] | undefined => (typeof key === "string" && Object.hasOwn(table, key) ? table[key as keyof T] : undefined);
 
+/** A current one says so, with the day of the reading; a day not known is "?". */
+const currentLine = (day: string | null | undefined): string => `${W.current} ${dayText(day) ?? "?"}`;
+
 /** What the list says beside a company. S110's reasons are the library's own words. */
 export function rowLine(c: Company): string {
   switch (c.state) {
     case "can":
       return c.year === null ? W.whyUnknown : String(c.year);
     case "current":
-      return W.current;
+      return currentLine(c.reading_on);
     case "asked":
       return W.queued;
     case "running":
@@ -66,10 +70,16 @@ export function rowLine(c: Company): string {
 /** A wish may be made for it: it can be studied or has failed, and a helper is set up. */
 export const mayStudy = (genie: Genie, c: Company): boolean => genie.on && (c.state === "can" || c.state === "failed");
 
-export function linesOf(reading: Reading, part: Part): readonly { text: string; figures: readonly string[] }[] {
+/** A figure is known only when the server says so: anything else is drawn as not known. */
+export interface Figure {
+  text: string;
+  known: boolean;
+}
+
+export function linesOf(reading: Reading, part: Part): readonly { text: string; figures: readonly Figure[] }[] {
   return reading.parts[part].map((line) => ({
     text: line.text,
-    figures: line.facts.flatMap((n) => reading.facts.filter((f) => f.number === n).map((f) => f.text)),
+    figures: line.facts.flatMap((n) => reading.facts.filter((f) => f.number === n).map((f) => ({ text: f.text, known: f.known === true }))),
   }));
 }
 
@@ -92,7 +102,9 @@ export interface GenieState {
 export function statusText(s: GenieState): string {
   if (s.sending) return W.sending;
   const n = waitingCount(s.list);
-  const waiting = n === 0 ? "" : (s.resulted ? W.waiting : W.waitingFirst).replace("{n}", String(n));
+  // Before the first of these comes back (S408-AC5's words). Not beside readings that are open or listed.
+  const read = s.resulted || s.step === "reading" || s.step === "told";
+  const waiting = n === 0 ? "" : (read ? W.waiting : W.waitingFirst).replace("{n}", String(n));
   const first = s.list === "failed" ? W.lost : s.list === "loading" ? W.loading : "";
   return [s.notice, first || waiting, s.stale ? W.stale : ""].filter((t) => t !== "").join(" ");
 }
@@ -177,6 +189,9 @@ export function createGenieSession(api: GenieApi) {
     set({ book: { ...state.book, reading } });
   }
 
+  const readingDay = (wish: WishTarget): string | null | undefined =>
+    typeof state.list === "string" || !("company" in wish) ? null : state.list.companies.find((c) => c.id === wish.company)?.reading_on;
+
   async function send(wish: WishTarget): Promise<void> {
     const list = state.list;
     if (typeof list === "string") return void load();
@@ -189,17 +204,18 @@ export function createGenieSession(api: GenieApi) {
     if (!open) return void (sending = false);
     if (a.kind === "signedOut") return set({ signedOut: true });
     const all = "all" in wish;
-    const notice =
+    // Said after the fresh look, so the day is the newest one.
+    const notice = (): string =>
       a.kind === "failed" ? W.notSent
       : a.kind === "asked" ? ""
-      : a.error === "nothing_new" ? (all ? W.nothingNew : W.current)
+      : a.error === "nothing_new" ? (all ? W.nothingNew : currentLine(readingDay(wish)))
       : a.error === "off" ? W.cold
       : a.error === "cannot" ? W.cannot
       : a.error === "not_held" ? W.notHeld
       : W.notSent;
     await load();
     sending = false;
-    set({ sending: false, notice, ...(a.kind === "asked" && all && state.step === "home" ? { step: "study" as const } : {}) });
+    set({ sending: false, notice: notice(), ...(a.kind === "asked" && all && state.step === "home" ? { step: "study" as const } : {}) });
     schedule();
   }
 

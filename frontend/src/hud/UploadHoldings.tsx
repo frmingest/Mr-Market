@@ -10,6 +10,9 @@ import { OwnerMenu } from "./OwnerMenu";
 import { answerLine, askConfirm, escKeeps, redrawsTown, type UploadAnswer } from "./uploadLogic";
 import { YourDataPanel } from "./YourDataPanel";
 import "./hud.css";
+import "./buildings.css";
+// The panel's styles come with the page: a lazy stylesheet that failed once is not asked for again, and the retried panel had none.
+import "./genie.css";
 
 type LampProps = { onClose: () => void; onLost: () => void };
 // The Genie's panel is fetched on the first rub (S408 plan: lazy). A fetch that fails says so, and the next rub tries again.
@@ -41,6 +44,7 @@ export function UploadHoldings({
   const [data, setData] = useState(false);
   const dataItem = useRef<HTMLButtonElement>(null);
   const [lamp, setLamp] = useState(false);
+  const [lampLine, setLampLine] = useState(""); // said under the Menu button, which is shut once the lamp is rubbed
   const covered = show && (data || lamp);
   useEffect(() => {
     onCover?.(covered);
@@ -53,7 +57,7 @@ export function UploadHoldings({
   const lostLamp = useCallback(() => {
     GeniePanel = loadLamp();
     setLamp(false);
-    setLine(genieWords.lost);
+    setLampLine(genieWords.lost);
   }, []);
   const picker = useRef<HTMLInputElement>(null);
   // The menu item was disabled while the file was read, so focus is nowhere: the question takes it (S311-AC4).
@@ -81,6 +85,7 @@ export function UploadHoldings({
   const rub = () => {
     menu.current?.focus();
     setOpen(false);
+    setLampLine("");
     setLamp(true);
   };
 
@@ -106,7 +111,17 @@ export function UploadHoldings({
 
   return (
     <>
-      <OwnerMenu button={menu} open={open} onOpen={setOpen} onBook={onBook}>
+      <OwnerMenu
+        button={menu}
+        open={open}
+        onOpen={setOpen}
+        onBook={onBook}
+        said={
+          <p className="lamp-line" role="status" data-testid="lamp-line">
+            {lampLine}
+          </p>
+        }
+      >
         <button type="button" disabled={busy} onClick={() => picker.current?.click()}>
           {uploadWords.item}
         </button>

@@ -1,6 +1,9 @@
 /* S408: the Genie's panel, on the marketplace's frame: parchment, with brass and smoke from the lamp. Colours from
    engine/look/look.css. Targets 44 px or more. The one motion, the smoke's slow drift, is off under reduced motion. */
 .four-days.genie-panel { width: min(48rem, calc(100vw - 1rem)); }
+/* The header scrolls with the panel: held in place it swallowed a short, narrow or large-text view. */
+.four-days.genie-panel { scroll-padding-top: 0; }
+.genie-panel .market-head { position: static; }
 .genie-panel .market-head::before { border-bottom: 0.35rem solid var(--brass-dark); background: radial-gradient(circle at 50% 60%, var(--brass) 0 0.35rem, var(--brass-dark) 0.4rem 0.5rem, transparent 0.55rem) 0 0 / 2.5rem 100% repeat-x, linear-gradient(var(--wood-dark), var(--slate)); mask: none; }
 .genie-panel .genie-helper { flex: 1 0 100%; margin: 0.35rem 0 0; font-size: 1.1rem; font-weight: 700; }
 /* The mark beside the helper's words: a filled brass bead when awake, an empty ring otherwise. The words say it too. */
@@ -41,6 +44,8 @@
 .four-days .genie-parts p { margin: 0 0 0.35rem; }
 .genie-figures { font-size: 0.9rem; }
 .genie-figures li { margin-top: 0.2rem; padding: 0.25rem 0.6rem; border-left: 4px solid var(--brass); border-radius: 0 0.3rem 0.3rem 0; background: var(--paper-deep); overflow-wrap: anywhere; }
+/* Not found is not a figure: a dashed edge on a fogged plate, so it shows without colour. */
+.genie-figures li[data-known="false"] { border-left: 4px dashed var(--ink-soft); background: var(--smoke); color: var(--ink-soft); }
 .genie-none { color: var(--ink-soft); font-style: italic; }
 .four-days .genie-left { margin: 1rem 0 0; color: var(--ink-soft); }
 
