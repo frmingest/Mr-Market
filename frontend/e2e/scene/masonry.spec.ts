@@ -78,13 +78,13 @@ test("S317-AC1, S317-AC4: the graphics card draws the rule's own answer, for eve
 });
 
 /** Goes straight onto the first company's land, a great tower whose wall is the word given, as the Plain view's list allows. */
-async function onLandOf(page: Page, wall: string): Promise<void> {
+async function onLandOf(page: Page, wall: string, hour = 12): Promise<void> {
   test.skip(FAKE_API, "no gated server, so no signed-in root");
   const [first, ...rest] = sampleAnswer().towers as unknown as Array<{ name: string }>;
   const tower = { ...first!, size: { value: "great", reason: null }, wall: { value: wall, reason: null } };
   await page.route("**/api/world", (r) => r.fulfill({ json: { ...sampleAnswer(), towers: [tower, ...rest] } }));
   await page.route(/\/assets\/[^/]+\.glb$/, () => {}); // never answered: the towers need no file
-  await page.goto("/");
+  await page.goto(`/?hour=${hour}`);
   await worldReady(page);
   await page.getByTestId("plain-view-button").click();
   await page.getByRole("button", { name: `${landWords.itsLand}: ${first!.name}` }).click();
@@ -92,7 +92,6 @@ async function onLandOf(page: Page, wall: string): Promise<void> {
   await expect.poll(() => page.evaluate(() => (window as unknown as { __mm: { place: string } }).__mm.place)).toBe("holding-land");
   await expect(page.getByTestId("place-cover")).toHaveAttribute("data-phase", "idle", { timeout: 30_000 });
   await worldReady(page);
-
 }
 
 /** The keep's shaft on arrival, 1440 by 900: a strip of wall beside the top window, over the scaffold's rails, and that window's middle. */
@@ -143,4 +142,17 @@ test("S317-AC2: the land of a company nobody has read shows a bare wall with no 
   const [slit, wall] = [await brightness(page, SLIT), await brightness(page, STRIP)];
   expect(slit.mean, "no slit").toBeGreaterThan(wall.mean * 0.8);
   expect(wall.stray, "no pattern").toBeLessThan(3);
+});
+
+test("S318-AC4: at night a rotted tower's windows are lit and its gaps still show beside them", async ({ page }) => {
+  await onLandOf(page, "rotted", 22);
+  const [slit, wall] = [await brightness(page, SLIT), await brightness(page, STRIP)];
+  expect(slit.mean, "a lit window in a dark wall").toBeGreaterThan(wall.mean + 80);
+  expect(wall.stray, "boards and gaps, " + wall.stray).toBeGreaterThan(3);
+});
+
+test("S318-AC4: at night the tower of a company nobody has read has no lit window", async ({ page }) => {
+  await onLandOf(page, "unsurveyed", 22);
+  const [slit, wall] = [await brightness(page, SLIT), await brightness(page, STRIP)];
+  expect(Math.abs(slit.mean - wall.mean), "one bare wall").toBeLessThan(20);
 });

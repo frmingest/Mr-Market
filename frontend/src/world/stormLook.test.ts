@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { Color, DirectionalLight, HemisphereLight } from "three";
 import { describe, expect, it } from "vitest";
 import { colours } from "../engine/look/gameTokens";
+import { DAY } from "./dayLight";
 import { SUN } from "./skyLook";
 import { easeStorm, EASE_SECONDS, RAIN, rainDrop, rainFalls, rainStreaks, stormShader } from "./stormLook";
 import { paintDome, paintLight } from "./stormPaint";
@@ -39,8 +40,8 @@ describe("S111-AC3: the sky darkens", () => {
   it("S111-AC3: with no storm the light and the sky are exactly today's", () => {
     const l = lights();
     const was = lights();
-    paintLight(1, l.background, l.hemi, l.sun);
-    paintLight(0, l.background, l.hemi, l.sun);
+    paintLight(DAY, 1, l.background, l.hemi, l.sun);
+    paintLight(DAY, 0, l.background, l.hemi, l.sun);
     expect(l.background.equals(was.background)).toBe(true);
     expect(l.hemi.color.equals(was.hemi.color)).toBe(true);
     expect(l.hemi.groundColor.equals(was.hemi.groundColor)).toBe(true);
@@ -54,7 +55,7 @@ describe("S111-AC3: the sky darkens", () => {
   it("S111-AC3: in a storm every one of them is darker, and the yard can still be seen", () => {
     const l = lights();
     const was = lights();
-    paintLight(1, l.background, l.hemi, l.sun);
+    paintLight(DAY, 1, l.background, l.hemi, l.sun);
     expect(bright(l.background)).toBeLessThan(bright(was.background));
     expect(bright(l.hemi.color)).toBeLessThan(bright(was.hemi.color));
     expect(bright(l.sun.color)).toBeLessThan(bright(was.sun.color));
@@ -74,7 +75,7 @@ describe("S111-AC3: the sky darkens", () => {
       let paints = 0;
       const step = stormShader((shade) => {
         paints += 1;
-        paintLight(shade, l.background, l.hemi, l.sun);
+        paintLight(DAY, shade, l.background, l.hemi, l.sun);
       });
       step(false, 0.016, false);
       expect(paints, "nothing is painted under a clear sky").toBe(0);
@@ -91,7 +92,7 @@ describe("S111-AC3: the sky darkens", () => {
   });
 
   it("S111-AC3: a part that is not there yet is skipped", () => {
-    expect(() => paintLight(1, null, null, null)).not.toThrow();
+    expect(() => paintLight(DAY, 1, null, null, null)).not.toThrow();
   });
 });
 

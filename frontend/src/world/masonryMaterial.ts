@@ -41,6 +41,9 @@ flat varying vec3 vFacing;
 varying vec3 vPlace;
 uniform vec3 windowFrame;
 uniform vec3 windowSlit;
+uniform vec3 windowLamp;
+uniform float windowGlow;
+float lit = 0.0;
 ${MASONRY_GLSL}`;
 const FRAGMENT_BODY = `#include <color_fragment>
 {
@@ -52,14 +55,23 @@ const FRAGMENT_BODY = `#include <color_fragment>
   if (!flatTop) {
     vec2 w = windowAt(vMasonry.y, across, up, dot_);
     diffuseColor.rgb = mix(mix(diffuseColor.rgb, windowFrame, w.x), windowSlit, w.y);
+    lit = w.y * windowGlow;
   }
 }`;
+
+const FRAGMENT_GLOW = `#include <emissivemap_fragment>
+totalEmissiveRadiance += windowLamp * lit;`;
+
+/** How strongly every window glows (S318-AC4, plan decision 7): one number for all towers, so no window can say anything. */
+export const WINDOW_GLOW = { value: 0 };
 
 export const MASONRY_KEY = "masonry";
 /** For a material's `onBeforeCompile`. */
 export function layMasonry(shader: Pick<WebGLProgramParametersWithUniforms, "uniforms" | "vertexShader" | "fragmentShader">): void {
   shader.uniforms.windowFrame = { value: new Color(colours.windowFrame) };
   shader.uniforms.windowSlit = { value: new Color(colours.windowSlit) };
+  shader.uniforms.windowLamp = { value: new Color(colours.windowLamp) };
+  shader.uniforms.windowGlow = WINDOW_GLOW;
   shader.vertexShader = shader.vertexShader.replace("#include <common>", VERTEX_HEAD).replace("#include <begin_vertex>", VERTEX_BODY);
-  shader.fragmentShader = shader.fragmentShader.replace("#include <common>", FRAGMENT_HEAD).replace("#include <color_fragment>", FRAGMENT_BODY);
+  shader.fragmentShader = shader.fragmentShader.replace("#include <common>", FRAGMENT_HEAD).replace("#include <color_fragment>", FRAGMENT_BODY).replace("#include <emissivemap_fragment>", FRAGMENT_GLOW);
 }
