@@ -7,8 +7,8 @@
 
 ## In plain words
 
-A small helper on your computer asks the app for a wish and hands back Ollama's
-answer. It costs nothing, and no outside company sees a figure. Small models err: check the figures beneath.
+A small helper on your computer fetches a wish and returns Ollama's
+answer. It costs nothing; no outside company sees a figure. Small models err: check the figures.
 
 ## Decisions
 
@@ -77,7 +77,7 @@ A waiting panel asks every three seconds.
 - S901 rev 3, in the Genie PR: AC2 becomes AC13, which adds "Two helper routes answer only to the helper's key; a session does not open them", and its tests are renamed.
 - Setting for Faiz: `GENIE_HELPER_KEY`, the same on the game's service and his computer. Steps: `docs/genie-setup.md`.
 
-Registers and freeze lines: listed in `tasks.md`.
+Registers, freeze lines: `tasks.md`. Test files may pass 400 lines: each criterion's cases together.
 
 ## Test plan
 
@@ -107,7 +107,7 @@ All five.
 
 ## Rollback
 
-Delete the key: the door shuts.
+Delete the key: it shuts.
 
 ## Risks
 

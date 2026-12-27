@@ -53,7 +53,7 @@ Written, not deployed. In code: the facts, the question and line check, the tabl
 | Risk class (EU AI Act) | Expected minimal risk. It scores and decides nothing about people. My reading, not a legal answer. |
 | Transparency | The panel says "Written by AI on your computer", the model, the day and "He can be wrong: check the figures". |
 | Human oversight | Faiz reads the text beside its figures. Nothing runs from it. It changes no wall, mood, worth or Book page. |
-| Prompt log | The table `genie_readings` keeps the facts sent, the answer's lines, the model, the versions and the times, until Faiz deletes his data. Owner only. A saved copy holds it. The app's logs hold no company, fact or answer. The helper prints none. What Ollama itself logs on his computer: not checked. |
+| Prompt log | The table `genie_readings` keeps the facts sent, the answer's lines, the model, the versions and the times, until Faiz deletes his data. Owner only. A saved copy holds it. The app's logs hold no company name, fact or answer; the access log holds a company's random id, as elsewhere. The helper prints none. What Ollama itself logs on his computer: not checked. |
 | Rate limit and daily cap | Only a press asks. One waiting wish a company, one question at a time, 30 minutes at most. No daily cap is planned: it costs nothing and has one user. |
 | Untrusted input | The answer is data, never instructions. It must fit a fixed shape. A line with a digit, amount word, advice word, link or mark-up is not shown. |
 | Number rule | Code computes every number in the facts. The model's lines may hold none. |
