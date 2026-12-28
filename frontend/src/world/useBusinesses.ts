@@ -55,7 +55,11 @@ export function useBusinesses(load: WorldLoad) {
     [ask, mark],
   );
 
-  const close = useCallback(() => setOpenFor(null), []);
+  const close = useCallback(() => {
+    // A failure he has seen is not said again; one that comes after he closed waits for the next look.
+    if (openFor !== null && !sending.current.has(openFor.id)) mark(openFor.id, null);
+    setOpenFor(null);
+  }, [openFor, mark]);
   const of = useCallback(
     (id: string, name: string): BusinessButtonView | null => {
       const label = businessLabel(businesses, id);
@@ -65,12 +69,11 @@ export function useBusinesses(load: WorldLoad) {
         spoken: spokenLabel(label),
         press: () => {
           if (businesses.kind === "failed") ask(false); // try the read again as he looks
-          if (!sending.current.has(id)) mark(id, null); // an old failure is not said again
           setOpenFor({ id, name });
         },
       };
     },
-    [businesses, ask, mark],
+    [businesses, ask],
   );
 
   const panel = useMemo((): BusinessPanelView | null => {

@@ -158,7 +158,7 @@ mistakes the sample town for his holdings.
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-09 | Revise S301 or a second spec? | Second spec: S301 is full | main session | all |
+| 1 | 2026-12-09 | Revise S301 or a second spec? | A second: S301 is full | main session | all |
 | 2 | 2026-12-09 | Where do the towers stand? | In the yard, past the two boxes, until Sprint 4's lands | Faiz, decision card in the project thread | AC1, words |
 | 3 | 2026-12-09 | Is fog a fixed-height grey haze? | Yes, 3 m, so unknown never looks like a size | open: Faiz confirms at spec PR | AC4 |
 | 4 | 2026-12-09 | Known size, unsurveyed wall? | Fog wins; the Plain view still says the size | open: Faiz confirms at spec PR | AC2, AC4 |
@@ -169,6 +169,6 @@ mistakes the sample town for his holdings.
 |---|---|---|---|---|
 | 1 | 2026-12-09 | First version | AC1 to AC10 added | the spec PR |
 | 2 | 2026-12-11 | Models raise the draw count (S303) | AC9 retired | S303-T2's |
-| 3 | 2026-12-23 | Unknown shows on its own part (S313) | AC3, AC4 retired | S313-T1's |
+| 3 | 2026-12-23 | Unknown on its own part (S313) | AC3, AC4 retired | S313-T1's |
 | 4 | 2026-12-27 | S319's courtyard | AC1, AC6, AC7 retired; AC11, AC12, AC13 added | S319 |
 | 5 | 2026-12-27 | The line gains a business (S323) | AC8 retired; AC14 added | the code PR |

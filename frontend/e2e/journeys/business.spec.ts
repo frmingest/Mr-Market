@@ -40,7 +40,7 @@ async function realTown(page: Page, world: Record<string, unknown> = sampleAnswe
   await page.addInitScript(() => {
     const real = window.fetch;
     window.fetch = (input, init) =>
-      init?.method === "PUT" && (window as unknown as { __saveDown?: boolean }).__saveDown ? Promise.reject(new TypeError("offline")) : real(input, init);
+      init?.method === "PUT" && (window as unknown as { __saveDown?: boolean }).__saveDown ? new Promise((_, no) => setTimeout(() => no(new TypeError("offline")), 300)) : real(input, init);
   });
   return { sent };
 }
@@ -107,6 +107,16 @@ test("S323-AC5, S323-AC6, S323-AC12: pick in the Plain view, by keys and on a ph
   await panel.getByRole("button", { name: "Energy" }).click();
   await expect(panel.getByTestId("business-problem")).toHaveText(W.notSaved);
   await expect(button).toHaveText("Consumer Staples");
+  // He leaves before the answer: the next look tells him, and once is enough.
+  await panel.getByRole("button", { name: "Energy" }).click();
+  await page.keyboard.press("Escape");
+  await expect(panel).toHaveCount(0);
+  await page.waitForTimeout(600);
+  await button.click();
+  await expect(panel.getByTestId("business-problem")).toHaveText(W.notSaved);
+  await page.keyboard.press("Escape");
+  await button.click();
+  await expect(panel.getByTestId("business-problem")).toHaveText("");
   await down(page, false);
 
   // AC5: a press picks, with no reload; focus goes back to the button, which reads the result once.
@@ -132,39 +142,43 @@ test("S323-AC6: a failed read says the business was not read", async ({ page }) 
   await expect(page.getByRole("button", { name: /^Business not read, change business/ })).toHaveCount(30);
 });
 
-test("S323-AC5, S323-AC6, S323-AC12: the card on a phone: one button, the panel over it, and the pick on the card", { tag: "@slow" }, async ({ page }) => {
-  test.setTimeout(300_000);
-  await page.setViewportSize({ width: 390, height: 844 });
-  // Pip's tower moved to the front row, a few metres nearer the start: index 27 of the yard's rows of eight.
-  const others = towers().filter((t) => t.id !== "pip");
-  others.splice(27, 0, pip());
-  await realTown(page, { ...sampleAnswer(), towers: others });
-  await page.goto("/");
-  await worldReady(page);
-  const holdUntil = async (key: string, seen: () => Promise<unknown>) => {
-    await page.keyboard.down(key);
-    try {
-      await seen();
-    } finally {
-      await page.keyboard.up(key);
-    }
-    await page.waitForTimeout(3 * STEP_MS);
-  };
-  await holdUntil("ArrowLeft", () => expect.poll(async () => (await figureAt(page))!.x, { timeout: 30_000 }).toBeLessThan(-0.4));
-  await holdUntil("ArrowUp", () => expect(page.getByTestId("knock-plate")).toContainText(pip().name, { timeout: 90_000 }));
-  await page.keyboard.press("k");
+test.describe("on a phone, in the yard", () => {
+  // A narrow window without touch is a computer, and a computer opens the courtyard (S319-AC1).
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  const card = page.getByTestId("tower-card");
-  const button = card.getByRole("button", { name: "Consumer Staples, change business" });
-  await expect(button).toBeInViewport();
-  expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  await button.click();
-  await expect(card).toBeHidden();
-  await fitsThePhone(page);
-  await expect(page.getByTestId("touch-stick")).toHaveCount(0);
-  await page.setViewportSize({ width: 360, height: 640 });
-  await expect(page.getByTestId("business-panel").getByRole("button", { name: W.back }), "all of it shows").toBeInViewport({ ratio: 1 });
-  await page.getByTestId("business-panel").getByRole("button", { name: "Health Care" }).click();
-  const changed = card.getByRole("button", { name: "Health Care, change business" });
-  await expect(changed).toBeFocused();
+  test("S323-AC5, S323-AC6, S323-AC12: the card on a phone: one button, the panel over it, and the pick on the card", { tag: "@slow" }, async ({ page }) => {
+    test.setTimeout(300_000);
+    // Pip's tower moved to the front row, a few metres nearer the start: index 27 of the yard's rows of eight.
+    const others = towers().filter((t) => t.id !== "pip");
+    others.splice(27, 0, pip());
+    await realTown(page, { ...sampleAnswer(), towers: others });
+    await page.goto("/");
+    await worldReady(page);
+    const holdUntil = async (key: string, seen: () => Promise<unknown>) => {
+      await page.keyboard.down(key);
+      try {
+        await seen();
+      } finally {
+        await page.keyboard.up(key);
+      }
+      await page.waitForTimeout(3 * STEP_MS);
+    };
+    await holdUntil("ArrowLeft", () => expect.poll(async () => (await figureAt(page))!.x, { timeout: 30_000 }).toBeLessThan(-0.4));
+    await holdUntil("ArrowUp", () => expect(page.getByTestId("knock-plate")).toContainText(pip().name, { timeout: 90_000 }));
+    await page.keyboard.press("k");
+
+    const card = page.getByTestId("tower-card");
+    const button = card.getByRole("button", { name: "Consumer Staples, change business" });
+    await expect(button).toBeInViewport();
+    expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await button.click();
+    await expect(card).toBeHidden();
+    await fitsThePhone(page);
+    await expect(page.getByTestId("touch-stick")).toHaveCount(0);
+    await page.setViewportSize({ width: 360, height: 640 });
+    await expect(page.getByTestId("business-panel").getByRole("button", { name: W.back }), "all of it shows").toBeInViewport({ ratio: 1 });
+    await page.getByTestId("business-panel").getByRole("button", { name: "Health Care" }).click();
+    const changed = card.getByRole("button", { name: "Health Care, change business" });
+    await expect(changed).toBeFocused();
+  });
 });
