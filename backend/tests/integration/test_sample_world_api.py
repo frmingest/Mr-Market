@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import ast
 import socket
+import uuid
 from collections.abc import Iterator
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -259,7 +260,8 @@ def test_s402_ac6_watcher_catches_real_mode_select(
 
 
 def test_s402_ac7_fact_writes_401_then_403(factory: sessionmaker[Session]) -> None:
-    cfg = make_settings(sample_mode=True)
+    key = "k" * 40
+    cfg = make_settings(sample_mode=True, genie_helper_key=key)
     with plant_holdings(cfg, factory, lambda: NOW) as client:
         routes = [
             (m, fill(getattr(r, "path", "")))
@@ -275,12 +277,21 @@ def test_s402_ac7_fact_writes_401_then_403(factory: sessionmaker[Session]) -> No
         for method, path in routes:
             if path in EXEMPT:
                 continue
+            helper = path.startswith("/api/genie/helper/")
+            if path == "/api/genie/helper/xreading_id":  # an id's shape, as it is sent
+                path = f"/api/genie/helper/{uuid.UUID(int=1)}"
             client.cookies.clear()
             out = client.request(method, path)
             assert out.status_code == 401, (method, path, out.status_code)
             assert out.json() == {"detail": "Sign in first"}
             client.cookies.set(COOKIE, token)
             signed = client.request(method, path)
+            if helper:
+                # no session opens the helper's door (S408-AC16); its key meets the guard
+                assert signed.status_code == 401, (method, path)
+                signed = client.request(
+                    method, path, headers={"X-Genie-Helper-Key": key}
+                )
             assert signed.status_code == 403, (method, path, signed.status_code)
             assert signed.json() == REFUSED
             assert signed.headers["cache-control"] == "no-store"

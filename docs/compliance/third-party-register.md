@@ -14,6 +14,15 @@ Role words: **processor** = handles data for us on our instructions; **controlle
 | GitHub | source code, issues | processor | UNKNOWN - owner: Faiz | repo stays private | no real data ever in git |
 | openapi-typescript 7.13.0 (npm, dev only) | nothing: reads `contract/openapi.json` on the developer machine and in CI, writes `frontend/src/api/types.gen.ts`; makes no network call, ships no bytes to the browser | none | developer machine and CI | MIT licence, read in `node_modules/openapi-typescript/LICENSE` and package.json on 2026-12-09. Its dependency closure in `frontend/package-lock.json` is 31 packages (17 of them new to the tree): MIT 25, ISC 3, Apache-2.0 1, Python-2.0 1, MIT-or-CC0 1. Read from the lockfile licence fields; CI's licence job runs with `--production`, so dev packages are covered by this check only. `npm audit --omit=dev` finds 0 | licence checked by the Compliance and Security Officer review (constitution-auditor) on 2026-12-09: passes, no exception needed; re-check when the pin changes |
 
+## 1a. Software on the owner's own computer (the Genie, S408)
+
+Not vendors: nothing here receives data for anyone else. We bundle and ship neither; Faiz installs them himself. Written, not set up on his computer.
+
+| Software | What it sees | Role | Runs where | Terms the repo relies on | Status |
+|---|---|---|---|---|---|
+| Ollama (model runner) | the Genie's fixed question, the answer's shape and the numbered facts from public yearly reports, as `data-map.md` section 3 lists them | none | Faiz's own computer, loopback only | MIT, confirmed in its LICENSE at github.com/ollama/ollama on 2026-12-27 | licence checked. The helper `tools/genie_helper.py` refuses another address, a cloud model and a model Ollama marks as remote. Ollama's own update checks and logs: not checked |
+| Qwen3 (model `qwen3:14b`) | the same text, inside Ollama | none | Faiz's own computer | Apache-2.0: the README of github.com/QwenLM/Qwen3 says "All our open-weight models are licensed under Apache 2.0", read on 2026-12-27 | licence checked. The licence file inside the Ollama download of the model: not checked. Another model set in `GENIE_OLLAMA_MODEL` needs its own row |
+
 ## 2. Vendors dropped from Aladdin (do not bring back without a spec)
 
 | Vendor | What it saw in Aladdin | Aladdin path | Why dropped |
@@ -27,7 +36,7 @@ Role words: **processor** = handles data for us on our instructions; **controlle
 | SEC EDGAR, ESEF index, Gold API, Xtrackers and LGIM holdings | public lookups (not read in detail: not checked) | `backend/app/providers/` | not needed by the game |
 | Supabase (retired 2026-10-14, per `CLAUDE.md`) | was the database host | n/a | already gone |
 
-Ollama (local model worker, `backend/app/providers/ollama_provider.py`) sends nothing to a third party unless exposed through a tunnel. Not in v1.
+Ollama as Aladdin used it (a local model worker, `backend/app/providers/ollama_provider.py`) is not brought back. Mr Market's use of Ollama is in section 1a.
 
 ## 3. Rules for adding a vendor
 

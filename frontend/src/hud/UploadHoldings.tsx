@@ -3,8 +3,10 @@
 // Hidden unless the real town is loaded (signed out never reaches this page; sample mode takes no upload).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sendFile } from "../api/holdingsFile";
+import { genieWords } from "../data/words/genie";
 import { uploadWords } from "../data/words/upload";
 import { yourDataWords } from "../data/words/yourData";
+import { GeniePanel } from "./GeniePanel";
 import { OwnerMenu } from "./OwnerMenu";
 import { answerLine, askConfirm, escKeeps, redrawsTown, type UploadAnswer } from "./uploadLogic";
 import { YourDataPanel } from "./YourDataPanel";
@@ -30,7 +32,8 @@ export function UploadHoldings({
   const [pending, setPending] = useState<File | null>(null);
   const [data, setData] = useState(false);
   const dataItem = useRef<HTMLButtonElement>(null);
-  const covered = show && data;
+  const [lamp, setLamp] = useState(false);
+  const covered = show && (data || lamp);
   useEffect(() => {
     onCover?.(covered);
   }, [covered, onCover]);
@@ -38,6 +41,7 @@ export function UploadHoldings({
     dataItem.current?.focus();
     setData(false);
   };
+  const closeLamp = useCallback(() => setLamp(false), []);
   const picker = useRef<HTMLInputElement>(null);
   // The menu item was disabled while the file was read, so focus is nowhere: the question takes it (S311-AC4).
   const question = useRef<HTMLDivElement>(null);
@@ -59,6 +63,13 @@ export function UploadHoldings({
     return () => window.removeEventListener("keydown", down);
   }, [asking, keep]);
   if (!show) return null;
+
+  // As the Book does: the list closes with its item, so the panel hands focus back to Menu.
+  const rub = () => {
+    menu.current?.focus();
+    setOpen(false);
+    setLamp(true);
+  };
 
   const send = async (file: File, confirm: boolean) => {
     menu.current?.focus(); // the item is disabled while the file is read, and the question closes
@@ -88,6 +99,9 @@ export function UploadHoldings({
         </button>
         <button ref={dataItem} type="button" disabled={busy || pending !== null} onClick={() => setData(true)}>
           {yourDataWords.title}
+        </button>
+        <button type="button" disabled={busy || pending !== null} onClick={rub}>
+          {genieWords.rub}
         </button>
         <input
           ref={picker}
@@ -119,6 +133,7 @@ export function UploadHoldings({
         </p>
       </OwnerMenu>
       {data ? <YourDataPanel onClose={closeData} /> : null}
+      {lamp ? <GeniePanel onClose={closeLamp} /> : null}
     </>
   );
 }

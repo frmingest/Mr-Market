@@ -11,4 +11,8 @@ frontend/dist
 frontend/test-results
 frontend/playwright
 specs
-docs
+# Of docs, only the banned-words list goes in (S408). Each folder is opened, then closed again.
+docs/*
+!docs/compliance
+docs/compliance/*
+!docs/compliance/banned-words.txt

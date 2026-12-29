@@ -1,4 +1,4 @@
-"""S901-T3: the session gate, the open list, health, and the 422 and 500 handlers. Criterion: S901-AC2.
+"""S901-T3: the session gate, the open list, health, and the 422 and 500 handlers. Criterion: S901-AC13.
 
 TestClient on https://testserver, SQLite, a fixed clock, sessions made in code.
 """
@@ -6,6 +6,7 @@ TestClient on https://testserver, SQLite, a fixed clock, sessions made in code.
 from __future__ import annotations
 
 import logging
+import uuid
 from collections.abc import Callable, Iterator
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -104,10 +105,17 @@ def _get_signed(client: TestClient, path: str, token: str):  # type: ignore[no-u
 
 
 def _fill(path: str) -> str:
+    if (
+        path == "/api/genie/helper/{reading_id}"
+    ):  # the helper's door takes an id's shape
+        return f"/api/genie/helper/{uuid.UUID(int=1)}"
     return path.replace("{", "x").replace("}", "")
 
 
-def test_s901_ac2_route_walk(app: FastAPI, client: TestClient, cfg, factory) -> None:  # type: ignore[no-untyped-def]
+HELPER_PATHS = {"/api/genie/helper/next", _fill("/api/genie/helper/{reading_id}")}
+
+
+def test_s901_ac13_route_walk(app: FastAPI, client: TestClient, cfg, factory) -> None:  # type: ignore[no-untyped-def]
     """Every route the app lists, every method, three kinds of bad cookie: 401 unless on the open list."""
     seen_open: set[str] = set()
     for route in all_routes(app.routes):
@@ -134,20 +142,53 @@ def test_s901_ac2_route_walk(app: FastAPI, client: TestClient, cfg, factory) -> 
     paths = {getattr(r, "path", "") for r in all_routes(app.routes)}
     assert {"/api/docs", "/api/openapi.json"} <= paths
     assert {"/health", "/ready", "/version"} <= seen_open
+    assert HELPER_PATHS <= {_fill(p) for p in paths}
 
 
-def test_s901_ac2_open_list_is_exactly_the_agreed_one() -> None:
+def test_s901_ac13_a_session_does_not_open_the_helper_routes(
+    app: FastAPI, client: TestClient, good_token: str
+) -> None:
+    client.cookies.set(COOKIE, good_token)
+    walked = {
+        _fill(getattr(r, "path", ""))
+        for r in all_routes(app.routes)
+        if getattr(r, "path", "").startswith("/api/genie/helper/")
+    }
+    assert walked == HELPER_PATHS  # exactly two, both walked
+    for path in walked:
+        r = client.post(path, json={"state": "ready", "model": "qwen3:14b"})
+        assert (r.status_code, r.json()) == (401, {"detail": "Sign in first"}), path
+
+
+def test_s901_ac13_the_helper_key_opens_only_the_helper_routes(factory) -> None:  # type: ignore[no-untyped-def]
+    key = "k" * 40
+    app = create_app(
+        make_settings(genie_helper_key=key), lambda: NOW, db_factory=factory
+    )
+    with TestClient(app, base_url="https://testserver") as c:
+        for route in all_routes(app.routes):
+            path = _fill(getattr(route, "path", ""))
+            if path in OPEN_PATHS or path in HELPER_PATHS:
+                continue
+            for method in sorted(
+                (getattr(route, "methods", None) or {"GET"}) - {"HEAD", "OPTIONS"}
+            ):
+                r = c.request(method, path, headers={"X-Genie-Helper-Key": key})
+                assert r.status_code == 401, (method, path, r.status_code)
+
+
+def test_s901_ac13_open_list_is_exactly_the_agreed_one() -> None:
     assert set(open_routes.OPEN_PATHS) == OPEN_PATHS
 
 
-def test_s901_ac2_unlisted_new_route_is_guarded(
+def test_s901_ac13_unlisted_new_route_is_guarded(
     app: FastAPI, client: TestClient
 ) -> None:
     app.add_api_route("/api/sneaky", lambda: {"x": 1}, methods=["GET"])
     assert client.get("/api/sneaky").status_code == 401
 
 
-def test_s901_ac2_unknown_401_never_304(client: TestClient, good_token: str) -> None:
+def test_s901_ac13_unknown_401_never_304(client: TestClient, good_token: str) -> None:
     for path in ("/api/nope", "/nope.json", "/api/auth/me/../x", "/assets/gone.js"):
         for headers in (
             {},
@@ -161,13 +202,13 @@ def test_s901_ac2_unknown_401_never_304(client: TestClient, good_token: str) -> 
     assert client.delete("/whatever").status_code == 401
 
 
-def test_s901_ac2_accept_star_401(client: TestClient) -> None:
+def test_s901_ac13_accept_star_401(client: TestClient) -> None:
     assert client.get("/", headers={"Accept": "*/*"}).status_code == 401
     assert client.get("/").status_code == 401  # httpx sends */* by default
     assert client.get("/", headers={"Accept": "application/json"}).status_code == 401
 
 
-def test_s901_ac2_page_without_session_is_login_screen(client: TestClient) -> None:
+def test_s901_ac13_page_without_session_is_login_screen(client: TestClient) -> None:
     for path in ("/", "/anything/at/all", "/login.html"):
         r = client.get(path, headers={"Accept": "text/html,application/xhtml+xml"})
         assert r.status_code == 200
@@ -181,13 +222,13 @@ def test_s901_ac2_page_without_session_is_login_screen(client: TestClient) -> No
     assert client.post("/", headers={"Accept": "text/html"}).status_code == 401
 
 
-def test_s901_ac2_valid_session_passes(client: TestClient, good_token: str) -> None:
+def test_s901_ac13_valid_session_passes(client: TestClient, good_token: str) -> None:
     r = _get_signed(client, "/api/_probe", good_token)
     assert r.status_code == 200
     assert r.json() == {"holding": "secret-holding"}
 
 
-def test_s901_ac2_old_passphrase_tag_is_401(
+def test_s901_ac13_old_passphrase_tag_is_401(
     app: FastAPI, factory, good_token: str
 ) -> None:  # type: ignore[no-untyped-def]
     other = create_app(
@@ -202,7 +243,7 @@ def test_s901_ac2_old_passphrase_tag_is_401(
         assert _get_signed(c, "/api/docs", good_token).status_code == 401
 
 
-def test_s901_ac2_require_owner_alone_refuses(cfg, factory) -> None:  # type: ignore[no-untyped-def]
+def test_s901_ac13_require_owner_alone_refuses(cfg, factory) -> None:  # type: ignore[no-untyped-def]
     """The dependency reads the gate's result: a route mounted outside the gate's view still refuses."""
     bare = FastAPI()
     bare.add_api_route("/p", lambda _=Depends(require_owner): {"x": 1}, methods=["GET"])
@@ -210,7 +251,7 @@ def test_s901_ac2_require_owner_alone_refuses(cfg, factory) -> None:  # type: ig
         assert c.get("/p").status_code == 401
 
 
-def test_s901_ac2_ready_no_error_text(cfg, caplog: pytest.LogCaptureFixture) -> None:  # type: ignore[no-untyped-def]
+def test_s901_ac13_ready_no_error_text(cfg, caplog: pytest.LogCaptureFixture) -> None:  # type: ignore[no-untyped-def]
     def broken() -> Session:
         raise RuntimeError("password=hunter2 host=db.internal")
 
@@ -223,7 +264,7 @@ def test_s901_ac2_ready_no_error_text(cfg, caplog: pytest.LogCaptureFixture) -> 
     assert "hunter2" not in caplog.text
 
 
-def test_s901_ac2_ready_needs_the_migration_head(
+def test_s901_ac13_ready_needs_the_migration_head(
     cfg, factory, client: TestClient
 ) -> None:  # type: ignore[no-untyped-def]
     assert client.get("/ready").status_code == 503  # no alembic_version table
@@ -244,14 +285,14 @@ def test_s901_ac2_ready_needs_the_migration_head(
     assert r.json() == {"status": "ok"}
 
 
-def test_s901_ac2_health_and_version_open(client: TestClient) -> None:
+def test_s901_ac13_health_and_version_open(client: TestClient) -> None:
     assert client.get("/health").json() == {"status": "ok"}
     v = client.get("/version")
     assert v.status_code == 200
     assert set(v.json()) == {"commit"}
 
 
-def test_s901_ac2_version_names_seven_chars(
+def test_s901_ac13_version_names_seven_chars(
     cfg, factory, monkeypatch: pytest.MonkeyPatch
 ) -> None:  # type: ignore[no-untyped-def]
     monkeypatch.setenv("RAILWAY_GIT_COMMIT_SHA", "abcdef0123456789")
@@ -264,7 +305,7 @@ def test_s901_ac2_version_names_seven_chars(
         assert c.get("/version").json() == {"commit": "unknown"}
 
 
-def test_s901_ac2_422_echoes_no_input(client: TestClient, good_token: str) -> None:
+def test_s901_ac13_422_echoes_no_input(client: TestClient, good_token: str) -> None:
     client.cookies.set(COOKIE, good_token)
     r = client.post("/api/_body", json={"count": "hunter2-not-a-number"})
     assert r.status_code == 422
@@ -272,7 +313,7 @@ def test_s901_ac2_422_echoes_no_input(client: TestClient, good_token: str) -> No
     assert r.json() == {"detail": "That request was not valid"}
 
 
-def test_s901_ac2_500_hides_detail_and_logs_no_input(
+def test_s901_ac13_500_hides_detail_and_logs_no_input(
     client: TestClient, good_token: str, caplog: pytest.LogCaptureFixture
 ) -> None:
     with caplog.at_level(logging.DEBUG):
@@ -291,13 +332,13 @@ def test_s901_ac2_500_hides_detail_and_logs_no_input(
     assert "hunter2" not in ours and "secret-detail-4711" not in ours
 
 
-def test_s901_ac2_timing_headers_without_cross_origin(client: TestClient) -> None:
+def test_s901_ac13_timing_headers_without_cross_origin(client: TestClient) -> None:
     r = client.get("/health")
     assert "server-timing" in r.headers
     assert "timing-allow-origin" not in r.headers
 
 
-def test_s901_ac2_startup_refuses_bad_production(factory) -> None:  # type: ignore[no-untyped-def]
+def test_s901_ac13_startup_refuses_bad_production(factory) -> None:  # type: ignore[no-untyped-def]
     with pytest.raises(SystemExit):
         create_app(make_settings(app_env=""), lambda: NOW, db_factory=factory)
 
@@ -322,15 +363,23 @@ def test_s901_ac2_startup_refuses_bad_production(factory) -> None:  # type: igno
         ("GET", "/api/docs", "text/html", "guarded"),
         ("GET", "/health/", None, "guarded"),
         ("GET", "/Health", None, "guarded"),
+        ("POST", "/api/genie/helper/next", None, "helper"),
+        ("POST", "/api/genie/helper/" + str(uuid.UUID(int=1)), None, "helper"),
+        ("GET", "/api/genie/helper/next", None, "guarded"),
+        ("POST", "/api/genie/helper/next/", None, "guarded"),
+        ("POST", "/api/genie/helper/next\n", None, "guarded"),
+        ("POST", "/api/genie/helper/abc", None, "guarded"),
+        ("POST", "/api/genie/helper", None, "guarded"),
+        ("POST", "/api/genie/wishes", None, "guarded"),
     ],
 )
-def test_s901_ac2_classify(
+def test_s901_ac13_classify(
     method: str, path: str, accept: str | None, expected: str
 ) -> None:
     assert open_routes.classify(method, path, accept, assets_dir=None) == expected
 
 
-def test_s901_ac2_static_only_real_files_inside_assets(tmp_path: Path) -> None:
+def test_s901_ac13_static_only_real_files_inside_assets(tmp_path: Path) -> None:
     assets = tmp_path / "assets"
     assets.mkdir()
     (assets / "a.js").write_text("x")

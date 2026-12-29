@@ -1,4 +1,4 @@
-"""S901-T4: security headers, pages, static files. Criteria: S901-AC2 (page choice, static escapes), S901-AC9 (headers).
+"""S901-T4: security headers, pages, static files. Criteria: S901-AC13 (page choice, static escapes), S901-AC9 (headers).
 
 TestClient on https://testserver, SQLite, a fixed clock, a built-looking dist folder in tmp_path.
 """
@@ -164,7 +164,7 @@ def test_s901_ac9_no_cors(client: TestClient) -> None:
     assert not [h for h in r.headers if h.lower().startswith("access-control-")]
 
 
-def test_s901_ac2_page_choice_login_without_session_world_with_one(
+def test_s901_ac13_page_choice_login_without_session_world_with_one(
     client: TestClient, token: str
 ) -> None:
     for path in ("/", "/somewhere/deep"):
@@ -184,7 +184,7 @@ def test_s901_ac2_page_choice_login_without_session_world_with_one(
     assert client.get("/nothing-here").status_code == 404
 
 
-def test_s901_ac2_missing_build_is_not_a_crash(cfg, factory, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
+def test_s901_ac13_missing_build_is_not_a_crash(cfg, factory, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
     empty = make_settings(frontend_dist_dir=str(tmp_path / "nope"))
     with TestClient(
         create_app(empty, lambda: NOW, db_factory=factory),
@@ -194,7 +194,7 @@ def test_s901_ac2_missing_build_is_not_a_crash(cfg, factory, tmp_path: Path) -> 
         assert r.status_code == 200 and "Sign in" in r.text  # bare fallback login
 
 
-def test_s901_ac2_static_serves_real_files_without_session(
+def test_s901_ac13_static_serves_real_files_without_session(
     client: TestClient,
 ) -> None:
     r = client.get("/assets/app-abc.js")
@@ -219,7 +219,7 @@ def test_s901_ac2_static_serves_real_files_without_session(
         "/assets//app-abc.js",
     ],
 )
-def test_s901_ac2_static_escapes(client: TestClient, token: str, path: str) -> None:
+def test_s901_ac13_static_escapes(client: TestClient, token: str, path: str) -> None:
     r = client.get(path)
     assert r.status_code == 401, path
     assert "outside-secret" not in r.text and "WORLD-SHELL" not in r.text

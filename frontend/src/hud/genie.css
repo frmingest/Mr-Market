@@ -1,0 +1,79 @@
+/* S408: the Genie's panel, on the marketplace's frame: parchment, with brass and smoke from the lamp. Colours from
+   engine/look/look.css. Targets 44 px or more. The one motion, the smoke's slow drift, is off under reduced motion. */
+.four-days.genie-panel { width: min(48rem, calc(100vw - 1rem)); }
+/* The header scrolls with the panel: held in place it swallowed a short, narrow or large-text view. */
+.four-days.genie-panel { scroll-padding-top: 0; }
+.genie-panel .market-head { position: static; }
+.genie-panel .market-head::before { border-bottom: 0.35rem solid var(--brass-dark); background: radial-gradient(circle at 50% 60%, var(--brass) 0 0.35rem, var(--brass-dark) 0.4rem 0.5rem, transparent 0.55rem) 0 0 / 2.5rem 100% repeat-x, linear-gradient(var(--wood-dark), var(--slate)); mask: none; }
+.genie-panel .genie-helper { flex: 1 0 100%; margin: 0.35rem 0 0; font-size: 1.1rem; font-weight: 700; }
+/* The mark beside the helper's words: a filled brass bead when awake, an empty ring otherwise. The words say it too. */
+.genie-helper::before { content: ""; display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.5rem; border: 2px solid var(--brass-dark); border-radius: 50%; }
+.genie-helper[data-mood="awake"]::before { background: var(--brass); }
+.genie-panel .market-line { margin-top: 0.25rem; }
+
+.genie-home { display: grid; gap: 1rem; justify-items: center; }
+.genie-figure { display: block; width: min(15rem, 62%); height: auto; }
+.genie-wishes { display: flex; flex-direction: column; gap: 0.75rem; width: 100%; }
+.genie-wish { display: flex; align-items: center; gap: 0.75rem; min-height: 3.5rem; padding: 0.75rem 1rem; border-width: 2px 2px 4px; font: 700 1.2rem/1.25 var(--display); text-align: left; }
+.genie-wish::before { content: ""; flex: none; width: 0.75rem; height: 0.75rem; rotate: 45deg; border: 2px solid var(--brass-dark); background: var(--brass); }
+.genie-wish[aria-disabled="true"]::before { background: none; border-color: var(--line); }
+.genie-empty { margin: 0; padding: 0.5rem 0; font-size: 1.1rem; text-align: center; }
+@media (min-width: 40rem) {
+  .genie-home { grid-template-columns: 15rem minmax(0, 1fr); gap: 2rem; align-items: center; }
+  .genie-figure { width: 100%; }
+}
+
+.genie-rows li:first-child { border-top: 0; }
+.genie-rows li { flex-wrap: wrap; min-height: 2.75rem; padding: 0.6rem 0; }
+.genie-row-line { display: block; color: var(--ink-soft); }
+.genie-row-ways { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-left: auto; }
+.genie-rows .genie-row-ways .knock-button { min-width: 5rem; }
+.genie-study { border-color: var(--brass-dark); font-weight: 700; }
+
+.genie-by { padding: 0.6rem 0.9rem; border: 2px solid var(--brass-dark); border-radius: 0.6rem; background: var(--paper-light); }
+.four-days .genie-by p { margin: 0; }
+.genie-by p:first-child { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; }
+.genie-stamp { display: flex; flex-wrap: wrap; gap: 0 1rem; color: var(--ink-soft); }
+.four-days .genie-older { margin: 0.75rem 0 0; font-weight: 700; }
+.four-days .genie-again { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0.75rem 0 0; }
+.genie-parts { display: grid; gap: 0 2rem; }
+@media (min-width: 40rem) { .genie-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.four-days.genie-panel .genie-parts h3 { margin: 1.25rem 0 0.5rem; padding-bottom: 0.25rem; border-bottom: 3px double var(--brass-dark); }
+.genie-parts ul { list-style: none; margin: 0; padding: 0; }
+.genie-parts section > ul > li + li { margin-top: 0.9rem; }
+.four-days .genie-parts p { margin: 0 0 0.35rem; }
+.genie-figures { font-size: 0.9rem; }
+.genie-figures li { margin-top: 0.2rem; padding: 0.25rem 0.6rem; border-left: 4px solid var(--brass); border-radius: 0 0.3rem 0.3rem 0; background: var(--paper-deep); overflow-wrap: anywhere; }
+/* Not found is not a figure: a dashed edge on a fogged plate, so it shows without colour. */
+.genie-figures li[data-known="false"] { border-left: 4px dashed var(--ink-soft); background: var(--smoke); color: var(--ink-soft); }
+.genie-none { color: var(--ink-soft); font-style: italic; }
+.four-days .genie-left { margin: 1rem 0 0; color: var(--ink-soft); }
+
+/* The picture: smoke and brass in a dark niche, by class so it holds no colour of its own. */
+.genie-figure .niche { fill: var(--slate); stroke: var(--wood-dark); stroke-width: 5; }
+.genie-figure :is(.niche-rim, .wisp, .curl, .tassel, .roll, .ink, .specs, .shut, .handle, .band, .shine) { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.genie-figure .niche-rim { stroke: var(--brass-dark); stroke-width: 2; }
+.genie-figure .star { fill: var(--brass); }
+.genie-figure .smoke { fill: var(--smoke); stroke: var(--smoke-deep); stroke-width: 1.5; }
+.genie-figure .curl { stroke: var(--smoke-deep); stroke-width: 3; }
+.genie-figure .cap { fill: var(--roof-dark); stroke: var(--brass); stroke-width: 2; stroke-linejoin: round; }
+.genie-figure .tassel { stroke: var(--brass); stroke-width: 2.5; }
+.genie-figure .tuft { fill: var(--brass); }
+.genie-figure .scroll { fill: var(--paper-light); stroke: var(--wood); stroke-width: 1.5; }
+.genie-figure .roll { stroke: var(--brass-dark); stroke-width: 7; }
+.genie-figure .ink { stroke: var(--wood); stroke-width: 2; }
+.genie-figure .wisp { stroke: var(--smoke); stroke-width: 9; }
+.genie-figure .wisp.thin { stroke: var(--smoke-deep); stroke-width: 4; }
+.genie-figure .specs { stroke: var(--brass-dark); stroke-width: 3.5; }
+.genie-figure .shut { stroke: var(--wood-dark); stroke-width: 3; }
+.genie-figure .eye { fill: var(--wood-dark); }
+.genie-figure .glow { fill: var(--shade); }
+.genie-figure .brass { fill: var(--brass); stroke: var(--brass-dark); stroke-width: 2.5; stroke-linejoin: round; }
+.genie-figure .handle { stroke: var(--brass); stroke-width: 9; }
+.genie-figure .band { stroke: var(--brass-dark); stroke-width: 3; }
+.genie-figure .shine { stroke: var(--cream); stroke-width: 4; }
+.genie-figure[data-mood="dozing"] .genie-smoke { opacity: 0.75; }
+@media (prefers-reduced-motion: no-preference) {
+  .genie-figure[data-mood="awake"] .genie-smoke { animation: genie-drift 6s ease-in-out infinite alternate; }
+}
+@keyframes genie-drift { to { translate: 0 -5px; } }

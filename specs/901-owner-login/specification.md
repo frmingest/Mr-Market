@@ -5,7 +5,7 @@
 | Spec issue | #29 |
 | Area | compliance |
 | Roadmap sprint | Sprint 1 |
-| Written by | spec-writer, from the security officer's seed |
+| Written by | spec-writer |
 
 ## In plain words
 
@@ -33,12 +33,14 @@ Only Faiz opens Mr Market, with a passphrase. Signed out, all but a short open l
 - **Then** right: an HttpOnly, Secure, SameSite=Strict session cookie; the login page closes and the next world request gets data. Wrong or empty: "That did not work", same status, no hint, no cookie; both count toward AC5. Unreachable or failing server: the same line, no cookie. A double tap sends one request
 - Checked by: API; e2e.
 
-### S901-AC2 (US2): one session check, closed by default
+### S901-AC2 (US2): retired in rev 3, replaced by S901-AC13
+
+### S901-AC13 (US2): one session check, closed by default
 
 - **Given** every route on the server's own list, docs pages included, real and sample mode
 - **When** each, and unknown API and page addresses, are called with no cookie, an ended session and a made-up cookie
-- **Then** API addresses and other non-page requests, unknown ones too, answer 401, never 304, with no holding, price or account data; other pages get the login screen (200, no data). Open list only: health; a readiness check answering only "ok" or "not ready"; version; login; the login page; static files. One shared session check guards the rest. An unlisted open route fails; adding one revises this spec
-- Checked by: API route walk (S401-AC9 relies on it).
+- **Then** API addresses and other non-page requests, unknown ones too, answer 401, never 304, with no holding, price or account data; other pages get the login screen (200, no data). Open list only: health; a readiness check answering only "ok" or "not ready"; version; login; the login page; static files. One shared session check guards the rest. Two helper routes answer only to the helper's key; a session does not open them. An unlisted open route fails; adding one revises this spec
+- Checked by: API route walk.
 
 ### S901-AC3 (US1): signed out, only the login screen
 
@@ -56,23 +58,23 @@ Only Faiz opens Mr Market, with a passphrase. Signed out, all but a short open l
 
 ### S901-AC5 (US3): guessing is slowed
 
-- **Given** 5 failures from one caller or 20 from all within 15 minutes (clarification 5)
+- **Given** 5 failures from one caller or 20 from all within 15 minutes
 - **When** another login arrives
-- **Then** 429, even for the right passphrase, until the window passes; a success never resets the all-caller count. The screen shows the server's retry time, no countdown. In an all-caller lockout, a new hash (AC12) is the way in. Limits are settings. Caller: client address per the host's trusted proxy (plan names it)
+- **Then** 429, even for the right passphrase, until the window passes; a success never resets the all-caller count. The screen shows the server's retry time, no countdown. In an all-caller lockout, a new hash (AC12) is the way in. Limits are settings. Caller: client address per the host's trusted proxy
 - Checked by: API with a fake clock.
 
 ### S901-AC6 (US3): sessions end
 
-- **Given** a session signed out, 30 days past sign-in, or 7 days unused (clarification 2)
+- **Given** a session signed out, 30 days past sign-in, or 7 days unused
 - **When** a request arrives with its cookie
 - **Then** 401 and the login screen, even mid-use; signing in reopens the world, maybe not the same spot. Idle counts from last use; the cap from sign-in, never extended: 29d 23h 59m passes, 30d 1m fails; 6d 23h idle passes, 7d 1m idle fails. Within both, a return visit goes straight to the world. Sign-out deletes the server's session, not just the cookie. Limits are settings
 - Checked by: API with a fake clock; e2e.
 
 ### S901-AC7 (US1): CI signs in like the owner
 
-- **Given** the test passphrase (clarification 3)
+- **Given** the test passphrase
 - **When** it is submitted with production mode off
-- **Then** it signs in only with sample mode on; otherwise it fails like a wrong passphrase. API tests make sessions in code, either mode; browser tests sign in with it. No setting skips login (clarification 4)
+- **Then** it signs in only with sample mode on; otherwise it fails like a wrong passphrase. API tests make sessions in code, either mode; browser tests sign in with it. No setting skips login
 - Checked by: API, sample mode on and off (production on: AC4).
 
 ### S901-AC8 (US4): no secret in the bundle
@@ -113,20 +115,20 @@ Only Faiz opens Mr Market, with a passphrase. Signed out, all but a short open l
 | Error, offline, double submit | AC1 |
 | First, return visit; session ends mid-use | AC1, AC6 |
 | Phone, portrait; screen reader | AC3 |
-| Reduced motion | Not applicable: no motion |
+| Reduced motion | No motion |
 
 ## Constraints
 
-- Rule 9 and section 5; D-026. No outside login service: a new vendor (rule 7) seeing every visit.
+- Rule 9 and section 5; D-026. No outside login service (rule 7).
 - S401 needs the shared session check (S401-AC1, AC9); its bookkeeping is the only write a world read may cause (S401-AC5).
-- The version address stays public (S001-AC9).
-- S402 revision: its sample-mode write refusal must except sign-in and sign-out.
+- Version stays public (S001-AC9).
+- S402's sample-mode write refusal excepts sign-in and sign-out.
 
 ## Checks every spec answers
 
 | Check | Answer |
 |---|---|
-| **Nudge check** | No: no reward, count, streak or "welcome back". Owner's-mind test: pass |
+| **Nudge check** | No reward, count, streak or "welcome back". Owner's-mind test: pass |
 | **Data check** | One passphrase hash; session rows (token hash, start, last use); failure rows (keyed caller hash, 24 h). Nothing sent; no vendor |
 | **Truth check** | No facts; retry time from the server |
 | **Name check** | None |
@@ -141,15 +143,16 @@ Only Faiz opens Mr Market, with a passphrase. Signed out, all but a short open l
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
 | 1 | 2026-12-06 | Passphrase or passkey first? | Passphrase, HttpOnly cookie | D-026 | AC1 |
-| 2 | 2026-12-06 | Session length? | 30 days cap, 7 days idle | Faiz, spec PR merge | AC6 |
-| 3 | 2026-12-06 | How do CI and the demo stack sign in? | Browser stack: test passphrase, sample mode; API tests: sessions in code | Faiz, spec PR merge | AC4, AC7, AC8 |
-| 4 | 2026-12-06 | A login bypass switch? | None | Faiz, spec PR merge | AC7 |
+| 2 | 2026-12-06 | Session length? | 30 days cap, 7 days idle | Faiz, merge | AC6 |
+| 3 | 2026-12-06 | How do CI and the demo stack sign in? | Browser stack: test passphrase, sample mode; API tests: sessions in code | Faiz, merge | AC4, AC7, AC8 |
+| 4 | 2026-12-06 | A login bypass switch? | None | Faiz, merge | AC7 |
 | 5 | 2026-12-06 | Spec-checker rounds 1-2 gaps? | In the criteria | Faiz, chat: "global limit is fine"; rest open | AC1-3, AC5, AC6, AC8, AC11 (now AC12) |
-| 6 | 2026-12-06 | S001-AC8 bars a login root | S001 rev 2: AC8, AC15 retired; AC18, AC19 | Faiz, spec PR merge | S001 |
+| 6 | 2026-12-06 | S001-AC8 bars a login root | S001 rev 2: AC8, AC15 retired; AC18, AC19 | Faiz, merge | S001 |
 
 ## Revisions
 
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-06 | First version; carries S001 rev 2 | AC1 to AC11 | the spec PR |
-| 2 | 2026-12-09 | Railway recovery run dropped (Faiz, chat 2026-12-09); API test instead. #32 merge closed clarifications 2-4, 6 | AC11 retired; AC12 added | rev 2 PR |
+| 2 | 2026-12-09 | Railway recovery run dropped (Faiz, chat); API test instead. #32 merge closed clarifications 2-4, 6 | AC11 retired; AC12 added | rev 2 PR |
+| 3 | 2026-12-27 | S408's helper routes | AC2 retired; AC13 added | Genie PR |

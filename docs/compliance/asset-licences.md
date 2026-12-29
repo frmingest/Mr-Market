@@ -39,6 +39,12 @@ Copied from the per-file record in `frontend/public/models/CREDITS.md` (written 
 | `public/models/holding-stall.glb` | KayKit Medieval Hexagon, Dungeon Remastered, RPG Tools Bits and Resource Bits pieces | Kay Lousberg | CC0 1.0 | `public/models/LICENSE-KayKit-Medieval-Hexagon.txt`, `public/models/LICENSE-KayKit-RPG-Tools-Bits.txt`, `public/models/LICENSE-KayKit-Resource-Bits.txt`, `public/models/LICENSE-KayKit-Dungeon-Remastered.txt` | pieces merged; red and green looking pieces left out |
 2026-12-11 (S303-T1): `Mage.glb`, `Barbarian.glb` and `town-palette.png` were deleted, with the two licence texts no remaining file needed (`LICENSE-KayKit-Medieval-Builder.txt`, `LICENSE-KayKit-Restaurant-Bits.txt`). Nothing loaded them, and the palette's Kenney licence text was never copied here. Git history keeps them. The six rows above were the whole folder then (S319 adds `keep.glb`); a unit test (`frontend/src/engine/assets/modelFiles.test.ts`) fails on any other model file.
 
+## 1c. Pictures we drew ourselves
+
+| Picture | Made from | Author | Licence | Licence text | What we changed |
+|---|---|---|---|---|---|
+| The Genie and his lamp (S408-T7), an SVG drawn in code: `frontend/src/hud/GenieFigure.tsx`, colours from `engine/look/look.css`. No asset file | Nothing: drawn by hand as shapes, copied from no film or pack | Written for Mr Market by an AI agent (Claude), 2026-12-27 | The project's own | none | new |
+
 ## 2. Not recorded: the gaps
 
 | Asset group | Where | Count | What is missing |

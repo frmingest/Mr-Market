@@ -96,7 +96,7 @@ API: TestClient on `https://testserver`, SQLite, fake clock, low-cost hash, sess
 | AC | Level | Test name |
 |---|---|---|
 | S901-AC1 | API; e2e | `test_s901_ac1_host_cookie`, `..._wrong_empty_same_401`; "S901-AC1 sign in, double tap, offline" |
-| S901-AC2 | API | `test_s901_ac2_route_walk`, `..._unknown_401_never_304`, `..._accept_star_401`, `..._static_escapes`, `..._ready_no_error_text` |
+| S901-AC13 | API | `test_s901_ac13_route_walk`, `..._unknown_401_never_304`, `..._accept_star_401`, `..._static_escapes`, `..._ready_no_error_text` |
 | S901-AC3 | e2e; live | "S901-AC3 signed out at 390x844"; live via S001-AC18 |
 | S901-AC4 | unit | `test_s901_ac4_bad_setting_exits_naming_it`, `..._app_env_exact` |
 | S901-AC5 | API, unit; Vitest | `test_s901_ac5_caller_limit`, `..._global_never_resets`, `..._429_not_counted_no_hash`, `..._caller_fallback_ipv6`; "S901-AC5 retry time in minutes, no countdown" |

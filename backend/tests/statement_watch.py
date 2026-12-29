@@ -16,13 +16,14 @@ from sqlalchemy.engine import Engine
 from app.models.book import BOOK_TABLES
 from app.models.filings import FILING_TABLES
 from app.models.followed import FOLLOW_TABLES
+from app.models.genie import GENIE_TABLES
 from app.models.prices import PRICE_TABLES as _MODEL_PRICE_TABLES
 from app.models.whys import WHY_TABLES
 from app.models.world_facts import WORLD_TABLES
 from app.models.world_frames import FRAME_TABLES
 
 _WRITE = re.compile(r"^\s*(INSERT|UPDATE|DELETE)\b", re.IGNORECASE)
-# S403: the frame table is watched too; S104: the whys; S407: what the yearly reports said; S108: the Book; S109: follows
+# S403: the frame table is watched too; S104: the whys; S407: what the yearly reports said; S108: the Book; S109: follows; S408: the Genie
 _WATCHED = (
     WORLD_TABLES
     + FRAME_TABLES
@@ -30,6 +31,7 @@ _WATCHED = (
     + FILING_TABLES
     + BOOK_TABLES
     + FOLLOW_TABLES
+    + GENIE_TABLES
 )
 _WORDS = re.compile(r"\b(" + "|".join(_WATCHED) + r")\b", re.IGNORECASE)
 

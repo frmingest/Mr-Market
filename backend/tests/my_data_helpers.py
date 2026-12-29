@@ -84,6 +84,22 @@ def _value(table: Table, column: Column[Any], n: int) -> Any:
     return f"{n}{MARK}"[:length]
 
 
+def _genie_ready(**more: Any) -> dict[str, Any]:
+    line = {"text": MARK, "facts": [1]}
+    return {
+        "state": "ready",
+        "reason": None,
+        "facts_hash": "ab" * 32,
+        "facts": [{"number": 1, "text": MARK, "known": True}],
+        "lines": {"strong": [line], "weak": [], "missing": [], "ask_next": []},
+        "left_out": 0,
+        "model": "qwen3:14b",
+        "prompt_version": "genie/v1",
+        "lines_version": "genie_lines_v1",
+        **more,
+    }
+
+
 def rows_for(table: Table) -> list[dict[str, Any]]:
     """Two rows: one with every field, one with every optional field unknown.
     A table may forbid some of them together: then the two rows hold every field between them."""
@@ -93,6 +109,14 @@ def rows_for(table: Table) -> list[dict[str, Any]]:
         table.name == "worth_ranges"
     ):  # a range or the reason for none, never both (S503)
         bare["reason"], full["reason"] = full["reason"], None
+    if table.name == "genie_readings":  # an answer, and a wish that failed (S408)
+        company = bare["company_id"]
+        full.update(_genie_ready(company_id=full["company_id"]))
+        bare.update(state="failed", reason="timeout", company_id=company)
+        bare.update(
+            {k: full[k] for k in ("facts_hash", "prompt_version", "lines_version")}
+        )
+        bare["facts"] = full["facts"]
     return [full, bare]
 
 

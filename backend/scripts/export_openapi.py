@@ -1,11 +1,12 @@
 """Write or check `contract/openapi.json`, the fixed shape of the world answer (S401-AC2), the frames (S403),
 the whys (S104), the Book (S108), the marketplace (S109), the library (S110)
-the storm (S111) and the towers' marks (S112).
+the storm (S111), the towers' marks (S112)
+and the Genie (S408).
 
     python -m scripts.export_openapi           write the file
     python -m scripts.export_openapi --check   exit 1 if the file is not what the code gives now
 
-The document holds the world, frame, what-changed, whys, Book, market, library, storm and marks routes only, built from its own router: no settings, no database, no secret is read.
+The document holds the world, frame, what-changed, whys, Book, market, library, storm, marks and owner's Genie routes only, built from its own router: no settings, no database, no secret is read.
 Keys are sorted and the text ends with one newline, so the same code always gives the same bytes.
 """
 
@@ -20,6 +21,7 @@ from fastapi import FastAPI
 
 from app.api import book as book_api
 from app.api import frames as frames_api
+from app.api import genie as genie_api
 from app.api import library as library_api
 from app.api import market as market_api
 from app.api import market_out as market_out_api
@@ -44,6 +46,7 @@ def build_contract() -> str:
     application.include_router(library_api.router)
     application.include_router(storm_api.router)
     application.include_router(marks_api.router)
+    application.include_router(genie_api.router)
     return (
         json.dumps(application.openapi(), indent=2, sort_keys=True, ensure_ascii=False)
         + "\n"

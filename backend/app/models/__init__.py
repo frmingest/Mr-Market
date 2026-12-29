@@ -5,6 +5,7 @@ from app.models import (  # noqa: F401
     book,
     filings,
     followed,
+    genie,
     owner_auth,
     prices,
     storm_drill,

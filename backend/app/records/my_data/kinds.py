@@ -33,6 +33,7 @@ KINDS: dict[str, Kind] = {
     "book_pages": "mine",
     "look_backs": "mine",
     "followed": "mine",
+    "genie_readings": "mine",
     "fx_rates": "game",
     "job_runs": "game",
     "world_frames": "game",
