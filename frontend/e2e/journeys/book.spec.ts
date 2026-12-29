@@ -33,7 +33,7 @@ const answer = (d: Days) => ({ pages: [{ page: "moods", opened_on: d.moods }, { 
 
 test("S108-AC5: the Book is two taps away, and each closed page says how it opens", { tag: "@phone" }, async ({ page, taps }) => {
   await realTown(page, () => answer(CLOSED));
-  await taps.coldLoad("/");
+  await taps.coldLoad("/?place=yard");
   await taps.click(menu(page), "menu");
   await taps.click(item(page), "the Book");
   await expect(page.getByRole("dialog", { name: W.title })).toBeVisible();
@@ -49,7 +49,7 @@ test("S108-AC5: the Book is two taps away, and each closed page says how it open
 
 test("S108-AC5: the Menu holds the Book beside \"Your data\", and each opens and closes in turn", { tag: "@phone" }, async ({ page }) => {
   await realTown(page, () => answer(CLOSED));
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   const data = page.getByRole("dialog", { name: yourDataWords.title });
   await menu(page).click();
@@ -70,7 +70,7 @@ test("S108-AC5: the Menu holds the Book beside \"Your data\", and each opens and
 test("S108-AC5: an open page shows its lesson and its day, one page at a time; read again at each opening", async ({ page }) => {
   let days = CLOSED;
   await realTown(page, () => answer(days));
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await page.getByTestId("plain-view-button").click(); // the same Menu over the Plain view
   await menu(page).click();
@@ -104,7 +104,7 @@ test("S108-AC5: with WebGL off the Book is still two taps away", async ({ page }
     } as typeof real;
   });
   await realTown(page, () => answer(CLOSED));
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await expect(page.getByTestId("town-plain")).toBeVisible();
   await expect(page.locator("canvas")).toHaveCount(0);
   await menu(page).click();
@@ -115,7 +115,7 @@ test("S108-AC5: with WebGL off the Book is still two taps away", async ({ page }
 test("S108-AC5: no Book in the practice town, and none is asked for", async ({ page }) => {
   const urls: string[] = [];
   page.on("request", (r) => urls.push(r.url()));
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await expect(page.getByTestId("practice-badge")).toBeVisible();
   await expect(menu(page)).toHaveCount(0);
@@ -125,7 +125,7 @@ test("S108-AC5: no Book in the practice town, and none is asked for", async ({ p
 test("S108-AC9: a failed read lists no page; opened again, it is read again", async ({ page }) => {
   let body: unknown = { odd: true };
   await realTown(page, () => body);
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await menu(page).click();
   await item(page).click();
@@ -141,7 +141,7 @@ test("S108-AC9: a failed read lists no page; opened again, it is read again", as
 
 test("S108-AC11: a named dialog: focus on its heading, Tab stays in, no key acts behind it, Esc closes it and focus goes back to Menu", async ({ page }) => {
   await realTown(page, () => answer(OPEN));
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await menu(page).focus();
   await page.keyboard.press("Enter");
@@ -209,7 +209,7 @@ async function openBook(page: Page): Promise<void> {
 
 test("S108-AC6, S108-AC8, S108-AC10: a miss opens nothing, a clean run opens the page with one cheer, and no answer is sent", { tag: "@phone" }, async ({ page }) => {
   const town = await bookTown(page);
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await page.getByTestId("plain-view-button").click(); // no 3D behind it, so many presses stay quick on software GL
   await openBook(page);
@@ -260,7 +260,7 @@ test("S108-AC6, S108-AC8, S108-AC10: a miss opens nothing, a clean run opens the
 
 test("S108-AC9: a page that was not saved says so, stays closed, and can be tried again", async ({ page }) => {
   const town = await bookTown(page);
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await page.getByTestId("plain-view-button").click(); // no 3D behind it, so many presses stay quick on software GL
   await openBook(page);
@@ -302,7 +302,7 @@ test("S108-AC8, S108-AC9: a save slower than the player: closed, opened again an
     await held;
     await r.fulfill({ json: { opened_on: "2026-12-23", opened: true } });
   });
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await page.getByTestId("plain-view-button").click();
   await openBook(page);
@@ -323,7 +323,7 @@ test("S108-AC8, S108-AC9: a save slower than the player: closed, opened again an
 
 test("S108-AC11: beside a tower, K does not knock behind the open Book", { tag: "@slow" }, async ({ page }) => {
   await realTown(page, () => answer(OPEN));
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await walkTo(page, yardPlan.spawn.x, Math.max(...sampleLayout().map((t) => t.z)) + 1.9);
   await expect(page.getByRole("button", { name: /^Knock on/ })).toBeVisible();
@@ -343,7 +343,7 @@ for (const [width, height] of [[390, 844], [360, 640]] as const) {
 
     test(`S108-AC11: the Book fits ${width} x ${height}, buttons are 44 px, and the stick hides`, async ({ page }) => {
       await realTown(page, () => answer(OPEN));
-      await page.goto("/");
+      await page.goto("/?place=yard");
       await worldReady(page);
       await expect(page.getByTestId("touch-stick")).toBeVisible();
       await menu(page).tap();
@@ -372,7 +372,7 @@ for (const [width, height] of [[390, 844], [360, 640]] as const) {
 
     test(`S108-AC5: the Menu covers no heading in the Plain view, ${width} x ${height}`, async ({ page }) => {
       await realTown(page, () => answer(CLOSED));
-      await page.goto("/");
+      await page.goto("/?place=yard");
       await worldReady(page);
       await page.getByTestId("plain-view-button").tap();
       const m = (await menu(page).boundingBox())!;

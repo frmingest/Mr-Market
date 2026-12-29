@@ -1,4 +1,4 @@
-// The start policy (S301-AC7, plan decision 13). Pure, in memory, nothing stored.
+// The start policy (S301-AC14, plan decision 13). Pure, in memory, nothing stored.
 // The world is the default. No WebGL goes straight to the Plain page. A failed start retries once;
 // a second failure shows the Plain page, and nothing brings the world back in this visit.
 

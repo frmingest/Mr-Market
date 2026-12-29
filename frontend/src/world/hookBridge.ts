@@ -4,11 +4,12 @@
 import { newModelStatus } from "../engine/assets/modelStatus";
 import { newView, newViewKeys, releaseViewKeys, resetView } from "../engine/camera/view";
 import { newLoopCounter } from "../engine/motion/motion";
+import type { Tall } from "../engine/camera/cameraClear";
 import { drawnPose, newMover, placeMover, type Pose } from "../engine/move/mover";
 import { newFrameStats, readFrameStats } from "../engine/perf/frameStats";
 import type { FullPicture } from "../engine/perf/speedCheck";
+import type { TownSpots } from "../engine/place/townSpots";
 import type { QualityState } from "../engine/tier/quality";
-import { yardPlan } from "../places/practice-yard/plan";
 
 export const PLACE_ID = "practice-yard";
 
@@ -30,9 +31,14 @@ export function screenAspect(): number {
 }
 
 export const shared = {
-  mover: newMover(yardPlan.spawn.x, yardPlan.spawn.z),
+  /** Put on the town's arrival by resetShared. */
+  mover: newMover(0, 0),
+  /** The place's tall solids, which the camera stays out of (S310-AC13); none in the yard and on a land. */
+  sight: [] as readonly Tall[],
+  /** The camera is at his head, so he is not drawn: written by the camera, read by the Walker. */
+  heroHidden: false,
   /** Where the hero is drawn this frame (S310-AC12): written by the Walker, read by the camera. */
-  drawn: { x: yardPlan.spawn.x, y: 0, z: yardPlan.spawn.z, heading: 0 } as Pose,
+  drawn: { x: 0, y: 0, z: 0, heading: 0 } as Pose,
   /** The thumb stick's wish, written by hud/TouchStick, read by the Walker. */
   stick: { x: 0, z: 0 },
   /** The player's view round the hero (S304 plan decision 9): changed by input, read by the camera and the Walker. */
@@ -46,7 +52,7 @@ export const shared = {
   resting: false,
   /** The browser dropped the 3D picture (S312-AC6): written by useLostPicture, read by the probe. */
   pictureLost: false,
-  /** Milliseconds from opening the page to the first frame with every model in (S312-AC7). */
+  /** Milliseconds from opening the page to the first frame with every model in (S312-AC10). */
   fullPictureMs: null as FullPicture,
   /** True only when a test asked for a failed start (set by the gated hook module; always false in production). */
   failStart: false,
@@ -57,7 +63,7 @@ export const shared = {
   /** Shapes and pictures the 3D library holds (S103 plan decision 14): written by the probe; -1 before a frame. */
   memory: { geometries: -1, textures: -1 },
   loops: newLoopCounter(reducedMotion),
-  /** Towers drawn (S302-AC1): null before the world answer. */
+  /** Towers drawn (S302-AC11): null before the world answer. */
   towerCount: null as number | null,
   /** The yard's models (S303 plan decision 10): loading, drawn or failed. */
   models: newModelStatus(),
@@ -79,21 +85,33 @@ export const shared = {
   library: null as { places: number; books: number } | null,
 };
 
-/** A fresh visit to the yard: the figure at the spawn, no frame known yet. */
-export function resetShared(): void {
-  placeMover(shared.mover, yardPlan.spawn.x, yardPlan.spawn.z);
+/** Puts the hero on a town's arrival spot, standing, facing as it says. */
+export function putOnArrival({ x, z, heading }: TownSpots["arrival"]): void {
+  placeMover(shared.mover, x, z);
+  shared.mover.heading = shared.mover.fromHeading = heading;
+}
+
+/** The town moves to another place (S319): the figure at that arrival, no frame or model known yet. */
+export function movePlace(arrival: TownSpots["arrival"]): void {
+  putOnArrival(arrival);
   drawnPose(shared.mover, shared.drawn);
   shared.stick.x = 0;
   shared.stick.z = 0;
   resetView(shared.view, screenAspect());
   releaseViewKeys(shared.viewKeys);
   shared.frameStats.reset();
+  shared.models.reset();
+  shared.place = PLACE_ID; // the courtyard's scene says otherwise as it mounts
+}
+
+/** A fresh visit to a town: the figure at its arrival, nothing known yet. */
+export function resetShared(arrival: TownSpots["arrival"]): void {
+  movePlace(arrival);
   shared.quality = null;
   shared.resting = false;
   shared.pictureLost = false;
   shared.fullPictureMs = null;
   shared.towerCount = null;
-  shared.models.reset();
   shared.cart = "none";
   shared.card = "none";
   shared.knocked = null;
@@ -102,7 +120,6 @@ export function resetShared(): void {
   shared.marks = null;
   shared.market = null;
   shared.library = null;
-  shared.place = PLACE_ID;
   shared.moving = false;
   shared.memory.geometries = shared.memory.textures = -1;
 }

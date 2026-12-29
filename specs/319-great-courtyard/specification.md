@@ -9,8 +9,7 @@
 
 ## In plain words
 
-On your computer, your town opens in Aladdin's big walled courtyard, with a castle, a village and open country
-outside. Your towers stand in three wide rings, twice as large, and show what they show today. Your phone and the
+On your computer, your town opens in Aladdin's walled courtyard, with a castle, village and country. Your towers stand in three wide rings, twice as large, and show what they show today. Your phone and the
 practice town keep the small yard.
 
 ## User stories
@@ -22,7 +21,7 @@ practice town keep the small yard.
 ## Words used here
 
 A **computer** is any device S312-AC3 does not call a phone. The **yard** is today's small one. Distances are
-metres from the centre.
+from the centre.
 
 ## Acceptance criteria
 
@@ -32,7 +31,7 @@ metres from the centre.
 - **When** the world answer arrives
 - **Then** a computer with the real town opens the courtyard, named "Courtyard" everywhere; a phone, or the sample
   town anywhere, opens the yard as today and fetches no courtyard file; until the answer and the place's code arrive, a
-  computer shows "Opening the courtyard."; model files load as in today's yard; if the answer fails, the yard opens with S302-AC6's line
+  computer shows "Opening the courtyard."; model files load as in today's yard; if the answer fails, the yard opens with S302-AC12's line
 - Test level: unit, e2e
 
 ### S319-AC2 (US1): Aladdin's walls
@@ -40,7 +39,7 @@ metres from the centre.
 - **Given** the courtyard
 - **When** drawn
 - **Then** a round wall 6 m high stands at radius 54, open only at the south gate, with four corner towers; the castle's
-  centre is 25 m north; cobbles reach radius 46.5; he arrives 36 m south, facing the castle, at least four towers at
+  centre is 25 m north; stones top the wall, stonework shows courses; paved cobbles reach radius 46.5; he arrives 36 m south, facing the castle, at least four towers at
   least partly in view at 1440 x 900
 - Test level: unit, headless 3D
 
@@ -48,7 +47,7 @@ metres from the centre.
 
 - **Given** the hero at the gate
 - **When** he walks out
-- **Then** a road runs to 92 m south, a lane circles the wall, a river lies east, four fields west, trees between; he can
+- **Then** a road runs to 92 m south, a lane circles the wall, a river lies east, four fields west, trees and low plants between; he can
   walk only to radius 104; trees and rocks are solid; water, fields and lane stop nobody; hills stand at
   125 to 135 m, mountains at 140 to 150 m; no haze; every load is the same
 - Test level: unit, headless 3D
@@ -61,7 +60,7 @@ metres from the centre.
 - **And** the next 12 take those rings' midpoints, outer first (6, 4, 2), from nearest the gate, east before west;
   towers 27 and 28 move out to radius 34.5; two more take
   radius 42, 81 degrees from the gate; no rings touch
-- **And** past 32, S302-AC1's line counts the rest; only the answer's order decides a place
+- **And** past 32, S302-AC11's line counts the rest; only the answer's order decides a place
 - Test level: unit
 
 ### S319-AC5 (US2): every fact as before
@@ -145,7 +144,7 @@ metres from the centre.
 
 | State | Covered by |
 |---|---|
-| Empty | AC1, with S302-AC7's note |
+| Empty | AC1, with S302-AC13's note |
 | Unknown or stale | AC5 |
 | Error or offline | AC1, AC11 |
 | First, return visit | AC3; nothing stored |
@@ -160,7 +159,7 @@ metres from the centre.
 ## Dependencies
 
 - **S317** (PR #559) and **S318** land first.
-- Code PRs revise older specs for computers, as the plan words it.
+- Older specs' revisions: the plan.
 
 ## Checks every spec answers
 
@@ -183,10 +182,10 @@ target: 2. Main task: see your towers, 0 taps.
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-27 | Computers before a phone is measured (#563)? | Recommended: yes | open: Faiz | AC1 |
+| 1 | 2026-12-27 | Computers first? | Yes | Faiz, PR 564 | AC1 |
 | 2 | 2026-12-27 | Towers 19 to 32? | Midpoints | this spec | AC4 |
-| 3 | 2026-12-27 | Show six closed houses now? | Recommended: yes | open: Faiz | AC7 |
-| 4 | 2026-12-27 | Towers twice the yard's size? Aladdin's are 15, 11, 8 m | Recommended: yes | open: Faiz | AC5 |
+| 3 | 2026-12-27 | Show six closed houses now? | Yes | Faiz, PR 564 | AC7 |
+| 4 | 2026-12-27 | Towers twice as large? | Yes | Faiz, PR 564 | AC5 |
 | 5 | 2026-12-27 | Back from a land? | S103-AC2 holds | S103 | AC10 out |
 
 ## Revisions
@@ -194,3 +193,4 @@ target: 2. Main task: see your towers, 0 taps.
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-27 | First version | AC1 to AC9, AC11 to AC15 | spec PR |
+| 2 | 2026-12-27 | Stones, plants, ids | none | courtyard PR |

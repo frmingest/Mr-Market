@@ -1,7 +1,7 @@
 import { FAKE_API } from "../../playwright.auth";
 import { expect, figureAt, modelsState, test, viewOf, worldReady } from "../support/fixtures";
 
-/** S312-AC7: the speed check from the developer view, on a phone. Headless frames say nothing about a real phone, so no rate is judged. */
+/** S312-AC10: the speed check from the developer view, on a phone. Headless frames say nothing about a real phone, so no rate is judged. */
 
 /** Where the hero stands on arrival (the yard's plan). */
 const START = { x: 0, z: 10 };
@@ -10,7 +10,7 @@ test.beforeEach(() => {
   test.skip(FAKE_API, "no gated server, so no sign-in and no signed-in root");
 });
 
-test("S312-AC7: the check walks, lists its numbers and copies them @phone", async ({ page, taps, isMobile, context }) => {
+test("S312-AC10: the check walks, lists its numbers and copies them @phone", async ({ page, taps, isMobile, context }) => {
   test.skip(!isMobile, "one 30 s run is enough");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await taps.coldLoad("/?debug");
@@ -58,7 +58,7 @@ test("S312-AC7: the check walks, lists its numbers and copies them @phone", asyn
   expect(await saved(), "nothing is stored").toBe(savedBefore);
 });
 
-test("S312-AC7: held sideways, the list and Copy are clear of the other controls @phone", async ({ page, taps, isMobile }) => {
+test("S312-AC10: held sideways, the list and Copy are clear of the other controls @phone", async ({ page, taps, isMobile }) => {
   test.skip(!isMobile, "a phone's layout");
   await taps.coldLoad("/?debug");
   // The widest typeface a phone may bring, so the slate is as wide as it gets.
@@ -85,7 +85,7 @@ test("S312-AC7: held sideways, the list and Copy are clear of the other controls
   }
 });
 
-test("S312-AC7: a touch on the yard stops it with no numbers @phone", async ({ page, taps }) => {
+test("S312-AC10: a touch on the yard stops it with no numbers @phone", async ({ page, taps }) => {
   await taps.coldLoad("/?debug");
   const check = page.getByTestId("speed-check");
   await check.getByRole("button", { name: "Speed check" }).click();
@@ -96,7 +96,7 @@ test("S312-AC7: a touch on the yard stops it with no numbers @phone", async ({ p
   await expect(check.getByRole("button", { name: "Speed check" })).toBeVisible();
 });
 
-test("S312-AC7: a key stops it, and without the developer view there is no button", async ({ page, taps }) => {
+test("S312-AC10: a key stops it, and without the developer view there is no button", async ({ page, taps }) => {
   await taps.coldLoad("/");
   await expect(page.getByTestId("speed-check")).toHaveCount(0);
   await page.keyboard.press("p");
@@ -108,7 +108,7 @@ test("S312-AC7: a key stops it, and without the developer view there is no butto
   await expect(check.getByRole("button", { name: "Speed check" }), "the keyboard's place is kept").toBeFocused();
 });
 
-test("S312-AC7: its own button stops it too, by click, Enter and Space, and starts it again", async ({ page, taps }) => {
+test("S312-AC10: its own button stops it too, by click, Enter and Space, and starts it again", async ({ page, taps }) => {
   await taps.coldLoad("/?debug");
   const check = page.getByTestId("speed-check");
   const button = check.getByRole("button");
@@ -126,7 +126,7 @@ test("S312-AC7: its own button stops it too, by click, Enter and Space, and star
   }
 });
 
-test("S312-AC7: a held Enter starts it once", async ({ page, taps }) => {
+test("S312-AC10: a held Enter starts it once", async ({ page, taps }) => {
   await taps.coldLoad("/?debug");
   const check = page.getByTestId("speed-check");
   await check.getByRole("button").focus();
@@ -137,7 +137,7 @@ test("S312-AC7: a held Enter starts it once", async ({ page, taps }) => {
   await expect(check.getByRole("button")).toHaveText("Stop");
 });
 
-test("S312-AC7: the hero and the view go to the start", async ({ page, taps }) => {
+test("S312-AC10: the hero and the view go to the start", async ({ page, taps }) => {
   await taps.coldLoad("/?debug");
   const arrival = (await viewOf(page))!;
   // Walk first, then turn: both at once walks a circle, too small on a slow machine.
@@ -168,7 +168,7 @@ test("S312-AC7: the hero and the view go to the start", async ({ page, taps }) =
   expect(Math.abs(began.view.yaw)).toBeLessThan(0.5);
 });
 
-test("S312-AC7: a finger on its own button stops it @phone", async ({ page, taps, isMobile }) => {
+test("S312-AC10: a finger on its own button stops it @phone", async ({ page, taps, isMobile }) => {
   test.skip(!isMobile, "needs a touch screen");
   await taps.coldLoad("/?debug");
   const check = page.getByTestId("speed-check");
@@ -179,7 +179,7 @@ test("S312-AC7: a finger on its own button stops it @phone", async ({ page, taps
   await expect(check.getByRole("button")).toHaveText("Speed check");
 });
 
-test("S312-AC7: a hidden page, a lost picture and the Plain view stop it", async ({ page, taps }) => {
+test("S312-AC10: a hidden page, a lost picture and the Plain view stop it", async ({ page, taps }) => {
   await taps.coldLoad("/?debug");
   const check = page.getByTestId("speed-check");
   const begin = async () => {

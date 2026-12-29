@@ -25,7 +25,7 @@ test("S404-AC13: upload is two taps from the yard", { tag: "@phone" }, async ({ 
   await page.route("**/api/holdings/file**", (r) =>
     r.fulfill({ json: { outcome: "stored", holdings_read: 3, zero_skipped: 0, taken_at: "2026-12-20T10:00:00Z" } }),
   );
-  await taps.coldLoad("/");
+  await taps.coldLoad("/?place=yard");
   const menu = page.getByRole("button", { name: "Menu" });
   const item = page.getByRole("button", { name: "Upload your holdings file" });
   if (isMobile) await taps.tap(menu, "upload");
@@ -40,14 +40,14 @@ test("S404-AC13: upload is two taps from the yard", { tag: "@phone" }, async ({ 
 
 test("S404-AC13: hidden in sample mode", { tag: "@phone" }, async ({ page }) => {
   await page.route("**/api/world", (r) => r.fulfill({ json: world("sample") }));
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await expect(page.getByTestId("practice-badge")).toBeVisible();
   await expect(page.getByRole("button", { name: "Menu" })).toHaveCount(0);
 });
 
 test("S404-AC14: a hostile name shows literally", async ({ page }) => {
   await page.route("**/api/world", (r) => r.fulfill({ json: world("real") }));
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await page.getByRole("button", { name: "Plain view" }).click();
   await expect(page.getByText(HOSTILE, { exact: false }).first()).toBeVisible();
   expect(await page.locator("main b").count()).toBe(0);
@@ -55,7 +55,7 @@ test("S404-AC14: a hostile name shows literally", async ({ page }) => {
 
 test("S404-AC13: Enter and Space on the Upload item open the file chooser", async ({ page }) => {
   await page.route("**/api/world", (r) => r.fulfill({ json: world("real") }));
-  await page.goto("/");
+  await page.goto("/?place=yard");
   const menu = page.getByRole("button", { name: "Menu" });
   await menu.focus();
   await page.keyboard.press("Enter");
@@ -75,7 +75,7 @@ test("S404-AC13: Enter and Space on the Upload item open the file chooser", asyn
 
 test("S404-AC13: the Menu button sits clear of the guide line and Sign out", { tag: "@phone" }, async ({ page }) => {
   await page.route("**/api/world", (r) => r.fulfill({ json: world("real") }));
-  await page.goto("/");
+  await page.goto("/?place=yard");
   const menu = await page.getByRole("button", { name: "Menu" }).boundingBox();
   const others = [
     page.locator(".guide-on"),
@@ -107,7 +107,7 @@ test("S311-AC4: the replace question takes focus when it appears, so Space does 
         ? Promise.resolve(new Response(JSON.stringify({ error: "confirm_needed" }), { status: 409 }))
         : real(input, init);
   });
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByTestId("upload-input").setInputFiles({ name: "holdings.csv", mimeType: "text/csv", buffer: Buffer.from("practice") });
   await expect(page.getByRole("alertdialog")).toBeFocused();
@@ -135,7 +135,7 @@ const holdingsFile = { name: "holdings.csv", mimeType: "text/csv", buffer: Buffe
 
 test("S404-AC1: a stored upload redraws the town", { tag: "@phone" }, async ({ page }) => {
   await changingTown(page, [0, 3], false);
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await expect.poll(() => towerCount(page)).toBe(0);
   await page.getByRole("button", { name: "Menu" }).click();
   await page.getByTestId("upload-input").setInputFiles(holdingsFile);
@@ -146,7 +146,7 @@ test("S404-AC1: a stored upload redraws the town", { tag: "@phone" }, async ({ p
 
 test("S404-AC6: a replace redraws the town", async ({ page }) => {
   await changingTown(page, [3, 1], true);
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await page.getByRole("button", { name: "Plain view" }).click();
   const gone = page.getByText(String(sample.towers[1].name), { exact: false });
   await expect(gone.first()).toBeVisible();
@@ -159,7 +159,7 @@ test("S404-AC6: a replace redraws the town", async ({ page }) => {
 
 test("S404-AC6: Esc and Keep my towers leave the towers and put focus on Menu", async ({ page }) => {
   await changingTown(page, [3, 1], true);
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await expect.poll(() => towerCount(page)).toBe(3);
   const menu = page.getByRole("button", { name: "Menu" });
   await menu.click();

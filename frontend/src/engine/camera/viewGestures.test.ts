@@ -12,7 +12,7 @@ describe("view gestures", () => {
     expect(g.dx).toBe(10);
   });
 
-  it("S310-AC6: two fingers pinch: the distance before and after the move", () => {
+  it("S310-AC13: two fingers pinch: the distance before and after the move", () => {
     const t = newTouches();
     const g = newGesture();
     touchStart(t, 1, 100, 100);

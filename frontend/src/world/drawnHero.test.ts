@@ -14,6 +14,12 @@ describe("the drawn hero", () => {
     expect(walker).toContain("drawnPose(m, shared.drawn)");
     expect(walker).not.toMatch(/(position\.[xyz]|rotation\.y) = m\./);
   });
+  it("S310-AC13: camera, Walker and courtyard are joined: tall things bring it in, and too near he is not drawn", () => {
+    expect(source("CameraRig.tsx")).toContain("clearShare(head, at, shared.sight)");
+    expect(source("CameraRig.tsx")).toContain("shared.heroHidden = heroHiddenAt(");
+    expect(source("Walker.tsx")).toContain("g.visible = !shared.heroHidden");
+    expect(source("courtyard/CourtyardScene.tsx")).toContain("shared.sight = [...courtyardTall, ...towersTall(");
+  });
   it("S311-AC5: a jump lifts the hero's own group from the drawn height; the blob shadow is outside it", () => {
     const walker = source("Walker.tsx");
     expect(walker).toContain("lifted.current.position.y = at.y");

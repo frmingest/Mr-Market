@@ -49,7 +49,7 @@ test("S110-AC1, S110-AC4, S110-AC6: walk up, look in, open a company, walk on", 
       ? r.abort()
       : r.fulfill({ json: { id: "a", name: "Pip's Lemonade", newer_refused: false, published_on: "2026-03-20", link: "https://newsweb.oslobors.no/message/1", years: [year("2025-12-31", { interest_paid: null }), year("2024-12-31", { cash: "950000" })] } }),
   );
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await expect.poll(() => page.evaluate(() => (window as unknown as { __mm: { library: () => unknown } }).__mm.library())).toEqual({ places: 2, books: 1 });
 
@@ -119,7 +119,7 @@ test("S110-AC1, S110-AC10: Plain view, keys and phone; none held, and a failed r
   };
   await page.setViewportSize({ width: 390, height: 844 });
   await route(page);
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await page.getByRole("button", { name: "Plain view" }).click();
 
@@ -175,7 +175,7 @@ test.describe("on a phone", () => {
     await page.route("**/api/library/a", (r) =>
       r.fulfill({ json: { id: "a", name: "Pip's Lemonade", newer_refused: false, published_on: "2026-03-20", link: "https://newsweb.oslobors.no/message/1", years: [year("2025-12-31", {}), year("2024-12-31", { cash: "950000" })] } }),
     );
-    await page.goto("/");
+    await page.goto("/?place=yard");
     await worldReady(page);
     await page.getByRole("button", { name: "Plain view" }).tap();
     await page.getByRole("button", { name: "Look in: Library" }).tap();

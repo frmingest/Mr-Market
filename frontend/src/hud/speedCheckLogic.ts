@@ -1,4 +1,4 @@
-// The speed check's list and its one line of text (S312-AC7, AC8). Pure display text: the numbers come counted from
+// The speed check's list and its one line of text (S312-AC10, AC8). Pure display text: the numbers come counted from
 // engine/perf/speedCheck.ts. An unknown number shows "?", never 0.
 import type { SpeedResult } from "../engine/perf/speedCheck";
 import { speedWords } from "../data/words/speed";

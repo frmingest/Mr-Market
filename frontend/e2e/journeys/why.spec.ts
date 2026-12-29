@@ -57,7 +57,7 @@ async function realTown(page: Page): Promise<{ sent: Record<string, string>[]; u
 const down = (page: Page, on: boolean) => page.evaluate((v) => void ((window as unknown as { __whysDown: boolean }).__whysDown = v), on);
 
 async function knock(page: Page): Promise<void> {
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await walkTo(page, spot.x, spot.z);
   await page.getByRole("button", { name: `Knock on ${name}` }).click();
@@ -67,7 +67,7 @@ async function knock(page: Page): Promise<void> {
 test("S104-AC1: the practice town asks for no whys", async ({ page }) => {
   const urls: string[] = [];
   page.on("request", (r) => urls.push(r.url()));
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await expect(page.getByTestId("practice-badge")).toBeVisible();
   expect(urls.filter((u) => u.includes("/api/world"))).not.toEqual([]);
@@ -255,7 +255,7 @@ for (const [width, height] of [[390, 844], [360, 640]] as const) {
 const row = (page: Page) => page.getByTestId("town-plain").getByRole("listitem").filter({ hasText: name });
 
 async function openPlain(page: Page): Promise<void> {
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await page.getByTestId("plain-view-button").click();
 }

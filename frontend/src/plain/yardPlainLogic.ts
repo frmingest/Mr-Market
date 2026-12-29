@@ -1,4 +1,4 @@
-// The Plain view's content, from the registry (S301-AC7, AC11). The yard holds no fact yet, so it has no rows:
+// The Plain view's content, from the registry (S301-AC14, AC15). The yard holds no fact yet, so it has no rows:
 // the view says so. Sprint 2's facts become rows here, built from the same plan as the world. Pure.
 import { placeById } from "../places/registry";
 

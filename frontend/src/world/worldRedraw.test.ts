@@ -7,6 +7,7 @@ import { escKeeps, parseAnswer, redrawsTown } from "../hud/uploadLogic";
 import { townPlain } from "./townPlainLogic";
 import { townView } from "./townView";
 import { worldSource, type LoadDeps, type WorldLoad } from "./worldLoad";
+import { yardSpots } from "../places/practice-yard/plan";
 
 describe("after a stored upload", () => {
   const sample = (
@@ -31,7 +32,7 @@ describe("after a stored upload", () => {
     };
     return { source, asks, loads, answer };
   }
-  const drawn = (l: WorldLoad) => [townView(l).towerCount, townPlain(l)] as const;
+  const drawn = (l: WorldLoad) => [townView(l, yardSpots.towers).towerCount, townPlain(l)] as const;
 
   it("S404-AC1: a stored upload redraws the town", async () => {
     const r = rig();

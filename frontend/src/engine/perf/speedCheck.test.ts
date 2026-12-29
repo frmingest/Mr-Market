@@ -9,7 +9,7 @@ const logOf = (frames: number[]) => {
 };
 
 describe("the speed check's route", () => {
-  it("S312-AC7: three rounds of one path fill 30 s, and each round ends where it began", () => {
+  it("S312-AC10: three rounds of one path fill 30 s, and each round ends where it began", () => {
     expect(ROUND.reduce((s, l) => s + l.s, 0) * 3 * 1000).toBe(CHECK_MS);
     expect(ROUND.reduce((s, l) => s + l.s * l.x, 0)).toBe(0);
     expect(ROUND.reduce((s, l) => s + l.s * l.z, 0)).toBe(0);
@@ -19,7 +19,7 @@ describe("the speed check's route", () => {
     expect(at(10_000)).toMatchObject({ x: 0, z: -1 });
   });
 
-  it("S312-AC7: the view turns one full circle, evenly, and the walk ends with the check", () => {
+  it("S312-AC10: the view turns one full circle, evenly, and the walk ends with the check", () => {
     expect(at(0).yaw).toBe(0);
     expect(at(15_000).yaw).toBeCloseTo(Math.PI, 10);
     expect(at(CHECK_MS)).toEqual({ x: 0, z: 0, yaw: 2 * Math.PI });
@@ -35,7 +35,7 @@ describe("the speed check's route", () => {
 });
 
 describe("the speed check's numbers", () => {
-  it("S312-AC7: the average is frames over time, not an average of rates", () => {
+  it("S312-AC10: the average is frames over time, not an average of rates", () => {
     // 95 frames of 10 ms and 5 of 50 ms: 100 frames in 1,200 ms.
     const s = summarise(logOf([...Array<number>(95).fill(10), ...Array<number>(5).fill(50)]))!;
     expect(s.averageFps).toBeCloseTo(100 / 1.2, 5);
@@ -43,12 +43,12 @@ describe("the speed check's numbers", () => {
     expect(s.longestMs).toBe(50);
   });
 
-  it("S312-AC7: the slowest-5 % time and the longest frame, whatever the order", () => {
+  it("S312-AC10: the slowest-5 % time and the longest frame, whatever the order", () => {
     expect(summarise(logOf([50, 10, 50, ...Array<number>(17).fill(20)]))).toMatchObject({ slow5Ms: 50, longestMs: 50 });
     expect(summarise(logOf([16]))).toEqual({ averageFps: 62.5, slow5Ms: 16, longestMs: 16 });
   });
 
-  it("S312-AC7: no frame is unknown, and nonsense or a full log adds nothing", () => {
+  it("S312-AC10: no frame is unknown, and nonsense or a full log adds nothing", () => {
     expect(summarise(logOf([]))).toBeNull();
     expect(summarise(logOf([0, -3, Number.NaN, Number.POSITIVE_INFINITY]))).toBeNull();
     const log = newFrameLog();
@@ -56,7 +56,7 @@ describe("the speed check's numbers", () => {
     expect(log.count).toBe(log.ms.length);
   });
 
-  it("S312-AC7: data fetched is a sum, a cached file is a real 0, and anything missing is unknown", () => {
+  it("S312-AC10: data fetched is a sum, a cached file is a real 0, and anything missing is unknown", () => {
     expect(bytesFetched([{ transferSize: 300 }, { transferSize: 0 }, { transferSize: 1200 }])).toBe(1500);
     expect(bytesFetched([{ transferSize: 300 }, {}])).toBeNull();
     expect(bytesFetched([{ transferSize: Number.NaN }])).toBeNull();
@@ -64,7 +64,7 @@ describe("the speed check's numbers", () => {
     expect(bytesFetched(Array.from({ length: ENTRY_LIMIT }, () => ({ transferSize: 1 })))).toBeNull();
   });
 
-  it("S312-AC7: the first full picture keeps its first time, and a failed model leaves it unknown for the visit", () => {
+  it("S312-AC10: the first full picture keeps its first time, and a failed model leaves it unknown for the visit", () => {
     expect(noteFullPicture(null, "loading", 900)).toBeNull();
     expect(noteFullPicture(null, "drawn", 1200)).toBe(1200);
     expect(noteFullPicture(1200, "drawn", 9000)).toBe(1200);

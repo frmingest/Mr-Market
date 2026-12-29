@@ -1,4 +1,4 @@
-// The developer view on the page (S301-AC12) and the speed check beside it (S312-AC7), which only the yard offers.
+// The developer view on the page (S301-AC12) and the speed check beside it (S312-AC10), which only the yard offers.
 import { readFrameStats } from "../engine/perf/frameStats";
 import { DevOverlay } from "../hud/DevOverlay";
 import { SpeedCheck } from "../hud/SpeedCheck";

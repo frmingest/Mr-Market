@@ -1,4 +1,4 @@
-// The towers, drawn from the pure layout (S302-AC1, AC2; S307-AC1, AC2; S313-AC1 to AC7). Every company is a keep
+// The towers, drawn from the pure layout (S302-AC11, AC2; S307-AC1, AC2; S313-AC1 to AC7). Every company is a keep
 // (towerShape.ts); an unread wall adds a scaffold and foot mist, an unknown size a cloud. Every part is instanced across
 // all towers, so 32 towers cost one draw per part kind, not one per tower: shafts, base (plinth and door), one per crown
 // kind in use, scaffolds and the two mists: at most nine. A broken crown is built leaning (S308-AC3), in the same batch.

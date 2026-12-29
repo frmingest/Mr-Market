@@ -2,7 +2,7 @@ import { FAKE_API } from "../../playwright.auth";
 import { drawStats, expect, figureAt, modelsState, test, towerCount, worldReady } from "../support/fixtures";
 
 /**
- * S303-AC6 and S303-AC7 against the built yard: the models never hold the yard back, a failed model file leaves the
+ * S303-AC6 and S303-AC12 against the built yard: the models never hold the yard back, a failed model file leaves the
  * shapes with no line and no page error, and the dressing is the same whatever the town. S303-AC11's file count is here
  * too: a cold load fetches the yard's six model files (the sixth is S314's people) and nothing else, 2 MB or less together. S309-AC6's fallback:
  * when the props file fails, S301's plain boxes draw in place of the cargo piles.
@@ -15,7 +15,7 @@ test.beforeEach(() => {
 const GLB = /\/assets\/[^/]+\.glb$/;
 const STALL = /\/assets\/holding-stall-[^/]+\.glb$/;
 
-test("S303-AC7: with every model file held back, the shapes draw and walk at once; the models come in after", async ({ page }) => {
+test("S303-AC12: with every model file held back, the shapes draw and walk at once; the models come in after", async ({ page }) => {
   const held: (() => Promise<void>)[] = [];
   await page.route(GLB, (route) => {
     held.push(() => route.continue());
@@ -33,7 +33,7 @@ test("S303-AC7: with every model file held back, the shapes draw and walk at onc
   await expect.poll(() => modelsState(page), { message: "the models come in", timeout: 30_000 }).toBe("drawn");
 });
 
-test("S303-AC7: a model file that fails leaves the shapes for that part, shows no line and raises no page error", async ({ page, problems }) => {
+test("S303-AC12: a model file that fails leaves the shapes for that part, shows no line and raises no page error", async ({ page, problems }) => {
   await page.route(STALL, (route) => route.fulfill({ status: 404, body: "" }));
   const refused = page.waitForResponse((r) => STALL.test(new URL(r.url()).pathname) && r.status() === 404);
   await page.goto("/");
@@ -102,7 +102,7 @@ test("S303-AC11: a cold load fetches the yard's six model files and nothing else
 });
 
 test("S303-AC6: the sample town, an empty town and a failed answer are all dressed: the dressing never waits on the answer", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await expect.poll(() => towerCount(page)).toBe(30);
   await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");

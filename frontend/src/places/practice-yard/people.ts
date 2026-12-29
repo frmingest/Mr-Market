@@ -1,4 +1,4 @@
-// Where the four people stand (S314-AC1, AC2; plan decision 3). Pure, no three, and it reads no world answer: the
+// Where the four people stand (S314-AC9, AC10; plan decision 3). Pure, no three, and it reads no world answer: the
 // same places in every town. Metres, yard axes; `turn` is radians about the vertical, 0 facing south (+z).
 import type { Box } from "../../engine/move/mover";
 
@@ -30,7 +30,7 @@ export type AdvisorId = Extract<PersonId, "oracle" | "partner">;
 export const ADVISORS: readonly AdvisorId[] = Object.freeze(["oracle", "partner"]);
 
 /** The footprints as mover boxes, only while the figures are drawn: no invisible obstacle (S314-AC5). */
-export function peopleBoxes(drawn: boolean): Box[] {
+export function peopleBoxes(people: readonly Person[], drawn: boolean): Box[] {
   const h = PERSON_SIDE / 2;
-  return drawn ? PEOPLE.map((p) => ({ minX: p.x - h, maxX: p.x + h, minZ: p.z - h, maxZ: p.z + h })) : [];
+  return drawn ? people.map((p) => ({ minX: p.x - h, maxX: p.x + h, minZ: p.z - h, maxZ: p.z + h })) : [];
 }

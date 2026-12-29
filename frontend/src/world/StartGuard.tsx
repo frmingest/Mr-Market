@@ -1,4 +1,4 @@
-// The two checks on whether the world can start at all (S301-AC7): is there WebGL, and did the canvas draw without
+// The two checks on whether the world can start at all (S301-AC14): is there WebGL, and did the canvas draw without
 // throwing. The policy that acts on them is engine/start/startPolicy.ts.
 import { Component, type ReactNode } from "react";
 

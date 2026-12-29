@@ -34,7 +34,7 @@ test("S302-AC5: Practice shows in sample mode, in the yard and the Plain view @p
 
 test("S302-AC5: real mode never shows Practice", async ({ page }) => {
   await page.route("**/api/world", (route) => route.fulfill({ json: { ...sample, mode: "real" } }));
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await expect.poll(() => towerCount(page), { message: "the answer arrived" }).toBe(30);
   await expect(page.getByTestId("practice-badge")).toHaveCount(0);

@@ -34,7 +34,7 @@ in 3D rule 7.
 | S312-AC4 | T2 | unit |
 | S312-AC5 | T3 | unit, e2e |
 | S312-AC6 | T4 | unit, e2e |
-| S312-AC7 | T5, T6 | unit, e2e |
+| S312-AC10 | T5, T6 | unit, e2e |
 | S312-AC8 | T5 | unit |
 | S312-AC9 | T7 | manual |
 

@@ -6,7 +6,7 @@ import type { MarksLoad, TowerMark } from "../api/marks";
 import { advanceMover, newMover, STEP_S, type Box } from "../engine/move/mover";
 import { dressingBoxes } from "../places/practice-yard/dressing";
 import { peopleBoxes } from "../places/practice-yard/people";
-import { yardPlan } from "../places/practice-yard/plan";
+import { yardPlan, yardSpots } from "../places/practice-yard/plan";
 import { yardBoxes } from "./colliders";
 import { markFaces, POSTS, towerMarks, type Mark } from "./markParts";
 import { PITCH_X, towerLayout } from "./towerLayout";
@@ -39,7 +39,7 @@ const marksOf = (tier: TowerMark["returns"]["tier"]): readonly Mark[] => {
 };
 
 function moverBoxes(marks: readonly Mark[]): readonly Box[] {
-  renderToStaticMarkup(<YardScene tier="desktop" shadowMapSize={1024} towers={layout} towerMarks={marks} cart="gloomy" peopleDrawn onPeopleDrawn={() => undefined} />);
+  renderToStaticMarkup(<YardScene spots={yardSpots} tier="desktop" shadowMapSize={1024} towers={layout} towerMarks={marks} cart="gloomy" peopleDrawn onPeopleDrawn={() => undefined} />);
   return caught.boxes as readonly Box[];
 }
 
@@ -78,7 +78,7 @@ describe("nothing lies on a mark", () => {
   const solid: readonly Rect[] = [
     ...yardBoxes(yardPlan), // the two cargo boxes and the four walls
     ...dressingBoxes(), // the props, and the goods of the stall corner
-    ...peopleBoxes(true),
+    ...peopleBoxes(yardSpots.people, true),
     rect(yardPlan.cart),
     rect(yardPlan.bell),
     rect(yardPlan.market),

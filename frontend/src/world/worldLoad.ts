@@ -1,4 +1,4 @@
-// Loading the world answer (S302-AC6, plan decision 6; again after a stored upload, S404). Pure apart from the fetch and timer it is given.
+// Loading the world answer (S302-AC12, plan decision 6; again after a stored upload, S404). Pure apart from the fetch and timer it is given.
 // Pending first; a failure or a 10 s timeout retries once, then failed. A 401 is signed out: the caller reloads,
 // and the server sends the sign-in page. Nothing is stored or cached, so no older answer is ever drawn.
 import type { WorldFetch, WorldState } from "../api/world";

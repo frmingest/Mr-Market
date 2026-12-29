@@ -5,7 +5,6 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import type { Group } from "three";
 import { colours } from "../engine/look/gameTokens";
-import { yardPlan } from "../places/practice-yard/plan";
 import type { CartLook } from "./cartLogic";
 import { cartLayers, crierStance } from "./cartParts";
 import { crierMatrix, crierMotion, heStands, newCrierMatrix, newCrierMotion } from "./crierMotion";
@@ -33,12 +32,12 @@ function useLayers(look: CartLook | null) {
 export function MrMarket({
   look,
   shadows,
-  at = yardPlan.cart,
+  at,
 }: {
   look: CartLook | null;
   shadows: boolean;
-  /** Where he stands: the yard's cart spot, or a company's land's (S103 plan decision 9). */
-  at?: { readonly x: number; readonly z: number };
+  /** Where he stands: a town's cart spot, or a company's land's (S103 plan decision 9). */
+  at: { readonly x: number; readonly z: number };
 }) {
   const drawn = useLayers(look);
   const man = useRef<Group>(null);

@@ -51,16 +51,16 @@ for the two allowed hosts. Each task writes its failing tests first, named `S301
 
 | AC | Tasks | Test level |
 |---|---|---|
-| S301-AC1 | T6 | e2e |
+| S301-AC13 | T6 | e2e |
 | S301-AC2 | T3, T6, T7 | unit, e2e (position from the hook) |
 | S301-AC4 | T4 | unit |
 | S301-AC5 | T9 | headless 3D, unit |
 | S301-AC6 | T1 | CI size gate, pytest |
-| S301-AC7 | T5, T8 | unit, e2e (no-WebGL included) |
+| S301-AC14 | T5, T8 | unit, e2e (no-WebGL included) |
 | S301-AC8 | T1, T5 | unit, e2e, bundle grep |
 | S301-AC9 | T11 | manual |
 | S301-AC10 | T3 | unit |
-| S301-AC11 | T8 | e2e |
+| S301-AC15 | T8 | e2e |
 | S301-AC12 | T5, T10 | unit, e2e |
 
 ## Found while building

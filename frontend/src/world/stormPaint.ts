@@ -51,7 +51,7 @@ export function paintDome(shade: number, out: Color): void {
 }
 
 const [low, high, corner] = [new Color(), new Color(), new Color()];
-/** Paints the dome's corners for a light, pale at the horizon to deep overhead (S309-AC7): at most once a minute. */
+/** Paints the dome's corners for a light, pale at the horizon to deep overhead (S309-AC8): at most once a minute. */
 export function paintCorners(light: Light, dome: BufferGeometry): void {
   const place = dome.getAttribute("position");
   const rgb = dome.getAttribute("color");

@@ -3,7 +3,7 @@ import { FAKE_API } from "../../playwright.auth";
 import { expect, test } from "../support/fixtures";
 
 /**
- * S301-AC7 with WebGL off (3D standard rules 45 and 49). The project launches Chromium with WebGL disabled; if
+ * S301-AC14 with WebGL off (3D standard rules 45 and 49). The project launches Chromium with WebGL disabled; if
  * SwiftShader stays on anyway, the second test makes `getContext` refuse WebGL, so the Plain page is proved either way.
  * Fixtures fail any console error, so "no console error" is asserted by every test here.
  */
@@ -24,7 +24,7 @@ async function expectPlainPage(page: Page, listed = true): Promise<void> {
   await expect(here, "V changes nothing without a yard").toBeVisible();
 }
 
-test("S301-AC7: WebGL off shows the Plain page", async ({ page }, info) => {
+test("S301-AC14: WebGL off shows the Plain page", async ({ page }, info) => {
   await page.goto("/");
   await expectPlainPage(page);
   const stillOn = await page.evaluate(() => {
@@ -34,7 +34,7 @@ test("S301-AC7: WebGL off shows the Plain page", async ({ page }, info) => {
   info.annotations.push({ type: "webgl", description: stillOn ? "SwiftShader stayed on; see the stubbed run" : "WebGL really off" });
 });
 
-test("S301-AC7: WebGL refused by getContext shows the Plain page", async ({ page }) => {
+test("S301-AC14: WebGL refused by getContext shows the Plain page", async ({ page }) => {
   await page.addInitScript(() => {
     const real = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
@@ -46,7 +46,7 @@ test("S301-AC7: WebGL refused by getContext shows the Plain page", async ({ page
   await expectPlainPage(page);
 });
 
-test("S301-AC7: /plain opens the Plain page directly", async ({ page }) => {
+test("S301-AC14: /plain opens the Plain page directly", async ({ page }) => {
   await page.goto("/plain");
   await expectPlainPage(page, false);
 });

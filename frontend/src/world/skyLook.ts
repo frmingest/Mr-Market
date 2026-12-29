@@ -1,4 +1,4 @@
-// The sky dome's shade (S309-AC7, plan decision 1). Pure, no three. The dome is a ball round the yard, drawn from the
+// The sky dome's shade (S309-AC8, plan decision 1). Pure, no three. The dome is a ball round the yard, drawn from the
 // inside; each point takes a shade by its height: 0 (horizon colour) at and below the horizon, 1 (top colour) overhead.
 // The curve rises fast, so most of the sky above the mountains reads blue and only a band near the horizon is pale.
 

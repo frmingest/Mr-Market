@@ -19,7 +19,8 @@ import {
   type Vec2,
 } from "../engine/move/input";
 import { releaseViewKeys, setViewKey } from "../engine/camera/view";
-import { advanceMover, drawnPose, land, topSpeed, type Box } from "../engine/move/mover";
+import { advanceMover, drawnPose, land, topSpeed } from "../engine/move/mover";
+import type { Solid } from "../engine/move/solids";
 import { colours } from "../engine/look/gameTokens";
 import { cue, outdoors } from "../engine/sound/bus";
 import { newStrides, resetStrides, stride } from "../engine/sound/strides";
@@ -27,9 +28,9 @@ import { Figure } from "./Figure";
 import { Hero } from "./Hero";
 import { ModelGuard } from "./ModelGuard";
 import { shared } from "./hookBridge";
-import { pathShade, type YardShape } from "./yardLook";
+import { pathShade, type Underfoot } from "./yardLook";
 
-export function Walker({ boxes, blobShadow, path }: { boxes: readonly Box[]; blobShadow: boolean; /** The yard, whose path sounds under his feet; without it every step is grass (a land). */ path?: YardShape }) {
+export function Walker({ boxes, blobShadow, path }: { boxes: readonly Solid[]; blobShadow: boolean; /** What sounds of stone under his feet: the yard's path, or the courtyard's cobbles and road; without it every step is grass (a land). */ path?: Underfoot }) {
   const group = useRef<Group>(null);
   /** The hero alone: a jump lifts it and leaves the blob shadow on the ground (S311-AC5). */
   const lifted = useRef<Group>(null);
@@ -102,12 +103,13 @@ export function Walker({ boxes, blobShadow, path }: { boxes: readonly Box[]; blo
       g.position.x = at.x;
       g.position.z = at.z;
       g.rotation.y = at.heading;
+      g.visible = !shared.heroHidden; // the camera came in to his head (S310-AC13)
     }
     if (lifted.current) lifted.current.position.y = at.y;
     if (shared.moving) resetStrides(strides); // being put somewhere else is not a stride
     const heard = stride(strides, at.x, at.y, at.z, keys.run);
     if (heard === "land") cue("land");
-    else if (heard === "step") cue(path && pathShade(at.x, at.z, path) >= 0.5 ? "stepPath" : "stepGrass");
+    else if (heard === "step") cue((typeof path === "function" ? path(at.x, at.z) : path && pathShade(at.x, at.z, path) >= 0.5) ? "stepPath" : "stepGrass");
   });
 
   return (

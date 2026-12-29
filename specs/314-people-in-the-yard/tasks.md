@@ -15,8 +15,8 @@ One PR: T1 to T3. Alone: T4 (Faiz looks).
 
 | AC | Tasks | Test level |
 |---|---|---|
-| S314-AC1 | T1 | unit, headless 3D |
-| S314-AC2 | T1 | unit |
+| S314-AC9 | T1 | unit, headless 3D |
+| S314-AC10 | T1 | unit |
 | S314-AC3 | T2, T3 | unit, e2e |
 | S314-AC4 | T3 | unit |
 | S314-AC5 | T1 | unit, e2e |

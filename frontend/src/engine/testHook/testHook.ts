@@ -15,7 +15,7 @@ export interface HookSource {
   /** Metres the figure's feet are above the ground (S311 plan decision 8). Optional for older sources. */
   height?(): number;
   activeLoops(): number;
-  /** Towers drawn in the yard (S302-AC1, plan decision 7); null before the world answer. A count, never a fact. */
+  /** Towers drawn in the yard (S302-AC11, plan decision 7); null before the world answer. A count, never a fact. */
   towerCount(): number | null;
   /** The yard's models (S303 plan decision 10): a status id like `place`, never a fact. */
   models(): string;

@@ -2,16 +2,17 @@
 import { describe, expect, it } from "vitest";
 import { peopleWords } from "../data/words/people";
 import { plateButton } from "../hud/knockPlateLogic";
-import { yardPlan } from "../places/practice-yard/plan";
-import { advisorSpots, knockables, LIBRARY, MARKET, nearestKnockable, standingThings } from "./knockables";
+import { yardPlan, yardSpots } from "../places/practice-yard/plan";
+import { advisorSpots, knockables, nearestKnockable, standingThings, townThings } from "./knockables";
 import { REACH } from "./nearestTower";
 import { insideId, looksIn } from "./useNear";
 
-const [ORACLE, PARTNER] = advisorSpots(true);
+const { market: MARKET, library: LIBRARY } = townThings(yardSpots);
+const [ORACLE, PARTNER] = advisorSpots(yardSpots, true);
 
 describe("S314-AC3: the plate knows a person", () => {
   it("S314-AC3: the two advisors can be stood by, by name; the guard and the scout cannot", () => {
-    expect(advisorSpots(true).map((k) => [k.kind, k.id, k.name])).toEqual([
+    expect(advisorSpots(yardSpots, true).map((k) => [k.kind, k.id, k.name])).toEqual([
       ["person", "oracle", "The Oracle"],
       ["person", "partner", "The Partner"],
     ]);
@@ -19,12 +20,12 @@ describe("S314-AC3: the plate knows a person", () => {
   });
 
   it("S314-AC5: no figures drawn, no plate", () => {
-    expect(advisorSpots(false)).toEqual([]);
-    expect(standingThings({ market: false, library: false, people: false })).toEqual([]);
+    expect(advisorSpots(yardSpots, false)).toEqual([]);
+    expect(standingThings(yardSpots, { market: false, library: false, people: false })).toEqual([]);
   });
 
   it("S314-AC3: one list: towers, then the buildings that stand, then the advisors", () => {
-    const things = standingThings({ market: true, library: true, people: true });
+    const things = standingThings(yardSpots, { market: true, library: true, people: true });
     expect(things).toEqual([MARKET, LIBRARY, ORACLE, PARTNER]);
     expect(knockables([], things).map((k) => k.id)).toEqual(["market", "library", "oracle", "partner"]);
   });

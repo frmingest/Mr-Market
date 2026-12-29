@@ -21,7 +21,7 @@ A box is ticked in the task's own PR. No task edits `ci.yml` or `.claude/`.
 
 | AC | Tasks | Test level |
 |---|---|---|
-| S309-AC7 | T1 | unit |
+| S309-AC8 | T1 | unit |
 | S309-AC2 | T2 | unit |
 | S309-AC6 | T3 | unit, e2e |
 | S309-AC4 | T3 | e2e |

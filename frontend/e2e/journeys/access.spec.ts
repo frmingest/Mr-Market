@@ -2,7 +2,7 @@ import { FAKE_API } from "../../playwright.auth";
 import { expect, test, worldReady } from "../support/fixtures";
 
 /**
- * S301-AC7 (access, errors, reduced motion, CSP) and S301-AC11 (the Plain view from the yard), against the gated
+ * S301-AC14 (access, errors, reduced motion, CSP) and S301-AC15 (the Plain view from the yard), against the gated
  * server and the built yard. The no-WebGL runs are in scene/no-webgl.spec.ts.
  */
 
@@ -15,7 +15,7 @@ test.beforeEach(() => {
 const NAME =
   /^Practice yard\. (Practice\. )?Walk with the arrow keys or the stick\. (Click to look around \(Q, E, R, F\); Esc lets go\. Scroll to come closer \(\+, -\)\. Hold Shift to run\. Press Space to jump|Drag the yard to look around\. Pinch to come closer)\.$/;
 
-test("S301-AC7: the canvas names the place and how to move; a polite live region says the name once", async ({ page, taps }) => {
+test("S301-AC14: the canvas names the place and how to move; a polite live region says the name once", async ({ page, taps }) => {
   await taps.coldLoad("/");
   const canvas = page.locator("canvas");
   await expect(canvas).toHaveAttribute("role", "img");
@@ -40,21 +40,21 @@ test("S311-AC6: on a phone the canvas name says how to walk and look, and names 
   await expect(canvas).not.toHaveAttribute("aria-label", /Shift|Space/);
 });
 
-test("S301-AC7: with labels off the name plate hides and the canvas still names the place", async ({ page, taps }) => {
+test("S301-AC14: with labels off the name plate hides and the canvas still names the place", async ({ page, taps }) => {
   await taps.coldLoad("/?labels=off");
   await expect(page.getByTestId("world-label")).toHaveCount(0);
   await expect(page.getByRole("heading")).toHaveCount(0);
   await expect(page.getByRole("img", { name: NAME })).toHaveCount(1);
 });
 
-test("S301-AC7: labels on by default shows the plate", async ({ page, taps }) => {
+test("S301-AC14: labels on by default shows the plate", async ({ page, taps }) => {
   await taps.coldLoad("/");
   await expect(page.getByTestId("world-label")).toHaveText("Practice yard");
 });
 
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
-  test("S301-AC7: under reduced motion active loops are 0, no fade runs and no audio context is made", async ({ page, taps }) => {
+  test("S301-AC14: under reduced motion active loops are 0, no fade runs and no audio context is made", async ({ page, taps }) => {
     await page.addInitScript(() => {
       const w = window as unknown as Record<string, unknown>;
       w.audioMade = 0;
@@ -80,7 +80,7 @@ test.describe("reduced motion", () => {
   });
 });
 
-test("S301-AC7: two failed starts show the Plain page, with no console error", async ({ page }) => {
+test("S301-AC14: two failed starts show the Plain page, with no console error", async ({ page }) => {
   await page.goto("/?mmFail=start");
   await expect(page.getByRole("heading", { name: "Practice yard" })).toBeVisible();
   await expect(page.getByTestId("town-plain"), "the Plain view lists the sample town (S302-AC8)").toBeVisible();
@@ -89,7 +89,7 @@ test("S301-AC7: two failed starts show the Plain page, with no console error", a
   await expect(page.getByTestId("live-region")).toHaveText("Practice yard");
 });
 
-test("S301-AC7: no CSP violation or console error under production headers", async ({ page, taps }) => {
+test("S301-AC14: no CSP violation or console error under production headers", async ({ page, taps }) => {
   await page.addInitScript(() => {
     const w = window as unknown as { cspHits: string[] };
     w.cspHits = [];
@@ -108,7 +108,7 @@ test("S301-AC7: no CSP violation or console error under production headers", asy
   void taps;
 });
 
-test("S301-AC11: V opens the Plain view and a second V returns to the yard", async ({ page, taps }) => {
+test("S301-AC15: V opens the Plain view and a second V returns to the yard", async ({ page, taps }) => {
   await taps.coldLoad("/");
   const button = page.getByRole("button", { name: "Plain view" });
   await expect(button, "one control, in the yard").toHaveCount(1);
@@ -129,7 +129,7 @@ test("S301-AC11: V opens the Plain view and a second V returns to the yard", asy
   await expect(button).toHaveAttribute("aria-pressed", "false");
 });
 
-test("S301-AC11: a click on Plain view opens it and a second click returns", async ({ page, taps, isMobile }) => {
+test("S301-AC15: a click on Plain view opens it and a second click returns", async ({ page, taps, isMobile }) => {
   test.skip(isMobile, "the phone project taps it");
   await taps.coldLoad("/");
   const button = page.getByRole("button", { name: "Plain view" });
@@ -141,7 +141,7 @@ test("S301-AC11: a click on Plain view opens it and a second click returns", asy
   await taps.expectAtMost(2, "Plain view and back");
 });
 
-test("S301-AC11: the Plain view stays focused on its control, so the keyboard keeps working", async ({ page, taps }) => {
+test("S301-AC15: the Plain view stays focused on its control, so the keyboard keeps working", async ({ page, taps }) => {
   await taps.coldLoad("/");
   const button = page.getByRole("button", { name: "Plain view" });
   await button.focus();
@@ -153,7 +153,7 @@ test("S301-AC11: the Plain view stays focused on its control, so the keyboard ke
   await expect(button).toBeFocused();
 });
 
-test("S301-AC11: tap twice @phone", async ({ page, taps, isMobile }) => {
+test("S301-AC15: tap twice @phone", async ({ page, taps, isMobile }) => {
   test.skip(!isMobile, "phone project only");
   await taps.coldLoad("/");
   const button = page.getByRole("button", { name: "Plain view" });

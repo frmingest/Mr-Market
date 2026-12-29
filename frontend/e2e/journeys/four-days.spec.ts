@@ -122,7 +122,7 @@ test("S102-AC2, S102-AC7: on a 390 x 844 touch screen the Plain view's four days
 
 test("S102-AC1: a real town's Plain view has no four days", async ({ page }) => {
   await page.route("**/api/world", (route) => route.fulfill({ json: { ...sample, mode: "real" } }));
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await expect.poll(() => towerCount(page), { message: "the answer arrived" }).toBe(30);
   await page.getByRole("button", { name: "Plain view" }).click();

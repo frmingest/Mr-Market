@@ -2,7 +2,7 @@ import { FAKE_API } from "../../playwright.auth";
 import { expect, seedSave, test, towerCount, worldReady } from "../support/fixtures";
 
 /**
- * S201-AC1, AC16, AC19, AC20 and AC25: the newcomer's guide line and its Skip button in the yard (S201-T2).
+ * S201-AC27, AC16, AC19, AC20 and AC25: the newcomer's guide line and its Skip button in the yard (S201-T2).
  * Every project starts signed in, and the saved sign-in state holds no guide key, so every test starts as a newcomer.
  * Walking the steps, reloads mid-way and the request log are S201-T3; the tap rows are S201-T4.
  */
@@ -18,7 +18,7 @@ const line = (page: import("@playwright/test").Page) => page.getByTestId("guide-
 const skip = (page: import("@playwright/test").Page) => page.getByRole("button", { name: "Skip" });
 const stored = (page: import("@playwright/test").Page) => page.evaluate((k) => localStorage.getItem(k), KEY);
 
-test("S201-AC1: the bare address draws the named yard after 0 taps @phone", async ({ page, taps }) => {
+test("S201-AC27: the bare address draws the named yard after 0 taps @phone", async ({ page, taps }) => {
   await taps.coldLoad("/");
   await taps.expectAtMost(0, "open the yard");
   await expect(page.getByRole("heading", { name: "Practice yard" })).toBeVisible();

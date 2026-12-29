@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { yardWords } from "./places/practice-yard/words";
 import { landWords } from "./places/holding-land/words";
+import { courtyardWords } from "./places/courtyard/words";
 import { shellWords } from "./data/words/shell";
 import { loginWords } from "./data/words/login";
 import { moodWords } from "./data/words/mood";
@@ -26,7 +27,7 @@ const snapshotPath = fileURLToPath(new URL("./data/words/words.snapshot.txt", im
 
 function lines(): string[] {
   const out: string[] = [];
-  for (const [file, words] of [["places/practice-yard/words.ts", yardWords], ["places/holding-land/words.ts", landWords], ["data/words/shell.ts", shellWords], ["data/words/login.ts", loginWords], ["data/words/mood.ts", moodWords], ["data/words/cart.ts", cartWords], ["data/words/whatChanged.ts", whatChangedWords], ["data/words/knock.ts", knockWords], ["data/words/upload.ts", uploadWords], ["data/words/why.ts", whyWords], ["data/words/book.ts", bookWords], ["data/words/yourData.ts", yourDataWords], ["data/words/market.ts", marketWords], ["data/words/speed.ts", speedWords], ["data/words/library.ts", libraryWords], ["data/words/lookBack.ts", lookBackWords], ["data/words/sound.ts", soundWords], ["data/words/people.ts", peopleWords], ["data/words/storm.ts", stormWords], ["data/words/marks.ts", marksWords]] as const) {
+  for (const [file, words] of [["places/practice-yard/words.ts", yardWords], ["places/holding-land/words.ts", landWords], ["places/courtyard/words.ts", courtyardWords], ["data/words/shell.ts", shellWords], ["data/words/login.ts", loginWords], ["data/words/mood.ts", moodWords], ["data/words/cart.ts", cartWords], ["data/words/whatChanged.ts", whatChangedWords], ["data/words/knock.ts", knockWords], ["data/words/upload.ts", uploadWords], ["data/words/why.ts", whyWords], ["data/words/book.ts", bookWords], ["data/words/yourData.ts", yourDataWords], ["data/words/market.ts", marketWords], ["data/words/speed.ts", speedWords], ["data/words/library.ts", libraryWords], ["data/words/lookBack.ts", lookBackWords], ["data/words/sound.ts", soundWords], ["data/words/people.ts", peopleWords], ["data/words/storm.ts", stormWords], ["data/words/marks.ts", marksWords]] as const) {
     const walk = (prefix: string, v: unknown) => {
       if (typeof v === "string") out.push(`${file} ${prefix}: ${v}`);
       else for (const [k, x] of Object.entries(v as object)) walk(prefix ? `${prefix}.${k}` : k, x);

@@ -1,16 +1,19 @@
 // From Aladdin frontend/src/game3d/models3d.ts, cut to the practice yard's files (S303-T1, plan decisions 1 and 3;
-// S314 adds the sixth, the people).
+// S314 adds the sixth, the people;
+// S319 the courtyard's castle).
 // The one place that names a model file. Each is a Vite `?url` import, so the build hashes it into dist/assets/ (served
 // like the app's code) and ships only these files; publicDir stays off, so the licence texts never ship (S303-AC9).
 import forestUrl from "../../../public/models/forest.glb?url";
 import stallUrl from "../../../public/models/holding-stall.glb?url";
 import horizonUrl from "../../../public/models/horizon.glb?url";
+import keepUrl from "../../../public/models/keep.glb?url";
 import peopleUrl from "../../../public/models/people.glb?url";
 import heroUrl from "../../../public/models/Rogue_Hooded.glb?url";
 import sceneryUrl from "../../../public/models/scenery.glb?url";
 
-/** The yard's model groups: the hero, the four still people (S314), and the dressing's four files (horizon, plants, props, stall). */
-export type ModelGroup = "hero" | "people" | "horizon" | "plants" | "props" | "stall";
+/** The model groups: the hero, the four still people (S314), the yard's dressing (horizon, plants, props, stall) and the
+ * courtyard's castle and corner tower (S319, scenery only). */
+export type ModelGroup = "hero" | "people" | "horizon" | "plants" | "props" | "stall" | "keep";
 
 export interface ModelFile {
   /** The file's name in public/models/, as CREDITS.md lists it. */
@@ -32,6 +35,7 @@ export const MODEL_FILES: Readonly<Record<ModelGroup, ModelFile>> = Object.freez
   horizon: { file: "horizon.glb", url: horizonUrl, kind: "pack", licences: [HEXAGON] },
   plants: { file: "forest.glb", url: forestUrl, kind: "pack", licences: ["LICENSE-KayKit-Forest-Nature.txt"] },
   props: { file: "scenery.glb", url: sceneryUrl, kind: "pack", licences: [DUNGEON, HEXAGON] },
+  keep: { file: "keep.glb", url: keepUrl, kind: "pack", licences: [HEXAGON] },
   stall: {
     file: "holding-stall.glb",
     url: stallUrl,

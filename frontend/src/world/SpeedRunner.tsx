@@ -1,13 +1,12 @@
-// Runs the speed check inside the canvas (S312-AC7, AC8; plan decisions 8 and 9): puts the hero and the view at the start,
+// Runs the speed check inside the canvas (S312-AC10, AC8; plan decisions 8 and 9): puts the hero and the view at the start,
 // walks the fixed path, and counts frames. Mounted only while a check runs. The buffers are made before the first frame.
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import { rotateWish } from "../engine/move/input";
-import { placeMover } from "../engine/move/mover";
 import { resetView } from "../engine/camera/view";
-import { bytesFetched, CHECK_MS, logFrame, newFrameLog, speedRoute, summarise, type RouteStep, type SpeedResult } from "../engine/perf/speedCheck";
-import { yardPlan } from "../places/practice-yard/plan";
-import { reducedMotion, screenAspect, shared } from "./hookBridge";
+import { bytesFetched, CHECK_MS, logFrame, newFrameLog, speedRoute, summarise, type Round, type RouteStep, type SpeedResult } from "../engine/perf/speedCheck";
+import type { TownSpots } from "../engine/place/townSpots";
+import { putOnArrival, reducedMotion, screenAspect, shared } from "./hookBridge";
 
 /** Every file entry the browser holds, the page itself included. */
 function fetched(): number | null {
@@ -16,7 +15,7 @@ function fetched(): number | null {
 }
 
 /** `onEnd` gets the result, or null when the check was stopped (a touch, a key, a hidden page or a lost picture). */
-export function SpeedRunner({ onEnd }: { onEnd: (result: SpeedResult | null) => void }) {
+export function SpeedRunner({ start, round, onEnd }: { /** The town's arrival spot, where the path begins. */ start: TownSpots["arrival"]; /** The place's own path. */ round: Round; onEnd: (result: SpeedResult | null) => void }) {
   const gl = useThree((s) => s.gl);
   const log = useMemo(newFrameLog, []);
   const route = useMemo<RouteStep>(() => ({ x: 0, z: 0, yaw: 0 }), []);
@@ -28,7 +27,7 @@ export function SpeedRunner({ onEnd }: { onEnd: (result: SpeedResult | null) => 
     const r = run.current;
     Object.assign(r, { startMs: Number.NaN, changes: 0, draws: 0, triangles: 0, done: false });
     log.count = 0;
-    placeMover(shared.mover, yardPlan.spawn.x, yardPlan.spawn.z);
+    putOnArrival(start);
     resetView(shared.view, screenAspect());
     const stop = () => {
       if (r.done) return;
@@ -60,7 +59,7 @@ export function SpeedRunner({ onEnd }: { onEnd: (result: SpeedResult | null) => 
       document.removeEventListener("visibilitychange", hidden);
       gl.domElement.removeEventListener("webglcontextlost", stop);
     };
-  }, [gl, log, onEnd]);
+  }, [gl, log, start, onEnd]);
 
   useFrame(() => {
     const r = run.current;
@@ -81,7 +80,7 @@ export function SpeedRunner({ onEnd }: { onEnd: (result: SpeedResult | null) => 
       r.changes += 1;
     }
     const t = now - r.startMs;
-    speedRoute(t, still, route);
+    speedRoute(t, still, route, round);
     // The view keeps its yaw in (-pi, pi].
     shared.view.yaw = route.yaw > Math.PI ? route.yaw - 2 * Math.PI : route.yaw;
     // The Walker turns the stick by the view, so the ground direction is turned back first: the path stays the same.
