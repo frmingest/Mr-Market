@@ -7,6 +7,8 @@ import type { KnockCard } from "./knockPlateLogic";
 import type { CardWhy } from "./whyFormLogic";
 import { WhyLines } from "./WhyLines";
 import { MarkLines, type MarkText } from "./MarkLines";
+import { BusinessLine } from "./BusinessLine";
+import type { BusinessButtonView } from "./businessView";
 import "./hud.css";
 
 /** A further button on the card: "Go in" or "Go out" (S103), "Watch his four days" on Pip's in practice (S102). */
@@ -27,6 +29,7 @@ export function TowerCard({
   onLookBack,
   covered = false,
   marks = null,
+  business = null,
 }: {
   card: KnockCard | null;
   onClose: () => void;
@@ -39,6 +42,8 @@ export function TowerCard({
   covered?: boolean;
   /** The raven's line and the returns record's (S112-AC2, AC6), read after the wall's. */
   marks?: MarkText | null;
+  /** The company's business, as a button (S323-AC6); null in the practice town. */
+  business?: BusinessButtonView | null;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
   /** The button that opened the panel on top. */
@@ -78,6 +83,7 @@ export function TowerCard({
       <h2 id="tower-card-title" ref={heading} tabIndex={-1}>
         {card.title}
       </h2>
+      {business !== null ? <BusinessLine line={business} onPress={(e) => void (opener.current = e.currentTarget)} /> : null}
       <p data-testid="tower-card-walls">
         <strong>{card.walls.head}</strong> <span className="tower-card-reason">{card.walls.reason}</span>
       </p>

@@ -53,7 +53,7 @@ async function plainView(page: Page) {
   await page.getByRole("button", { name: "Plain view" }).click();
 }
 
-test("S112-AC2, S112-AC6: the Plain view says the raven's line and each record under its tower @phone", async ({ page }) => {
+test("S112-AC2, S112-AC14: the Plain view says the raven's line and each record under its tower @phone", async ({ page }) => {
   await plainView(page);
   const row = page.getByTestId("town-plain").getByRole("listitem").filter({ hasText: pip().name });
   await expect.poll(async () => spaces(await row.innerText())).toContain(RAVEN);
@@ -83,7 +83,7 @@ test("S112-AC9: no answer: the Plain view says so once, and all else is as befor
   for (let i = problems.length - 1; i >= 0; i -= 1) if (/Failed to load resource: the server responded/.test(problems[i]!)) problems.splice(i, 1);
 });
 
-test("S112-AC2, S112-AC6, S112-AC13: the card on a phone: two lines and the question, and it still fits and scrolls", { tag: "@slow" }, async ({ page }) => {
+test("S112-AC2, S112-AC14, S112-AC15: the card on a phone: two lines and the question, and it still fits and scrolls", { tag: "@slow" }, async ({ page }) => {
   test.setTimeout(300_000);
   await page.setViewportSize({ width: 390, height: 844 });
   // Pip's tower moved to the front row, a few metres nearer the start: index 27 of the yard's rows of eight.

@@ -50,6 +50,154 @@
         "title": "BookV1",
         "type": "object"
       },
+      "BusinessRefusedV1": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "enum": [
+              "not_held",
+              "too_big",
+              "not_valid"
+            ],
+            "title": "Error",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "BusinessRefusedV1",
+        "type": "object"
+      },
+      "BusinessV1": {
+        "additionalProperties": false,
+        "description": "One held company. `looked_up` is what the source said, kept beside a pick so it can be taken back.",
+        "properties": {
+          "business": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Energy",
+                  "Materials",
+                  "Industrials",
+                  "Consumer Discretionary",
+                  "Consumer Staples",
+                  "Health Care",
+                  "Financials",
+                  "Information Technology",
+                  "Communication Services",
+                  "Utilities",
+                  "Real Estate",
+                  "Diversified Fund"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "looked_up": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Energy",
+                  "Materials",
+                  "Industrials",
+                  "Consumer Discretionary",
+                  "Consumer Staples",
+                  "Health Care",
+                  "Financials",
+                  "Information Technology",
+                  "Communication Services",
+                  "Utilities",
+                  "Real Estate",
+                  "Diversified Fund"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Looked Up"
+          },
+          "old": {
+            "title": "Old",
+            "type": "boolean"
+          },
+          "on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On"
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "enum": [
+                  "picked",
+                  "looked_up"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin"
+          }
+        },
+        "required": [
+          "id",
+          "business",
+          "origin",
+          "on",
+          "old",
+          "looked_up"
+        ],
+        "title": "BusinessV1",
+        "type": "object"
+      },
+      "BusinessesV1": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "format": "date",
+            "title": "As Of",
+            "type": "string"
+          },
+          "companies": {
+            "items": {
+              "$ref": "#/components/schemas/BusinessV1"
+            },
+            "title": "Companies",
+            "type": "array"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rules_version",
+          "as_of",
+          "companies"
+        ],
+        "title": "BusinessesV1",
+        "type": "object"
+      },
       "ChangedFact": {
         "additionalProperties": false,
         "properties": {
@@ -1757,6 +1905,129 @@
           }
         },
         "summary": "Put Moods"
+      }
+    },
+    "/api/businesses": {
+      "get": {
+        "operationId": "get_businesses_api_businesses_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessesV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "No businesses in sample mode"
+          }
+        },
+        "summary": "Get Businesses"
+      }
+    },
+    "/api/businesses/{company_id}": {
+      "put": {
+        "operationId": "put_business_api_businesses__company_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company_id",
+            "required": true,
+            "schema": {
+              "title": "Company Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": false,
+                "description": "A pick, or null for \"Use the looked-up one\".",
+                "properties": {
+                  "business": {
+                    "anyOf": [
+                      {
+                        "enum": [
+                          "Energy",
+                          "Materials",
+                          "Industrials",
+                          "Consumer Discretionary",
+                          "Consumer Staples",
+                          "Health Care",
+                          "Financials",
+                          "Information Technology",
+                          "Communication Services",
+                          "Utilities",
+                          "Real Estate",
+                          "Diversified Fund"
+                        ],
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "title": "Business"
+                  }
+                },
+                "required": [
+                  "business"
+                ],
+                "title": "NewBusinessV1",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessV1"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessRefusedV1"
+                }
+              }
+            },
+            "description": "The company is not held now"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessRefusedV1"
+                }
+              }
+            },
+            "description": "Over 1 KB"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessRefusedV1"
+                }
+              }
+            },
+            "description": "Not one of the twelve"
+          }
+        },
+        "summary": "Put Business"
       }
     },
     "/api/frames/latest": {

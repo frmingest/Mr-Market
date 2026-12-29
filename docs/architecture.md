@@ -142,10 +142,14 @@ erDiagram
 | World facts (S401-T4) | `companies`, `accounts`, `position_snapshots`, `positions`, `price_points`, `financial_facts`, `worth_ranges`: the seven `WORLD_TABLES`. `GET /api/world` only reads them; a test watcher fails any write that names one (S901's session bookkeeping is excluded) | M1 |
 | Holdings | `companies` (ticker, ISIN, exchange, price symbol, name, sector, instrument type, currency; ISIN, price symbol and instrument type are NULL when unknown, S404-T1, migration 0004), `accounts` (name, cash and its currency, both NULL when unknown; no account number), `position_snapshots` (file hash, not the file), `positions` (**quantity only**: no cost basis, acquired date or notes; value is price times quantity, computed in code; settled with Compliance, round 2) | M1 |
 | Facts | `price_points`, `fx_points`, `share_counts`, `splits`, `rate_points`, `filings` (source URL, hash), `financial_facts` | M1 |
+| Businesses (S323) | `businesses` | M1 |
 | Records | `journal_entries`, `forecasts` (append-only), `tripwires`, `tripwire_checks`, `storm_drills`, `watchlist_items`, `catalogue_tickers` | M1 |
 | Ops | `job_runs` | M0 |
 | Later | `world_frames` (day, versions, payload) | later |
 | M2 | `brain_runs`, `owner_notes`, `llm_usage`, `llm_prompt_log` (30-day retention) | M2 |
+
+`businesses` (S323, migration `0012_businesses`) holds one row per company: the business looked up (source, day) and the
+owner's pick (day), side by side. It is apart from `companies.sector`, and nothing that feeds the world reads it.
 
 Money is `Numeric` and `Decimal`. Every schema change ships its Alembic migration in the same PR. CI runs
 upgrade, downgrade one, upgrade, and checks for exactly one head.
@@ -166,6 +170,7 @@ All routes sit under `/api` behind the session, except `/health`.
 | `GET /records` | Journal as a library | M1 |
 | `GET /library`, `GET /library/{company_id}` | Which yearly reports are read, and one held company's figures (S110) | M1 |
 | `GET /marks` | Each held tower's newest report day and its returns record (S112) | M1 |
+| `GET /businesses`, `PUT /businesses/{company_id}` | Each held tower's business: read, and pick one or take the pick back (S323) | M1 |
 | `POST /journal`, `PATCH /journal/{id}` | Write a why | M1 |
 | `POST /drills` | Storm drill plan | M1 |
 | `POST /tripwires`, `PATCH /tripwires/{id}`, `POST /tripwires/{id}/seen` | Watch "I'm wrong if" | M1 |
@@ -221,8 +226,9 @@ start, and every weekend start, exits 0 with one log line. The job works out Osl
 no change. It keeps its one retry in `job_runs` (S405 plan decision 3). It needs `DATABASE_URL` only and sends
 ticker symbols and FX pairs to Yahoo.
 `reports-weekly` runs once per UTC date, on Saturday and again on Sunday, and skips every report it has read. It then
-works out worth ranges. It needs `DATABASE_URL` only. It sends issuer signs, a date range and announcement numbers to
-Newsweb, and ticker symbols to Yahoo for share splits.
+works out worth ranges. Its last step asks Yahoo for held companies' businesses (S323) and stores them in `businesses`;
+a failure there changes nothing else. It needs `DATABASE_URL` only. It sends issuer signs, a date range and announcement
+numbers to Newsweb, and ticker symbols to Yahoo for share splits and businesses.
 
 The `run-due` runner (every 15 minutes, with `job_runs` and an advisory lock) is not built. The other jobs are
 targets:
@@ -230,7 +236,7 @@ targets:
 | Job | When | What | Tier |
 |---|---|---|---|
 | `prices-daily` | Weekdays after the Oslo close | Prices for held and followed companies, FX for held ones (history and benchmarks later) | M1 |
-| `reports-weekly` | Saturday and Sunday | New ESEF yearly reports from Newsweb for held companies; walls and worth ranges | M1 |
+| `reports-weekly` | Saturday and Sunday | New ESEF yearly reports from Newsweb for held companies; walls and worth ranges; businesses from Yahoo | M1 |
 | `rates_daily` | Daily | Risk-free rate for the valuation | M1 |
 | `tripwires_nightly` | Daily, after prices | Fire or clear tripwires; record the check | M1 |
 | `catalogue_weekly` | Weekly | Oslo ticker list for the Market Quarter | M1 late |

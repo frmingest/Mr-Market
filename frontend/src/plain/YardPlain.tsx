@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from "react";
 import { FourDaysPanel } from "../hud/FourDaysPanel";
 import { yardWords } from "../places/practice-yard/words";
-import { TownPlain, type MarksPlainProps, type TownPlainProps } from "./TownPlain";
+import { TownPlain, type BusinessOf, type MarksPlainProps, type TownPlainProps } from "./TownPlain";
 import { plainRowsFor } from "./yardPlainLogic";
 
 export interface CartPlainProps {
@@ -20,7 +20,10 @@ export function YardPlain({
   onLookBack,
   children,
   marks,
+  businessOf,
 }: {
+  /** Each company's business button (S323-AC12). */
+  businessOf?: BusinessOf;
   /** The ravens and returns records under each tower (S112-AC2, AC6). */
   marks?: MarksPlainProps | null;
   placeId?: string;
@@ -51,7 +54,7 @@ export function YardPlain({
         </ul>
       ) : null}
       {children}
-      <TownPlain town={town} emptyLine={v.emptyLine} onWhy={onWhy} onLookBack={onLookBack} onLand={onLand} marks={marks} />
+      <TownPlain town={town} emptyLine={v.emptyLine} onWhy={onWhy} onLookBack={onLookBack} onLand={onLand} marks={marks} businessOf={businessOf} />
       {cart !== null ? (
         <section aria-labelledby="cart-plain-title" data-testid="cart-plain">
           <h2 id="cart-plain-title">{cart.title}</h2>

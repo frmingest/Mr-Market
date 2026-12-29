@@ -16,6 +16,8 @@ from typing import Any, Literal, NoReturn, get_args
 
 from sqlalchemy import DateTime, Table, UniqueConstraint
 
+from app.engine.sectors import SECTORS, STOCK_SECTORS
+from app.engine.tables.businesses_v1 import SOURCE as BUSINESS_SOURCE
 from app.engine.tables.look_back_v1 import Seal
 from app.facts.market.close_batch import clean_price, clean_rate
 from app.records.look_backs import CHOICES
@@ -143,11 +145,24 @@ def _worth_ok(row: Row) -> bool:
     return all(parts) if row["reason"] is not None else not any(parts)
 
 
+def _business_ok(row: Row) -> bool:
+    """Only the twelve names, whole or empty (S323-AC13). A fund's name is only ever his pick (S323-AC2)."""
+    lookup = [row[name] is None for name in ("looked_up", "source", "looked_up_on")]
+    return (
+        (all(lookup) or not any(lookup))
+        and (row["picked"] is None) == (row["picked_on"] is None)
+        and row["source"] in (None, BUSINESS_SOURCE)
+        and row["looked_up"] in (None, *STOCK_SECTORS)
+        and row["picked"] in (None, *SECTORS)
+    )
+
+
 # What the app's own writers refuse, a copy may not bring in by the back door.
 _ROW_RULES: dict[str, Callable[[Row], bool]] = {
     "world_frames": _frame_ok,
     "job_runs": lambda r: isinstance(r["counts"], dict),
     "worth_ranges": _worth_ok,
+    "businesses": _business_ok,
     "look_backs": lambda r: r["seal"] in get_args(Seal) and r["choice"] in CHOICES,
     "positions": lambda r: r["quantity"] >= 0,
     "filings": lambda r: r["url"].startswith("https://"),  # shown as a link

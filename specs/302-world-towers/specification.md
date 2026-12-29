@@ -82,13 +82,16 @@ mistakes the sample town for his holdings.
 - **Then** no towers stand and the answer's note shows as one plain line
 - Test level: e2e
 
-### S302-AC8 (US3): towers in the Plain view
+### S302-AC8 (US3): retired in rev 5, replaced by AC14
+
+### S302-AC14 (US3): towers in the Plain view
 
 - **Given** any world answer
 - **When** the Plain view opens (S301-AC15) or WebGL is off (S301-AC14)
 - **Then** one line per tower: company, size step, wall and its reason, in the answer's order; unknowns say
   "unknown" with the reason; "Practice" heads the list in sample mode; with no towers, S301's "Nothing here yet"
   stays, with the answer's note
+- **And** in the real town each tower's line also has its business, as a button (S323-AC6, AC12)
 - Test level: e2e
 
 ### S302-AC9 (US1): retired in rev 2, replaced by S303-AC8 (the yard with its models)
@@ -106,12 +109,12 @@ mistakes the sample town for his holdings.
 | State | Covered by |
 |---|---|
 | Empty | AC13 |
-| Unknown data | S313-AC1 to AC4; AC8 |
+| Unknown data | S313-AC1 to AC4; AC14 |
 | Error or offline; signed out | AC12 |
 | First visit and return visit | AC11 (S401-AC6's 304 draws the same towers) |
 | Phone, portrait | AC5, AC10 |
 | Reduced motion | Nothing moves (S301-AC14) |
-| Screen reader | AC5, AC8 |
+| Screen reader | AC5, AC14 |
 
 ## Constraints
 
@@ -123,7 +126,7 @@ mistakes the sample town for his holdings.
 
 - **S401**: the world address (S401-T5, #112) and its generated types (S401-T6, #114); S401-T7's lint guards AC2.
 - **S402**: the sample town, mode `sample` and its browser copy (S402-T4). **S901**: the session. **S601**: the demo stack.
-- **S301**: rev 2 adds S302's towers to the yard's word line and points its Plain view at S302-AC8.
+- **S301**: rev 2 adds S302's towers to the yard's word line and points its Plain view at S302-AC14.
 
 ## Checks every spec answers
 
@@ -142,7 +145,7 @@ mistakes the sample town for his holdings.
 | Real fact shown visually | Size step and wall state per company |
 | Identity score target (0 to 3) | 1: a shape per company, no character yet |
 | Main task and taps from a cold load | Look at the towers: 0 taps after sign-in |
-| Plain view | AC8 |
+| Plain view | AC14 |
 | Key labels in game voice | "Practice"; "The town could not be fetched"; size and wall names as S401 writes them |
 
 ## Out of scope
@@ -155,8 +158,8 @@ mistakes the sample town for his holdings.
 
 | # | Date | Question | Answer | Answered by | Changed |
 |---|---|---|---|---|---|
-| 1 | 2026-12-09 | Revise S301 or a second spec? | Second spec: S301 is at 1,498 of 1,500 words | main session | all |
-| 2 | 2026-12-09 | Where do the towers stand? | In the yard, past the two boxes, until Sprint 4's lands; a town place would need a decision against D-001 | Faiz, decision card in the project thread | AC1, words |
+| 1 | 2026-12-09 | Revise S301 or a second spec? | A second: S301 is full | main session | all |
+| 2 | 2026-12-09 | Where do the towers stand? | In the yard, past the two boxes, until Sprint 4's lands | Faiz, decision card in the project thread | AC1, words |
 | 3 | 2026-12-09 | Is fog a fixed-height grey haze? | Yes, 3 m, so unknown never looks like a size | open: Faiz confirms at spec PR | AC4 |
 | 4 | 2026-12-09 | Known size, unsurveyed wall? | Fog wins; the Plain view still says the size | open: Faiz confirms at spec PR | AC2, AC4 |
 
@@ -166,5 +169,6 @@ mistakes the sample town for his holdings.
 |---|---|---|---|---|
 | 1 | 2026-12-09 | First version | AC1 to AC10 added | the spec PR |
 | 2 | 2026-12-11 | Models raise the draw count (S303) | AC9 retired | S303-T2's |
-| 3 | 2026-12-23 | An unknown shows on its own part of a tower, no more haze box (S313) | AC3, AC4 retired | S313-T1's |
+| 3 | 2026-12-23 | Unknown on its own part (S313) | AC3, AC4 retired | S313-T1's |
 | 4 | 2026-12-27 | S319's courtyard | AC1, AC6, AC7 retired; AC11, AC12, AC13 added | S319 |
+| 5 | 2026-12-27 | The line gains a business (S323) | AC8 retired; AC14 added | the code PR |

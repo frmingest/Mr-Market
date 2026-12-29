@@ -72,6 +72,10 @@ def _value(table: Table, column: Column[Any], n: int) -> Any:
         return n
     if column.name == "frame_version":
         return "frame_v1"
+    if column.name in {"looked_up", "picked"}:
+        return "Consumer Staples"  # a copy may hold only the twelve names (S323)
+    if table.name == "businesses" and column.name == "source":
+        return "Yahoo Finance"  # and only the table's own source
     if column.name == "seal":
         return "six"
     if column.name == "choice":

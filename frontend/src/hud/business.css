@@ -1,0 +1,26 @@
+/* S323: the business button and its panel. Colours from look.css; the buttons are knock-buttons, 44 px or more. */
+.business-line { margin: 0 0 0.5rem; }
+.tower-card .business-line button { max-width: 100%; }
+.business-panel h2 { margin: 0 0 0.25rem; font-size: 1.15rem; overflow-wrap: anywhere; }
+.business-panel h2:focus { outline: none; }
+.business-panel h2:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+.business-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
+/* The one shown now is marked by its border and weight, never by colour alone. */
+.business-names button[aria-pressed="true"] { border: 3px solid var(--ink); font-weight: 700; }
+.business-panel .business-problem { margin: 0.5rem 0; font-weight: 700; }
+.business-panel .business-problem:empty { margin: 0.25rem 0; }
+.business-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+/* On a small screen it takes the whole height, over the guide line, so all twelve and Back show at 360 x 640. */
+@media (max-width: 40rem), (max-height: 40rem) {
+  body dialog.four-days.business-panel { top: calc(0.75rem + env(safe-area-inset-top, 0px)); max-height: calc(100vh - 1.5rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); }
+}
+/* "Communication" is one long word: less side room, so that a phone with a wide font does not cut it, bold or not. */
+@media (max-width: 40rem) {
+  .business-names button { padding-inline: 0.2rem; font-size: 0.95rem; }
+}
+/* A phone on its side: a wider panel, four in a row, so Back and "Not saved" need no scrolling. */
+@media (max-height: 30rem) and (min-width: 40rem) {
+  body dialog.four-days.business-panel { width: min(46rem, calc(100vw - 1rem)); }
+  .business-names { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .business-names button { padding-inline: 0.2rem; }
+}

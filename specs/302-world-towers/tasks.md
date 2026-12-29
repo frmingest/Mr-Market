@@ -1,6 +1,6 @@
 # S302 tasks: The world's towers drawn, and Practice when the town is made up
 
-Spec: `specs/302-world-towers/specification.md`, rev 2. Plan: `specs/302-world-towers/plan.md`.
+Spec: `specs/302-world-towers/specification.md`, rev 5. Plan: `specs/302-world-towers/plan.md`.
 
 ## Tasks
 
@@ -35,9 +35,10 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
 | S302-AC5 | T4, T5 | e2e (desktop, phone, Plain view) |
 | S302-AC12 | T2, T3, T5 | unit, e2e |
 | S302-AC13 | T3 | e2e |
-| S302-AC8 | T5 | e2e |
+| S302-AC8 | T5 (retired in rev 5) | e2e |
 | S302-AC9 | T6 (retired in rev 2) | headless 3D |
 | S302-AC10 | T7 | manual |
+| S302-AC14 | T5 | e2e |
 
 ## Found while building
 

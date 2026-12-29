@@ -19,7 +19,7 @@ A small scene beside each tower shows its business. The game looks it up; you ca
 
 ## Words used here
 
-A **business** is one of Aladdin's twelve names (AC7). The **source** is Yahoo, as for prices (D-045). The **weekend run** is S407's.
+A **business** is one of Aladdin's twelve names (AC7). The **source** is Yahoo (D-045). The **weekend run** is S407's.
 
 ## Acceptance criteria
 
@@ -61,7 +61,7 @@ A **business** is one of Aladdin's twelve names (AC7). The **source** is Yahoo, 
 - **Given** a tower's card open in the real town
 - **When** he presses the business, then another
 - **Then** his pick is stored with its day; card and scene change at once
-- **And** it beats any lookup and survives weekend runs and uploads; "Use the looked-up one" removes it
+- **And** it beats any lookup and survives weekend runs and uploads; "Use the looked-up one" ("Clear my pick" with none) removes it
 - **And** a pick outside the twelve, for a company not held, signed out or in sample mode is refused; a failed save
   says "Not saved. Try again."
 - Test level: API, e2e
@@ -150,7 +150,7 @@ Empty: no scenes. Unknown, stale: AC6, AC7. Error: AC3, AC5, AC7. Return: AC5. P
 
 - Rules 2, 5 to 9; ET-4, ET-7. No new library or vendor; only CC0 models.
 - Yahoo is unofficial and unlicensed (D-045).
-- After **S319**. The weekend run must be set up on Railway.
+- After **S319**. The weekend run needs Railway setup.
 
 ## Checks every spec answers
 

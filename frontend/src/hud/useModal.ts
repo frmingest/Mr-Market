@@ -11,7 +11,7 @@ export function useModal(box: RefObject<HTMLDialogElement>, heading: RefObject<H
     return () => {
       // A covered tower card's button is still hidden here; the card focuses it once it shows.
       if (!(opener instanceof HTMLElement)) return;
-      if (!opener.isConnected) row?.querySelector("button")?.focus();
+      if (!opener.isConnected) row?.querySelector<HTMLButtonElement>("button:not(.business-button)")?.focus(); // never the business line (S323)
       else if (opener.closest("[hidden]") === null) opener.focus();
     };
   }, [box, heading]);

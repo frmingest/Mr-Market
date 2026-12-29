@@ -178,6 +178,7 @@ def test_s405_ac17_read_and_upload_never_call_out() -> None:
         "jobs/prices_daily.py",
         "jobs/reports_weekly.py",
         "jobs/worth_step.py",
+        "jobs/business_step.py",  # S323: the weekend job's last step
         "api/market_out.py",
     }
     code = (

@@ -12,7 +12,7 @@ test.beforeEach(() => {
   test.skip(FAKE_API, "no gated server, so no signed-in root");
 });
 
-/** `/plain` asks for no world answer, so S301's empty line stays; `/` asks once and lists the sample town (S302-AC8). */
+/** `/plain` asks for no world answer, so S301's empty line stays; `/` asks once and lists the sample town (S302-AC14). */
 async function expectPlainPage(page: Page, listed = true): Promise<void> {
   const here = listed ? page.getByTestId("town-plain") : page.getByText("Nothing here yet");
   await expect(page.getByRole("heading", { name: "Practice yard" })).toBeVisible();

@@ -3,8 +3,10 @@
 Order: sample mode ends it first; then one start a UTC day; then the held companies with an Oslo price
 symbol, funds left out. For each: list its yearly reports, take the newest four not read or refused
 before, download, read in memory, store one report a commit. Then the worth step (S503, `worth_step.py`,
-its own commit), unless every company failed. One `job_runs` row at the end. Exit 1 only when every
-company asked about failed, or the worth step or the database did. This is the only code that calls Newsweb.
+its own commit), unless every company failed. Last, the businesses from Yahoo (S323, `business_step.py`,
+its own list, saves and catch): it runs when Newsweb fails and never changes the exit code. One `job_runs`
+row at the end. Exit 1 only when every company asked about failed, or the worth step or the database did.
+This is the only code that calls Newsweb.
 
 A failure stores nothing about the report, so the next run tries again (Sunday after Saturday). A refused
 report is remembered and not downloaded again until the reading rules change.
@@ -42,8 +44,10 @@ from app.facts.filings.store import (
     store_refusal,
     store_report,
 )
+from app.facts.market.oslo_clock import oslo_time
 from app.facts.market.yahoo_symbol import OSLO_SUFFIX
 from app.jobs import runs
+from app.jobs.business_step import BusinessTally, look_up_businesses, yahoo_business
 from app.jobs.worth_step import (
     Judged,
     Outcome,
@@ -59,6 +63,7 @@ from app.providers.newsweb_filing_provider import (
     ReportRefusedError,
     YearlyReport,
 )
+from app.providers.yfinance_business import Lookup
 from app.world.gather import held_quantities
 
 JOB = "reports-weekly"
@@ -251,7 +256,10 @@ def _to_judge(
 
 
 def _counts(
-    outcomes: Mapping[uuid.UUID, Outcome], tally: Tally, worth: WorthTally
+    outcomes: Mapping[uuid.UUID, Outcome],
+    tally: Tally,
+    worth: WorthTally,
+    business: BusinessTally,
 ) -> dict[str, int]:
     by_outcome = Counter(outcomes.values())
     return {
@@ -260,6 +268,7 @@ def _counts(
         "reports_stored": tally.stored,
         "reports_refused": tally.refused,
         **worth.counts(),
+        **business.counts(),
         **{f"errors.{name}": n for name, n in sorted(tally.errors.items())},
     }
 
@@ -275,6 +284,7 @@ def run(
     cfg: ModeSettings,
     make_source: Callable[[], ReportSource] = newsweb_source,
     make_splits: Callable[[], SplitSource] = yahoo_splits,
+    make_lookup: Callable[[], Lookup] = yahoo_business,
 ) -> int:
     """One start. 0: done, or nothing to do. 1: every company asked about failed, or the worth step or the
     database did."""
@@ -305,7 +315,9 @@ def run(
                 tally.errors[type(error).__name__] += 1
                 failed = True
         tally.errors.update(worth.errors)
-        counts = _counts(outcomes, tally, worth)
+        business = look_up_businesses(factory, make_lookup, oslo_time(now).date())
+        tally.errors.update(business.errors)
+        counts = _counts(outcomes, tally, worth, business)
         outcome = runs.FAILED if failed else runs.OK
         with factory() as session:
             runs.record(

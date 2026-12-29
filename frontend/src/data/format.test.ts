@@ -51,7 +51,7 @@ describe("the one formatter", () => {
 });
 
 describe("percentText", () => {
-  it("S112-AC6: a fraction as sent reads as a percent, nothing rounded; anything else is null", () => {
+  it("S112-AC14: a fraction as sent reads as a percent, nothing rounded; anything else is null", () => {
     expect(["0.10", "0.1", "0.125", "0", "1", "0.005"].map(percentText)).toEqual(["10%", "10%", "12.5%", "0%", "100%", "0.5%"]);
     for (const bad of [null, undefined, "", "ten", "-0.1", ".5"]) expect(percentText(bad)).toBeNull();
   });

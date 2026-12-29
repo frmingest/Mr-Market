@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Spec | `specs/407-yearly-reports/specification.md`, rev 1 |
+| Spec | `specs/407-yearly-reports/specification.md`, rev 2 |
 | Spec issue | #349 |
 
 ## In plain words
@@ -93,7 +93,7 @@ Made-up files (PIP, DEMO-1 to DEMO-4); a fake Newsweb; outside calls fail.
 | S407-AC8 | integration | `test_s407_ac8_newest_report_wins` |
 | S407-AC9 | integration | `test_s407_ac9_newest_four_then_no_download` |
 | S407-AC10 | integration | `test_s407_ac10_one_failure`; `test_s407_ac10_all_fail` |
-| S407-AC11 | integration | `test_s407_ac11_who_is_asked` |
+| S407-AC17 | integration | `test_s407_ac17_who_is_asked` |
 | S407-AC12 | unit, integration | `test_s407_ac12_hostile_file` (one case each); `test_s407_ac12_refused_not_fetched_again` |
 | S407-AC13 | unit | `test_s407_ac13_eighteen_months_and_a_day` |
 | S407-AC14 | unit, integration | `test_s407_ac14_logs_name_nothing`; `test_s407_ac14_sample_and_read_call_nothing` |

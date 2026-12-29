@@ -77,6 +77,7 @@ only: `world/Towers.tsx` (instanced meshes), `hud/PracticeBadge.tsx`, `hud/Tower
 | AC7 | e2e journeys | "an empty town shows the note line" | real stack, empty |
 | AC8 | e2e journeys | "the Plain view lists every tower in order, unknowns with reasons" | routed sample town |
 | AC9 | scene | "practice-yard with the sample town, desktop and phone" | routed sample town |
+| AC14 | e2e journeys | "the Plain view lists every tower" (replaces AC8, rev 5) | routed sample town |
 | AC10 | manual | Faiz's walk, in `evidence.md` | deployed, sample mode |
 
 ## Reviewers this plan needs

@@ -17,7 +17,7 @@ const tower = (size: string | null, wall: string | null, sr?: string, wr?: strin
 });
 
 describe("townPlainLogic", () => {
-  it("S302-AC8: one line per tower, in the answer's order", () => {
+  it("S302-AC14: one line per tower, in the answer's order", () => {
     const v = townPlain({ kind: "ready", world: sample });
     expect(v.rows).toHaveLength(sample.towers.length);
     sample.towers.forEach((t, i) => expect(v.rows[i]?.text).toContain(t.name));
@@ -25,28 +25,28 @@ describe("townPlainLogic", () => {
     expect(v.line).toBeNull();
   });
 
-  it("S302-AC8: a known tower says its size, wall and the answer's reasons", () => {
+  it("S302-AC14: a known tower says its size, wall and the answer's reasons", () => {
     expect(towerPlainLine(tower("great", "basalt", "big share", "cash covers debt"))).toBe(
       "Test Co. Size: great (big share). Wall: basalt (cash covers debt).",
     );
   });
 
-  it("S302-AC8: an unknown fact says unknown with its reason, never a size or wall", () => {
+  it("S302-AC14: an unknown fact says unknown with its reason, never a size or wall", () => {
     expect(towerPlainLine(tower("unknown", "unsurveyed", "no price stored", "net debt not stored"))).toBe(
       "Test Co. Size: unknown (no price stored). Wall: unknown (net debt not stored).",
     );
     expect(towerPlainLine(tower(null, null))).toBe("Test Co. Size: unknown. Wall: unknown.");
   });
 
-  it("S302-AC8: a word the browser does not know is unknown, not passed through", () => {
+  it("S302-AC14: a word the browser does not know is unknown, not passed through", () => {
     expect(towerPlainLine(tower("enormous", "marble", "r1", "r2"))).toBe("Test Co. Size: unknown (r1). Wall: unknown (r2).");
   });
 
-  it("S302-AC8: a wall that does not apply reads as plain words", () => {
+  it("S302-AC14: a wall that does not apply reads as plain words", () => {
     expect(towerPlainLine(tower("small", "not_applicable", undefined, "fund"))).toContain("Wall: not applicable (fund).");
   });
 
-  it("S302-AC8: every unknown in the sample town shows its reason in the line", () => {
+  it("S302-AC14: every unknown in the sample town shows its reason in the line", () => {
     const v = townPlain({ kind: "ready", world: sample });
     sample.towers.forEach((t, i) => {
       const unknown = !(t.size.value && t.size.value !== "unknown") || t.wall.value === "unsurveyed";
@@ -55,7 +55,7 @@ describe("townPlainLogic", () => {
     });
   });
 
-  it("S302-AC8: with no towers, Nothing here yet stays and the answer's note shows", () => {
+  it("S302-AC14: with no towers, Nothing here yet stays and the answer's note shows", () => {
     expect(townPlain({ kind: "ready", world: { ...sample, towers: [], note: "No holdings yet." } })).toEqual({
       rows: [],
       line: "No holdings yet.",
@@ -64,7 +64,7 @@ describe("townPlainLogic", () => {
     });
   });
 
-  it("S302-AC8: every tower is listed past the yard's 32", () => {
+  it("S302-AC14: every tower is listed past the yard's 32", () => {
     const towers = Array.from({ length: 35 }, (_, i) => ({ ...sample.towers[i % sample.towers.length]!, id: `X${i}` }));
     expect(townPlain({ kind: "ready", world: { ...sample, towers } }).rows).toHaveLength(35);
   });
@@ -78,7 +78,7 @@ describe("townPlainLogic", () => {
     expect(townPlain(null)).toEqual({ rows: [], line: null, whysLine: null, showEmpty: true });
   });
 
-  it("S302-AC8: a missing name says unknown, and a $ in a name or reason is kept as written", () => {
+  it("S302-AC14: a missing name says unknown, and a $ in a name or reason is kept as written", () => {
     const line = towerPlainLine({ ...tower("great", "basalt", "share $& of $1", "ok"), name: "" });
     expect(line.startsWith("unknown.")).toBe(true);
     expect(line).toContain("share $& of $1");
