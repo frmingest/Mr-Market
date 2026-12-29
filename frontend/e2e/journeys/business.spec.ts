@@ -51,12 +51,15 @@ const spaces = (s: string) => s.replace(/\u00a0/g, " ");
 /** Every button of the open panel is a full target, inside the screen's width, with no word cut off. */
 async function fitsThePhone(page: Page) {
   const panel = page.getByTestId("business-panel");
+  // Bold is wider, and the one shown now is bold: each name must fit as if it were that one.
+  await panel.evaluate((box) => box.querySelectorAll<HTMLElement>(".business-names button").forEach((b) => (b.style.fontWeight = "700")));
   const cut = await panel.evaluate((box) =>
     [...box.querySelectorAll<HTMLElement>("button, h2, p")].filter((e) => {
       const r = e.getBoundingClientRect();
       return e.scrollWidth > e.clientWidth + 1 || r.left < 0 || r.right > window.innerWidth || (e.tagName === "BUTTON" && (r.height < 44 || r.width < 44));
     }).map((e) => e.textContent),
   );
+  await panel.evaluate((box) => box.querySelectorAll<HTMLElement>(".business-names button").forEach((b) => b.style.removeProperty("font-weight")));
   expect(cut, `${page.viewportSize()!.width} wide`).toEqual([]);
 }
 
@@ -93,9 +96,10 @@ test("S323-AC5, S323-AC6, S323-AC12: pick in the Plain view, by keys and on a ph
   await expect.poll(async () => spaces(await panel.getByTestId("business-source").innerText())).toBe("Yahoo Finance, 20 Dec 2026");
   await expect(panel.getByRole("button", { name: "Consumer Staples" })).toHaveAttribute("aria-pressed", "true");
   await expect(panel.getByRole("button", { name: W.useLookedUp })).toHaveCount(0);
-  for (const size of phone ? [{ width: 390, height: 844 }, { width: 360, height: 640 }] : []) {
+  for (const size of phone ? [{ width: 390, height: 844 }, { width: 360, height: 640 }, { width: 844, height: 390 }] : []) {
     await page.setViewportSize(size);
     await fitsThePhone(page);
+    await expect(panel.getByRole("button", { name: W.back }), "no scrolling to Back").toBeInViewport({ ratio: 1 });
   }
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
