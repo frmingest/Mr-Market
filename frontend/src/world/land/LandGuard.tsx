@@ -1,4 +1,5 @@
-// A land whose scene cannot be fetched or drawn leads home (S103-AC9; plan decision 15). Inside the canvas, round the
+// A land whose scene cannot be fetched or drawn leads home (S103-AC9; plan decision 15), and a courtyard's gives way to
+// the yard (S319-AC11). Inside the canvas, round the
 // lazy scene only, so the start guard, which ends in the Plain view, never hears of it.
 import { Component, type ReactNode } from "react";
 

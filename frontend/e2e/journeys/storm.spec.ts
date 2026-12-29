@@ -30,7 +30,7 @@ const bellButton = (page: Page) => page.getByRole("button", { name: W.name, exac
 test.describe("desktop at 720 x 450", () => {
   test.use({ viewport: { width: 720, height: 450 } });
 
-  test("S111-AC1, S111-AC2, S111-AC4, S111-AC6: ring the bell, choose a fall, read the walls, end the storm", async ({ page }) => {
+  test("S111-AC13, S111-AC2, S111-AC4, S111-AC6: ring the bell, choose a fall, read the walls, end the storm", async ({ page }) => {
     await page.goto("/");
     await worldReady(page);
     await expect.poll(() => modelsState(page), { timeout: 30_000 }).toBe("drawn");

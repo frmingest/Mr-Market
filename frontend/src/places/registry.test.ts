@@ -9,8 +9,11 @@ describe("place registry", () => {
   it("S301-AC4: the yard is registered", () => {
     expect(placeById("practice-yard")?.name).toBe("Practice yard");
   });
+  it("S319-AC1: the courtyard is registered by its name", () => {
+    expect(placeById("courtyard")?.name).toBe("Courtyard");
+  });
   it("S103-AC1: the yard and a company's land are registered, the Book is not", () => {
-    expect(places.map((p) => p.id)).toEqual(["practice-yard", "holding-land"]);
+    expect(places.map((p) => p.id)).toEqual(["practice-yard", "courtyard", "holding-land"]);
     expect(placeById("book")).toBeUndefined();
     expect(placeById("")).toBeUndefined();
   });

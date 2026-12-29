@@ -6,8 +6,8 @@ import { marketWords } from "../data/words/market";
 import { peopleWords } from "../data/words/people";
 import { stormWords } from "../data/words/storm";
 import type { PlateKind } from "../hud/knockPlateLogic";
-import { ADVISORS, PEOPLE, PERSON_SIDE } from "../places/practice-yard/people";
-import { yardPlan } from "../places/practice-yard/plan";
+import { footprintOf, type TownSpots } from "../engine/place/townSpots";
+import { ADVISORS, PERSON_SIDE } from "../places/practice-yard/people";
 import { REACH } from "./nearestTower";
 import type { PlacedTower } from "./towerLayout";
 
@@ -21,24 +21,44 @@ export interface Knockable {
   readonly d: number;
 }
 
-export const MARKET: Knockable = Object.freeze({ kind: "market", id: "market", name: marketWords.name, ...yardPlan.market });
-export const LIBRARY: Knockable = Object.freeze({ kind: "library", id: "library", name: libraryWords.name, ...yardPlan.library });
+/** What can be stood next to besides the towers, in one town. */
+export interface TownThings {
+  readonly market: Knockable;
+  readonly library: Knockable;
+  readonly bell: Knockable;
+  readonly advisors: readonly Knockable[];
+}
 
-export const BELL: Knockable = Object.freeze({ kind: "bell", id: "bell", name: stormWords.name, ...yardPlan.bell });
+const made = new WeakMap<TownSpots, TownThings>();
+const NO_ADVISORS: readonly Knockable[] = Object.freeze([]);
 
-const ADVISOR_SPOTS: readonly Knockable[] = Object.freeze(
-  PEOPLE.flatMap((p) => {
-    const id = ADVISORS.find((a) => a === p.id);
-    return id ? [Object.freeze({ kind: "person" as const, id, name: peopleWords.names[id], x: p.x, z: p.z, w: PERSON_SIDE, d: PERSON_SIDE })] : [];
-  }),
-);
+/** Made once per town's spots, so the nearest one keeps its identity. */
+export function townThings(spots: TownSpots): TownThings {
+  let things = made.get(spots);
+  if (!things) {
+    things = Object.freeze({
+      market: Object.freeze({ kind: "market" as const, id: "market", name: marketWords.name, ...spots.market }),
+      library: Object.freeze({ kind: "library" as const, id: "library", name: libraryWords.name, ...footprintOf(spots.library) }),
+      bell: Object.freeze({ kind: "bell" as const, id: "bell", name: stormWords.name, ...spots.bell }),
+      advisors: Object.freeze(
+        spots.people.flatMap((p) => {
+          const id = ADVISORS.find((a) => a === p.id);
+          return id ? [Object.freeze({ kind: "person" as const, id, name: peopleWords.names[id], x: p.x, z: p.z, w: PERSON_SIDE, d: PERSON_SIDE })] : [];
+        }),
+      ),
+    });
+    made.set(spots, things);
+  }
+  return things;
+}
 
 /** The advisors he can stand by: only while the figures are drawn (S314-AC5). */
-export const advisorSpots = (drawn: boolean): readonly Knockable[] => (drawn ? ADVISOR_SPOTS : []);
+export const advisorSpots = (spots: TownSpots, drawn: boolean): readonly Knockable[] => (drawn ? townThings(spots).advisors : NO_ADVISORS);
 
-/** What stands in the yard besides the towers. One more thing is one more line here. */
-export function standingThings(stands: { readonly market: boolean; readonly library: boolean; readonly people: boolean; readonly bell?: boolean }): readonly Knockable[] {
-  return [...(stands.market ? [MARKET] : []), ...(stands.library ? [LIBRARY] : []), ...advisorSpots(stands.people), ...(stands.bell ? [BELL] : [])];
+/** What stands in a town besides the towers. One more thing is one more line here. */
+export function standingThings(spots: TownSpots, stands: { readonly market: boolean; readonly library: boolean; readonly people: boolean; readonly bell?: boolean }): readonly Knockable[] {
+  const { market, library, bell } = townThings(spots);
+  return [...(stands.market ? [market] : []), ...(stands.library ? [library] : []), ...advisorSpots(spots, stands.people), ...(stands.bell ? [bell] : [])];
 }
 
 /** Every tower, then the other things that stand. Made once per town, so the nearest one keeps its identity. */

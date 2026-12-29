@@ -3,16 +3,18 @@
 // the name order; nothing in its shape, size or colour says what the price is.
 import type { ColourToken } from "../engine/look/gameTokens";
 import type { Box } from "../engine/move/mover";
-import { yardPlan } from "../places/practice-yard/plan";
+import { boxOf, type FootSpot, type StallRows, type TownSpots } from "../engine/place/townSpots";
 import { type MarketLoad, type Stall, stallsOf } from "./marketLogic";
 import type { Puff } from "./towerShape";
 
-/** A box standing with its bottom centre at `at`; `tilt` turns it about its own centre's east-west line, radians. */
+/** A box standing with its bottom centre at `at`; `tilt` turns it about its own centre's east-west line and `turn` then
+ * about its upright, radians. */
 export interface Part {
   readonly size: readonly [w: number, h: number, d: number];
   readonly at: readonly [x: number, y: number, z: number];
   readonly colour: ColourToken;
   readonly tilt?: number;
+  readonly turn?: number;
   /** Turned round the upright instead of boxed (S111, the bell): `sides` faces, the top `top` times as wide as `size`'s w. */
   readonly round?: { readonly sides: number; readonly top: number };
 }
@@ -24,6 +26,8 @@ export interface Veil {
   readonly z: number;
   readonly w: number;
   readonly h: number;
+  /** Radians about the upright, from facing south. */
+  readonly turn?: number;
 }
 
 /** What the yard draws and walks round for its buildings. */
@@ -37,10 +41,10 @@ export interface MarketShape extends BuildingShape {
   readonly counts: { readonly stalls: number; readonly boards: number };
 }
 
-const { market: HALL, marketStalls: ROWS } = yardPlan;
-export const STALL_PLACES = ROWS.rows.length * ROWS.perRow;
+/** Twelve in every town: two rows of six. */
+export const STALL_PLACES = 12;
 
-const footprint = (x: number, z: number, w: number, d: number): Box => ({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2 });
+const footprint = (x: number, z: number, w: number, d: number): Box => boxOf({ x, z, w, d });
 
 /** A striped cloth of `n` strips, sloping from (z0, y0) to (z1, y1) across the width `w`, centred on x. */
 function cloth(x: number, w: number, n: number, z0: number, y0: number, z1: number, y1: number): Part[] {
@@ -57,8 +61,7 @@ function cloth(x: number, w: number, n: number, z0: number, y0: number, z1: numb
 }
 
 /** The hall: an open timber hall on a stone floor, under one big striped roof with a small lantern on the ridge. */
-export function hallParts(): Part[] {
-  const { x, z, w, d } = HALL;
+export function hallParts({ x, z, w, d }: FootSpot): Part[] {
   const floor = 0.16;
   const eave = 2;
   const ridge = 2.85; // low, so the towers behind it stay in sight
@@ -97,17 +100,16 @@ export interface PlacedStall extends Stall {
 }
 
 /** Where each stall stands: the south row first, from the hall's end westward. Past twelve there is no place. */
-export function placeStalls(stalls: readonly Stall[]): readonly PlacedStall[] {
+export function placeStalls(stalls: readonly Stall[], rows: StallRows): readonly PlacedStall[] {
   return stalls.slice(0, STALL_PLACES).map((s, i) => ({
     ...s,
-    x: Math.round((ROWS.first + ROWS.step * (i % ROWS.perRow)) * 1000) / 1000,
-    z: ROWS.rows[Math.floor(i / ROWS.perRow)]!,
+    x: Math.round((rows.first + rows.step * (i % rows.perRow)) * 1000) / 1000,
+    z: rows.rows[Math.floor(i / rows.perRow)]!,
   }));
 }
 
 /** One stall: a counter, four posts and a striped awning; then the board, or nothing more. */
-export function stallParts(s: PlacedStall): Part[] {
-  const { w, d } = ROWS;
+export function stallParts(s: PlacedStall, { w, d }: StallRows): Part[] {
   const front = s.z + d / 2;
   const back = s.z - d / 2;
   const parts: Part[] = [
@@ -127,8 +129,8 @@ export function stallParts(s: PlacedStall): Part[] {
 }
 
 /** Mist on a stall's counter, where its board would stand. */
-export function stallMist(s: PlacedStall): Puff[] {
-  const z = s.z + ROWS.d / 2 - 0.12;
+export function stallMist(s: PlacedStall, rows: StallRows): Puff[] {
+  const z = s.z + rows.d / 2 - 0.12;
   return [
     { x: s.x - 0.26, y: 1.02, z, r: 0.34 },
     { x: s.x + 0.26, y: 1.06, z, r: 0.34 },
@@ -136,26 +138,27 @@ export function stallMist(s: PlacedStall): Puff[] {
 }
 
 /** Mist in the hall's open front while its stalls are not known. */
-const HALL_MIST: readonly Puff[] = [-1.6, -0.8, 0, 0.8, 1.6].map((dx, i) => ({ x: HALL.x + dx, y: 0.6 + (i % 2) * 0.35, z: HALL.z + HALL.d / 2 - 0.1, r: 0.62 }));
+const hallMist = (hall: FootSpot): readonly Puff[] => [-1.6, -0.8, 0, 0.8, 1.6].map((dx, i) => ({ x: hall.x + dx, y: 0.6 + (i % 2) * 0.35, z: hall.z + hall.d / 2 - 0.1, r: 0.62 }));
 
 /** One walk box per row, from its first stall to its last: the gaps between stalls are too narrow to stand in. */
-function rowBoxes(placed: readonly PlacedStall[]): Box[] {
-  return ROWS.rows.flatMap((z) => {
+function rowBoxes(placed: readonly PlacedStall[], rows: StallRows): Box[] {
+  return rows.rows.flatMap((z) => {
     const row = placed.filter((s) => s.z === z);
     if (row.length === 0) return [];
-    const b = row.map((s) => footprint(s.x, z, ROWS.w, ROWS.d));
+    const b = row.map((s) => footprint(s.x, z, rows.w, rows.d));
     return [{ minX: Math.min(...b.map((r) => r.minX)), maxX: Math.max(...b.map((r) => r.maxX)), minZ: b[0]!.minZ, maxZ: b[0]!.maxZ }];
   });
 }
 
 /** The marketplace for what is known, or null where there is none (S109-AC12). No answer: the hall in mist, no stall. */
-export function marketShape(market: MarketLoad): MarketShape | null {
+export function marketShape(market: MarketLoad, at: Pick<TownSpots, "market" | "stalls">): MarketShape | null {
   if (market.kind === "off") return null;
-  const placed = placeStalls(stallsOf(market));
+  const { market: hall, stalls: rows } = at;
+  const placed = placeStalls(stallsOf(market), rows);
   return {
-    solid: [...hallParts(), ...placed.flatMap(stallParts)],
-    mist: market.kind === "ready" ? placed.filter((s) => !s.board).flatMap(stallMist) : HALL_MIST,
-    boxes: [footprint(HALL.x, HALL.z, HALL.w, HALL.d), ...rowBoxes(placed)],
+    solid: [...hallParts(hall), ...placed.flatMap((s) => stallParts(s, rows))],
+    mist: market.kind === "ready" ? placed.filter((s) => !s.board).flatMap((s) => stallMist(s, rows)) : hallMist(hall),
+    boxes: [boxOf(hall), ...rowBoxes(placed, rows)],
     counts: { stalls: placed.length, boards: placed.filter((s) => s.board).length },
   };
 }

@@ -1,4 +1,4 @@
-// The speed check's state for the page (S312-AC7): idle, running, stopped, or what the last one found. The callbacks are
+// The speed check's state for the page (S312-AC10): idle, running, stopped, or what the last one found. The callbacks are
 // stable, so the runner in the canvas never starts over by a redraw of the page.
 import { useCallback, useEffect, useState } from "react";
 import type { SpeedResult } from "../engine/perf/speedCheck";

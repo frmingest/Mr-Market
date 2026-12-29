@@ -28,13 +28,13 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
 
 | AC | Tasks | Test level |
 |---|---|---|
-| S302-AC1 | T1, T3 | unit, e2e |
+| S302-AC11 | T1, T3 | unit, e2e |
 | S302-AC2 | T1 | unit |
 | S302-AC3 | T1 | unit |
 | S302-AC4 | T1, T4 | unit |
 | S302-AC5 | T4, T5 | e2e (desktop, phone, Plain view) |
-| S302-AC6 | T2, T3, T5 | unit, e2e |
-| S302-AC7 | T3 | e2e |
+| S302-AC12 | T2, T3, T5 | unit, e2e |
+| S302-AC13 | T3 | e2e |
 | S302-AC8 | T5 | e2e |
 | S302-AC9 | T6 (retired in rev 2) | headless 3D |
 | S302-AC10 | T7 | manual |

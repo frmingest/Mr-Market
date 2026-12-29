@@ -1,5 +1,5 @@
 // One model group's load (S303 plan decisions 2 and 10): a Suspense and an error boundary, so a slow or failed file
-// never holds the yard back (S303-AC7). While loading, and after a failure, the fallback (the shapes) draws instead.
+// never holds the yard back (S303-AC12). While loading, and after a failure, the fallback (the shapes) draws instead.
 // A failure shows no line, because dressing carries no fact; the hook says "failed".
 import { Component, Suspense, useEffect, type ReactNode } from "react";
 import type { ModelGroup } from "../engine/assets/modelFiles";

@@ -15,7 +15,7 @@ export const shellWords = {
   pictureGone: "The 3D picture stopped. Reload to try again.",
   // S302-AC5: on screen the whole time the town is made up.
   practice: "Practice",
-  // S302-AC6 and AC1: plain lines in the yard.
+  // S302-AC12 and AC11: plain lines in the yard.
   townFailed: "The town could not be fetched",
   /** "{n}" is the number of towers past the yard's 32. */
   townOverflow: "{n} more in the Plain view",

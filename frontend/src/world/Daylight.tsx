@@ -1,13 +1,29 @@
-// The sky's colour and the two lights, the same in the yard and on a land. Draws nothing of its own. They follow the hour
+// The sky's colour and the two lights, the same in every place. Draws nothing of its own. They follow the hour
 // on his device (S318), and so do the towers' windows. In a storm (S111, the yard only) the lights darken.
-import { useLayoutEffect, useRef } from "react";
+// In a large place the shadow box follows the hero (S319 plan decision 8); the light keeps its direction.
+import { useFrame } from "@react-three/fiber";
+import { type RefObject, useLayoutEffect, useRef } from "react";
 import type { Color, DirectionalLight, HemisphereLight } from "three";
+import { placeSun } from "./courtyard/courtyardLook";
+import type { Light } from "./dayLight";
+import { shared } from "./hookBridge";
 import { WINDOW_GLOW } from "./masonryMaterial";
 import { paintLight } from "./stormPaint";
 import { useDayLight } from "./useDayLight";
 import { useStormShade } from "./useStormShade";
 
-export function Daylight({ shadowMapSize }: { shadowMapSize: 0 | 1024 }) {
+/** Keeps the lamp and its target about the hero, each frame: a few sums, nothing made. */
+function SunFollow({ sun, light }: { sun: RefObject<DirectionalLight>; light: Light }) {
+  useFrame(() => {
+    const s = sun.current;
+    if (!s) return;
+    placeSun(shared.drawn.x, shared.drawn.z, light.at, s.target.position, s.position);
+    s.target.updateMatrixWorld();
+  });
+  return null;
+}
+
+export function Daylight({ shadowMapSize, follow = false }: { shadowMapSize: 0 | 1024; follow?: boolean }) {
   const background = useRef<Color>(null);
   const hemi = useRef<HemisphereLight>(null);
   const sun = useRef<DirectionalLight>(null);
@@ -30,7 +46,10 @@ export function Daylight({ shadowMapSize }: { shadowMapSize: 0 | 1024 }) {
         shadow-camera-right={24}
         shadow-camera-top={24}
         shadow-camera-bottom={-24}
+        // Only where the box follows: tall walls under a low sun would otherwise stripe themselves.
+        {...(follow ? { "shadow-bias": -0.0004, "shadow-normalBias": 0.05 } : null)}
       />
+      {follow ? <SunFollow sun={sun} light={light} /> : null}
     </>
   );
 }

@@ -35,8 +35,9 @@ describe("S303-AC9: the yard's model files", () => {
   }
 
   it("S303-AC11: six model files, 2 MB or less together", () => {
-    expect(files.map((f) => f.file).sort()).toEqual(["Rogue_Hooded.glb", "forest.glb", "holding-stall.glb", "horizon.glb", "people.glb", "scenery.glb"]);
-    expect(files.reduce((sum, f) => sum + glbBytes(f.file), 0)).toBeLessThanOrEqual(2 * MB);
+    const yard = files.filter((f) => f !== MODEL_FILES.keep); // the courtyard's own (S319)
+    expect(yard.map((f) => f.file).sort()).toEqual(["Rogue_Hooded.glb", "forest.glb", "holding-stall.glb", "horizon.glb", "people.glb", "scenery.glb"]);
+    expect(yard.reduce((sum, f) => sum + glbBytes(f.file), 0)).toBeLessThanOrEqual(2 * MB);
   });
 
   it("S303-AC11: the people's corner colours read neither red nor green (3D standard rule 14)", () => {

@@ -1,4 +1,4 @@
-// The speed check on the screen (S312-AC7, AC8): one button beside the developer view, then the list and Copy. It only
+// The speed check on the screen (S312-AC10, AC8): one button beside the developer view, then the list and Copy. It only
 // draws; the numbers and texts come from speedCheckLogic. A sibling of the overlay, which is hidden from screen readers.
 import { useState } from "react";
 import type { SpeedResult } from "../engine/perf/speedCheck";

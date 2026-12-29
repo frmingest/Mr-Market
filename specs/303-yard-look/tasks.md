@@ -34,7 +34,7 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
 | S303-AC4 | T4 | unit |
 | S303-AC5 | T5 | unit |
 | S303-AC6 | T3, T6 | unit, e2e |
-| S303-AC7 | T6 | e2e |
+| S303-AC12 | T6 | e2e |
 | S303-AC8 | T2, T6 | headless 3D |
 | S303-AC9 | T1 | unit |
 | S303-AC10 | T7 | manual |

@@ -1,16 +1,17 @@
-// What the one canvas draws: the yard, or a company's land (S103 plan decision 1). Keyed by place, so the walker, the
+// What the one canvas draws: the yard or the courtyard, or a company's land (S103 plan decision 1). Keyed by place, so the walker, the
 // camera (set in place, never flown) and the loading start afresh. The camera is inside the same Suspense, after the
 // scene, so its frame always reads what the walker wrote in that frame.
 import { useFrame } from "@react-three/fiber";
 import { lazy, Suspense, useLayoutEffect, useRef, type ComponentProps } from "react";
 import { CameraRig } from "./CameraRig";
+import { loadCourtyardScene } from "./courtyard/loadCourtyardScene";
 import { LandGuard } from "./land/LandGuard";
 import { loadLandScene } from "./land/loadLandScene";
 import { NearWatch } from "./NearWatch";
 import { YardScene } from "./YardScene";
 
 // Held so a failed fetch can be asked for again: a lazy scene remembers its failure for good.
-const scene = { Land: lazy(loadLandScene) };
+const scene = { Land: lazy(loadLandScene), Courtyard: lazy(loadCourtyardScene) };
 type LandScene = (typeof scene)["Land"];
 
 /** Puts the hero on his spot as the scene mounts, before its first frame. */
@@ -38,6 +39,8 @@ type YardProps = ComponentProps<typeof YardScene>;
 type LandProps = ComponentProps<LandScene>;
 
 export function PlaceScene({
+  courtyard,
+  onCourtyardFail,
   land,
   facts,
   whys,
@@ -49,7 +52,11 @@ export function PlaceScene({
   onNear,
   ...yard
 }: YardProps & {
-  /** The land to draw and what its company puts on it; null is the yard. */
+  /** The town is the great courtyard, not the small yard (S319). */
+  courtyard: boolean;
+  /** The courtyard's scene could not be fetched or drawn (S319-AC11). */
+  onCourtyardFail: () => void;
+  /** The land to draw and what its company puts on it; null is the town. */
   land: string | null;
   facts: LandProps["facts"] | null;
   whys: LandProps["whys"];
@@ -62,7 +69,7 @@ export function PlaceScene({
   onNear: ComponentProps<typeof NearWatch>["onChange"];
 }) {
   return (
-    <Suspense key={land ?? "yard"} fallback={null}>
+    <Suspense key={land ?? (courtyard ? "courtyard" : "yard")} fallback={null}>
       {land !== null && facts !== null ? (
         <LandGuard
           onFail={() => {
@@ -74,7 +81,18 @@ export function PlaceScene({
         </LandGuard>
       ) : (
         <>
-          <YardScene {...yard} />
+          {courtyard ? (
+            <LandGuard
+              onFail={() => {
+                scene.Courtyard = lazy(loadCourtyardScene);
+                onCourtyardFail();
+              }}
+            >
+              <scene.Courtyard {...yard} />
+            </LandGuard>
+          ) : (
+            <YardScene {...yard} />
+          )}
           <NearWatch placed={near} onChange={onNear} />
         </>
       )}

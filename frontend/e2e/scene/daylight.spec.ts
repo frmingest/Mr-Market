@@ -80,6 +80,33 @@ test("S318-AC5: every fact can be told in every light", async ({ page }) => {
   expect(faint).toEqual([]);
 });
 
+/** S319-AC5: the same things on the courtyard's paving, each held to half of its own kind's smallest day difference. */
+const COBBLES = ["cobble", "cobbleDark"] as const;
+const onCobbles = COBBLES.flatMap((c): Kind[] => [
+  [`Mr Market's coat on ${c}`, [["coat", of("crierCoat"), of(c), "south", "up"]]],
+  [`the scaffold on ${c}`, (["south", "north"] as const).map((f): Pair => [`scaffold ${f}`, of("scaffold"), of(c), f, "up"])],
+  [`the foot mist on ${c}`, [["mist", { colour: c, mist: MIST_ALPHA.foot }, of(c), "up", "up"]]],
+  [`the ring's water on ${c}`, [["water", of("water"), of(c), "up", "up"], ["deep water", of("waterDeep"), of(c), "up", "up"]]],
+  [`the ditch on ${c}`, [["bed", of("ditchBed"), of(c), "up", "up"]]],
+  [`the posts on ${c}`, (["south", "north"] as const).map((f): Pair => [`post ${f}`, of("markPost"), of(c), f, "up"])],
+]);
+
+test("S319-AC5: what tells a fact stays readable on the courtyard's cobbles, in every light", async ({ page }) => {
+  await openSwatches(page);
+  const asks = onCobbles.flatMap(([, pairs]) => pairs.flatMap(([, a, b, fa, fb]) => Object.values(HOURS).flatMap((hour) => [{ patch: a, facing: fa, hour }, { patch: b, facing: fb, hour }])));
+  const seen = await page.evaluate((all) => (window as unknown as { swatches: { drawPatches: typeof drawPatches } }).swatches.drawPatches(all), asks);
+  let at = 0;
+  const faint: string[] = [];
+  for (const [kind, pairs] of onCobbles) {
+    const rows = pairs.map(([name]) => ({ name, by: Object.fromEntries(Object.keys(HOURS).map((h) => [h, apart(seen[at++]!, seen[at++]!)])) }));
+    const least = Math.min(...rows.map((r) => r.by.day!));
+    for (const r of rows) for (const [h, d] of Object.entries(r.by)) if (d < least / 2) faint.push(`${kind}: ${r.name}, ${h}: ${d.toFixed(1)}, half of the day's least is ${(least / 2).toFixed(1)}`);
+    test.info().annotations.push({ type: "readable", description: `${kind}: ${Object.keys(HOURS).map((h) => `${h} ${Math.min(...rows.map((r) => r.by[h]!)).toFixed(1)}`).join(", ")}` });
+  }
+  console.log(test.info().annotations.map((a) => a.description).join("\n"));
+  expect(faint).toEqual([]);
+});
+
 test("S318-AC3: evening, night and morning, as the yard is drawn", async ({ page }) => {
   test.skip(FAKE_API, "no gated server, so no signed-in root");
   await page.setViewportSize({ width: 720, height: 450 });

@@ -41,7 +41,7 @@ test("S310-AC5: Q and E turn, R and F tilt within -1.4 to 1.25, and the view sta
   expect(await page.evaluate(() => window.scrollY), "the page does not scroll").toBe(0);
 });
 
-test("S310-AC6: + and - move the camera between 3 and 11 m", async ({ page, taps }) => {
+test("S310-AC13: + and - move the camera between 3 and 11 m", async ({ page, taps }) => {
   await taps.coldLoad("/");
   await page.keyboard.down("Minus");
   await expect.poll(async () => (await viewOf(page))?.distance ?? 0, { message: "- steps back to 11" }).toBe(11);
@@ -82,7 +82,7 @@ async function canvasMiddle(page: import("@playwright/test").Page): Promise<{ x:
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-test("S310-AC6: a wheel notch moves the camera 0.8 m whatever its size, within 3 to 11, and the page does not scroll", async ({ page, taps }) => {
+test("S310-AC13: a wheel notch moves the camera 0.8 m whatever its size, within 3 to 11, and the page does not scroll", async ({ page, taps }) => {
   await taps.coldLoad("/");
   const m = await canvasMiddle(page);
   await page.mouse.move(m.x, m.y);

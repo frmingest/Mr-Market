@@ -9,13 +9,13 @@
 
 ## In plain words
 
-The hero and the view handle as in Faiz's Aladdin game (`frmingest/aladdin` at `7ced1af`): click and
+As in Faiz's Aladdin game: click and
 move the mouse to look, Esc lets go, the wheel steps in and out, the hero starts and stops at once.
 
 ## User stories
 
-- **S310-US1.** As the owner, I want the hero to move as in Aladdin, the game I know.
-- **S310-US2.** As the owner, I want to look round as in Aladdin, holding no button.
+- **S310-US1.** As the owner, I want the hero to move as in Aladdin.
+- **S310-US2.** As the owner, I want to look round holding no button.
 
 ## Acceptance criteria
 
@@ -64,13 +64,17 @@ move the mouse to look, Esc lets go, the wheel steps in and out, the hero starts
   within AC4's limits; the view stays where it is left
 - Test level: unit, e2e
 
-### S310-AC6 (US2): the wheel steps in and out
+### S310-AC6 (US2): retired in rev 3, replaced by S310-AC13
 
-- **Given** the yard
+### S310-AC13 (US2): the wheel steps in and out
+
+- **Given** the yard or the courtyard
 - **When** the player turns the wheel one notch, holds + or -, or pinches
 - **Then** a notch moves the camera 0.8 m (closer when scrolled up), whatever the notch's size; + and - change
   the distance 1.6 times a second; a pinch scales it by the fingers' gap; always 3 to 11 m from the hero's
-  head; the page does not scroll or zoom
+  head; in the courtyard a wall, castle or tower between pulls it in along its line at once, out eased (at once
+  under reduced motion), not for a line over its top; distance, turn and tilt stay; under 1.2 m, no hero is
+  drawn; the page does not scroll or zoom
 - Test level: unit, e2e
 
 ### S310-AC7 (US1, US2): every visit starts as in Aladdin
@@ -125,16 +129,14 @@ move the mouse to look, Esc lets go, the wheel steps in and out, the hero starts
 
 ## Criteria this replaces
 
-Each is retired in its own spec. S304: AC1,
-AC2, AC5 to AC8, AC10 and AC12. S306: AC1 to AC4 and AC6. S308: AC1. S304-AC11's draw caps hold at
-S310's lowest camera and furthest distance. Above about 6 m/s the run clip holds at 2.5 times,
-so the feet slide; AC11 judges it.
+S304-AC11's draw caps hold at the lowest camera and furthest distance. The run clip
+stops at 2.5 times above 6 m/s (AC11).
 
 ## States that are easy to forget
 
 | State | Covered by |
 |---|---|
-| Empty, unknown data | Not applicable: no fact shown |
+| Empty, unknown data | No fact shown |
 | Error or offline | AC1: a failed hero model's shape moves the same |
 | First visit and return visit | AC7 |
 | Phone, portrait | AC5, AC7 |
@@ -143,13 +145,13 @@ so the feet slide; AC11 judges it.
 
 ## Constraints
 
-- Mover, view and camera are pure and tested (rule 8). Nothing stored.
-- 3D standard rule 29 holds: no jump, flat ground, the thin-wall test at 11 m/s.
+- Mover, view, camera: pure, tested (rule 8). Nothing stored.
+- 3D standard rule 29 holds.
 - S303-AC8's draw caps: 70 on desktop, 45 on phone.
 
 ## Dependencies
 
-- **S304**, **S306** (Shift), **S308** (start view).
+- S304, S306, S308.
 
 ## Checks every spec answers
 
@@ -164,14 +166,14 @@ so the feet slide; AC11 judges it.
 
 | Field | Answer |
 |---|---|
-| Visual verb + scene | Walk, run and look round the yard |
-| Real fact, identity, taps, Plain view | Unchanged |
+| Visual verb + scene | Walk, run, look |
+| Real fact, identity, taps, Plain view | Same |
 | Key labels in game voice | AC10's line |
 
 ## Out of scope
 
-- Aladdin's Space jump: D-025 and 3D rule 29 say no jump in v1.
-- Aladdin's E to use, touch look speed, stick run, camera collision.
+- Aladdin's Space jump (D-025, rule 29).
+- Aladdin's E to use, touch look speed, stick run.
 
 ## Clarifications log
 
@@ -188,3 +190,4 @@ so the feet slide; AC11 judges it.
 |---|---|---|---|---|
 | 1 | 2026-12-16 | First version | AC1 to AC11 added | the spec PR |
 | 2 | 2026-12-21 | Even drawing (bug #343) | AC12 added | the fix PR |
+| 3 | 2026-12-27 | S319: camera inside walls | AC6 retired; AC13 added | S319 |

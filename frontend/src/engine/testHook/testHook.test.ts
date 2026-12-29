@@ -131,13 +131,13 @@ describe("testHook", () => {
     expect(buildHook(src({ card: () => "Gloomy" })).card()).toBe("none");
     expect(buildHook(src({ card: undefined })).card()).toBe("none");
   });
-  it("S303-AC7: models is loading, drawn or failed; a broken source reads as loading, never drawn", () => {
+  it("S303-AC12: models is loading, drawn or failed; a broken source reads as loading, never drawn", () => {
     expect(buildHook(src()).models()).toBe("drawn");
     expect(buildHook(src({ models: () => "failed" })).models()).toBe("failed");
     expect(buildHook(src({ models: () => "nonsense" })).models()).toBe("loading");
     expect(buildHook(src({ models: () => undefined as unknown as string })).models()).toBe("loading");
   });
-  it("S302-AC1: the tower count is a whole number of towers or unknown (null)", () => {
+  it("S302-AC11: the tower count is a whole number of towers or unknown (null)", () => {
     expect(buildHook(src()).towerCount()).toBe(30);
     expect(buildHook(src({ towerCount: () => null })).towerCount()).toBeNull();
     expect(buildHook(src({ towerCount: () => 1.5 })).towerCount()).toBeNull();
@@ -170,10 +170,10 @@ describe("testHook", () => {
 });
 
 describe("readFailFlag", () => {
-  it("S301-AC7: ?mmFail=start asks for a failed start", () => {
+  it("S301-AC14: ?mmFail=start asks for a failed start", () => {
     expect(readFailFlag("?mmFail=start")).toBe("start");
   });
-  it("S301-AC7: nothing, empty or another value is no failure", () => {
+  it("S301-AC14: nothing, empty or another value is no failure", () => {
     expect(readFailFlag("")).toBeNull();
     expect(readFailFlag("?mmFail=")).toBeNull();
     expect(readFailFlag("?mmFail=other")).toBeNull();

@@ -1,4 +1,4 @@
-// Reduced motion and the loop count (S301-AC7, S301-AC8). Pure: the caller passes the preference.
+// Reduced motion and the loop count (S301-AC14, S301-AC8). Pure: the caller passes the preference.
 // An unknown preference counts as reduced: the safe side.
 
 export function loopsAllowed(reduced: boolean | undefined): boolean {

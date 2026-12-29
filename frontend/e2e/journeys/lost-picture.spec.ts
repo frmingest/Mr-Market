@@ -89,7 +89,7 @@ test("S312-AC6: an open card stays as it was, with its answer, through a fresh d
   await page.route("**/api/world", (route) => route.fulfill({ json: { ...sample, mode: "real", towers: [tower] } }));
   await page.route("**/api/what-changed**", (route) => route.fulfill({ json: { today: "2026-12-14", since: "2026-12-07", cards: [change] } }));
   await seedSave(page, "mm.lastLook", { day: "2026-12-07", slot: 0 });
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await page.getByRole("button", { name: "Can't tell yet" }).click();
   const result = page.getByTestId("what-changed-result");

@@ -69,11 +69,11 @@ describe("townPlainLogic", () => {
     expect(townPlain({ kind: "ready", world: { ...sample, towers } }).rows).toHaveLength(35);
   });
 
-  it("S302-AC6: a failed answer is one plain line and no tower", () => {
+  it("S302-AC12: a failed answer is one plain line and no tower", () => {
     expect(townPlain({ kind: "failed" })).toEqual({ rows: [], line: "The town could not be fetched", whysLine: null, showEmpty: false });
   });
 
-  it("S302-AC6: pending and the page with no answer list nothing and keep the empty line", () => {
+  it("S302-AC12: pending and the page with no answer list nothing and keep the empty line", () => {
     expect(townPlain({ kind: "pending" })).toEqual({ rows: [], line: null, whysLine: null, showEmpty: true });
     expect(townPlain(null)).toEqual({ rows: [], line: null, whysLine: null, showEmpty: true });
   });

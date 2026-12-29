@@ -10,6 +10,9 @@ export interface YardShape {
   readonly gate?: { readonly x: number; readonly z: number; readonly apart: number };
 }
 
+/** What sounds of stone underfoot: a walled plan's own path, or a place's own question (S319, the courtyard). */
+export type Underfoot = YardShape | ((x: number, z: number) => boolean);
+
 /** The path runs from just south of the spawn straight north to the first tower row's front. */
 export const PATH = { halfWidth: 0.8, edge: 0.5, north: -7.4, southPast: 2 } as const;
 /** Size of a grass patch, metres: about two strides, so the tones read as patches and not as noise. */

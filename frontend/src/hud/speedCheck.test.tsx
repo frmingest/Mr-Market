@@ -24,7 +24,7 @@ describe("the speed check on the screen", () => {
     expect(html(result)).not.toContain("view still");
   });
 
-  it("S312-AC7: a stopped check shows no numbers; an unknown one shows ?", () => {
+  it("S312-AC10: a stopped check shows no numbers; an unknown one shows ?", () => {
     expect(html("stopped")).toContain("Stopped");
     expect(html("stopped")).not.toContain("<dd>");
     expect(html(result)).toContain("<dt>average fps</dt> <dd>?</dd>");

@@ -10,12 +10,12 @@
 ## In plain words
 
 A bell hangs in the yard. Ring it and choose how far prices fall: 20, 35 or 50 percent. The sky goes dark and rain
-falls. Every price drops, but no tower moves. Then you see which towers have strong walls, which
-have weak ones, and which nobody knows. Nothing is saved.
+falls. Every price drops, but no tower moves. Then you see which walls are strong,
+weak or unknown. Nothing is saved.
 
 ## User stories
 
-- **S111-US1.** As the owner, I want to live through a big fall before it happens, so that a real one does not scare me.
+- **S111-US1.** As the owner, I want to live through a big fall before it happens, so a real one does not scare me.
 - **S111-US2.** As the owner, I want to see which of my towers have weak walls when the storm comes, so that I know where
   to read more.
 
@@ -30,12 +30,14 @@ have weak ones, and which nobody knows. Nothing is saved.
 
 ## Acceptance criteria
 
-### S111-AC1 (US1): the bell
+### S111-AC1 (US1): retired in rev 2, replaced by S111-AC13
 
-- **Given** the yard, in the practice town or the real town
+### S111-AC13 (US1): the bell
+
+- **Given** the yard or the courtyard, in the practice town or the real town
 - **When** he stands within reach of the bell
 - **Then** the plate says "Storm bell" and "Ring it (K)", on a phone "Ring it"; any of them opens the panel
-- **And** the bell stands in one fixed place, clear of the path and everything solid
+- **And** the bell stands in one fixed place in each, clear of the path and everything solid
 - Test level: unit, e2e
 
 ### S111-AC2 (US1): he chooses the fall
@@ -173,8 +175,8 @@ have weak ones, and which nobody knows. Nothing is saved.
 
 ## Out of scope
 
-- Falls that differ by company: that needs years of stored prices.
-- Writing down what he would do; Aladdin's Siege Field with its tools; sound.
+- Falls by company: that needs years of prices.
+- His written plans; Aladdin's Siege Field; sound.
 
 ## Clarifications log
 
@@ -189,3 +191,4 @@ have weak ones, and which nobody knows. Nothing is saved.
 | Rev | Date | What changed | ACs retired / added | PR |
 |---|---|---|---|---|
 | 1 | 2026-12-25 | First version | AC1 to AC12 added | the spec PR |
+| 2 | 2026-12-27 | S319's courtyard | AC1 retired; AC13 added | S319 |

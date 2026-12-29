@@ -1,4 +1,4 @@
-// The Plain view's town lines (S302-AC8, AC6, AC5). Pure, no React, no three. One line per tower in the answer's
+// The Plain view's town lines (S302-AC8, AC12, AC5). Pure, no React, no three. One line per tower in the answer's
 // order: company, size, wall and the answer's reason for each; a fact the browser cannot read says "unknown" with
 // the reason, never a default-good word. Nothing is computed here beyond joining words.
 import { shellWords } from "../data/words/shell";

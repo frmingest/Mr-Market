@@ -6,7 +6,7 @@ import type { FrameStatsReading } from "../engine/perf/frameStats";
 import { debugRequested, isDevOverlayKey, overlayLines, REFRESH_MS } from "./devOverlayLogic";
 import "./hud.css";
 
-/** Whether the developer view is open. The page holds it, so the speed check beside the overlay can follow it (S312-AC7).
+/** Whether the developer view is open. The page holds it, so the speed check beside the overlay can follow it (S312-AC10).
  * With `keysOff` a form is open and P does nothing (S104-AC10). */
 export function useDevView(keysOff = false): boolean {
   const [on, setOn] = useState(() => debugRequested(window.location.search));

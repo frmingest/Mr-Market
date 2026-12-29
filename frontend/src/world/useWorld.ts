@@ -1,4 +1,4 @@
-// Asks for the world answer when the yard opens (S302-AC6, plan decision 6), and again when `refetch` is called after a
+// Asks for the world answer when the yard opens (S302-AC12, plan decision 6), and again when `refetch` is called after a
 // stored upload (S404-AC1, AC6). A 401 reloads the page, and the server answers a signed-out page load with the sign-in
 // page (S301 plan decision 5).
 import { useCallback, useEffect, useRef, useState } from "react";

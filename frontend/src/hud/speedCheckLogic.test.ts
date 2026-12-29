@@ -18,12 +18,12 @@ const full: SpeedResult = {
 const values = (r: SpeedResult) => Object.fromEntries(speedRows(r).map((row) => [row.key, row.value]));
 
 describe("the speed check's list", () => {
-  it("S312-AC7: every number, in the spec's order", () => {
+  it("S312-AC10: every number, in the spec's order", () => {
     expect(speedRows(full).map((r) => r.key)).toEqual(["average", "slow5", "longest", "changes", "sharpness", "draws", "triangles", "fullPicture", "fetched", "screen"]);
     expect(Object.values(values(full))).toEqual(["58.9", "18.1", "41.0", "0", "1.50", "38", "66314", "2.3", "0.96", "390 x 844"]);
   });
 
-  it("S312-AC7: a number the browser does not give shows ?, never 0", () => {
+  it("S312-AC10: a number the browser does not give shows ?, never 0", () => {
     const none = { ...full, averageFps: null, slow5Ms: null, longestMs: null, sharpness: null, draws: null, triangles: null, fullPictureS: null, bytes: null };
     const v = values(none);
     for (const key of ["average", "slow5", "longest", "sharpness", "draws", "triangles", "fullPicture", "fetched"]) expect(v[key], key).toBe("?");
@@ -31,7 +31,7 @@ describe("the speed check's list", () => {
     expect(values({ ...full, bytes: 0 }).fetched, "all from the cache is a real 0").toBe("0.00");
   });
 
-  it("S312-AC7: the copy text is the same list on one line", () => {
+  it("S312-AC10: the copy text is the same list on one line", () => {
     const line = speedLine(full);
     expect(line).not.toContain("\n");
     for (const row of speedRows(full)) expect(line).toContain(`${row.label}: ${row.value}`);
@@ -42,7 +42,7 @@ describe("the speed check's list", () => {
     expect(speedLine({ ...full, viewStill: true })).toMatch(/; view still$/);
   });
 
-  it("S312-AC7: copying answers by hand when the clipboard is missing, refuses or throws", async () => {
+  it("S312-AC10: copying answers by hand when the clipboard is missing, refuses or throws", async () => {
     const got: string[] = [];
     expect(await copyLine({ writeText: (t) => Promise.resolve(void got.push(t)) }, "a line")).toBe("copied");
     expect(got).toEqual(["a line"]);

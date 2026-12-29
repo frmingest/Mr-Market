@@ -1,4 +1,4 @@
-// The speed check's words (S312-AC7, AC8). Developer view only. Edited in place; git is the version.
+// The speed check's words (S312-AC10, AC8). Developer view only. Edited in place; git is the version.
 export const speedWords = {
   start: "Speed check",
   running: "Checking for 30 seconds. A touch stops it.",

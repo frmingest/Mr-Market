@@ -19,7 +19,7 @@ type Page = import("@playwright/test").Page;
 const small = (page: Page) => page.setViewportSize({ width: 720, height: 450 });
 const zOf = async (page: Page) => (await figureAt(page))!.z;
 
-test("S314-AC1, S314-AC2: once drawn, the Oracle is solid: the hero stops before him", async ({ page }) => {
+test("S314-AC9, S314-AC10: once drawn, the Oracle is solid: the hero stops before him", async ({ page }) => {
   await small(page);
   await page.goto("/");
   await worldReady(page);

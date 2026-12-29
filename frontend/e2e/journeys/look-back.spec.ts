@@ -65,7 +65,7 @@ async function dueTown(page: Page): Promise<Town> {
 }
 
 async function plain(page: Page): Promise<void> {
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await page.getByTestId("plain-view-button").click();
   await expect(opener(page)).toBeVisible();
@@ -188,7 +188,7 @@ test("S108-AC4: after an answer, a new why opens on the same company", async ({ 
 
 test("S108-AC2, S108-AC11: from the tower's card: the panel takes the keys, Esc comes back to the button, and an answer takes the seal away", { tag: "@slow" }, async ({ page }) => {
   await dueTown(page);
-  await page.goto("/");
+  await page.goto("/?place=yard");
   await worldReady(page);
   await walkTo(page, spot.x, spot.z);
   await page.getByRole("button", { name: `Knock on ${name}` }).click();
@@ -249,7 +249,7 @@ for (const [width, height] of [[390, 844], [360, 640]] as const) {
 
     test(`S108-AC2, S108-AC11: on the ${width} x ${height} card the buttons stay in sight, and the stick hides under the look back`, { tag: "@slow" }, async ({ page }) => {
       await dueTown(page);
-      await page.goto("/");
+      await page.goto("/?place=yard");
       await worldReady(page);
       await walkTo(page, spot.x, spot.z);
       await page.getByRole("button", { name: `Knock on ${name}` }).tap();

@@ -3,7 +3,7 @@
 // Metres; origin at the yard's centre, +x east, +z south (as plan.ts). `turn` is radians about the vertical.
 import type { DressingGroup, DressingPiece } from "../../engine/assets/modelFiles";
 import type { Box } from "../../engine/move/mover";
-import { peopleBoxes } from "./people";
+import { PEOPLE, peopleBoxes } from "./people";
 import { yardPlan } from "./plan";
 
 export type { DressingGroup, DressingPiece };
@@ -158,8 +158,8 @@ const TUFT_SCALE: Record<(typeof TUFT_NODES)[number], number> = { grass_1_a: 1.6
 /** The storm bell's ground (S111): bare, so no tuft stands in it. */
 const BELL_CLEAR = rectOf(yardPlan.bell);
 
-/** Where the four people stand (S314-AC2): bare, whether or not their file draws. */
-const PEOPLE_CLEAR = peopleBoxes(true);
+/** Where the four people stand (S314-AC10): bare, whether or not their file draws. */
+const PEOPLE_CLEAR = peopleBoxes(PEOPLE, true);
 
 /** A whole-number hash to [0, 1): same input, same output, on every machine. */
 function cellHash(ix: number, iz: number, salt: number): number {

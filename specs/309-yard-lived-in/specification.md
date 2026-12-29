@@ -30,9 +30,11 @@ and sacks. Nothing new is shown or stored.
 
 ## Acceptance criteria
 
-### S309-AC7 (US1): a sky overhead and a warm sun
+### S309-AC7 (US1): retired in rev 4, replaced by S309-AC8
 
-- **Given** the yard on either tier
+### S309-AC8 (US1): a sky overhead and a warm sun
+
+- **Given** the yard or the courtyard, on either tier
 - **When** it draws
 - **Then** a sky dome surrounds it, pale at and below the horizon and deepening straight overhead, shade rising with
   height only; it is unlit, hides nothing and casts or takes no shadow
@@ -83,8 +85,8 @@ and sacks. Nothing new is shown or stored.
 |---|---|
 | Empty (no towers) | AC2: the scatter stays out of the full 32-tower rows, so it is the same with none |
 | Unknown data | Not applicable: nothing here shows a fact; fog towers are unchanged |
-| Error or offline | AC3: the plain boxes draw while the file loads or after it fails; AC7 and AC2 need no new file |
-| First visit and return visit | AC7, AC2: the same sky at the same hour, the same ground every load; nothing stored |
+| Error or offline | AC3: the plain boxes draw while the file loads or after it fails; AC8 and AC2 need no new file |
+| First visit and return visit | AC8, AC2: the same sky at the same hour, the same ground every load; nothing stored |
 | Phone, portrait | AC4 (phone caps); the same dressing on both tiers |
 | Reduced motion | Not applicable: nothing new moves |
 | Screen reader | Not applicable: no words change; the Plain view is unchanged |
@@ -143,3 +145,4 @@ and sacks. Nothing new is shown or stored.
 | 1 | 2026-12-16 | First version | AC1 to AC5 added | the spec PR |
 | 2 | 2026-12-25 | S112 drew the north box back from z = -7.5 to -7, off two towers' rings | AC3 retired, AC6 added | S112's code PR |
 | 3 | 2026-12-27 | S318's light follows the hour, so the sky is no longer the same at every one | AC1 retired, AC7 added | S318's code PR |
+| 4 | 2026-12-27 | S319: the courtyard has the same sky and sun | AC7 retired; AC8 added | S319 |

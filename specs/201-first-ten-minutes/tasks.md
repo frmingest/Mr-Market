@@ -28,7 +28,7 @@ One task is one branch and one PR against `main`, in this order. Each starts wit
 
 | AC | Tasks | Test level |
 |---|---|---|
-| S201-AC1 | T2 | e2e |
+| S201-AC27 | T2 | e2e |
 | S201-AC15 | T5 | manual |
 | S201-AC16 | T2 | e2e |
 | S201-AC17 | T1 | unit |

@@ -126,7 +126,7 @@ describe("view", () => {
     expect(k).toEqual(newViewKeys());
   });
 
-  it("S310-AC6: a notch moves 0.8 m whatever its size; up comes closer", () => {
+  it("S310-AC13: a notch moves 0.8 m whatever its size; up comes closer", () => {
     expect(WHEEL_STEP_M).toBe(0.8);
     const v = mid();
     wheelStep(v, -1);
@@ -139,7 +139,7 @@ describe("view", () => {
     expect(v.distance).toBeCloseTo(6.2, 12);
   });
 
-  it("S310-AC6: distance stays 3 to 11", () => {
+  it("S310-AC13: distance stays 3 to 11", () => {
     expect([DISTANCE_MIN, DISTANCE_MAX]).toEqual([3, 11]);
     const v = mid();
     for (let i = 0; i < 20; i++) wheelStep(v, 100);
@@ -148,7 +148,7 @@ describe("view", () => {
     expect(v.distance).toBe(3);
   });
 
-  it("S310-AC6: + and - and the pinch stay within it", () => {
+  it("S310-AC13: + and - and the pinch stay within it", () => {
     const v = mid();
     const k = newViewKeys();
     k.further = true;

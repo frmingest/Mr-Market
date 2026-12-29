@@ -97,10 +97,10 @@ by itself when the fact arrives.
 
 | State | Covered by |
 |---|---|
-| Empty (no towers) | Unchanged: S302-AC7 |
+| Empty (no towers) | Unchanged: S302-AC13 |
 | Unknown data | AC1 to AC4 |
 | Stale price | AC2: it reaches the browser as an unknown size with its reason |
-| Error or offline | Unchanged: S302-AC6 |
+| Error or offline | Unchanged: S302-AC12 |
 | First visit and return visit | AC5 |
 | Phone, portrait | AC7, AC8 |
 | Reduced motion | Nothing moves |

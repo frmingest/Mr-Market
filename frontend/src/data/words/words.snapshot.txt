@@ -53,6 +53,10 @@ places/holding-land/words.ts dated: Figures dated {date}
 places/holding-land/words.ts source: Source: {source}
 places/holding-land/words.ts viewHintPhone: Drag to look around. Pinch to come closer.
 places/holding-land/words.ts failed: That land could not be shown.
+places/courtyard/words.ts name: Courtyard
+places/courtyard/words.ts empty: Nothing here yet
+places/courtyard/words.ts opening: Opening the courtyard.
+places/courtyard/words.ts failed: The courtyard could not open. Here is the small yard.
 data/words/shell.ts plainView: Plain view
 data/words/shell.ts walkHint: Walk with the arrow keys or the stick.
 data/words/shell.ts viewHintDesktop: Click to look around (Q, E, R, F); Esc lets go. Scroll to come closer (+, -).

@@ -2,7 +2,7 @@ import { FAKE_API } from "../../playwright.auth";
 import { drawStats, expect, figureAt, test } from "../support/fixtures";
 
 /**
- * S301-AC1 and S301-AC2 (desktop), against the gated server and the built yard. Every project starts signed in.
+ * S301-AC13 and S301-AC2 (desktop), against the gated server and the built yard. Every project starts signed in.
  * Walking is proved by the hook's position, never by pixels: there is no teleport, so the test holds a key and reads.
  */
 
@@ -10,7 +10,7 @@ test.beforeEach(() => {
   test.skip(FAKE_API, "no gated server, so no sign-in and no signed-in root");
 });
 
-test("S301-AC1: signed in, the root opens the yard in 0 taps @phone", async ({ page, taps }) => {
+test("S301-AC13: signed in, the root opens the yard in 0 taps @phone", async ({ page, taps }) => {
   await taps.coldLoad("/");
   await taps.expectAtMost(0, "open the yard");
   await expect(page.getByRole("heading", { name: "Practice yard" })).toBeVisible();
